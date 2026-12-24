@@ -54,7 +54,7 @@
 - [ ] `Obermann Center` 剩下的：门顶弧形、老虎窗的浅色三角、矮树篱、石头花坛；东、南、西面没有照片
 - [ ] `Pappajohn Biomedical Discovery Building` 还差：临街底座的屋顶绿化、刻楼名的椭圆花坛、门厅第三行小字、顶层百叶；北面没有照片
 - [ ] `Psychological and Brain Sciences Building` 还差：小广场的花坛和坐墙、西门外的长坡道、楼梯间里的楼梯、大厅里的壁画；老楼 `Spence Laboratories of Psychology` 的楼名小字，西墙是推测
-- [ ] `College of Pharmacy Building` 还差：东面和南面没有照片，窗是推测；金属球雕塑、耐候钢花箱、石坐墙；东北角露台缺口做成了窗；指示牌位置是推测
+- [ ] `College of Pharmacy Building` 还差：东面和南面没有照片，窗是推测；金属球雕塑、耐候钢花箱、石坐墙；东北角露台缺口做成了窗
 - [ ] `Visual Arts Building` 还差：西北面（后院）没有照片，没画窗；沿西南墙往上的室外楼梯、西南门前台阶和栏杆；露台上的门；门前石雕、灯柱和两座石塔；大天窗应是斜面；窗位是目测，误差约 1 米
 - [ ] `Voxman Music Building` 还差：西面和西翼南端没有照片；z 451 以南的窗位、竖片扭转、凹进去的门、内院长椅、门前花坛和红砖边带
 - [ ] `Halsey Hall` 还差：西、北面没有照片；台阶级数和朝向是推测；菱形砖板的人字纹、山墙圆窗的菱形窗棂、花坛里的灌木、落水管
@@ -142,7 +142,12 @@
 - [ ] 还有 14 栋小楼最高点比屋顶高 6 米以上，多数是商铺，要逐栋看是真的高低差还是树
 - [ ] 巡检机位会落进两栋楼的窄缝里（种子 9 的第 3 张），选点时要留出距离
 - [ ] `Stead Family Children's Hospital` 旁的楼，上半截和下半截之间有一道透光的缝（巡查 6 号第 3 张）
-- [ ] 门口的指示牌贴在窗前，挡住窗户（`Hydraulics Wind Tunnel Annex`）
+- [x] 门口的指示牌贴在窗前，挡住窗户（`Hydraulics Wind Tunnel Annex`）：没有依据的牌子全部撤掉
+- [ ] `Lindquist Center` 和街景（2024-06）不符：砖应是浅棕，我们近黑；缺两翼之间架空的连廊、圆柱、花坛、矮墙和墙上的楼名
+- [ ] `Biology Building` 朝 Dubuque 街的墙应是一格格的预制板小窗、凸出的入口和台阶（街景 2025-08），我们是竖条窗大板
+- [ ] `Calvin Hall` 门前缺毛石挡墙和花坛，正门上方缺石阳台（街景 2025-08）
+- [ ] `Old Capitol Museum` 北侧应是一棵大松树和树下花坛（街景 2025-08），我们是红叶树
+- [ ] 看街景补真牌子：教学楼附近 24 栋已看（`golden/signs.json`），其余的楼还没扫；`Becker Communication Studies Building` 北侧那块字看不清
 - [ ] 有名字的校舍约 110 栋，逐栋配方还没开始
 - [ ] 低屋檐的教堂，窗和屋檐打架
 - [ ] 傍晚的窗灯：玻璃砖（`Carver-Hawkeye Arena`）和透明玻璃还没接上；橱窗里的陈设是方块剪影，走近看太简单；亮灯的窗不会照亮地面

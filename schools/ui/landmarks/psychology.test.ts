@@ -21,7 +21,7 @@ describe("Psychological and Brain Sciences Building", () => {
   });
 
   it("carries the new building's own name on a sign", () => {
-    const sign = placeSigns(map, () => 0).find(({ title }) => title === "Psychological and Brain Sciences Building");
+    const sign = placeSigns(map).find(({ title }) => title === "Psychological and Brain Sciences Building");
     expect(sign?.address).toBe("340 Iowa Avenue");
   });
 

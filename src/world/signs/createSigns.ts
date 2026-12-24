@@ -107,13 +107,23 @@ function drawFace({ title, address }: Sign, colors: SignColors): CanvasTexture {
     pen.font = `400 ${Math.round(canvas.width * 0.062)}px Helvetica, Arial, sans-serif`;
     pen.fillText(address, margin, y + size * 0.45, usable);
   }
-  const mark = { width: canvas.width * 0.27, height: canvas.width * 0.1 };
-  pen.fillStyle = colors.accent;
-  pen.fillRect(margin, canvas.height - margin - mark.height, mark.width, mark.height);
+  drawMark(pen, colors, margin);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
+}
+
+function drawMark(pen: CanvasRenderingContext2D, { accent, wordmark }: SignColors, margin: number): void {
+  const { width, height } = pen.canvas;
+  const mark = { width: width * 0.27, height: width * 0.1 };
+  pen.fillStyle = accent;
+  if (wordmark === undefined) {
+    pen.fillRect(margin, height - margin - mark.height, mark.width, mark.height);
+    return;
+  }
+  pen.font = `900 ${Math.round(mark.height * 1.35)}px Rockwell, "Roboto Slab", Georgia, serif`;
+  pen.fillText(wordmark, margin, height - margin - mark.height * 1.35, mark.width);
 }
 
 const MOST_ROWS = 5;

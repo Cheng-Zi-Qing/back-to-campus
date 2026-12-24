@@ -30,6 +30,7 @@
     "trees": "node tools/trees.mjs",
     "sky": "node tools/sky.mjs",
     "names": "node tools/names.mjs",
+    "signs": "node tools/signs.mjs",
     "wind": "node tools/wind.mjs",
     "replica": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/replica.py"
   },

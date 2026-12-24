@@ -11,7 +11,7 @@ Ask for the full name, the latitude and longitude of the middle of campus, and t
 2. `pnpm school <id>` chooses the area, downloads the data and builds the map. Run it in the background; when it stops halfway, run it again and it continues
 3. `pnpm school:align <id>`, copy the printed offsets into `sourceOffsets`, then `pnpm school <id>` again
 4. Add the remembered places to `places.json`, named as Google Maps names them today; put a differing building name in `nameFixes` and a missing named lawn or square in `grounds` of `school.json`, then run `pnpm school <id> --rebuild`. Mark buildings to be made by hand `"detail": "planned"` with their OpenStreetMap id. Public landmarks only; personal memories go in `private/schools/<id>/memories.json`
-5. `pnpm dev --port 5199`, then `pnpm trees <id>`, `pnpm sky <id>` and `pnpm names <id>`: tree heights against the laser scan, the sun and sky, and the names shown while walking. Each must say PASSED. Then `SCHOOL_ID=<id> LOOK=both pnpm shots <folder> both` and look at `sheet.jpg`
+5. `pnpm dev --port 5199`, then `pnpm trees <id>`, `pnpm sky <id>`, `pnpm names <id>` and `pnpm signs <id>`: tree heights against the laser scan, the sun and sky, the names shown while walking, and signs without evidence. Each must say PASSED. Then `SCHOOL_ID=<id> LOOK=both pnpm shots <folder> both` and look at `sheet.jpg`
 6. Show the user `http://localhost:5199/?school=<id>` and ask which building matters most, then use the `make-building` skill
 
 **Done when** `pnpm harness <id>` has moved on to the buildings, the page opens at the first place, `pnpm check` passes (it needs the example: `pnpm school ui`), and the user has seen the campus.

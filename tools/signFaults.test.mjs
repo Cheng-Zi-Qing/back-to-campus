@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import golden from "../schools/ui/golden/signs.json";
+import school from "../schools/ui/school.json";
+import { placeSigns } from "../src/world/signs/placeSigns";
+import map from "../public/schools/ui/map.json";
+import { brokenCases, goldenFaults, unprovenSigns } from "./signFaults.mjs";
+
+const seen = [{ from: "41.66,-91.53", heading: 43, month: "2025-08" }];
+const sign = { building: 1, title: "Hall", x: 10, z: 10 };
+const standing = { building: 1, name: "Hall", answer: "standing", at: [11, 10], seen };
+
+describe("signs need evidence", () => {
+  it("reports a sign that a program placed on its own", () => {
+    expect(unprovenSigns([sign], [])).toEqual([sign]);
+  });
+
+  it("reports a sign whose evidence says it is a guess", () => {
+    expect(unprovenSigns([sign], [{ building: 1, evidence: "推测：没有照片拍到牌子" }])).toEqual([sign]);
+  });
+
+  it("accepts a sign seen in a photograph", () => {
+    expect(unprovenSigns([sign], [{ building: 1, evidence: "facades/0048：花坛边" }])).toEqual([]);
+  });
+});
+
+describe("golden cases of signs", () => {
+  it("accepts a sign close to where it was seen", () => {
+    expect(goldenFaults([standing], [sign])).toEqual([]);
+  });
+
+  it("reports a seen sign that is missing or far away", () => {
+    expect(goldenFaults([standing], [])).toHaveLength(1);
+    expect(goldenFaults([{ ...standing, at: [40, 10] }], [sign])).toEqual(["Hall: the sign stands 30 m from where it was seen"]);
+  });
+
+  it.each(["none", "unclear"])("reports a sign shown where the answer is %s", (answer) => {
+    expect(goldenFaults([{ building: 1, name: "Hall", answer, seen }], [sign])).toHaveLength(1);
+    expect(goldenFaults([{ building: 1, name: "Hall", answer, seen }], [])).toEqual([]);
+  });
+
+  it("reports a case that does not say where and when it was seen", () => {
+    expect(brokenCases([standing])).toEqual([]);
+    expect(brokenCases([{ ...standing, seen: [] }, { ...standing, seen: [{ from: "41.66,-91.53", month: "last year" }] }, { ...standing, at: undefined }, { ...standing, answer: "maybe" }])).toHaveLength(4);
+  });
+});
+
+describe("the signs of the sample school", () => {
+  it("agree with what was seen in photographs and Street View", () => {
+    const shown = placeSigns(map);
+    expect(brokenCases(golden.cases)).toEqual([]);
+    expect(goldenFaults(golden.cases, shown)).toEqual([]);
+    expect(unprovenSigns(shown, school.signs).map(({ title }) => title)).toEqual([]);
+  });
+});
