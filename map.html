@@ -1,22 +1,49 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f28a2e'/%3E%3C/svg%3E" />
-    <title>重返校园</title>
+    <title>Back to Campus</title>
   </head>
   <body>
     <main id="stage"></main>
+    <p id="loading" class="overlay loading" role="status" data-say="readingMap">Reading the map…</p>
     <h1 id="school" class="overlay title"></h1>
     <ul class="overlay keys">
-      <li><b>W A S D</b> 走</li>
-      <li><b>Shift</b> 跑</li>
-      <li><b>拖动</b> 转头</li>
-      <li><b>空格</b> 白天 / 晚霞</li>
-      <li><b>M</b> 俯瞰</li>
+      <li><b>W A S D</b> <span data-say="walk">Walk</span></li>
+      <li><b>Shift</b> <span data-say="run">Run</span></li>
+      <li><b data-say="dragKey">Drag</b> <span data-say="look">Look around</span></li>
+      <li><b data-say="spaceKey">Space</b> <span data-say="day">Day / sunset</span></li>
+      <li><b>M</b> <span data-say="overhead">Overhead</span></li>
+      <li><b>N</b> <span data-say="map">Map</span></li>
+      <li><b>C</b> <span data-say="photo">Photo</span></li>
     </ul>
-    <nav id="places" class="overlay places" aria-label="地点"></nav>
+    <div class="switches">
+      <button id="language" class="switch switch-text" type="button" data-say="otherLanguage" data-say-label="switchLanguage" aria-label="Switch language">中文</button>
+      <button id="look" class="switch" type="button" data-say-label="drawnLook" aria-label="Adventure look">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c1.7 0 2-1.1 1.6-2.1-.5-1.3.3-2.5 1.8-2.5H17a3 3 0 0 0 3-3C20 7.6 16.4 4 12 4Z" /><path d="M8 11.5h.01M10.5 8h.01M14.5 8h.01" stroke-width="2.4" /></svg>
+      </button>
+      <button id="camera" class="switch" type="button" data-say-label="takePhoto" aria-label="Take a photo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.6l1.5-2.5h5.8L16.4 8H20v10.5H4Z" /><circle cx="12" cy="13" r="3.2" /></svg>
+      </button>
+    </div>
+    <figure id="print" class="print" aria-hidden="true"></figure>
+    <button id="minimap" class="minimap" type="button" data-say-label="openMap" aria-label="Open the campus map">
+      <canvas></canvas>
+      <span class="north" aria-hidden="true">N</span>
+      <span id="nearby" class="nearby"></span>
+    </button>
+    <dialog id="atlas" class="atlas" data-say-label="campusMap" aria-label="Campus map">
+      <aside class="finder">
+        <input id="search" type="search" data-say-placeholder="searchBuildings" data-say-label="searchBuildings" placeholder="Search buildings" aria-label="Search buildings" autocomplete="off" />
+        <nav id="places" class="places" data-say-label="places" aria-label="Places"></nav>
+      </aside>
+      <canvas id="atlas-map"></canvas>
+      <span class="north atlas-north" aria-hidden="true">N</span>
+      <button id="atlas-close" class="atlas-close" type="button" data-say-label="closeMap" aria-label="Close the map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>
+      <p class="atlas-hint" data-say="atlasHint">Click to go there · Drag to move · Scroll to zoom</p>
+    </dialog>
     <p class="overlay credit">© OpenStreetMap contributors · USGS 3DEP / NAIP · Poly Haven</p>
     <script type="module" src="/src/mapViewer.ts"></script>
   </body>

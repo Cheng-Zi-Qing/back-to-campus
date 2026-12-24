@@ -2,8 +2,11 @@ import { BufferGeometry, Float32BufferAttribute, Group, LOD, Mesh, Object3D } fr
 import type { Material } from "three";
 import type { Surface } from "../../assets/materials/loadSurface";
 import { requirePresent } from "../../invariant";
+import { groupIntoChunks, reachOfChunk } from "../chunks";
+import type { Piece } from "../growth";
 import type { HeightGrid } from "../heightGrid";
 import type { MapSummary } from "../mapPackage";
+import { middleOf } from "../rings";
 import type { Ring } from "../rings";
 import { drapedHeight } from "./drape";
 import type { HeightAt } from "./drape";
@@ -26,25 +29,34 @@ type Sheet = { positions: number[]; normals: number[]; colors: number[] };
 type Chunk = { kerb: Sheet; verge: Sheet; paint: Sheet };
 type StreetGround = Readonly<{ terrain: HeightGrid; groundMaterial: Material; concrete: Surface }>;
 
-export function createStreets({ kerbs, ramps, lines, stalls }: MapSummary, { terrain, groundMaterial, concrete }: StreetGround): Group {
+export function createStreets({ kerbs, ramps, lines, stalls }: MapSummary, { terrain, groundMaterial, concrete }: StreetGround): Piece[] {
   const heightAt = drapedHeight(terrain);
-  const chunks = new Map<string, Chunk>();
-  const chunkAt = (x: number, z: number): Chunk => {
-    const key = `${Math.floor(x / CHUNK_METERS)},${Math.floor(z / CHUNK_METERS)}`;
-    const chunk = chunks.get(key) ?? { kerb: emptySheet(), verge: emptySheet(), paint: emptySheet() };
-    chunks.set(key, chunk);
-    return chunk;
-  };
   const rampIndex = indexRamps(ramps);
-  for (const kerb of kerbs) addKerb(planKerb(kerb, rampIndex), heightAt, chunkAt);
-  for (const stripe of [...planMarkings(lines), ...planStalls(stalls)]) addStripe(stripe, heightAt, chunkAt);
   const materials = { kerb: kerbMaterial(concrete), verge: groundMaterial, paint: paintMaterial() };
-  return new Group().add(...[...chunks].map(([key, chunk]) => createChunk(key, chunk, materials)));
+  const piecesOf = <Item>(items: readonly Item[], pointsOf: (item: Item) => Ring, add: (item: Item, chunkAt: ChunkAt) => void): Piece[] =>
+    groupIntoChunks(items, CHUNK_METERS, (item) => middleOf(pointsOf(item))).map(({ x, z, items: members }) => ({ x, z, reach: reachOfChunk(CHUNK_METERS), build: () => {
+      const chunks = new Map<string, Chunk>();
+      for (const item of members) add(item, chunkFinder(chunks));
+      return [...chunks].map(([key, chunk]) => createChunk(key, chunk, materials));
+    } }));
+  return [
+    ...piecesOf(kerbs, (kerb) => kerb, (kerb, chunkAt) => addKerb(planKerb(kerb, rampIndex), heightAt, chunkAt)),
+    ...piecesOf([...planMarkings(lines), ...planStalls(stalls)], ({ points }) => points, (stripe, chunkAt) => addStripe(stripe, heightAt, chunkAt)),
+  ];
 }
+
+type ChunkAt = (x: number, z: number) => Chunk;
+
+const chunkFinder = (chunks: Map<string, Chunk>): ChunkAt => (x, z) => {
+  const key = `${Math.floor(x / CHUNK_METERS)},${Math.floor(z / CHUNK_METERS)}`;
+  const chunk = chunks.get(key) ?? { kerb: emptySheet(), verge: emptySheet(), paint: emptySheet() };
+  chunks.set(key, chunk);
+  return chunk;
+};
 
 const emptySheet = (): Sheet => ({ positions: [], normals: [], colors: [] });
 
-function addKerb(stations: ReturnType<typeof planKerb>, heightAt: HeightAt, chunkAt: (x: number, z: number) => Chunk): void {
+function addKerb(stations: ReturnType<typeof planKerb>, heightAt: HeightAt, chunkAt: ChunkAt): void {
   const sections = stations.map(({ x, z, sideX, sideZ, rise }) => {
     const at = (out: number, above: number): Spot => [x + sideX * out, heightAt(x + sideX * out, z + sideZ * out) + above, z + sideZ * out];
     const back = KERB_BATTER + KERB.width;
@@ -59,7 +71,7 @@ function addKerb(stations: ReturnType<typeof planKerb>, heightAt: HeightAt, chun
   });
 }
 
-function addStripe({ points, width, color }: Stripe, heightAt: HeightAt, chunkAt: (x: number, z: number) => Chunk): void {
+function addStripe({ points, width, color }: Stripe, heightAt: HeightAt, chunkAt: ChunkAt): void {
   const edges = stationsAlong(subdivide(points as Ring, PAINT_STEP)).map(({ x, z, sideX, sideZ }) =>
     [-width / 2, width / 2].map((out): Spot => [x + sideX * out, heightAt(x + sideX * out, z + sideZ * out) + PAINT_LIFT, z + sideZ * out]),
   );

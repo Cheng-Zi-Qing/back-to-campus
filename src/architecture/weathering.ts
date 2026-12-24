@@ -16,6 +16,9 @@ export const WEATHERING_GLSL = /* glsl */ `
     float streaks = smoothstep(0.52, 0.9, weatherNoise(vec2(along * 2.3, spot.y * 0.16)) * 0.65 + weatherNoise(vec2(along * 7.0, spot.y * 0.4)) * 0.35);
     float soot = smoothstep(0.45, 0.85, weatherNoise(vec2(along * 0.16, spot.y * 0.3)));
     float dirt = max(ledge * 0.5, streaks * 0.2 + soot * 0.12);
+    #ifdef DRAWN
+      dirt *= 0.2;
+    #endif
     return stone * mix(vec3(1.0), vec3(0.42, 0.41, 0.4), dirt);
   }
 `;
@@ -24,6 +27,9 @@ const GRIME_GLSL = /* glsl */ `
   vec3 grimed(vec3 stone, vec3 spot, float amount) {
     float along = spot.x + spot.z;
     float patches = weatherNoise(vec2(along * 5.0, spot.y * 3.0)) * 0.6 + weatherNoise(vec2(along * 19.0, spot.y * 9.0)) * 0.4;
+    #ifdef DRAWN
+      amount *= 0.3;
+    #endif
     return stone * mix(vec3(1.0), vec3(0.17, 0.18, 0.17), clamp(amount * (0.55 + 0.75 * patches), 0.0, 1.0));
   }
 `;

@@ -18,7 +18,7 @@ export function kerbMaterial({ color, gain, tileMeters }: Surface): MeshStandard
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSpot;").replace(...SPOT_VERTEX);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vSpot;\nuniform sampler2D uStone;\nuniform vec3 uStoneGain;")
-      .replace("#include <map_fragment>", `diffuseColor.rgb = texture2D(uStone, vSpot / ${tileMeters.toFixed(2)}).rgb * uStoneGain * 1.08;`);
+      .replace("#include <map_fragment>", `diffuseColor.rgb = texture2D(uStone, vSpot / ${tileMeters.toFixed(2)}).rgb * uStoneGain * 1.08;\n#ifdef DRAWN\ndiffuseColor.rgb = vec3(0.53, 0.51, 0.45);\n#endif`);
   };
   return material;
 }

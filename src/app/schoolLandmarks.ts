@@ -1,13 +1,13 @@
-import { Group } from "three";
 import type { RandomStreams } from "../random";
 import type { Deck } from "../world/bridges";
+import type { Piece } from "../world/growth";
 import type { HeightGrid } from "../world/heightGrid";
 import type { Building, MapSummary } from "../world/mapPackage";
 import type { Ring } from "../world/rings";
 
 export type LandmarkPlant = MapSummary["trees"][number];
 export type SchoolLandmarks = Readonly<{
-  create: (buildings: readonly Building[], terrain: HeightGrid, streamOf: RandomStreams) => Promise<Group>;
+  create: (buildings: readonly Building[], terrain: HeightGrid, streamOf: RandomStreams) => Promise<readonly Piece[]>;
   decks: readonly Deck[];
   walls: readonly Ring[];
   plants: readonly LandmarkPlant[];
@@ -16,7 +16,7 @@ export type SchoolLandmarks = Readonly<{
 }>;
 type LandmarkModules = Readonly<Record<string, () => Promise<SchoolLandmarks>>>;
 
-export const NO_LANDMARKS: SchoolLandmarks = { create: async () => new Group(), decks: [], walls: [], plants: [], withOwnRoof: new Set(), withOwnWalls: new Set() };
+export const NO_LANDMARKS: SchoolLandmarks = { create: async () => [], decks: [], walls: [], plants: [], withOwnRoof: new Set(), withOwnWalls: new Set() };
 
 const DEFAULT_SCHOOL_ID = "ui";
 const SCHOOL_ID_SHAPE = /^[a-z][a-z0-9-]*$/;

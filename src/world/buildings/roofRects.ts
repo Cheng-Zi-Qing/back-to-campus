@@ -1,5 +1,5 @@
 import type { Building } from "../mapPackage";
-import { isInsideRing } from "../rings";
+import { insideAlong } from "../rings";
 
 export type RoofRect = Readonly<{ x: number; z: number; alongX: number; alongZ: number; length: number; width: number }>;
 type CellRect = Readonly<{ left: number; top: number; right: number; bottom: number }>;
@@ -16,7 +16,8 @@ export function coverWithRects(ring: Building["ring"]): RoofRect[] {
   const [us, vs] = [turned.map(([u]) => u), turned.map(([, v]) => v)];
   const [west, north] = [Math.min(...us), Math.min(...vs)];
   const [columns, rows] = [Math.max(1, Math.round((Math.max(...us) - west) / CELL)), Math.max(1, Math.round((Math.max(...vs) - north) / CELL))];
-  const filled = Array.from({ length: columns * rows }, (_, index) => isInsideRing(turned, west + ((index % columns) + 0.5) * CELL, north + (Math.floor(index / columns) + 0.5) * CELL));
+  const filled = Array.from({ length: rows }, (_, row) => insideAlong(turned, north + (row + 0.5) * CELL)).flatMap((isInside) =>
+    Array.from({ length: columns }, (_, column) => isInside(west + (column + 0.5) * CELL)));
   const mask: Mask = { columns, rows, isFilled: (column, row) => column >= 0 && column < columns && row >= 0 && row < rows && filled[row * columns + column] === true };
   const total = filled.filter(Boolean).length;
   return pickRects(mask, total).map(({ left, top, right, bottom }) => {
@@ -62,6 +63,7 @@ function largestRect({ columns, rows, isFilled }: Mask): CellRect | null {
       let height = heights[left] ?? 0;
       for (let right = left; right < columns && height > 0; right++) {
         height = Math.min(height, heights[right] ?? 0);
+        if (height * (columns - left) <= bestArea) break;
         const area = height * (right - left + 1);
         if (area > bestArea) {
           bestArea = area;

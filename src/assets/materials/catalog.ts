@@ -1,3 +1,4 @@
+import { Color, SRGBColorSpace } from "three";
 export type Rgb = readonly [red: number, green: number, blue: number];
 export type SurfaceSpec = Readonly<{ file: string; tileMeters: number; averageColor: Rgb; targetColor: Rgb }>;
 
@@ -16,3 +17,5 @@ export type SurfaceMap = "color" | "normal" | "rough";
 export const surfaceUrl = (name: SurfaceName, map: SurfaceMap): string => `/textures/${SURFACES[name].file}_${map}.jpg`;
 
 export const LAWN_COLORS = { shade: [84, 88, 30], body: [128, 138, 56], sunlit: [174, 180, 98], dry: [188, 170, 112] } as const satisfies Readonly<Record<string, Rgb>>;
+
+export const linearColor = ([red, green, blue]: Rgb): Color => new Color().setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace);

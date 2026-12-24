@@ -7,6 +7,8 @@ import { TREE_RECIPES } from "../assets/trees/recipes";
 import type { TreeRecipe, TreeSpecies } from "../assets/trees/recipes";
 import { loadSurface } from "../assets/materials/loadSurface";
 import { createCrownGeometry, createWoodGeometry, TRUNK_FOOT } from "../assets/trees/treeGeometry";
+import { createDrawnLeafTexture, inSmallerSprays } from "../look/drawnLeaves";
+import type { Look } from "../look/look";
 import { requirePresent } from "../invariant";
 import { randomBetween } from "../random";
 import type { Random, RandomStreams } from "../random";
@@ -16,7 +18,7 @@ import type { MapSummary } from "./mapPackage";
 
 type Tree = MapSummary["trees"][number];
 export type LeafLight = Readonly<{ direction: Vector3; color: Color; wind: { value: number } }>;
-type Planting = Readonly<{ terrain: HeightGrid; streamOf: RandomStreams; leafLight: LeafLight }>;
+type Planting = Readonly<{ look: Look; terrain: HeightGrid; streamOf: RandomStreams; leafLight: LeafLight }>;
 
 const VARIANTS = 3;
 const CHUNK_METERS = 120;
@@ -30,6 +32,9 @@ const MAX_LEAN = 0.035;
 const ROOT_DEPTH = 0.1;
 const FOOT_SPOTS = 12;
 const LEAF_LIGHT_GLSL = /* glsl */ `
+  #ifdef DRAWN
+    diffuseColor.rgb = max(vec3(0.0), mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 1.02)) * vec3(1.55, 1.3, 1.25) + vec3(0.03, 0.02, 0.01);
+  #endif
   float backlit = pow(max(dot(normalize(-vViewPosition), normalize((viewMatrix * vec4(uSunDirection, 0.0)).xyz)), 0.0), 5.0);
   totalEmissiveRadiance += diffuseColor.rgb * uSunColor * (0.13 + 0.45 * backlit);
   #include <emissivemap_fragment>
@@ -49,12 +54,12 @@ const SWAY_GLSL = /* glsl */ `
   transformed.xz += vec2(0.012, 0.007) * position.y * (gust * 1.6 + flutter * 0.55);
 `;
 
-export async function createTrees(trees: readonly Tree[], { terrain, streamOf, leafLight }: Planting): Promise<Group> {
+export async function createTrees(trees: readonly Tree[], { look, terrain, streamOf, leafLight }: Planting): Promise<Group> {
   const [{ color, normal, rough }, photos] = await Promise.all([loadSurface("bark"), loadLeafPhotos()]);
   const bark = new MeshStandardMaterial({ map: color, normalMap: normal, roughnessMap: rough });
   const planted = trees.map((tree) => plantTree(tree, terrain, streamOf));
   const assets = new Map(
-    (Object.keys(TREE_RECIPES) as TreeSpecies[]).map((species) => [species, createAsset(species, { bark, leaves: createLeafMaterial(species, { leafLight, photos, random: streamOf(`leaves of ${species}`) }), random: streamOf(`shape of ${species}`) })]),
+    (Object.keys(TREE_RECIPES) as TreeSpecies[]).map((species) => [species, createAsset(TREE_RECIPES[species], { look, bark, leaves: createLeafMaterial(species, { look, leafLight, photos, random: streamOf(`leaves of ${species}`) }), random: streamOf(`shape of ${species}`) })]),
   );
   const distantForms = (["oak", "spruce"] as const).map((species) => ({
     isConifer: CONIFERS.includes(species),
@@ -110,10 +115,9 @@ export function plantTree({ x, z, height, crownRadius, species: observed }: Tree
   };
 }
 
-function createAsset(species: TreeSpecies, { bark, leaves, random }: Readonly<{ bark: Material; leaves: Material; random: Random }>): Asset {
-  const recipe = TREE_RECIPES[species];
+function createAsset(recipe: TreeRecipe, { look, bark, leaves, random }: Readonly<{ look: Look; bark: Material; leaves: Material; random: Random }>): Asset {
   const formOf = (shape: TreeRecipe): Form => ({ wood: createWoodGeometry(shape, random), crown: createCrownGeometry(shape, random), bark, leaves });
-  return { near: Array.from({ length: VARIANTS }, () => formOf(recipe)), far: formOf(simplified(recipe)) };
+  return { near: Array.from({ length: VARIANTS }, () => formOf(look === "drawn" ? inSmallerSprays(recipe) : recipe)), far: formOf(simplified(recipe)) };
 }
 
 const simplified = (recipe: TreeRecipe): TreeRecipe => ({
@@ -136,8 +140,8 @@ function stand(trees: readonly Planted[], { wood, crown, bark, leaves }: Form, c
   return [trunks, crowns];
 }
 
-function createLeafMaterial(species: TreeSpecies, { leafLight, photos, random }: Readonly<{ leafLight: LeafLight; photos: LeafPhotos; random: Random }>): MeshStandardMaterial {
-  const map = createLeafTexture(TREE_RECIPES[species].leaf, photos, random);
+function createLeafMaterial(species: TreeSpecies, { look, leafLight, photos, random }: Readonly<{ look: Look; leafLight: LeafLight; photos: LeafPhotos; random: Random }>): MeshStandardMaterial {
+  const map = look === "drawn" ? createDrawnLeafTexture(TREE_RECIPES[species].leaf, random) : createLeafTexture(TREE_RECIPES[species].leaf, photos, random);
   const material = new MeshStandardMaterial({ map, alphaTest: 0.4, side: DoubleSide, roughness: 0.85, vertexColors: true });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { uSunDirection: { value: leafLight.direction }, uSunColor: { value: leafLight.color }, uWind: leafLight.wind });

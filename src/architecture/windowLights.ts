@@ -25,6 +25,7 @@ export function createWindowLights(): WindowLights {
   const glow = { value: 0 };
   const known = new Set<Material>();
   const roomGlow = new Map<MeshStandardMaterial, number>();
+  const roomStrength = (evening: number): number => (glow.value > 0 ? evening : evening * ROOM_BY_DAY);
   const addTo = (material: Material): void => {
     if (known.has(material)) return;
     known.add(material);
@@ -40,14 +41,17 @@ export function createWindowLights(): WindowLights {
     addToBuildings: (group) => group.traverse((node) => {
       if (!(node instanceof Mesh)) return;
       const { material } = node as Mesh;
-      if (material instanceof MeshStandardMaterial && material.name === ROOM_SURFACE && !roomGlow.has(material)) roomGlow.set(material, material.emissiveIntensity);
+      if (material instanceof MeshStandardMaterial && material.name === ROOM_SURFACE && !roomGlow.has(material)) {
+        roomGlow.set(material, material.emissiveIntensity);
+        material.emissiveIntensity = roomStrength(material.emissiveIntensity);
+      }
       if (Array.isArray(material) || (material.name !== WINDOW_GLASS && material.name !== WINDOW_BLIND)) return;
       node.geometry = withRooms(node.geometry);
       addTo(material);
     }),
     setGlow: (strength) => {
       glow.value = strength;
-      for (const [material, evening] of roomGlow) material.emissiveIntensity = strength > 0 ? evening : evening * ROOM_BY_DAY;
+      for (const [material, evening] of roomGlow) material.emissiveIntensity = roomStrength(evening);
     },
   };
 }
