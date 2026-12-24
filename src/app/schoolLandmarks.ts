@@ -11,12 +11,13 @@ export type SchoolLandmarks = Readonly<{
   decks: readonly Deck[];
   walls: readonly Ring[];
   plants: readonly LandmarkPlant[];
+  ownedAreas: readonly Ring[];
   withOwnRoof: ReadonlySet<number>;
   withOwnWalls: ReadonlySet<number>;
 }>;
 type LandmarkModules = Readonly<Record<string, () => Promise<SchoolLandmarks>>>;
 
-export const NO_LANDMARKS: SchoolLandmarks = { create: async () => [], decks: [], walls: [], plants: [], withOwnRoof: new Set(), withOwnWalls: new Set() };
+export const NO_LANDMARKS: SchoolLandmarks = { create: async () => [], decks: [], walls: [], plants: [], ownedAreas: [], withOwnRoof: new Set(), withOwnWalls: new Set() };
 
 const DEFAULT_SCHOOL_ID = "ui";
 const SCHOOL_ID_SHAPE = /^[a-z][a-z0-9-]*$/;

@@ -71,6 +71,8 @@ import { buildPappajohn, PAPPAJOHN_ID, pappajohnDecks, pappajohnWalls } from "./
 import { buildWallDoors } from "../../../src/architecture/wallDoors";
 import { createParts } from "../../../src/architecture/partMeshes";
 import type { Piece } from "../../../src/world/growth";
+import { FOOTBRIDGE_AREA, buildFootbridge, footbridgeDecks, footbridgePlants, footbridgeWalls } from "./footbridge";
+import { UNION_WALKWAY_STEPS, unionWalkwayDecks } from "./memorialUnionWalkway";
 import type { SchoolLandmarks } from "../../../src/app/schoolLandmarks";
 import { loadSurface } from "../../../src/assets/materials/loadSurface";
 import type { Surface } from "../../../src/assets/materials/loadSurface";
@@ -96,12 +98,12 @@ const HALLS: ReadonlyMap<number, Hall> = new Map([
 ]);
 
 const WEST_STEPS: Deck = { points: [{ x: -16.9, y: -0.62, z: 0.08 }, { x: -14, y: 1.9, z: 0.08 }], width: 10.8, kind: "path" };
-const landmarkDecks: readonly Deck[] = [...westTerraceDecks(), WEST_STEPS, ...stanleyDecks, ...courthouseDecks, ...graduateCollegeDecks, ...pappajohnDecks, ...memorialUnionDecks, ...stanleyMuseumDecks, ...halseyDecks, ...psychologyDecks, ...beckwithDecks];
-const landmarkWalls: readonly Ring[] = [...westTerraceWalls(), ...seamansWalls, ...capitolCenterWalls, ...stanleyWalls, ...hancherWalls, ...indoorTrackWalls, ...hansenWalls, ...hardinWalls, ...graduateCollegeWalls, ...pappajohnWalls, ...carverWalls, ...courthouseWalls, ...memorialUnionWalls, ...mainLibraryWalls, ...stanleyMuseumWalls, ...chemistryWalls, ...halseyWalls, ...voxmanWalls, ...visualArtsWalls, ...pharmacyWalls, ...psychologyWalls, ...biomedicalWalls, ...carverResearchWalls, ...medicalEducationWalls, ...medicalWalkWalls, ...ecksteinWalls, ...medicineAdministrationWalls, ...oldMedicalEducationWalls, ...obermannWalls, ...currierWalls, ...bedellWalls, ...danforthWalls, ...beckwithWalls, ...presidentsResidenceWalls, ...hydraulicsWalls, ...medicalLaboratoriesWalls, ...kinnickWalls];
+const landmarkDecks: readonly Deck[] = [...westTerraceDecks(), WEST_STEPS, ...stanleyDecks, ...courthouseDecks, ...graduateCollegeDecks, ...pappajohnDecks, ...memorialUnionDecks, ...footbridgeDecks, ...unionWalkwayDecks, ...stanleyMuseumDecks, ...halseyDecks, ...psychologyDecks, ...beckwithDecks];
+const landmarkWalls: readonly Ring[] = [...footbridgeWalls, ...westTerraceWalls(), ...seamansWalls, ...capitolCenterWalls, ...stanleyWalls, ...hancherWalls, ...indoorTrackWalls, ...hansenWalls, ...hardinWalls, ...graduateCollegeWalls, ...pappajohnWalls, ...carverWalls, ...courthouseWalls, ...memorialUnionWalls, ...mainLibraryWalls, ...stanleyMuseumWalls, ...chemistryWalls, ...halseyWalls, ...voxmanWalls, ...visualArtsWalls, ...pharmacyWalls, ...psychologyWalls, ...biomedicalWalls, ...carverResearchWalls, ...medicalEducationWalls, ...medicalWalkWalls, ...ecksteinWalls, ...medicineAdministrationWalls, ...oldMedicalEducationWalls, ...obermannWalls, ...currierWalls, ...bedellWalls, ...danforthWalls, ...beckwithWalls, ...presidentsResidenceWalls, ...hydraulicsWalls, ...medicalLaboratoriesWalls, ...kinnickWalls];
 const LANDMARKS_WITH_OWN_WALLS: ReadonlySet<number> = new Set([SEAMANS_CENTER_ID, CAPITOL_CENTER_ID, HANCHER_ID, INDOOR_TRACK_ID, HANSEN_ID, HARDIN_ID, GRADUATE_COLLEGE_ID, PAPPAJOHN_ID, CARVER_ID, COURTHOUSE_ID, MEMORIAL_UNION_ID, MAIN_LIBRARY_ID, STANLEY_MUSEUM_ID, CHEMISTRY_ID, HALSEY_ID, VOXMAN_ID, VISUAL_ARTS_ID, PHARMACY_ID, PSYCHOLOGY_ID, BIOMEDICAL_ID, CARVER_RESEARCH_ID, MEDICAL_EDUCATION_ID, ARCADE_ID, COPPER_BRIDGE_ID, ...ECKSTEIN_IDS, ...MEDICINE_ADMINISTRATION_IDS, OLD_MEDICAL_EDUCATION_ID, OBERMANN_ID, CURRIER_ID, BEDELL_ID, DANFORTH_ID, HYDRAULICS_ID, PRESIDENTS_RESIDENCE_ID, BECKWITH_ID, ...KINNICK_IDS]);
-const landmarkPlants = [...terracePlants, ...stanleyPlants, ...stanleyMuseumPlants, ...medicalLaboratoriesPlants, ...danforthPlants, ...presidentsResidencePlants];
+const landmarkPlants = [...footbridgePlants, ...terracePlants, ...stanleyPlants, ...stanleyMuseumPlants, ...medicalLaboratoriesPlants, ...danforthPlants, ...presidentsResidencePlants];
 
-export const landmarks: SchoolLandmarks = { create: createLandmarks, decks: landmarkDecks, walls: landmarkWalls, plants: landmarkPlants, withOwnRoof: LANDMARKS_WITH_OWN_ROOF, withOwnWalls: LANDMARKS_WITH_OWN_WALLS };
+export const landmarks: SchoolLandmarks = { create: createLandmarks, decks: landmarkDecks, walls: landmarkWalls, plants: landmarkPlants, ownedAreas: [FOOTBRIDGE_AREA, UNION_WALKWAY_STEPS], withOwnRoof: LANDMARKS_WITH_OWN_ROOF, withOwnWalls: LANDMARKS_WITH_OWN_WALLS };
 
 async function createLandmarks(buildings: readonly Building[], terrain: HeightGrid, streamOf: RandomStreams): Promise<readonly Piece[]> {
   const pieceAt = (id: number, build: Piece["build"]): Piece[] => buildings.filter((building) => building.id === id).map((building) => ({ ...middleOf(building.ring), build }));
@@ -130,6 +132,7 @@ async function createLandmarks(buildings: readonly Building[], terrain: HeightGr
     ...pieceAt(GRADUATE_COLLEGE_ID, () => [createParts(buildGraduateCollege(), facade), createSign(GRADUATE_COLLEGE_MOTTO)]),
     ...pieceAt(PAPPAJOHN_ID, () => [createParts(buildPappajohn(), facade)]),
     ...pieceAt(MEMORIAL_UNION_ID, () => [createParts(buildMemorialUnion(), facade), createSign(MEMORIAL_UNION_LETTERS)]),
+    { ...middleOf(FOOTBRIDGE_AREA), build: () => [createParts(buildFootbridge(), facade)] },
     ...pieceAt(MAIN_LIBRARY_ID, () => [createParts(buildMainLibrary(), facade)]),
     ...pieceAt(STANLEY_MUSEUM_ID, () => [createParts(buildStanleyMuseum(), facade), createSign(STANLEY_MUSEUM_LETTERS)]),
     ...pieceAt(HALSEY_ID, () => [createParts(buildHalsey(), facade), createSign(HALSEY_LETTERS)]),

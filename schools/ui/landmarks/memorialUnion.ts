@@ -11,6 +11,7 @@ import { addFlatTop, addWindowedBlock, addWindowedWall } from "../../../src/arch
 import type { WindowGrid, WindowSpot } from "../../../src/architecture/windowedBlock";
 import type { Ring } from "../../../src/world/rings";
 import { addUnionEntrance, UNION_ENTRANCE_WALLS } from "./memorialUnionEntrance";
+import { addUnionWalkway, unionWalkwayWalls } from "./memorialUnionWalkway";
 import { addUnionHall, UNION_HALL } from "./memorialUnionHall";
 
 export const MEMORIAL_UNION_ID = 98963423;
@@ -35,7 +36,7 @@ const NORTH_PORCH: Plot = { x: [-190.3, -180.7], z: [-250.2, -245.1] };
 const HOTEL_WEST: readonly PlanPoint[] = [{ x: -236.4, z: -181 }, { x: -217.9, z: -218.8 }, { x: -210.8, z: -218.6 }, { x: -205, z: -207 }, { x: -221, z: -170 }, { x: -236.4, z: -170 }];
 const SUN_PORCH: readonly PlanPoint[] = [{ x: -211, z: -232.5 }, { x: -204.5, z: -245.4 }, { x: -160.3, z: -245.1 }, { x: -160.3, z: -211 }, { x: -210.8, z: -211 }];
 
-const TOP = { offices: -0.4, ballroom: 1, lobby: 1.7, penthouse: 7.6, hotel: 2.8, southTower: 4.1, southPorch: -10, stair: 7.5, court: -7, riverWing: -7.1, riverDeck: -11.7, porch: -7.2, loungeEaves: -4, loungePeak: -1.2 } as const;
+const TOP = { offices: -0.4, ballroom: 1, lobby: 1.7, penthouse: 7.6, hotel: 2.8, southTower: 4.1, southPorch: -10, stair: 7.5, court: -7, riverWing: -7.1, riverDeck: -11.7, porch: -6.5, loungeEaves: -4, loungePeak: -1.2 } as const;
 const OFFICE = { upper: { sill: -3.7, height: 2.1 }, lower: { sill: -6.8, height: 2 }, width: 3, strip: { sill: -10.8, head: -8.3, pitch: 2.05, width: 1.55 }, spotsEast: [2.6, 7, 15.4, 19.9], slit: { x: 11.3, width: 0.95, sill: -8.3, head: -1.6 } } as const;
 const PLAIN: WindowGrid = { rows: [], bay: 4, width: 1, panes: [1, 1] };
 const HOTEL_GRID: WindowGrid = { rows: [-0.3, -3.6, -6.9, -10.2, -13.4].map((sill) => ({ sill, height: 1.65 })), bay: 3.2, width: 1.35, panes: [2, 2] };
@@ -44,7 +45,7 @@ const PORCH_GRID: WindowGrid = { rows: [{ sill: -12, height: 3.4 }], bay: 3.5, w
 const outlineRing = (outline: readonly PlanPoint[]): Ring => outline.map(({ x, z }) => [x, z] as const);
 export const memorialUnionWalls: readonly Ring[] = [
   ...[OFFICES, BALLROOM, LOBBY, HOTEL_SOUTH, SOUTH_TOWER, SOUTH_PORCH, HOTEL_STAIR, COURT, RIVER_WING, RIVER_DECK, NORTH_PORCH, UNION_HALL].map(ringOf),
-  outlineRing(HOTEL_WEST), outlineRing(SUN_PORCH), ...UNION_ENTRANCE_WALLS,
+  outlineRing(HOTEL_WEST), outlineRing(SUN_PORCH), ...UNION_ENTRANCE_WALLS, ...unionWalkwayWalls,
 ];
 
 export function buildMemorialUnion(): ReadonlyMap<FacadeMaterial, BufferGeometry> {
@@ -57,6 +58,7 @@ export function buildMemorialUnion(): ReadonlyMap<FacadeMaterial, BufferGeometry
   addPlainBlock(kit, PENTHOUSE, TOP.penthouse);
   addUnionHall(kit, FOOT);
   addUnionEntrance(kit, FOOT);
+  addUnionWalkway(kit);
   return kit.build();
 }
 

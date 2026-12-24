@@ -1,0 +1,42 @@
+{
+  "area": {
+    "west": -365,
+    "east": -170,
+    "north": -300,
+    "south": -215
+  },
+  "views": [
+    {
+      "name": "from-the-west-bank",
+      "photo": "https://www.facilities.uiowa.edu/sites/facilities.uiowa.edu/files/styles/ultrawide__1920_x_823/public/2022-05/2019_05_06-Footbridge%20Flags-tschoon-003_0.jpg",
+      "x": -331,
+      "z": -278,
+      "heading": -2.1,
+      "pitch": 0.1,
+      "answers": {
+        "doors": "ok, no door or steps in this photo",
+        "windows": "ok, none",
+        "parts": "ok, piers, one lamp on each pier, picket railing, stiffened girder; the flags are put up for a season and left out",
+        "extra": "ok",
+        "scale": "guess: no person in the photo; lengths and heights come from the laser scan",
+        "joints": "ok",
+        "support": "ok",
+        "surface": "ok, piers are plain grey concrete, girder and railing pale green"
+      }
+    },
+    {
+      "name": "steps-from-the-east",
+      "x": -190,
+      "z": -259,
+      "heading": 1.571,
+      "pitch": 0
+    },
+    {
+      "name": "steps-from-the-south",
+      "x": -212,
+      "z": -245,
+      "heading": 0,
+      "pitch": 0
+    }
+  ]
+}

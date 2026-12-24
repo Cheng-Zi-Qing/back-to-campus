@@ -4,13 +4,19 @@ import { quadsGeometry } from "../architecture/parts";
 import { requirePresent } from "../invariant";
 import type { HeightGrid } from "./heightGrid";
 import type { MapSummary } from "./mapPackage";
+import { isInsideRing } from "./rings";
+import type { Ring } from "./rings";
 
 export type DeckPoint = Readonly<{ x: number; y: number; z: number }>;
 export type Deck = Readonly<{ points: readonly DeckPoint[]; width: number; kind: "road" | "path" | "rail" }>;
 const THICKNESS = 0.9;
 const RAILING_HEIGHT = 1.1;
 const RAIL_BED_METERS = 3.2;
+const STEEPEST_RAMP = 0.16;
 const MAJOR_ROADS: ReadonlySet<string> = new Set(["primary", "secondary", "tertiary"]);
+
+export const outsideOwned = <Line extends Readonly<{ points: Ring }>>(lines: readonly Line[], owned: readonly Ring[]): Line[] =>
+  lines.filter(({ points }) => !owned.some((ring) => points.every(([x, z]) => isInsideRing(ring, x, z))));
 
 export function readDecks({ lines, rails }: MapSummary, terrain: HeightGrid): Deck[] {
   const roads = lines
@@ -23,14 +29,36 @@ export function readDecks({ lines, rails }: MapSummary, terrain: HeightGrid): De
 }
 
 function completeDeck(deck: readonly (readonly [number, number | null, number])[], terrain: HeightGrid): DeckPoint[] {
-  const measured = deck.flatMap(([, y], index) => (y === null ? [] : [{ index, y }]));
-  return deck.map(([x, y, z], index) => {
-    if (y !== null) return { x, y, z };
+  const known = deck.flatMap(([, y], index) => (y === null ? [] : [{ index, y }]));
+  const measured = [...landing(deck, { terrain, end: 0, nearest: known[0] }), ...known, ...landing(deck, { terrain, end: deck.length - 1, nearest: known.at(-1) })];
+  const travelled = deck.map((_, index) => lengthBetween(deck, 0, index));
+  return deck.map(([x, , z], index) => {
+    const here = measured.find((point) => point.index === index);
+    if (here !== undefined) return { x, y: here.y, z };
     const before = measured.findLast((point) => point.index < index);
     const after = measured.find((point) => point.index > index);
-    if (before !== undefined && after !== undefined) return { x, y: before.y + ((after.y - before.y) * (index - before.index)) / (after.index - before.index), z };
+    if (before !== undefined && after !== undefined) {
+      const [start = 0, reached = 0, end = 1] = [travelled[before.index], travelled[index], travelled[after.index]];
+      return { x, y: before.y + ((after.y - before.y) * (reached - start)) / (end - start), z };
+    }
     return { x, y: before?.y ?? after?.y ?? terrain.heightAt(x, z), z };
   });
+}
+
+type DeckRow = readonly (readonly [number, number | null, number])[];
+type Known = Readonly<{ index: number; y: number }>;
+
+function lengthBetween(deck: DeckRow, from: number, to: number): number {
+  const part = deck.slice(from, to + 1);
+  return part.slice(1).reduce((sum, [x, , z], index) => sum + Math.hypot(x - (part[index]?.[0] ?? x), z - (part[index]?.[2] ?? z)), 0);
+}
+
+function landing(deck: DeckRow, { terrain, end, nearest }: Readonly<{ terrain: HeightGrid; end: number; nearest: Known | undefined }>): Known[] {
+  const spot = deck[end];
+  if (nearest === undefined || spot === undefined || nearest.index === end) return [];
+  const ground = terrain.heightAt(spot[0], spot[2]);
+  const run = lengthBetween(deck, Math.min(end, nearest.index), Math.max(end, nearest.index));
+  return Math.abs(nearest.y - ground) <= run * STEEPEST_RAMP ? [{ index: end, y: ground }] : [];
 }
 
 export function createBridges(decks: readonly Deck[]): Group {
