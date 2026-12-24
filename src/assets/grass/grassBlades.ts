@@ -1,3 +1,5 @@
+import { alongWind, WIND_TOWARD } from "../../atmosphere/prevailingWind";
+import type { WindMove } from "../../atmosphere/prevailingWind";
 import { DataTexture, DoubleSide, FloatType, InstancedBufferAttribute, InstancedBufferGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, RedFormat, Vector3, Vector4 } from "three";
 import type { IUniform, Texture } from "three";
 import { randomBetween } from "../../random";
@@ -16,6 +18,10 @@ const BLADES_PER_TUFT = 5;
 const BLADE_HEIGHT = 0.058;
 const STEEPEST_LAWN = 0.6;
 const BLADE_SPLAY = 0.55;
+
+const LEAN_TOWARD = WIND_TOWARD;
+const WAVES_TOWARD = { wide: WIND_TOWARD, fine: WIND_TOWARD + 0.25 } as const;
+export const GRASS_MOVES: readonly WindMove[] = [{ what: "grass leaning", toward: LEAN_TOWARD }, { what: "wide gusts over the grass", toward: WAVES_TOWARD.wide }, { what: "fine gusts over the grass", toward: WAVES_TOWARD.fine }];
 
 const BLADE_GLSL = /* glsl */ `
   vec2 span = vec2(uReach * 2.0);
@@ -38,9 +44,9 @@ const BLADE_GLSL = /* glsl */ `
   #endif
   float sway = sin(uWind * 1.7 + root.x * 0.9 + root.y * 0.6) * (0.004 + 0.02 * uBreeze) * blade.y / ${BLADE_HEIGHT};
   vec3 transformed = vec3(root.x + blade.x * step(0.02, grown) + sway, ground.x - 0.012 + blade.y * grown, root.y + blade.z * step(0.02, grown));
-  float wave = smoothstep(0.52, 0.74, spotNoise(root * 0.16 + uWind * vec2(0.55, 0.35)) * 0.75 + spotNoise(root * 0.6 + uWind * 0.8) * 0.25) * smoothstep(0.0, 0.7, uBreeze);
+  float wave = smoothstep(0.52, 0.74, spotNoise(root * 0.16 + uWind * -${alongWind(WAVES_TOWARD.wide, 0.65192)}) * 0.75 + spotNoise(root * 0.6 + uWind * -${alongWind(WAVES_TOWARD.fine, 1.13137)}) * 0.25) * smoothstep(0.0, 0.7, uBreeze);
   #ifdef DRAWN
-    transformed.xz += mat2(cos(uVeer), sin(uVeer), -sin(uVeer), cos(uVeer)) * vec2(0.09, 0.055) * (0.12 + 0.35 * uBreeze + wave) * blade.y / 0.2 * grown;
+    transformed.xz += mat2(cos(uVeer), sin(uVeer), -sin(uVeer), cos(uVeer)) * ${alongWind(LEAN_TOWARD, 0.10548)} * (0.12 + 0.35 * uBreeze + wave) * blade.y / 0.2 * grown;
     vGust = wave;
     vWash = spotNoise(root / 6.0) * 0.55 + spotNoise(root / 1.7 + 9.0) * 0.3 + spotNoise(root * 1.9) * 0.15;
   #endif

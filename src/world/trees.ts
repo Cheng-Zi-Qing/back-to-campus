@@ -1,3 +1,5 @@
+import { alongWind, WIND_TOWARD } from "../atmosphere/prevailingWind";
+import type { WindMove } from "../atmosphere/prevailingWind";
 import { Color, DoubleSide, Euler, Group, InstancedMesh, LOD, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from "three";
 import type { BufferGeometry, Material } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -49,12 +51,16 @@ const LEAF_COVERAGE_GLSL = /* glsl */ `
   diffuseColor.rgb *= leafSample.rgb / max(leafSample.a, 0.06);
   diffuseColor.a = min(1.0, leafSample.a * (1.0 + leafMip * 0.16));
 `;
+const LEAVES_TOWARD = WIND_TOWARD;
+const GUSTS_TOWARD = WIND_TOWARD;
+export const TREE_MOVES: readonly WindMove[] = [{ what: "leaves leaning", toward: LEAVES_TOWARD }, { what: "gusts through the trees", toward: GUSTS_TOWARD }];
+
 const SWAY_GLSL = /* glsl */ `
   #include <begin_vertex>
   vec3 rooted = instanceMatrix[3].xyz;
-  float gust = sin(uWind * 0.7 + rooted.x * 0.05 + rooted.z * 0.03) * 0.5 + 0.5;
+  float gust = sin(uWind * 0.7 - dot(rooted.xz, ${alongWind(GUSTS_TOWARD, 0.05831)})) * 0.5 + 0.5;
   float flutter = sin(uWind * 2.3 + rooted.x + position.x * 5.0 + position.y * 9.0) + 0.5 * sin(uWind * 4.1 + position.z * 11.0);
-  transformed.xz += vec2(0.012, 0.007) * position.y * (gust * 1.6 + flutter * 0.55) * (0.25 + 1.3 * uBreeze);
+  transformed.xz += ${alongWind(LEAVES_TOWARD, 0.01389)} * position.y * (gust * 1.6 + flutter * 0.55) * (0.25 + 1.3 * uBreeze);
 `;
 
 export async function createTrees(trees: readonly Tree[], { look, terrain, streamOf, leafLight }: Planting): Promise<Group> {

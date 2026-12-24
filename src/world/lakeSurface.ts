@@ -2,6 +2,7 @@ import { Color, DataTexture, LinearFilter, RGFormat, Vector4 } from "three";
 import type { ShaderMaterial, Texture } from "three";
 import type { Random } from "../random";
 import type { HeightGrid } from "./heightGrid";
+import { waveAngles, WIND_TOWARD } from "../atmosphere/prevailingWind";
 import type { MapSummary } from "./mapPackage";
 import { shadeWater } from "./waterShading";
 import type { ShaderEdit } from "./waterShading";
@@ -12,6 +13,8 @@ export type LakeLook = Extract<MapSummary["water"], { look: "lake" }>;
 
 const FARTHEST_METERS = 255;
 const OPEN_WATER = { openMeters: 200, channelHalfWidth: 8 } as const;
+export const LAKE_WAVES_TOWARD = [WIND_TOWARD - 0.1, WIND_TOWARD + 0.35, WIND_TOWARD - 0.35, WIND_TOWARD + 0.1] as const;
+const WAVE_ANGLES = waveAngles(LAKE_WAVES_TOWARD);
 const LAKE_HEADER = /* glsl */ `
   uniform sampler2D uShoreMap, uSurfacesMap;
   uniform vec4 uShoreArea;
@@ -26,7 +29,7 @@ const LAKE_HEADER = /* glsl */ `
     float gusts = texture2D( normalSampler, spot / 173.0 + time * vec2( 0.004, 0.002 ) ).x + texture2D( normalSampler, spot.yx / 71.0 + time * 0.003 ).y;
     float breeze = mix( 0.6, 1.15, smoothstep( 0.75, 1.25, gusts ) );
     float sheltered = mix( 0.45, 1.0, texture2D( uShoreMap, ( spot - uShoreArea.xy ) / uShoreArea.zw ).g );
-    vec3 waves = waveLayer( spot, vec3( 53.0, 2.8, 0.04 ), 5.6 ) + waveLayer( spot, vec3( 17.0, 3.25, 0.1 ), 3.1 ) + waveLayer( spot, vec3( 6.7, 2.55, 0.14 * breeze ), 1.7 ) + waveLayer( spot, vec3( 2.3, 3.0, 0.1 * breeze ), 0.9 );
+    vec3 waves = waveLayer( spot, vec3( 53.0, ${WAVE_ANGLES[0]}, 0.04 ), 5.6 ) + waveLayer( spot, vec3( 17.0, ${WAVE_ANGLES[1]}, 0.1 ), 3.1 ) + waveLayer( spot, vec3( 6.7, ${WAVE_ANGLES[2]}, 0.14 * breeze ), 1.7 ) + waveLayer( spot, vec3( 2.3, ${WAVE_ANGLES[3]}, 0.1 * breeze ), 0.9 );
     waves *= sheltered;
     return vec4( normalize( vec3( -waves.x, 1.0, -waves.y ) ), waves.z );
   }

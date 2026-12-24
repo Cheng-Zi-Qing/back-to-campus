@@ -4,7 +4,7 @@ import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { requirePresent } from "../invariant";
 import { brightestDirection } from "../sunset/brightestDirection";
 import { sunDirection } from "../sunset/sunDirection";
-import { tetheredDrift } from "./cloudDrift";
+import { passingClouds } from "./cloudDrift";
 import { bakeLighting, createPhotographedDome } from "./photographedSky";
 import { installRadialFog } from "./radialFog";
 import { WEATHER } from "./weather";
@@ -18,6 +18,7 @@ export type Atmosphere = Readonly<{
   setTime: (time: TimeOfDay) => Promise<void>;
   update: (target: Vector3) => void;
   hideSky: () => void;
+  dimBy: (share: number) => void;
   blow: (seconds: number) => void;
   sun: DirectionalLight;
   lightDirection: Vector3;
@@ -29,7 +30,9 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer, pictures
   const lightDirection = new Vector3(0, 1, 0);
   const visibleSun = new Vector3(0, 1, 0);
   const drift = { value: 0 };
-  const domeOf = (time: TimeOfDay): Mesh => createPhotographedDome(time, { picture: pictures[time], sun: sunDirection(WEATHER[time].visibleSun), sunAcross: WEATHER[time].sky.sunAcross, drift });
+  const before = { value: 0 };
+  const beforeShare = { value: 0 };
+  const domeOf = (time: TimeOfDay): Mesh => createPhotographedDome(time, { picture: pictures[time], sun: sunDirection(WEATHER[time].visibleSun), sunAcross: WEATHER[time].sky.sunAcross, clouds: { uDrift: drift, uBefore: before, uBeforeShare: beforeShare } });
   const domes = { day: domeOf("day"), sunset: domeOf("sunset") };
   const duskLighting = bakeLighting(renderer, domeOf("sunset"));
   const fillLight = new HemisphereLight();
@@ -58,7 +61,17 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer, pictures
     lightDirection,
     visibleSun,
     hideSky: () => showDome(undefined),
-    blow: (seconds) => { drift.value = tetheredDrift(seconds); },
+    dimBy: (share) => {
+      sun.intensity *= share;
+      fillLight.intensity *= share;
+      scene.environmentIntensity *= share;
+    },
+    blow: (seconds) => {
+      const passing = passingClouds(seconds);
+      drift.value = passing.drift;
+      before.value = passing.before;
+      beforeShare.value = passing.beforeShare;
+    },
     update: (target) => {
       sun.target.position.copy(target);
       sun.position.copy(target).addScaledVector(lightDirection, SUN_DISTANCE);
