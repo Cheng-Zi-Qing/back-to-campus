@@ -8,8 +8,7 @@ export const DRAWN_GROUND_GLSL = /* glsl */ `
     float slabWash = 0.93 + 0.12 * spotHash(floor(vSpot / SLAB_METERS)) + 0.08 * (spotNoise(vSpot / 1.4) - 0.5);
     concrete = vec3(0.58, 0.55, 0.47) * slabWash * mix(0.72, 1.0, mix(1.0, smoothstep(0.008, 0.03, joint), isNearby));
     float roadWash = 0.93 + 0.14 * spotNoise(vSpot / 2.6) + 0.05 * spotNoise(vSpot * 1.7);
-    vec2 drawnBay = ROAD_BAY * 0.5 - abs(fract(vSpot / ROAD_BAY) - 0.5) * ROAD_BAY;
-    vec3 drawnPour = vec3(0.43, 0.42, 0.39) * mix(1.0, 0.7, (1.0 - smoothstep(0.02, 0.05, min(drawnBay.x, drawnBay.y))) * isNearby);
+    vec3 drawnPour = vec3(0.43, 0.42, 0.39);
     asphalt = mix(vec3(0.19, 0.2, 0.225), drawnPour, isConcreteRoad) * roadWash;
   #endif
 `;

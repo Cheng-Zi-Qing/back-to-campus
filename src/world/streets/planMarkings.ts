@@ -76,9 +76,9 @@ function dashed(runs: readonly Ring[], offset: number): Stripe[] {
   );
 }
 
-const shifted = (points: Ring, offset: number): Ring => stationsAlong(points).map(({ x, z, sideX, sideZ }) => [x + sideX * offset, z + sideZ * offset]);
+export const shifted = (points: Ring, offset: number): Ring => stationsAlong(points).map(({ x, z, sideX, sideZ }) => [x + sideX * offset, z + sideZ * offset]);
 
-function clearRuns(points: Ring, keepClear: readonly Spot[]): Ring[] {
+export function clearRuns(points: Ring, keepClear: readonly Spot[]): Ring[] {
   const reach = lengthOf(points);
   const [startX, startZ] = requirePresent(points[0], "street start");
   const nearby = keepClear.filter(({ x, z, clearance }) => Math.hypot(x - startX, z - startZ) < reach + clearance);
@@ -91,7 +91,7 @@ function clearRuns(points: Ring, keepClear: readonly Spot[]): Ring[] {
   return runs.filter((run) => run.length > 1);
 }
 
-function junctionsOf(roads: readonly StreetLine[]): Spot[] {
+export function junctionsOf(roads: readonly StreetLine[]): Spot[] {
   const arms = new Map<string, { x: number; z: number; headings: { x: number; z: number; width: number }[] }>();
   for (const { points, width } of roads) {
     points.slice(1).forEach((to, index) => {

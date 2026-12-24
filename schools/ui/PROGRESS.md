@@ -178,6 +178,9 @@
 
 ### 5. 道路细节
 
+- [x] 混凝土路的板缝歪扭、不跟路走（第 15 轮）；人行道的板缝还是按正南正北铺
+- [ ] `Washington Street` 南侧人行道上有几片尖细的草 (-40,120) 往东
+
 - [x] 桥头和路之间露着水、桥面是深灰光板、栏杆错节、天桥贴在地上（第 14 轮，`pnpm bridges ui`：71 处降到十几处）
 - [ ] 桥还差：`Park Road` 两侧的白色大拱；`Iowa Avenue` 桥外侧的路灯；`Hancher Footbridge` 成对的球形灯；`West Burlington Street` 和 `Park Road` 桥墩是推测
 - [ ] `Iowa Memorial Union` 人行桥的栏杆现在是深青绿，街景 2015-10 是很浅的灰绿，竖条之间有卷花
