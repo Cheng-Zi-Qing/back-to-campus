@@ -34,11 +34,11 @@ export const withWater = (world: WalkWorld, waterLevel: number): WalkWorld => ({
 });
 
 function deckHeight({ points, width }: Deck, x: number, z: number): number | null {
-  for (const [index, to] of points.slice(1).entries()) {
+  const underfoot = points.slice(1).flatMap((to, index) => {
     const from = points[index];
-    if (from === undefined) continue;
+    if (from === undefined) return [];
     const { share, distance } = nearestOnSegment([from.x, from.z], [to.x, to.z], [x, z]);
-    if (distance < width / 2) return from.y + (to.y - from.y) * share;
-  }
-  return null;
+    return distance < width / 2 ? [{ y: from.y + (to.y - from.y) * share, distance }] : [];
+  });
+  return underfoot.reduce<(typeof underfoot)[number] | null>((nearest, spot) => (nearest === null || spot.distance < nearest.distance ? spot : nearest), null)?.y ?? null;
 }

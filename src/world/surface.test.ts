@@ -37,4 +37,10 @@ describe("walking beside water", () => {
   it("never lets anyone stand below the surface", () => {
     fc.assert(fc.property(fc.double({ min: 1, max: 38, noNaN: true }), fc.double({ min: 1, max: 38, noNaN: true }), (x, z) => world.surfaceAt(x, z, Number.POSITIVE_INFINITY) >= LEVEL));
   });
+
+  it("follows the nearest part of a deck where its slope changes", () => {
+    const flat = createHeightGrid({ west: 0, east: 40, north: 0, south: 20 }, new Int16Array(40 * 20).fill(-500));
+    const deck = { kind: "path" as const, width: 4, points: [{ x: 5, y: 0, z: 10 }, { x: 15, y: 0, z: 10 }, { x: 25, y: -1, z: 10 }] };
+    expect(createWalkWorld(flat, [], [deck]).surfaceAt(16.5, 10, 0)).toBeCloseTo(-0.15, 5);
+  });
 });

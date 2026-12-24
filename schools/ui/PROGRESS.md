@@ -8,6 +8,12 @@
 
 ### 2. 核心建筑
 
+- [ ] `Iowa Memorial Union` 沿河的大平台整片没做：激光高度 -11.8 米，砖挡墙、白栏杆、双跑台阶见维基图库照片 `Iowa Memorial Union along the Iowa River`；北廊道西头的弧形坡道接到它。`pnpm inspect ui footbridge` 第 1 条
+- [ ] `Iowa Advanced Technology Laboratories` 西南两块屋顶比激光高 0.7 到 2.5 米（`pnpm inspect ui footbridge` 第 2、3 条）
+- [ ] `Pappajohn Business Building`：`pnpm inspect ui pappajohn` 报 4 处模型比激光高十几米（`111.5,-164.5` 等，多半是凹进去的地方被填实了）；南边两处台阶被地面盖住 0.3 到 0.4 米
+- [ ] 用 `pnpm inspect` 把每栋精做楼过一遍，没过的逐条列进来
+- [ ] 人行桥东端（等用户给街景截图）：石阶、扶手、坡道栏杆是推测；桥台南侧石墙上还有一小块深色斑，原因没查
+- [x] `Iowa Memorial Union` 旁人行桥：桥面、桥墩、东端平台、石阶、坡道、花池和北廊道按激光重做
 - [ ] `Dodge Street Ramp` 的三条车道直接开上顶层，护墙没有缺口；`North Campus Parking - Lot 20` 地图上没有车道连到墙，没有出入口
 - [ ] `Old Capitol` 西侧弧墙的宽度和照片对不上：照片每段 6 根整柱加两边半根，模型是 8 根。要重量弧墙宽度和栏杆高度
 - [ ] 把积垢用到窗台下、檐口下和腰线下（`Old Capitol` 和四座石楼）
