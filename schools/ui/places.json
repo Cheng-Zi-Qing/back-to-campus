@@ -30,6 +30,16 @@
       }
     },
     {
+      "id": "biology-east",
+      "name": "Biology Building East",
+      "detail": "crafted",
+      "note": "绿玻璃格子墙，屋顶有温室",
+      "osm": {
+        "kind": "way",
+        "id": 120257786
+      }
+    },
+    {
       "id": "van-allen",
       "name": "Van Allen Hall",
       "detail": "crafted",

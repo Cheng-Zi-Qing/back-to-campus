@@ -384,6 +384,7 @@
   "water": { "look": "river", "silt": "#8a8069", "shade": "#6e6853" },
   "signColors": { "stone": "#b5a47f", "panel": "#141414", "lettering": "#f2f0ea", "accent": "#c9a54a", "wordmark": "IOWA" },
   "signs": [
+    { "building": 120257786, "x": 283.5, "z": -17.5, "facing": [0, 1], "scale": 0.8, "evidence": "谷歌街景 2024-06，Iowa 大道入口台阶东侧、红砂岩墙前面" },
     { "building": 116181505, "x": 267.4, "z": -93.6, "facing": [0, 1], "scale": 0.8, "evidence": "谷歌街景 2025-08，Dubuque 街入口雨篷南侧、砖花池前面，和街垂直" },
     { "building": 119257548, "x": -256.4, "z": -106.6, "facing": [1, 0], "scale": 0.8, "evidence": "facades/0048：正门左前方的花坛边；由照片反推，误差约 1 米" },
     { "building": 102239314, "x": -15.4, "z": 75.8, "facing": [1, 0], "evidence": "photos2/23：东南门右侧约 6 米，草坪边，面朝东" },
