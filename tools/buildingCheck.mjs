@@ -76,6 +76,12 @@ for (const { building, isBuilt, entries, sign, open } of reports) {
   if (isBuilt) for (const { spot, kind, fault } of faults) say(`  ${kind} ${at(spot)}  ${fault}`);
   if (wanted !== undefined) for (const { side, part, state, missing } of open ?? []) say(`  ${state}  ${side} ${part}  ${missing}`);
 }
+const todo = reports.map(({ building, open }) => ({ place: placeOf(building), parts: checks.unfinishedParts(open ?? []) })).filter(({ place, parts }) => place !== undefined && parts.length > 0);
+const unfinished = [...new Map(todo.map(({ place, parts }) => [place.id, `${place.name}: ${parts.length} parts still to do: ${parts.map(({ side, part }) => `${side} ${part}`).join("; ")}`])).values()];
+for (const line of unfinished) say(`UNFINISHED ${line}`);
+const isPassed = wanted === undefined || (unfinished.length === 0 && reports.every(({ isBuilt, entries, sign, open }) => isBuilt && open !== null && sign === "" && entries.every(({ fault }) => fault === null)));
+say(isPassed ? "PASSED" : "NOT PASSED");
+if (!isPassed) process.exitCode = 1;
 await server.close();
 if (shotsFolder !== undefined) await takeShots(reports[0]);
 
