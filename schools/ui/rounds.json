@@ -110,5 +110,17 @@
       "is": 3366
     },
     "minutes": 71
+  },
+  {
+    "round": 10,
+    "date": "2026-12-24",
+    "did": "Seamans Center 照激光和街景改：山墙归位、四坡屋顶、北面正门、蓝灰实验楼、旧翼楼石色；石墙去掉云斑，窗台下加流痕",
+    "learned": "山墙位置用激光沿屋檐走一遍；石墙的脏只在线脚下面",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 3366,
+      "is": 2580
+    },
+    "minutes": 11
   }
 ]

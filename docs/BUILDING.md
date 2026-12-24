@@ -88,6 +88,8 @@ pnpm inspect ui -220,-262,45 <项目外的文件夹>    # 任意一处：x,z,半
 | 玻璃砖、槽形玻璃 | 材质 `glassBlock`、`channelGlass` |
 | 量一栋楼：激光阴影图、高度图和航拍图，同比例带坐标 | `pnpm building:scan <学校> <地标> <文件夹>`，约 2 秒 |
 | 看台：台阶、过道、出入口缺口、场边软垫 | `grandstand.ts`：`addSeating` 的 `openings`、`aisles`、`face` |
+| 窗台和线脚下面的黑色流痕 | `sillStain.ts` `addSillStain`，只用在石墙材质上 |
+| 核对墙面颜色和斑块 | `pnpm photo:surface <照片> <框> <我们的图> <框>` |
 | 高杆灯、铁栅栏、圆盘灯柱 | `lightMast.ts`、`ironFence.ts`、`discLamp.ts` |
 | 老石头楼：带窗石墙、托檐石、四坡顶和人字顶、山墙、半圆窗、大拱门、圆楼、尖帽 | `romanesque.ts`：`addStoneWall`、`addDentilCornice`、`addRidgeRoof`、`addGablePeak`、`addHalfRoundWindow`、`addArchedPortal`、`addRoundTower`、`addCone`；材质 `buffStone`、`buffTrim`、`copper` |
 | 傍晚亮灯的玻璃 | 材质的 `name` 写 `WINDOW_GLASS`（窗帘写 `WINDOW_BLIND`），`windowLights.ts` 会自动接上，不用另外写 |

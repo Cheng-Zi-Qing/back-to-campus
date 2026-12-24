@@ -26,7 +26,7 @@ export function createSmoothStoneTextures(random: Random): SurfaceTextures {
 export function createPaleStoneTextures(random: Random): SurfaceTextures {
   const blocks = layBlocks(random, { minHeight: 0.5, maxHeight: 0.62, minWidth: 0.9, maxWidth: 1.9, tileMeters: SMOOTH_TILE_METERS })
     .map((block) => paleBlock(random, block));
-  return paintSurface({ blocks, random, mortar: "#a39c8e", mortarPixels: 1.1, grain: 70000, blotches: 260 });
+  return paintSurface({ blocks, random, mortar: "#a39c8e", mortarPixels: 1.1, grain: 70000, blotches: 70 });
 }
 
 export function createWholeStoneTextures(random: Random): SurfaceTextures {

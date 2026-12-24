@@ -7,13 +7,14 @@ import type { Kit, Plot } from "../../../src/architecture/facade";
 type Span = readonly [from: number, to: number];
 type OfficeRow = Readonly<{ sill: number; height: number; panelTop: number; panelBottom: number; spans: readonly Span[] }>;
 
-const ANNEX = { west: -34.2, east: -16, north: 236.5, step: 258.5, south: 325, high: 4.5, low: -0.4, top: 15.1 } as const;
+const ANNEX = { west: -35.8, east: -16, north: 236.5, step: 258.5, south: 325, high: 4.5, low: -0.4, top: 15.1 } as const;
+const ROOF = 14;
 const PATTERN_LENGTH = 21.3;
 const UPPER_SPANS: readonly Span[] = [[1.2, 3.5], [4.4, 5.5], [6.0, 6.8], [8.1, 8.8], [9.3, 10.4], [13.3, 14.4], [15.3, 15.7], [16.6, 17.3], [18.6, 19.7], [20.2, 20.6]];
 const LOWER_SPANS: readonly Span[] = [[2.0, 2.8], [3.7, 6.4], [7.3, 8.4], [8.9, 10.0], [12.9, 14.0], [15.3, 16.1], [16.5, 17.3], [18.6, 19.3], [19.8, 20.5]];
 const STUDIO_SPANS: readonly Span[] = [[27, 28.1], [30, 35.5], [42, 47.5], [52, 53.1], [60, 64]];
 
-export const LOBBY = { x: [-34, -17.2], z: [216.5, 249.3], top: 4.45 } as const;
+export const LOBBY = { x: [-35.8, -17.2], z: [216.5, 249.3], top: 4.45 } as const;
 const COLUMN = { x: 0.7, z: 1.3 } as const;
 const columnPlots = (): readonly Plot[] =>
   [262, 270.5, 279, 287.5, 296, 304.5, 313, 320.5].flatMap((z) => [ANNEX.west + 2.6, ANNEX.east - 2.6].map((x): Plot =>
@@ -57,8 +58,9 @@ export function addAnnex(kit: Kit, groundAt: GroundHeight): void {
   for (const level of [low + 2.4, high, high + 3, high + 6]) addBox(kit, end, "fin", { x: end.width / 2, bottom: level, top: level + 0.05, width: end.width, back: 0, front: 0.04 });
   kit.add("fluted", boxBetween([west, high - 0.12, north], [east, high, step]));
   kit.add("fluted", boxBetween([west, low - 0.12, step], [east, low, south]));
-  kit.add("roof", boxBetween([west, top - 0.1, north], [east, top, south]));
-  kit.add("panel", boxBetween([-33.5, top, 237], [-22, 17.8, 245]));
+  kit.add("roof", boxBetween([west, ROOF - 0.1, north], [east, ROOF, south]));
+  for (const [from, to] of [[[west, north], [east, north + 0.4]], [[west, south - 0.4], [east, south]], [[west, north], [west + 0.4, south]], [[east - 0.4, north], [east, south]]] as const) kit.add("panel", boxBetween([from[0], ROOF - 0.1, from[1]], [to[0], top, to[1]]));
+  kit.add("panel", boxBetween([-35.5, ROOF, 236.8], [-23, 17.7, 245]));
   for (const { x, z } of columnPlots()) kit.add("concrete", boxBetween([x[0], DEEP, z[0]], [x[1], low, z[1]]));
   for (const { x, z } of BENCHES) {
     const ground = groundAt((x[0] + x[1]) / 2, (z[0] + z[1]) / 2);

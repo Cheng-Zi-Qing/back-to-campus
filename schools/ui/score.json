@@ -16,36 +16,6 @@
    "faults": [
     {
      "kind": "extra",
-     "x": -26.5,
-     "z": 282.5,
-     "area": 1041,
-     "scanned": 14,
-     "modelled": 15.1,
-     "is_thin": false,
-     "points": 344
-    },
-    {
-     "kind": "missing",
-     "x": -43.5,
-     "z": 156.5,
-     "area": 463,
-     "scanned": 12.4,
-     "modelled": 11.1,
-     "is_thin": false,
-     "points": 181
-    },
-    {
-     "kind": "missing",
-     "x": -38.5,
-     "z": 241.5,
-     "area": 32,
-     "scanned": 1.1,
-     "modelled": -7.1,
-     "is_thin": false,
-     "points": 160
-    },
-    {
-     "kind": "extra",
      "x": -68.5,
      "z": 284.5,
      "area": 88,
@@ -55,74 +25,14 @@
      "points": 45
     },
     {
-     "kind": "missing",
-     "x": -37.5,
-     "z": 202.5,
-     "area": 73,
-     "scanned": 13.5,
-     "modelled": 12.2,
-     "is_thin": false,
-     "points": 28
-    },
-    {
-     "kind": "missing",
-     "x": -63.5,
-     "z": 222.5,
-     "area": 98,
-     "scanned": 15.1,
-     "modelled": 14.3,
-     "is_thin": false,
-     "points": 24
-    },
-    {
-     "kind": "missing",
-     "x": -63.5,
-     "z": 186.5,
-     "area": 80,
-     "scanned": 15.1,
-     "modelled": 14.3,
-     "is_thin": false,
-     "points": 19
-    },
-    {
-     "kind": "missing",
-     "x": -46.5,
-     "z": 207.5,
-     "area": 31,
-     "scanned": 12.2,
-     "modelled": 10.3,
-     "is_thin": false,
-     "points": 18
-    },
-    {
      "kind": "extra",
-     "x": -48.5,
-     "z": 231.5,
-     "area": 101,
-     "scanned": 9.1,
-     "modelled": 10.3,
+     "x": -31.5,
+     "z": 208.5,
+     "area": 16,
+     "scanned": 13.8,
+     "modelled": 14.6,
      "is_thin": true,
-     "points": 7
-    },
-    {
-     "kind": "missing",
-     "x": -42.5,
-     "z": 171.5,
-     "area": 155,
-     "scanned": 4.8,
-     "modelled": 4.1,
-     "is_thin": true,
-     "points": 3
-    },
-    {
-     "kind": "extra",
-     "x": -57.5,
-     "z": 203.5,
-     "area": 29,
-     "scanned": 12.3,
-     "modelled": 14.3,
-     "is_thin": true,
-     "points": 3
+     "points": 1
     }
    ],
    "placement": []
