@@ -9,6 +9,7 @@ const WEST_END = -208.2;
 const NORTH = { narrow: -250.5, wide: -253.1 } as const;
 const LIGHT_WELL = { west: -203.2, east: -192.4, north: -246.5 } as const;
 const HOUSE_WALL = -245.1;
+const RAMP_MOUTH = -248;
 const FLOORS: readonly Plot[] = [
   { x: [WEST_END, LIGHT_WELL.west], z: [NORTH.narrow, HOUSE_WALL] },
   { x: [LIGHT_WELL.west, -196], z: [NORTH.narrow, LIGHT_WELL.north] },
@@ -21,7 +22,7 @@ const CAP = { over: 0.05, high: 0.12 } as const;
 const PARAPETS: readonly Plot[] = [
   { x: [-200, -178.5], z: [NORTH.wide, NORTH.wide + WALL] },
   { x: [WEST_END, STEPS.east], z: [NORTH.narrow, NORTH.narrow + WALL] },
-  { x: [WEST_END, WEST_END + WALL], z: [NORTH.narrow + WALL, HOUSE_WALL] },
+  { x: [WEST_END, WEST_END + WALL], z: [NORTH.narrow + WALL, RAMP_MOUTH] },
   { x: [LIGHT_WELL.west, LIGHT_WELL.east], z: [LIGHT_WELL.north - WALL, LIGHT_WELL.north] },
   { x: [LIGHT_WELL.west - WALL, LIGHT_WELL.west], z: [LIGHT_WELL.north - WALL, HOUSE_WALL] },
   { x: [LIGHT_WELL.east, LIGHT_WELL.east + WALL], z: [LIGHT_WELL.north - WALL, HOUSE_WALL] },

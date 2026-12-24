@@ -320,6 +320,7 @@
   "water": { "look": "river", "silt": "#8a8069", "shade": "#6e6853" },
   "signColors": { "stone": "#b5a47f", "panel": "#141414", "lettering": "#f2f0ea", "accent": "#c9a54a" },
   "signs": [
+    { "building": 98963423, "x": -132.8, "z": -170.5, "facing": [1, 0], "evidence": "推测：没有照片拍到牌子；自动选的位置在河边，被大平台埋住，改放到东边正门台阶南侧，面朝 Madison 街" },
     {"building": 99435867, "x": -431.5, "z": 484.5, "facing": [-0.97, -0.24], "evidence": "推测：没有照片拍到牌子，放在楼南端的河边步道旁"},
     {"building": 968278399, "x": -836, "z": -44, "facing": [0.7, -0.714], "evidence": "推测：没有照片拍到牌子，放在砖大门里侧的草地边，面朝步道"},
     { "building": 119257548, "x": -256.4, "z": -106.6, "facing": [1, 0], "scale": 0.8, "evidence": "facades/0048：正门左前方的花坛边；由照片反推，误差约 1 米" },

@@ -407,26 +407,6 @@
   "memorial-union": {
    "faults": [
     {
-     "kind": "missing",
-     "x": -215.5,
-     "z": -231.5,
-     "area": 165,
-     "scanned": -11.8,
-     "modelled": -14.6,
-     "is_thin": false,
-     "points": 462
-    },
-    {
-     "kind": "missing",
-     "x": -238.5,
-     "z": -190.5,
-     "area": 114,
-     "scanned": -11.8,
-     "modelled": -14.5,
-     "is_thin": false,
-     "points": 308
-    },
-    {
      "kind": "extra",
      "x": -150.5,
      "z": -178.5,
@@ -465,26 +445,6 @@
      "modelled": 0.5,
      "is_thin": false,
      "points": 19
-    },
-    {
-     "kind": "missing",
-     "x": -253.5,
-     "z": -183.5,
-     "area": 14,
-     "scanned": -11.8,
-     "modelled": -14.5,
-     "is_thin": true,
-     "points": 8
-    },
-    {
-     "kind": "missing",
-     "x": -223.5,
-     "z": -211.5,
-     "area": 14,
-     "scanned": -11.8,
-     "modelled": -14.4,
-     "is_thin": true,
-     "points": 7
     },
     {
      "kind": "missing",
