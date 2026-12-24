@@ -6,7 +6,7 @@ const DRAWING_FAILURE = /Shader Error|Context Lost/i;
 
 export const launch = (extra = []) => chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--enable-gpu", "--no-proxy-server", ...extra] });
 
-export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID ?? "ui", look = "real", prepare = async () => {} }) {
+export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID ?? "ui", look = "real", isInspected = false, prepare = async () => {} }) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 810 } });
   page.on("pageerror", (error) => process.stderr.write(`page error: ${error.message}\n`));
   page.on("console", (message) => {
@@ -15,7 +15,7 @@ export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID 
     process.stderr.write(`drawing failed, pictures are not usable: ${message.text().slice(0, 120)}\n`);
   });
   await prepare(page);
-  await page.goto(`${MAP_URL}?school=${schoolId}&look=${look}#${pose}`);
+  await page.goto(`${MAP_URL}?school=${schoolId}&look=${look}${isInspected ? "&inspect" : ""}#${pose}`);
   await page.waitForFunction(() => document.body.dataset.lighting && document.body.dataset.grown, undefined, { timeout: READY_MS });
   return page;
 }

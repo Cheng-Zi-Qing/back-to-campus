@@ -11,9 +11,11 @@ Start with `pnpm harness <school>` and do the task it names; it wins over notes 
 
 1. Pick one fault: what the user just pointed out first, then the top of the open list. When the list is empty, `pnpm patrol <school> <seed> <folder>` with a new seed finds more
 2. Take pictures before: `LOOK=both pnpm shots <folder> both`
-3. Find the rule that is wrong before changing how anything looks. School facts go in `schools/<school>/`, rules in `src/`
-4. Write the failing test, fix, take the same pictures again and compare them side by side
-5. `pnpm check`; read its exit code, not filtered output
-6. File what was learned where the table in `docs/FEATURE.md` says, tick the item in `PROGRESS.md`, add any new fault you saw, and record the round with `pnpm round`
+3. **Tool before fix.** Make a check report this fault first: `pnpm inspect` on the spot, or a new general check when none reports it. See it fail before you touch the model; commit the check on its own
+4. Find the rule that is wrong before changing how anything looks. School facts go in `schools/<school>/`, rules in `src/`
+5. Write the failing test, fix, take the same pictures again and compare them side by side
+6. `pnpm inspect <school> <place id, or x,z,meters> <folder>` on the spot you changed: no missing parts, nothing floating, photos compared. Send the user the Street View links it prints for sides without a photo
+7. `pnpm check`; read its exit code, not filtered output
+8. File what was learned where the table in `docs/FEATURE.md` says, tick the item in `PROGRESS.md`, add any new fault you saw, and record the round with `pnpm round`
 
 **Stop and ask** before deleting the user's work, committing, publishing or spending money. A fault that survives two rounds is marked stuck; move on to the next.
