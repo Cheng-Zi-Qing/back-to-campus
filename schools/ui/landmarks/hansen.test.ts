@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import rawMap from "../../../public/schools/ui/map.json?raw";
 import type { Building } from "../../../src/world/mapPackage";
 import { isInsideRing } from "../../../src/world/rings";
-import { buildHansen, HANSEN_ID, HANSEN_LETTERS, hansenWalls } from "./hansen";
+import { buildHansen, HANSEN_ID, HANSEN_LETTERS, hansenPlants, hansenWalls } from "./hansen";
 
 const { buildings } = JSON.parse(rawMap) as { buildings: Building[] };
 const hall = buildings.find(({ id }) => id === HANSEN_ID);
@@ -33,5 +33,17 @@ describe("Hansen Football Performance Center", () => {
     const [x, y, z] = [12, 13, 14].map((index) => HANSEN_LETTERS.elements[index] ?? 0);
     expect(y).toBeGreaterThan(12.5);
     expect(isWalled((x ?? 0) + 0.5, (z ?? 0) - 0.3)).toBe(false);
+  });
+
+  it("carries the brick wing as far south as the scan shows it", () => {
+    expect(isWalled(-1474, 255.5)).toBe(true);
+  });
+
+  it("keeps the shrubs outside the walls and close to them", () => {
+    expect(hansenPlants.length).toBeGreaterThan(50);
+    for (const { x, z } of hansenPlants) {
+      expect(isWalled(x, z)).toBe(false);
+      expect(isWalled(x - 2, z - 4) || isWalled(x - 4, z + 2) || isWalled(x - 4, z - 2)).toBe(true);
+    }
   });
 });

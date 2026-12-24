@@ -29,6 +29,15 @@ describe("addGabledShed", () => {
     expect(ends.length).toBeGreaterThan(0);
   });
 
+  it("wears the skin it is given and marks the joints between its panels", () => {
+    const kit = createMeshKit<FacadeMaterial>();
+    addGabledShed(kit, { ...SHED, skin: { base: "precast", middle: "concrete", band: "paleChannelGlass" }, seamSpacing: 2, vents: 0 });
+    const heightsOf = (material: FacadeMaterial) => pointsOf(kit, material).map(({ y }) => y);
+    expect([Math.min(...heightsOf("concrete")), Math.max(...heightsOf("concrete"))]).toEqual([3, 9]);
+    expect([Math.min(...heightsOf("fin")), Math.max(...heightsOf("fin"))]).toEqual([3, 9]);
+    expect(kit.build().has("brownBrick")).toBe(false);
+  });
+
   it("gives the corners in map coordinates", () => {
     expect(shedCorners(SHED)).toEqual([{ x: 10, z: 20 }, { x: 70, z: 20 }, { x: 70, z: 50 }, { x: 10, z: 50 }]);
   });

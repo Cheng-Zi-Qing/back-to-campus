@@ -210,5 +210,17 @@
       "is": 1400
     },
     "minutes": 21
+  },
+  {
+    "round": 18,
+    "date": "2026-12-24",
+    "did": "Hansen Football Performance Center rebuilt from Street View on all four sides",
+    "learned": "when windows along a long wall do not line up, check the length of the wall against the scan first",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1400,
+      "is": 1278
+    },
+    "minutes": 16
   }
 ]

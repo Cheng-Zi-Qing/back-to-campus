@@ -806,16 +806,6 @@
     },
     {
      "kind": "missing",
-     "x": -1532.5,
-     "z": 230.5,
-     "area": 900,
-     "scanned": 19.9,
-     "modelled": 19.1,
-     "is_thin": false,
-     "points": 108
-    },
-    {
-     "kind": "missing",
      "x": -1463.5,
      "z": 89.5,
      "area": 229,
@@ -836,16 +826,6 @@
     },
     {
      "kind": "missing",
-     "x": -1550.5,
-     "z": 235.5,
-     "area": 39,
-     "scanned": 19.4,
-     "modelled": 9.4,
-     "is_thin": true,
-     "points": 20
-    },
-    {
-     "kind": "missing",
      "x": -1649.5,
      "z": 277.5,
      "area": 33,
@@ -863,6 +843,16 @@
      "modelled": 9.2,
      "is_thin": true,
      "points": 7
+    },
+    {
+     "kind": "missing",
+     "x": -1536.5,
+     "z": 206.5,
+     "area": 63,
+     "scanned": 20.1,
+     "modelled": 19.5,
+     "is_thin": false,
+     "points": 6
     },
     {
      "kind": "missing",
