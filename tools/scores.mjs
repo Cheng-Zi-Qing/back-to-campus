@@ -1,0 +1,43 @@
+const PLACEMENT_POINTS = 60;
+const NOISE = 15;
+export const WORTH_FIXING = 150;
+export const STALLED_AFTER = 2;
+
+export function scoreOf({ faults, placement }) {
+  return faults.reduce((sum, { points }) => sum + points, 0) + placement.length * PLACEMENT_POINTS;
+}
+
+export const totalOf = ({ places }) => Object.values(places).reduce((sum, place) => sum + scoreOf(place), 0);
+
+export function worseThan(before, now) {
+  return Object.entries(now.places).flatMap(([id, place]) => {
+    const earlier = before.places[id];
+    if (earlier === undefined) return [];
+    const [was, is] = [scoreOf(earlier), scoreOf(place)];
+    return is > was + NOISE ? [{ id, was, is }] : [];
+  });
+}
+
+export function worstFaults({ places }) {
+  return Object.entries(places).flatMap(([id, { faults, placement }]) => [
+    ...faults.map((fault) => ({ id, points: fault.points, text: faultText(fault) })),
+    ...placement.map(({ kind, x, z, detail }) => ({ id, points: PLACEMENT_POINTS, text: `${kind} at ${x.toFixed(1)},${z.toFixed(1)}: ${detail}` })),
+  ]).toSorted((a, b) => b.points - a.points);
+}
+
+function faultText({ kind, x, z, area, scanned, modelled, is_thin: isThin }) {
+  const what = isThin ? "outline off" : kind === "missing" ? "missing or too low" : "too much or too high";
+  return `${what} at ${x},${z}: ${area} m2, scan ${scanned} m, ours ${modelled} m`;
+}
+
+export function verdict(before, now, { unmeasured }) {
+  if (before === undefined) return { refusal: "no kept score to compare with: run pnpm score <school> --keep before the first round" };
+  if (before.rules !== now.rules) return { refusal: "the checks changed since the score was kept: run pnpm score <school> --keep on the version before the fix, then finish the round" };
+  const worse = worseThan(before, now);
+  if (worse.length > 0) return { refusal: `made worse: ${worse.map(({ id, was, is }) => `${id} ${was} -> ${is}`).join(", ")}` };
+  const [was, is] = [totalOf(before), totalOf(now)];
+  if (is >= was && !unmeasured) return { refusal: `the score did not improve (${was} -> ${is}): keep working, or add --unmeasured "<why the score cannot show it>"` };
+  return { was, is };
+}
+
+export const isStalled = (rounds) => rounds.length >= STALLED_AFTER && rounds.slice(-STALLED_AFTER).every(({ score }) => score !== undefined && score.is >= score.was);

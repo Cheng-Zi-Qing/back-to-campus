@@ -8,8 +8,8 @@ const DUTIES = [
 
 export const dueAfter = (count) => (count === 0 ? [] : DUTIES.filter(({ every }) => count % every === 0));
 
-export function withRound(rounds, { date, did, learned, filedIn }, exists) {
+export function withRound(rounds, { date, did, learned, filedIn, ...measured }, exists) {
   if (learned !== NOTHING_NEW && !filedIn) throw new Error(`say where the lesson was written down, or pass "${NOTHING_NEW}"`);
   if (filedIn && !exists(filedIn)) throw new Error(`${filedIn} does not exist: write the lesson down first`);
-  return [...rounds, { round: rounds.length + 1, date, did, learned, filedIn }];
+  return [...rounds, { round: rounds.length + 1, date, did, learned, filedIn, ...measured }];
 }

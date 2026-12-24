@@ -25,6 +25,8 @@
     "photo:measure": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/photo_points.py",
     "building:check": "node tools/buildingCheck.mjs",
     "inspect": "node tools/inspect.mjs",
+    "score": "node tools/score.mjs",
+    "photos": "node tools/photos.mjs",
     "replica": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/replica.py"
   },
   "dependencies": {
