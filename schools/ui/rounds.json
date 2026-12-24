@@ -147,5 +147,17 @@
     },
     "minutes": 6,
     "unmeasured": "路面材质和颜色，分数不量颜色"
+  },
+  {
+    "round": 13,
+    "date": "2026-12-24",
+    "did": "屋顶看得清的普通楼按激光高度画，210 栋偏矮的改正 100 栋",
+    "learned": "限高只该用在激光被树挡住的楼；量法先用已知的树和屋顶检验",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 2093,
+      "is": 1819
+    },
+    "minutes": 7
   }
 ]

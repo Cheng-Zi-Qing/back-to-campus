@@ -161,6 +161,10 @@
 - [x] `MacLean Hall` 和 `Jessup Hall` 西边的路是浅色混凝土，原来画成黑沥青（街景 2024 年 6 月）
 - [ ] `Washington Street` 南侧路缘在 `Seamans Center` 北门口 (-53,140) 往里鼓了一块，街景里是直的
 - [ ] `University Capitol Center` 南边停车楼的楼顶是放大的航拍，走近很糊
+- [ ] 巡查 131：`Madison Street Services Building` 的砖墙偏绿、花纹重复明显；`Roy J. Carver Pavilion` 西南的红砖小房子（约 -1100,240）要对街景核实
+- [ ] 约 110 栋普通房子的屋顶被树挡住，激光读不准，墙高仍按 6.4 米封顶，可能偏矮
+- [ ] `Carver-Hawkeye Arena` 东边的公寓小区（-1500,-390 一带）样子是推测：红砖和木板墙混着，街景核对后统一
+- [ ] `Carver-Hawkeye Arena` 主馆东北角、北角和西北加建处的轮廓和激光差 2 到 3 米（`pnpm proportions ui carver`）
 - [ ] 停车场仍一律按沥青画；`Kinnick Stadium` 南边的停车场是混凝土。激光的回波强度能分两种路面，但下载时没存（等用户决定要不要重下，约 1 GB）
 - [ ] 其余 30 栋精做楼的清单还没做完，逐栋清掉，名单看 `pnpm building:check ui`
 

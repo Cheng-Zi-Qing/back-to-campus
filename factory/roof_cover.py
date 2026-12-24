@@ -9,6 +9,13 @@ CHIMNEY = 2.0
 TALLEST_TREE = 28
 MOST_OVERHUNG_SHARE = 0.2
 GENTLEST_PITCH = 0.5
+CLEAR_SPREAD = 1.0
+CLEAR_SHARE = 0.8
+
+
+def is_clear_roof(top, lowest, inside):
+    core = ndimage.binary_erosion(inside) & ~np.isnan(top)
+    return bool(core.any() and ((top - lowest)[core] < CLEAR_SPREAD).mean() >= CLEAR_SHARE)
 
 
 def bare_roof(top, lowest, inside, *, floor, has_steeple=False):

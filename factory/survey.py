@@ -20,7 +20,7 @@ from geo import LocalFrame, join_segments
 from grading import grade_terrain, with_planting
 from grounds import named_grounds
 from rasters import choose_viewpoint, fill_gaps
-from roof_cover import bare_roof, eaves_under_ridge
+from roof_cover import bare_roof, eaves_under_ridge, is_clear_roof
 from islands import island_field, without_islands
 from roof_alignment import moved_elements, shifts_of
 from footprints import roof_cells
@@ -482,7 +482,7 @@ def main(school_id):
                           "id": identity, "name": tags.get("name"), "levels": tags.get("building:levels"), "kind": tags["building"],
                           "ring": [[round(x, 2), round(z, 2)] for x, z in ring],
                           "ground": round(floor, 2), "facade": facade_of(school, tags), "eaves": round(eaves, 2),
-                          "isLandmark": identity in crafted, "isRoofMeasured": raised is None, "isOpenRoof": is_open,
+                          "isLandmark": identity in crafted, "isRoofMeasured": raised is None, "isRoofClear": is_clear_roof(top[window], lowest[window], inside), "isOpenRoof": is_open,
                           "roof": round(float(np.percentile(heights, 50)), 2), "roofHigh": round(float(np.percentile(heights, 96)), 2)})
 
     lines = [{"kind": t["highway"], "bridge": t.get("bridge") == "yes", "surface": t.get("surface"), "width": t.get("width"),

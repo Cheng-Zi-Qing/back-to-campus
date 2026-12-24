@@ -42,6 +42,7 @@ const buildingSchema = z.object({
   roofForm: z.object({ ridge: z.tuple([z.number(), z.number()]), isHipped: z.boolean() }).nullable().optional(),
   isLandmark: z.boolean(),
   isRoofMeasured: z.boolean(),
+  isRoofClear: z.boolean().optional(),
   isOpenRoof: z.boolean(),
   type: buildingTypeSchema,
   street: planPointSchema.nullable(),
