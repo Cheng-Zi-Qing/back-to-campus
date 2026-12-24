@@ -7,7 +7,7 @@ type Rgb = readonly [number, number, number];
 export type LowSunClouds = Readonly<{ lit: CloudStops; shaded: CloudStops }>;
 type CloudStops = readonly [besideSun: number, near: number, across: number, far: number, opposite: number];
 
-export type DrawnPalette = Readonly<{ top: number; low: number; cloud: number; cloudShade: number; glow: number; glowReach: number; sun: number; haze: number; hazeDensity: number; brightness: number; cloudsAcross: number; lowSunClouds?: LowSunClouds }>;
+export type DrawnPalette = Readonly<{ top: number; low: number; cloud: number; cloudShade: number; glow: number; glowReach: number; sun: number; light?: number; haze: number; hazeDensity: number; brightness: number; cloudsAcross: number; lowSunClouds?: LowSunClouds }>;
 
 export type Weather = Readonly<{
   sky: Readonly<{ url: string; sunAcross: number }>;
@@ -39,15 +39,15 @@ export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
   },
   sunset: {
     sky: { url: "/sky/evening_scattered.jpg", sunAcross: 0.598 },
-    drawn: { top: 0x2a62c0, low: 0x8fa4dc, cloud: 0xec8fa6, cloudShade: 0x7a74c0, glow: 0xff9a5c, glowReach: 1, sun: 0xffe2b8, haze: 0x7f8fc8, hazeDensity: 0.0009, brightness: 0.95, cloudsAcross: 0.2,
-      lowSunClouds: { lit: [0xffedc4, 0xffd09a, 0xf9a596, 0xdc9cb6, 0xa49fd6], shaded: [0xeba27a, 0xd08a8c, 0xa283b0, 0x7f80bc, 0x6a7cba] } },
+    drawn: { top: 0x1b4596, low: 0x6c8cc8, cloud: 0xec8fa6, cloudShade: 0x7a74c0, glow: 0xff8a3c, glowReach: 1, sun: 0xffa050, light: 0.2, haze: 0x4e5886, hazeDensity: 0.0009, brightness: 1.25, cloudsAcross: 0.2,
+      lowSunClouds: { lit: [0xffb45c, 0xff8448, 0xc4607a, 0x5c5688, 0x3c4a80], shaded: [0x9c5040, 0x5c3f62, 0x3c3868, 0x2a3464, 0x20305c] } },
     visibleSun: SUN_ANGLES,
-    sun: { color: 0xffcbb4, intensity: 2.7, elevationDegrees: 6 },
-    fill: { fromSky: 0xb9b2b4, fromGround: 0x55504e, intensity: 1.3 },
-    skyIntensity: 0.72,
+    sun: { color: 0xffb08a, intensity: 0.8, elevationDegrees: 5 },
+    fill: { fromSky: 0x9aa4c4, fromGround: 0x4a4a56, intensity: 0.45 },
+    skyIntensity: 0.3,
     exposure: 1,
-    haze: { color: 0x7f86b4, density: 0.0007 },
-    water: { sunStrength: 3.4, bodyLight: [0.42, 0.3, 0.36] },
+    haze: { color: 0x4d5680, density: 0.0007 },
+    water: { sunStrength: 9, bodyLight: [0.42, 0.3, 0.36] },
     glow: { leaves: 0.8, lamps: 1.7, windows: 0.62, bloom: 0.14, shafts: 0.35 },
   },
 };

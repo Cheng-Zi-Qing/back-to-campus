@@ -1,6 +1,6 @@
 import { Color, FogExp2 } from "three";
 import type { Scene, Texture, Vector3 } from "three";
-import { roamingDrift } from "../atmosphere/cloudDrift";
+import { driftOnArrival, roamingDrift } from "../atmosphere/cloudDrift";
 import { createSkyDome } from "../atmosphere/skyDome";
 import { sunTurn } from "../atmosphere/skyPanorama";
 import { WEATHER } from "../atmosphere/weather";
@@ -55,7 +55,7 @@ const SKY_FRAGMENT = /* glsl */ `
     float backlit = smoothstep(0.6, 0.15, apart);
     float light = mix(0.35 + 0.65 * open, open, backlit);
     light = clamp(mix(light, painted, mix(0.5, 0.2, backlit)), 0.0, 1.0);
-    return mix(alongStops(uShaded, apart), alongStops(uLit, apart), smoothstep(0.08, 0.9, light));
+    return mix(alongStops(uShaded, apart), alongStops(uLit, apart), smoothstep(0.5, 0.95, light));
   }
 
   void main() {
@@ -66,7 +66,7 @@ const SKY_FRAGMENT = /* glsl */ `
     sky = mix(sky, uGlow, band);
     float nearSun = dot(toward, normalize(uSun));
     sky = mix(sky, uSunColor, pow(max(nearSun, 0.0), 60.0) * 0.3);
-    sky = mix(sky, uSunColor * 1.6, smoothstep(0.9990, 0.9993, nearSun));
+    sky = mix(sky, uSunColor * 1.8, smoothstep(0.99978, 0.99986, nearSun));
     vec4 clouds = panoramaAlong(toward, 1.0);
     float cover = coverAlong(toward) * smoothstep(0.0, 0.09, toward.y);
     vec3 tone = uLowSun > 0.5 ? lowSunTone(toward, clouds.r) : cloudTone(clouds.r, mix(uCloud, uGlow, band));
@@ -82,13 +82,13 @@ export type DrawnSky = Readonly<{ setTime: (time: TimeOfDay) => void; blow: (sec
 const CLEARER_EVERY = 120;
 export const hazeSeenFrom = (density: number, height: number): number => density / (1 + Math.max(0, height) / CLEARER_EVERY);
 
-export function createDrawnSky(scene: Scene, { sunDirection, clouds }: Readonly<{ sunDirection: Vector3; clouds: Texture }>): DrawnSky {
+export function createDrawnSky(scene: Scene, { sunDirection, clouds, visitSeed }: Readonly<{ sunDirection: Vector3; clouds: Texture; visitSeed: number }>): DrawnSky {
   const uniforms = { uPanorama: { value: clouds }, uTurn: { value: 0 }, uDrift: { value: 0 }, uTop: { value: new Color() }, uLow: { value: new Color() }, uCloud: { value: new Color() }, uCloudShade: { value: new Color() }, uGlow: { value: new Color() }, uSunColor: { value: new Color() }, uGlowReach: { value: 0 }, uLowSun: { value: 0 }, uLit: { value: fiveColors() }, uShaded: { value: fiveColors() }, uSun: { value: sunDirection }, uBrightness: { value: 1 } };
   scene.add(createSkyDome({ name: "DrawnSky", fragmentShader: SKY_FRAGMENT, uniforms }));
   let nearGround = 0;
   return {
     seeFrom: (height) => { if (scene.fog instanceof FogExp2) scene.fog.density = hazeSeenFrom(nearGround, height); },
-    blow: (seconds) => { uniforms.uDrift.value = roamingDrift(seconds); },
+    blow: (seconds) => { uniforms.uDrift.value = driftOnArrival(visitSeed) + roamingDrift(seconds); },
     setTime: (time) => {
       const { top, low, cloud, cloudShade, glow, glowReach, sun, haze, hazeDensity, brightness, cloudsAcross, lowSunClouds } = WEATHER[time].drawn;
       uniforms.uLowSun.value = lowSunClouds === undefined ? 0 : 1;

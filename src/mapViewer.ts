@@ -114,7 +114,7 @@ camera.rotation.order = "YXZ";
 const [day, sunset, paintedClouds] = await Promise.all([loadSkyPicture(WEATHER.day.sky.url, SRGBColorSpace), loadSkyPicture(WEATHER.sunset.sky.url, SRGBColorSpace), look === "drawn" ? loadSkyPicture(PAINTED_CLOUDS_URL, NoColorSpace) : undefined]);
 const atmosphere = createAtmosphere(scene, renderer, { day, sunset });
 if (look === "drawn") installDrawnShading();
-const drawnSky = paintedClouds === undefined ? undefined : createDrawnSky(scene, { sunDirection: atmosphere.visibleSun, clouds: paintedClouds });
+const drawnSky = paintedClouds === undefined ? undefined : createDrawnSky(scene, { sunDirection: atmosphere.visibleSun, clouds: paintedClouds, visitSeed });
 if (look === "drawn") renderer.toneMapping = NeutralToneMapping;
 const leafLight = { direction: atmosphere.visibleSun, color: new Color(), wind: { value: 0 }, breeze: { value: 0 } };
 const windowLights = createWindowLights();
@@ -184,11 +184,15 @@ function goTo({ x, z, heading, pitch }: Pose): void {
 async function changeTime(next: TimeOfDay): Promise<void> {
   time = next;
   await atmosphere.setTime(next);
-  if (drawnSky !== undefined) atmosphere.hideSky();
+  const dimmed = drawnSky === undefined ? 1 : (WEATHER[next].drawn.light ?? 1);
+  if (drawnSky !== undefined) {
+    atmosphere.hideSky();
+    atmosphere.dimBy(dimmed);
+  }
   drawnSky?.setTime(next);
   const { water: river, glow } = WEATHER[next];
   water.setSun({ direction: atmosphere.visibleSun, color: atmosphere.sun.color.clone().multiplyScalar(river.sunStrength), bodyLight: new Color(...river.bodyLight) });
-  leafLight.color.copy(atmosphere.sun.color).multiplyScalar(glow.leaves);
+  leafLight.color.copy(atmosphere.sun.color).multiplyScalar(glow.leaves * dimmed);
   bloom.strength = glow.bloom;
   lamps.setGlow(glow.lamps);
   windowLights.setGlow(glow.windows);

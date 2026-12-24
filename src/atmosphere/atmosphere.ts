@@ -18,6 +18,7 @@ export type Atmosphere = Readonly<{
   setTime: (time: TimeOfDay) => Promise<void>;
   update: (target: Vector3) => void;
   hideSky: () => void;
+  dimBy: (share: number) => void;
   blow: (seconds: number) => void;
   sun: DirectionalLight;
   lightDirection: Vector3;
@@ -58,6 +59,11 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer, pictures
     lightDirection,
     visibleSun,
     hideSky: () => showDome(undefined),
+    dimBy: (share) => {
+      sun.intensity *= share;
+      fillLight.intensity *= share;
+      scene.environmentIntensity *= share;
+    },
     blow: (seconds) => { drift.value = tetheredDrift(seconds); },
     update: (target) => {
       sun.target.position.copy(target);
