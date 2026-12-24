@@ -4,7 +4,7 @@ from typing import Any
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter, percentile_filter, zoom
+from scipy.ndimage import binary_fill_holes, distance_transform_edt, gaussian_filter, percentile_filter, zoom
 
 SOURCES = "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/"
 EVENING = "wasteland_clouds_puresky"
@@ -19,6 +19,8 @@ NEARBY = (9, 150)
 HAZY_DEGREES = (32, 46)
 LOW_DEGREES = 6
 CLOUD_WHITER = (0.06, 0.34)
+CLOUDY = 0.25
+EDGE_PIXELS = (4, 18)
 WRAP = ("nearest", "wrap")
 Image.MAX_IMAGE_PIXELS = None
 
@@ -56,10 +58,23 @@ def clear_whiteness(whiteness: Any) -> Any:
     return zoom(gaussian_filter(clear, (3, 12), mode=WRAP), COARSE, order=1)
 
 
+def depth_inside(cover: Any) -> Any:
+    return distance_transform_edt(binary_fill_holes(cover > CLOUDY))
+
+
+def with_thick_middles(cover: Any) -> Any:
+    return np.maximum(cover, ramp(depth_inside(cover), *EDGE_PIXELS))
+
+
+def hollow_share(cover: Any) -> float:
+    middle = depth_inside(cover) > EDGE_PIXELS[1]
+    return float((cover[middle] < 0.7).mean()) if middle.any() else 0.0
+
+
 def painted_clouds(picture: Any) -> Any:
     soft = brush(picture, FINE_BRUSH)
     whiteness = soft[..., 0] / np.maximum(soft[..., 2], 1e-3)
-    cover = ramp(whiteness - clear_whiteness(whiteness), *CLOUD_WHITER)
+    cover = with_thick_middles(ramp(whiteness - clear_whiteness(whiteness), *CLOUD_WHITER))
     light = ramp(brush(soft, BROAD_BRUSH).mean(axis=2), 0.38, 0.97)
     return np.stack([light, cover, np.zeros_like(light)], axis=2)
 
