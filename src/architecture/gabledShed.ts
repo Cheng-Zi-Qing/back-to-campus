@@ -5,7 +5,7 @@ import type { FacadeMaterial, Kit } from "./facade";
 import { addBox } from "./facade";
 import { addPlate } from "./foldedPavilion";
 import { facadeFrame, quadsGeometry } from "./parts";
-import type { PlanPoint } from "./parts";
+import type { FacadeFrame, PlanPoint } from "./parts";
 
 export type GabledShed = Readonly<{
   corner: PlanPoint;
@@ -14,12 +14,17 @@ export type GabledShed = Readonly<{
   width: number;
   heights: Readonly<{ foot: number; base: number; band: number; eaves: number; ridge: number }>;
   vents: number;
-  baseWall?: FacadeMaterial;
+  skin?: Readonly<{ base: FacadeMaterial; middle: FacadeMaterial; band: FacadeMaterial }>;
+  columnSpacing?: number;
+  seamSpacing?: number;
 }>;
 type Corner = readonly [number, number, number];
 
+const PLAIN_SKIN = { base: "brownBrick", middle: "lightMetal", band: "panel" } as const;
+const USUAL_COLUMN_SPACING = 6.2;
 const EAVE_OUT = 0.3;
-const COLUMN = { spacing: 6.2, wide: 0.3, front: 0.12 } as const;
+const COLUMN = { wide: 0.3, front: 0.12 } as const;
+const SEAM = { wide: 0.03, front: 0.012 } as const;
 const VENT = { length: 9, width: 6, rise: 0.9, depth: 3 } as const;
 
 function planOf({ corner, along }: GabledShed, alongBy: number, acrossBy: number): PlanPoint {
@@ -32,19 +37,30 @@ export function shedCorners(shed: GabledShed): readonly PlanPoint[] {
 }
 
 export function addGabledShed(kit: Kit, shed: GabledShed): void {
-  const { heights: { foot, base, band, eaves }, baseWall = "brownBrick" } = shed;
+  const { heights: { foot, base, band, eaves }, skin = PLAIN_SKIN } = shed;
   const corners = shedCorners(shed);
-  for (const [material, bottom, top] of [[baseWall, foot, base], ["lightMetal", base, band], ["panel", band, eaves]] as const) addWall(kit, { path: corners, closed: true, bottom, top, material });
+  for (const [material, bottom, top] of [[skin.base, foot, base], [skin.middle, base, band], [skin.band, band, eaves]] as const) addWall(kit, { path: corners, closed: true, bottom, top, material });
   corners.forEach((from, index) => addColumns(kit, shed, { from, to: requirePresent(corners[(index + 1) % corners.length], "shed corner") }));
+  corners.forEach((from, index) => addSeams(kit, shed, { from, to: requirePresent(corners[(index + 1) % corners.length], "shed corner") }));
   addRoof(kit, shed);
   addGableEnds(kit, shed, corners);
   addVents(kit, shed);
 }
 
-function addColumns(kit: Kit, { heights: { base, eaves } }: GabledShed, { from, to }: Readonly<{ from: PlanPoint; to: PlanPoint }>): void {
+function addColumns(kit: Kit, { heights: { base, eaves }, columnSpacing = USUAL_COLUMN_SPACING }: GabledShed, { from, to }: Readonly<{ from: PlanPoint; to: PlanPoint }>): void {
   const frame = facadeFrame(from, to);
-  const count = Math.round(frame.width / COLUMN.spacing);
+  const count = Math.round(frame.width / columnSpacing);
   for (let index = 0; index <= count; index++) addBox(kit, frame, "lightMetal", { x: (index * frame.width) / count, bottom: base, top: eaves, width: COLUMN.wide, back: 0, front: COLUMN.front });
+}
+
+function addSeams(kit: Kit, { heights: { base, band }, seamSpacing }: GabledShed, { from, to }: Readonly<{ from: PlanPoint; to: PlanPoint }>): void {
+  if (seamSpacing === undefined) return;
+  addPanelSeams(kit, facadeFrame(from, to), { bottom: base, top: band, spacing: seamSpacing });
+}
+
+export function addPanelSeams(kit: Kit, frame: FacadeFrame, { bottom, top, spacing }: Readonly<{ bottom: number; top: number; spacing: number }>): void {
+  const count = Math.ceil(frame.width / spacing);
+  for (let index = 1; index < count; index++) addBox(kit, frame, "fin", { x: index * spacing, bottom, top, width: SEAM.wide, back: 0, front: SEAM.front });
 }
 
 function addRoof(kit: Kit, shed: GabledShed): void {
