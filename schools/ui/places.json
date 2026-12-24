@@ -464,6 +464,16 @@
       }
     },
     {
+      "id": "parklawn",
+      "name": "Parklawn Residence Hall",
+      "detail": "crafted",
+      "note": "艺术校区北边的宿舍",
+      "osm": {
+        "kind": "way",
+        "id": 100165511
+      }
+    },
+    {
       "id": "burge",
       "name": "Burge Residence Hall",
       "detail": "measured",
