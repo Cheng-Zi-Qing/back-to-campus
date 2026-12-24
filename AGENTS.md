@@ -58,14 +58,15 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm sky <school>` | Check the weather in both looks: shadows come from the sun, clouds never cover it, sunset clouds cool step by step away from the sun, the distance is not gray from the ground or from the air |
 | `pnpm names <school>` | Check the names shown while walking: only the building beside you or the ground you stand on, and no name that is on no public map |
 | `pnpm signs <school>` | Check building signs: each one needs a photograph or Street View behind it, and must agree with the golden cases in `schools/<school>/golden/signs.json` |
-| `pnpm proportions <school> [place]` | Compare everything made by hand with the scan: size and place of sports fields, gaps and missing parts, sides that were only guessed (about 1 minute) |
+| `pnpm proportions <school> [place]` | Compare everything made by hand with the scan: size and place of sports fields, gaps and missing parts, sides that were only guessed; around a field also light masts and openings in the stands (about 1 minute) |
 | `pnpm sightlines <school> [place]` | Stand where a Street View picture was taken and compare edges: every pier, opening, post and window measured in the picture against ours, in meters. Answers are in `schools/<school>/golden/sightlines.json` |
 | `pnpm site <school> [preview\|live]` | Build the website of one school into `dist`, keep only the files it needs, and refuse if a private note, an e-mail address or a folder of this computer is inside. With `preview` or `live` it then uploads to Cloudflare; both are public, so ask the user first. See `docs/PUBLISH.md` |
 | `pnpm wind` | Listen to the wind as it is played: how loud a gust is, how much it swells over the lull, how much it hisses |
 | `pnpm photos <school> [count]` | Google Street View links for the sides where a photo from the user helps most |
 | `pnpm building <school> <place>` | Measure a building and start its parts list |
 | `pnpm photo:measure <json>` | Work out real sizes from one photo |
-| `pnpm building:check <school> [place]` | Find doors, driveways and signs that are missing or blocked |
+| `pnpm building:scan <school> <place> <folder>` | Draw the laser scan as shaded relief, heights and aerial at one scale: openings, walkways and parapets are visible at a glance (2 seconds) |
+| `pnpm building:check <school> [place]` | Find doors, driveways and signs that are missing or blocked. For one place it fails while its parts list still has parts to do; without a place it lists every unfinished building |
 | `pnpm inspect <school> <place or x,z,meters> <folder>` | Compare what is drawn with the laser scan and with photos: missing or misplaced parts, floating ends, things inside walls. Gives Google Street View links for sides without a photo |
 | `pnpm outlines <school>`, `pnpm links <school>` | Check outlines, and the paths between buildings |
 | `LOOK=both pnpm shots <folder> both` | Same views in both looks, by day and at sunset, on one sheet |

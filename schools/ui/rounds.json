@@ -98,5 +98,17 @@
     },
     "minutes": 27,
     "unmeasured": "激光从上往下量，看不到入口的细节和反射；用边线对照和前后画面证明"
+  },
+  {
+    "round": 9,
+    "date": "2026-12-24",
+    "did": "Kinnick Stadium 按激光和街景重做：看台出入口、球员通道、高杆灯、媒体楼、北看台夹层、南门、栅栏",
+    "learned": "清单没做完的楼不算做好：building:check 会拦；先看激光阴影图数清重复的东西",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 3409,
+      "is": 3366
+    },
+    "minutes": 71
   }
 ]

@@ -57,12 +57,14 @@ const faults = [
   ...uncheckedPlaces(chosen, { scored, checklists: new Set(chosen.filter((place) => existsSync(checklistOf(place))).map(({ id }) => id)) }),
   ...goldenFields.filter(({ place }) => chosen.some(({ id }) => id === place)).flatMap((golden) => fieldFaults(golden, drawnFields.get(golden.place))),
   ...chosen.flatMap((place) => {
-    const { gaps = [], margins = [], hollows = [] } = answer.places?.[place.id] ?? {};
+    const { gaps = [], margins = [], hollows = [], masts = [], openings = [] } = answer.places?.[place.id] ?? {};
     const guesses = existsSync(checklistOf(place)) ? guessedOpenings(openStates(readFileSync(checklistOf(place), "utf8"))) : [];
     return [
       ...marginFaults(place.name, margins),
       ...gaps.map(({ x, z, area, depth }) => `${place.name}: a gap at ${x},${z} that the scan does not have, ${area} m2 and ${depth} m deep`),
       ...hollows.map(({ kind, x, z, area, scanned, modelled }) => `${place.name}: ${kind === "missing" ? "something stands there but not in ours" : "ours stands where there is nothing"} at ${x},${z}: ${area} m2, scan ${scanned} m, ours ${modelled} m`),
+      ...masts.map(({ x, z, top, base }) => `${place.name}: a mast at ${x},${z} is missing, from ${base} up to ${top} m`),
+      ...openings.map(({ x, z, area, depth }) => `${place.name}: an opening at ${x},${z} is missing, ${area} m2 and ${depth} m deep`),
       ...guesses.map(({ side, part }) => `${place.name}: ${side} ${part} was guessed, look at it in Street View`),
     ];
   }),

@@ -75,3 +75,6 @@ export function openStates(checklist: string): OpenPart[] {
     return { side, parts: state === DONE ? parts : [...parts, { side, part, state, missing }] };
   }, { side: "", parts: [] }).parts;
 }
+
+const OPENING = /门|窗|拱|入口|闸|通道/;
+export const unfinishedParts = (parts: readonly OpenPart[]): OpenPart[] => parts.filter(({ part, state }) => state === "没做" || OPENING.test(part));

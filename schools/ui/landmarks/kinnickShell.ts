@@ -1,5 +1,6 @@
 import { addArcade } from "../../../src/architecture/arcade";
 import { addRoundColumns, addWall } from "../../../src/architecture/curvedBands";
+import { addIronFence } from "../../../src/architecture/ironFence";
 import { addBox, addCurtain } from "../../../src/architecture/facade";
 import type { Kit } from "../../../src/architecture/facade";
 import { facadeFrame, offsetPath, placedIn, sweepGeometry } from "../../../src/architecture/parts";
@@ -7,10 +8,14 @@ import type { FacadeFrame, PlanPoint } from "../../../src/architecture/parts";
 import { archedWall } from "../../../src/architecture/romanesque";
 import { requirePresent } from "../../../src/invariant";
 
-export const BRICK = "brownBrick";
+export const BRICK = "redBrick";
 export const GROUND = 7;
 export const WALL_TOP = 23.2;
 
+export const IOWA_TABLET = {
+  width: 4, height: 7.4, color: "#6f6656", background: "#d3c7ae",
+  lines: [{ text: "IOWA", font: "600 200px Georgia, 'Times New Roman', serif", baseline: 330 }, { text: "HAWKEYES", font: "600 150px Georgia, 'Times New Roman', serif", baseline: 1760 }],
+} as const;
 const PAVING = 7.9;
 const STONE_LINE = { bottom: 20, top: 20.3, front: 0.12 } as const;
 const COPING = { high: 0.35, front: 0.2 } as const;
@@ -76,9 +81,26 @@ function addStoneLines(kit: Kit, frame: FacadeFrame): void {
 
 const OVERHANG = { deep: 3, soffit: 12.6, sill: 14.1, bay: 2.4, rows: 5, columnRadius: 0.28 } as const;
 
+const CORNER_GATE = { wide: 11, foot: 7.6, high: 3 } as const;
+const NORTH_CORNERS: readonly PlanPoint[] = [{ x: -1320, z: 214 }, { x: -1275, z: 192.8 }, { x: -1214, z: 193 }, { x: -1164.5, z: 219 }];
+const distance = (from: PlanPoint, to: PlanPoint): number => Math.hypot(from.x - to.x, from.z - to.z);
+
+function pulledIn(path: readonly PlanPoint[], by: number): PlanPoint[] {
+  const toward = (end: PlanPoint | undefined, next: PlanPoint | undefined): PlanPoint => {
+    const [from, to] = [requirePresent(end, "path end"), requirePresent(next, "path corner")];
+    const share = by / distance(from, to);
+    return { x: from.x + (to.x - from.x) * share, z: from.z + (to.z - from.z) * share };
+  };
+  return [toward(path[0], path[1]), ...path.slice(1, -1), toward(path.at(-1), path.at(-2))];
+}
+
 export function addNorthFacade(kit: Kit, face: readonly PlanPoint[]): void {
   const recessed = offsetPath(face, false, -OVERHANG.deep);
-  addWall(kit, { path: recessed, closed: false, bottom: GROUND, top: OVERHANG.soffit, material: BRICK });
+  const [west, , , east] = NORTH_CORNERS.map((corner) => requirePresent(recessed.reduce((best, spot) => (distance(spot, corner) < distance(best, corner) ? spot : best)), "north corner"));
+  const middle = recessed.slice(recessed.indexOf(requirePresent(west, "west corner")), recessed.indexOf(requirePresent(east, "east corner")) + 1);
+  const brick = pulledIn(middle, CORNER_GATE.wide);
+  addWall(kit, { path: brick, closed: false, bottom: GROUND, top: OVERHANG.soffit, material: BRICK });
+  for (const [from, to] of [[middle[0], brick[0]], [brick.at(-1), middle.at(-1)]] as const) addIronFence(kit, { from: requirePresent(from, "gate start"), to: requirePresent(to, "gate end"), foot: CORNER_GATE.foot, high: CORNER_GATE.high });
   kit.add("bronze", sweepGeometry({ path: face, closed: false, profile: [{ out: -OVERHANG.deep, y: OVERHANG.soffit }, { out: 0, y: OVERHANG.soffit }] }));
   addWall(kit, { path: face, closed: false, bottom: OVERHANG.soffit, top: OVERHANG.sill, material: "fin" });
   face.slice(1).forEach((to, index) => {

@@ -18,6 +18,16 @@ CLEARLY = 2
 SMALLEST_HOLLOW = 25
 STEP_UP = 0.5
 FARTHEST_STAND = 25
+SLIMMEST_MAST = 4
+SHORTEST_MAST = 8
+MAST_REACH = 7
+MAST_RETURNS = 8
+MAST_SLACK = 5
+WIDEST_OPENING = 9
+SMALLEST_OPENING, LARGEST_OPENING = 4, 45
+OPENING_DEEP, OPENING_SHALLOW = 1.2, 0.5
+THROUGH_THE_ROOF = 6
+SAME_SURFACE = 1
 SIDES = {"west": (-1, 0), "east": (1, 0), "north": (0, -1), "south": (0, 1)}
 
 
@@ -66,6 +76,51 @@ def false_gaps(model, scanned, per_meter, window):
     return sorted(found, key=lambda gap: -gap["area"] * gap["depth"])
 
 
+def filled_in(heights):
+    nearest = ndimage.distance_transform_edt(np.isnan(heights), return_distances=False, return_indices=True)
+    return heights[tuple(nearest)]
+
+
+def cell_groups(cells):
+    groups, count = ndimage.label(cells, structure=np.ones((3, 3)))
+    return [np.nonzero(groups == number) for number in range(1, count + 1)]
+
+
+def missing_masts(cloud, model, *, per_meter, window):
+    points, (rows, columns), shape = cells_of(cloud, window)
+    lowest = np.full(shape, np.inf)
+    np.minimum.at(lowest, (rows, columns), points[:, 1])
+    foot = ndimage.minimum_filter(lowest, size=MAST_REACH)
+    broad = ndimage.grey_opening(filled_in(returns_at(cloud, window, HIGH_SHARE)), size=MAST_REACH + 2)
+    is_high = points[:, 1] > broad[rows, columns] + SHORTEST_MAST
+    high = np.zeros(shape, dtype=int)
+    np.add.at(high, (rows[is_high], columns[is_high]), 1)
+    drawn = model_range(model, per_meter)[1]
+    found = []
+    for own_rows, own_columns in cell_groups(high > 0):
+        reach = max(np.ptp(own_rows), np.ptp(own_columns)) + 1
+        own = is_high & np.isin(rows * shape[1] + columns, own_rows * shape[1] + own_columns)
+        if reach > MAST_REACH or own.sum() < MAST_RETURNS:
+            continue
+        top, base = float(np.percentile(points[own, 1], 90)), float(foot[own_rows, own_columns].min())
+        x, z = float(np.median(points[own, 0])), float(np.median(points[own, 2]))
+        near = drawn[max(0, own_rows.min() - 1):own_rows.max() + 2, max(0, own_columns.min() - 1):own_columns.max() + 2]
+        if top - base < SLIMMEST_MAST * reach or np.nanmax(near, initial=-np.inf) > top - MAST_SLACK:
+            continue
+        found.append({"x": round(x, 1), "z": round(z, 1), "top": round(top, 1), "base": round(base, 1)})
+    return sorted(found, key=lambda mast: (mast["x"], mast["z"]))
+
+
+def missing_openings(model, lowest, *, per_meter, window):
+    scan, drawn = filled_in(lowest), filled_in(model_range(model, per_meter)[0])
+    level, own_level = (ndimage.grey_closing(heights, size=WIDEST_OPENING) for heights in (scan, drawn))
+    is_missing = (level - scan > OPENING_DEEP) & (level - scan < THROUGH_THE_ROOF) & (np.abs(level - drawn) < SAME_SURFACE) & (own_level - drawn < OPENING_SHALLOW)
+    return [
+        {"x": round(window.west + float(columns.mean()) + 0.5, 1), "z": round(window.north + float(rows.mean()) + 0.5, 1), "area": len(rows), "depth": round(float(np.median((level - scan)[rows, columns])), 1)}
+        for rows, columns in cell_groups(is_missing) if SMALLEST_OPENING <= len(rows) <= LARGEST_OPENING
+    ]
+
+
 def unexplained(places, exceptions):
     return [place for place in places if explained(SimpleNamespace(x=place["x"], z=place["z"]), exceptions) is None]
 
@@ -104,7 +159,8 @@ def main(school_id, model_path):
         margins = [{"side": side, "scanned": meters_to_stand(scanned, 1, window, seen, side), "modelled": meters_to_stand(np.where(model == NOTHING, np.nan, model), per_meter, window, drawn, side)} for side in SIDES] if seen and drawn else []
         lowest, highest = returns_at(cloud, window, LOW_SHARE), returns_at(cloud, window, HIGH_SHARE)
         known = school.get("scanExceptions", [])
-        answer[row["id"]] = {"gaps": unexplained(false_gaps(model, lowest, per_meter, window), known), "hollows": unexplained(hollows(model, lowest, highest, per_meter=per_meter, window=window), known), "margins": margins}
+        answer[row["id"]] = {"gaps": unexplained(false_gaps(model, lowest, per_meter, window), known), "hollows": unexplained(hollows(model, lowest, highest, per_meter=per_meter, window=window), known), "margins": margins,
+                             **({"masts": unexplained(missing_masts(cloud, model, per_meter=per_meter, window=window), known), "openings": unexplained(missing_openings(model, lowest, per_meter=per_meter, window=window), known)} if seen else {})}
     print(json.dumps({"places": answer}))
 
 

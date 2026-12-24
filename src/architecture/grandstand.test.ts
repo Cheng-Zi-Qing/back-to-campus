@@ -46,6 +46,24 @@ describe("a grandstand", () => {
   });
 });
 
+describe("an opening in a grandstand", () => {
+  const OPEN: SeatingBlock = { ...BLOCK, aisles: () => [0.5], openings: [{ along: 0.5, wide: 4, depth: [0.4, 0.6], floor: 3.2 }] };
+  const open = new Map([...partsOf(OPEN)].map(([name, geometry]) => [name, new Mesh(geometry, new MeshBasicMaterial({ side: DoubleSide }))]));
+  const openHeight = (name: FacadeMaterial, x: number, z: number): number | undefined => new Raycaster(new Vector3(x, 100, z), new Vector3(0, -1, 0)).intersectObject(requirePresent(open.get(name), name))[0]?.point.y;
+
+  it("goes down to its own floor where the rows are cut away", () => {
+    expect(openHeight("concrete", 8, 20)).toBeCloseTo(3.2);
+    expect(openHeight("concrete", 8, 12)).toBeGreaterThan(3.7);
+  });
+  it("carries no bench over the hole", () => {
+    expect(Array.from({ length: 12 }, (_, step) => openHeight("lightMetal", 6.6 + step * 0.2, 19)).every((height) => height === undefined)).toBe(true);
+  });
+  it("puts the aisles where they are asked for", () => {
+    expect(openHeight("lightMetal", 2.95, 20)).toBeUndefined();
+    expect([28, 30, 34].every((z) => Array.from({ length: 8 }, (_, step) => openHeight("lightMetal", 2 + step * 0.1, z)).some((height) => height !== undefined))).toBe(true);
+  });
+});
+
 describe("decks along a bent back wall", () => {
   const path = [{ x: 0, z: 10 }, { x: 10, z: 0 }, { x: 30, z: 0 }];
   it("share their corner edge so no gap opens at the bend", () => {

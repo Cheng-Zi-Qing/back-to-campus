@@ -1,0 +1,72 @@
+{
+  "views": [
+    {
+      "name": "east",
+      "x": -1122,
+      "z": 296,
+      "heading": 1.571,
+      "pitch": 0.175,
+      "answers": {
+        "doors": "ok 三个大拱门，位置和间距一致；拱门前的铁门没有单独分扇",
+        "windows": "ok 小竖窗在拱门两侧，数量一致",
+        "parts": "ok 旗杆、托架壁龛、腰线、栅栏、灯柱、高杆灯都在；路边的路牌杆没做",
+        "extra": "ok 没有多出来的东西；树是地图自动种的",
+        "scale": "ok 旗杆出头和墙高的比例一致",
+        "joints": "ok",
+        "support": "ok",
+        "surface": "ok 砖色比街景浅一点，街景这面背光"
+      }
+    },
+    {
+      "name": "south",
+      "x": -1243.8,
+      "z": 486.6,
+      "heading": 0,
+      "pitch": 0.21,
+      "answers": {
+        "doors": "ok 三个拱门，前面四根砖墩和铁门",
+        "windows": "ok 每侧都是两个一组，中段两组、斜段三组",
+        "parts": "ok 记分牌、石板、花池、灯柱、旗都在；花池里的小树和灌木没做",
+        "extra": "ok 没有多出来的东西",
+        "scale": "ok 砖墩约 4.1 米，栅栏约 2.95 米，按街景量",
+        "joints": "ok",
+        "support": "ok",
+        "surface": "ok 停车场的车不画"
+      }
+    },
+    {
+      "name": "west",
+      "x": -1394,
+      "z": 285.7,
+      "heading": -1.571,
+      "pitch": 0.21,
+      "answers": {
+        "doors": "ok 中间三个、两侧各三个凹门洞",
+        "windows": "ok 中间大玻璃墙、两条塔楼玻璃、两翼小窗",
+        "parts": "ok 雨棚、石板、挑檐都在",
+        "extra": "guess KINNICK STADIUM 的字在街景里很淡，按 2007 年照片保留",
+        "scale": "ok",
+        "joints": "ok",
+        "support": "ok",
+        "surface": "ok 金属板比街景亮一点"
+      }
+    },
+    {
+      "name": "north",
+      "x": -1335.5,
+      "z": 214,
+      "heading": -2.09,
+      "pitch": 0.15,
+      "answers": {
+        "doors": "ok 转角敞开，柱子之间是铁闸门",
+        "windows": "guess 玻璃分格按 2.4 米一格估",
+        "parts": "ok 高杆灯、深色圆柱、金属带都在；售票小亭没做",
+        "extra": "ok 没有多出来的东西",
+        "scale": "ok",
+        "joints": "ok 右侧街景是模糊的，看不清接缝",
+        "support": "ok",
+        "surface": "ok 转角是水泥地"
+      }
+    }
+  ]
+}

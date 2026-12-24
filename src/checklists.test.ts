@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { openStates, unfinishedParts } from "./world/buildingChecks";
 
 type PlaceRecord = Readonly<{ id: string; detail: string; osm?: unknown; madeBeforeChecklists?: boolean }>;
 const placeFiles = import.meta.glob<string>("../schools/*/places.json", { query: "?raw", import: "default", eager: true });
@@ -7,6 +8,7 @@ const STATES = ["已做", "简化", "推测", "没做"] as const;
 const SIDES = ["东面", "南面", "西面", "北面"] as const;
 const FEWEST_PARTS = 10;
 const LARGEST_DEBT = 5;
+const MOST_UNFINISHED = 30;
 
 const crafted = Object.entries(placeFiles).flatMap(([file, text]) => {
   const { places } = JSON.parse(text) as { places: readonly PlaceRecord[] };
@@ -23,6 +25,11 @@ const partRows = (text: string): string[][] =>
 describe("checklists of crafted buildings in every school", () => {
   it("never adds buildings to those made before checklists existed", () => {
     expect(owing.length).toBeLessThanOrEqual(LARGEST_DEBT);
+  });
+
+  it("never adds a building that is handed over with parts still to do", () => {
+    const unfinished = listed.filter(([, text]) => unfinishedParts(openStates(text)).length > 0).map(([id]) => id);
+    expect(unfinished.length, unfinished.join(", ")).toBeLessThanOrEqual(MOST_UNFINISHED);
   });
 
   it.each(listed)("%s lists the parts of all four sides", (_, text) => {

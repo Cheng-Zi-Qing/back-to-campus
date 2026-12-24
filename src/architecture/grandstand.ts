@@ -14,13 +14,21 @@ export type SeatingBlock = Readonly<{
   foot: Readonly<{ front: number; sides: number }>;
   walls: readonly [boolean, boolean];
   brick?: FacadeMaterial;
+  face?: FacadeMaterial;
+  aisles?: (depth: number) => readonly number[];
+  openings?: readonly StandOpening[];
+  parapet?: number;
 }>;
+export type StandOpening = Readonly<{ along: number; wide: number; depth: readonly [number, number]; floor: number }>;
+type Span = readonly [number, number];
 
 const ROW_DEEP = 0.8;
 const SECTION_WIDE = 9;
 const AISLE_WIDE = 1.3;
 const BENCH = { from: 0.5, to: 0.86, high: 0.43, thick: 0.07 } as const;
 const PARAPET = 1;
+const OPENING_WALL = 0.25;
+const DOORWAY_HIGH = 2.3;
 
 const between = (a: PlanPoint, b: PlanPoint, share: number): PlanPoint => ({ x: a.x + (b.x - a.x) * share, z: a.z + (b.z - a.z) * share });
 const lengthOf = ([a, b]: Edge): number => Math.hypot(b.x - a.x, b.z - a.z);
@@ -32,48 +40,86 @@ export function rakeHeight(rake: Rake, share: number): number {
   return low.y + ((high.y - low.y) * (share - low.share)) / (high.share - low.share);
 }
 
-export function addSeating(kit: Kit, { front, back, profile, foot, walls, brick = "redBrick" }: SeatingBlock): void {
-  const lineAt = (share: number): Edge => [between(front[0], back[0], share), between(front[1], back[1], share)];
+export function addSeating(kit: Kit, block: SeatingBlock): void {
+  const { front, back, profile, foot, walls, brick = "redBrick", face = brick, openings = [], parapet = PARAPET } = block;
+  const lineAt = (depth: number): Edge => [between(front[0], back[0], depth), between(front[1], back[1], depth)];
   const rows = Math.round(lengthOf([between(...front, 0.5), between(...back, 0.5)]) / ROW_DEEP);
   const stepAt = (row: number): number => rakeHeight(profile, (row + 0.5) / rows);
-  const strip = (line: Edge, upper: Edge, [low, high]: readonly [number, number]): Quad => [at(line[0], low), at(line[1], low), at(upper[1], high), at(upper[0], high)];
+  const strip = (line: Edge, upper: Edge, [low, high]: Span): Quad => [at(line[0], low), at(line[1], low), at(upper[1], high), at(upper[0], high)];
+  const cut = (line: Edge, [left, right]: Span): Edge => [between(...line, left), between(...line, right)];
+  const gapsAt = (row: number): Span[] => openings.filter(({ depth: [from, to] }) => (row + 0.5) / rows > from && (row + 0.5) / rows < to).map(({ along, wide }) => {
+    const half = wide / 2 / lengthOf(lineAt(row / rows));
+    return [along - half, along + half];
+  });
   const steps = Array.from({ length: rows }, (_, row): Quad[] => {
     const [near, far, level] = [lineAt(row / rows), lineAt((row + 1) / rows), stepAt(row)];
-    const riser = row === 0 ? [] : [strip(near, near, [stepAt(row - 1), level])];
-    return [...riser, strip(near, far, [level, level])];
+    return without([[0, 1]], gapsAt(row)).flatMap((span) => [
+      ...(row === 0 ? [] : [strip(cut(near, span), cut(near, span), [stepAt(row - 1), level])]),
+      strip(cut(near, span), cut(far, span), [level, level]),
+    ]);
   });
   const benches = Array.from({ length: rows }, (_, row): Quad[] => {
     const [near, far, level] = [lineAt((row + BENCH.from) / rows), lineAt((row + BENCH.to) / rows), stepAt(row) + BENCH.high];
-    return sectionsOf(lengthOf(near)).flatMap(([left, right]) => {
-      const cut = (line: Edge): Edge => [between(...line, left), between(...line, right)];
-      return [strip(cut(near), cut(near), [level - BENCH.thick, level]), strip(cut(near), cut(far), [level, level])];
-    });
+    return without(sectionsOf(lengthOf(near), block.aisles?.((row + 0.5) / rows)), gapsAt(row)).flatMap((span) => [
+      strip(cut(near, span), cut(near, span), [level - BENCH.thick, level]), strip(cut(near, span), cut(far, span), [level, level]),
+    ]);
   });
   kit.add("concrete", quadsGeometry(steps.flat()));
   kit.add("lightMetal", quadsGeometry(benches.flat()));
-  kit.add(brick, quadsGeometry([strip(front, front, [foot.front, stepAt(0)])]));
+  kit.add(face, quadsGeometry(without([[0, 1]], gapsAt(0)).map((span) => strip(cut(front, span), cut(front, span), [foot.front, stepAt(0)]))));
+  for (const opening of openings) addStandOpening(kit, { opening, lineAt, profile });
   walls.forEach((isWalled, side) => {
-    if (isWalled) addEndWall(kit, { from: requirePresent(front[side], "front end"), to: requirePresent(back[side], "back end"), foot: foot.sides, profile, brick });
+    if (isWalled) addEndWall(kit, { from: requirePresent(front[side], "front end"), to: requirePresent(back[side], "back end"), foot: foot.sides, profile, brick, parapet });
   });
 }
 
-function sectionsOf(width: number): (readonly [number, number])[] {
-  const count = Math.max(1, Math.round(width / SECTION_WIDE));
-  const half = AISLE_WIDE / 2 / width;
-  return Array.from({ length: count }, (_, index) => [index / count + half, (index + 1) / count - half] as const).filter(([left, right]) => right > left);
+function without(spans: readonly Span[], gaps: readonly Span[]): Span[] {
+  return gaps.reduce<Span[]>((left, [from, to]) => left.flatMap(([start, end]): Span[] => [[start, Math.min(end, from)], [Math.max(start, to), end]]).filter(([start, end]) => end > start), [...spans]);
 }
 
-type EndWall = Readonly<{ from: PlanPoint; to: PlanPoint; foot: number; profile: Rake; brick: FacadeMaterial }>;
+function sectionsOf(width: number, aisles?: readonly number[]): Span[] {
+  const half = AISLE_WIDE / 2 / width;
+  const count = Math.max(1, Math.round(width / SECTION_WIDE));
+  const middles = aisles === undefined ? Array.from({ length: count + 1 }, (_, index) => index / count) : [0, ...aisles, 1];
+  return without([[0, 1]], middles.map((middle) => [middle - half, middle + half]));
+}
 
-function addEndWall(kit: Kit, { from, to, foot, profile, brick }: EndWall): void {
+type OpeningPlace = Readonly<{ opening: StandOpening; lineAt: (depth: number) => Edge; profile: Rake }>;
+
+function addStandOpening(kit: Kit, { opening: { along, wide, depth: [from, to], floor }, lineAt, profile }: OpeningPlace): void {
+  const spot = (depth: number, meters: number): PlanPoint => {
+    const line = lineAt(depth);
+    return between(...line, along + meters / lengthOf(line));
+  };
+  const [low, high] = [rakeHeight(profile, from) + PARAPET, rakeHeight(profile, to) + PARAPET];
+  const half = wide / 2;
+  const doorway = floor + DOORWAY_HIGH;
+  kit.add("concrete", quadsGeometry([[at(spot(from, -half), floor), at(spot(from, half), floor), at(spot(to, half), floor), at(spot(to, -half), floor)]]));
+  const sideWalls = [-1, 1].flatMap((side): Quad[] => {
+    const [inner, outer] = [side * (half - OPENING_WALL), side * half];
+    const upright = (away: number): Quad => [at(spot(from, away), floor), at(spot(to, away), floor), at(spot(to, away), high), at(spot(from, away), low)];
+    return [
+      upright(inner), upright(outer),
+      [at(spot(from, inner), low), at(spot(from, outer), low), at(spot(to, outer), high), at(spot(to, inner), high)],
+      [at(spot(from, inner), floor), at(spot(from, outer), floor), at(spot(from, outer), low), at(spot(from, inner), low)],
+    ];
+  });
+  const backWall = (depth: number, [bottom, top]: Span): Quad => [at(spot(depth, -half), bottom), at(spot(depth, half), bottom), at(spot(depth, half), top), at(spot(depth, -half), top)];
+  kit.add("precast", quadsGeometry([...sideWalls, ...(high > doorway ? [backWall(to, [doorway, high])] : [])]));
+  kit.add("bronze", quadsGeometry([backWall(to, [floor, Math.min(doorway, high)])]));
+}
+
+type EndWall = Readonly<{ from: PlanPoint; to: PlanPoint; foot: number; profile: Rake; brick: FacadeMaterial; parapet: number }>;
+
+function addEndWall(kit: Kit, { from, to, foot, profile, brick, parapet }: EndWall): void {
   const spans = profile.slice(1).map((upper, index) => [requirePresent(profile[index], "lower rake point"), upper] as const);
   const quads = (lift: number, base: (y: number) => number): Quad[] =>
     spans.map(([low, high]) => {
       const [a, b] = [between(from, to, low.share), between(from, to, high.share)];
       return [at(a, base(low.y)), at(b, base(high.y)), at(b, high.y + lift), at(a, low.y + lift)];
     });
-  kit.add(brick, quadsGeometry(quads(PARAPET, () => foot)));
-  kit.add("precast", quadsGeometry(quads(PARAPET + 0.25, (y) => y + PARAPET)));
+  kit.add(brick, quadsGeometry(quads(parapet, () => foot)));
+  kit.add("precast", quadsGeometry(quads(parapet + 0.25, (y) => y + parapet)));
 }
 
 export function decksAlong(path: readonly PlanPoint[], { back, front }: Readonly<{ back: number; front: number }>): readonly Readonly<{ front: Edge; back: Edge }>[] {
