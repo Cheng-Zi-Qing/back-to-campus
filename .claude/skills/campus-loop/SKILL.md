@@ -11,7 +11,7 @@ One round is one finished improvement. After a round, start the next without ask
 
 1. `pnpm harness <school>`. If the map is not ready or not lined up, finish `new-school` first
 2. `pnpm check` must pass. If it does not, repairing it is round one
-3. Ask one question, once: may you commit each round to a branch named `loop/<school>`? Without a yes, leave the changes uncommitted
+3. Ask everything you need in one message, then do not ask again: which `pnpm` commands to allow for the session, and may you commit each round to a branch named `loop/<school>`? Without a yes, leave the changes uncommitted
 
 ## Every round
 

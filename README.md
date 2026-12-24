@@ -55,7 +55,7 @@ You talk to the agent. It works through three steps, and you look at the result 
 - **It does not get stuck on one thing.** What needs your photos or memory is set aside with a note, and it goes on with the next problem.
 - **You get:** a short report every five rounds. After ten it stops and asks for a fresh session. It never publishes or deletes your work without asking.
 
-Claude Code asks before it runs a command for the first time; that is normal, read it and approve.
+Claude Code asks before it runs a command for the first time; that is normal, read it and approve. For loop mode, allow the `pnpm` commands for the whole session at the start (type `/permissions`), or it will stop and wait at each new one.
 
 You can stop at any time. In a new session, say "continue with <school>": progress is saved in the project, so the agent knows where it was.
 
