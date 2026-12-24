@@ -93,7 +93,7 @@ async function takeShots({ building: { ring }, entries }) {
   const browser = await launch();
   const shots = [...Object.entries(sides), ...ways].map(([name, [x, z, heading]]) => [name, `${x},${z},${heading},0.08`]);
   const page = await openMap(browser, { pose: shots[0][1], schoolId });
-  await page.keyboard.press("Space");
+  await page.keyboard.press("KeyT");
   for (const [name, pose] of shots) {
     await moveTo(page, pose);
     await page.waitForTimeout(600);

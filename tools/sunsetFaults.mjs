@@ -1,4 +1,8 @@
-const GROUND_SHARE = { darkest: 0.04, brightest: 0.16 };
+const GROUND_SHARE = { real: { darkest: 0.04, brightest: 0.16 }, drawn: { darkest: 0.12, brightest: 0.45 } };
+const NEARLY_BLACK = 45;
+const MOST_BLACK = { real: 1, drawn: 0.2 };
+const STREAK = { apart: 24, step: 2 };
+const MOST_STREAKED = 0.05;
 const PALEST_SKY = 0.5;
 const HIGHEST_SUN_DEGREES = 3.5;
 const HIGH_SKY_DEGREES = 20;
@@ -41,14 +45,29 @@ export function cloudLight(moments) {
   return shares.length < FEWEST_CLOUD_SAMPLES ? undefined : middleOf(shares);
 }
 
-export function sunsetFaults({ sky, ground, sunElevation, warmHigh, clouds }) {
+export const blackShare = (pixels) => pixels.filter(([red, green, blue]) => 0.299 * red + 0.587 * green + 0.114 * blue < NEARLY_BLACK).length / pixels.length;
+
+export function streakedShare(pixels, width) {
+  const height = pixels.length / width;
+  const columns = Array.from({ length: width }, (_, column) => {
+    const lights = Array.from({ length: height }, (_, row) => pixels[row * width + column]).map(([red, green, blue]) => 0.299 * red + 0.587 * green + 0.114 * blue);
+    return lights.reduce((sum, light) => sum + light, 0) / height;
+  });
+  const between = columns.slice(STREAK.apart, -STREAK.apart);
+  return between.filter((light, index) => Math.abs(light - (columns[index] + columns[index + 2 * STREAK.apart]) / 2) > STREAK.step).length / between.length;
+}
+
+export function sunsetFaults({ sky, ground, sunElevation, warmHigh, clouds, look = "real", black = 0, streaked = 0 }) {
   const share = ground.light / sky.light;
+  const { darkest, brightest } = GROUND_SHARE[look];
   return [
-    share > GROUND_SHARE.brightest && `the ground is as bright as by day: ${share.toFixed(2)} of the sky, a sunset leaves at most ${GROUND_SHARE.brightest}`,
-    share < GROUND_SHARE.darkest && `the ground is black: ${share.toFixed(2)} of the sky, walking needs ${GROUND_SHARE.darkest}`,
+    share > brightest && `the ground is as bright as by day: ${share.toFixed(2)} of the sky, a sunset leaves at most ${brightest}`,
+    share < darkest && `the ground is black: ${share.toFixed(2)} of the sky, walking needs ${darkest}`,
     sky.saturation < PALEST_SKY && `the sky around the sun is pale: saturation ${sky.saturation.toFixed(2)}, in the photos at least ${PALEST_SKY}`,
     sunElevation > HIGHEST_SUN_DEGREES && `the sun is still high: ${sunElevation.toFixed(1)}° up, at sunset under ${HIGHEST_SUN_DEGREES}°`,
     warmHigh > MOST_WARM_HIGH_SKY && `warm color fills the sky: ${percent(warmHigh)} of the clear sky above ${HIGH_SKY_DEGREES}° is redder than blue, it belongs to the horizon`,
     clouds !== undefined && clouds > BRIGHTEST_CLOUD && `clouds away from the sun glow: ${clouds.toFixed(2)} times as bright as the sky behind them`,
+    black > MOST_BLACK[look] && `buildings cannot be made out: ${percent(black)} of what stands under the sky is nearly black, at most ${percent(MOST_BLACK[look])}`,
+    streaked > MOST_STREAKED && `the sky right over the horizon is streaked across ${percent(streaked)} of its width: there the air is thickest and evens everything out`,
   ].filter(Boolean);
 }

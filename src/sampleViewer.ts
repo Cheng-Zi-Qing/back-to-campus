@@ -1,3 +1,4 @@
+import { isKeyOf } from "./app/keys";
 import { DoubleSide, Group, HalfFloatType, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderTarget, SRGBColorSpace } from "three";
 import type { BufferGeometry, Material } from "three";
 import { createSampleGround } from "./sampleGround";
@@ -201,7 +202,7 @@ function fitWindow(): void {
 }
 window.addEventListener("resize", fitWindow);
 window.addEventListener("keydown", ({ code }) => {
-  if (code === "Space") void changeTime(time === "day" ? "sunset" : "day");
+  if (isKeyOf("time", code)) void changeTime(time === "day" ? "sunset" : "day");
 });
 Object.assign(atmosphere.sun.shadow.camera, { left: -SHADOW_REACH, right: SHADOW_REACH, top: SHADOW_REACH, bottom: -SHADOW_REACH });
 atmosphere.sun.shadow.camera.updateProjectionMatrix();
