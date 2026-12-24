@@ -4,23 +4,20 @@ import { requirePresent } from "../../invariant";
 import type { MapSummary } from "../mapPackage";
 import { isInsideRing } from "../rings";
 import { signRings, wrapWords } from "./createSigns";
-import { distanceToSegment } from "../segments";
 import { placeSigns, titleOf } from "./placeSigns";
 
 const map = JSON.parse(rawMap) as MapSummary;
-const signs = placeSigns(map, () => 0);
+const signs = placeSigns(map);
 
 describe("building signs", () => {
-  it("names each university building once", () => {
-    const expected = map.buildings.filter(({ isUniversity, isLandmark, name }) => isUniversity && !isLandmark && name !== null);
-    expect(signs.length).toBeGreaterThan(expected.length * 0.95);
+  it("shows only the signs written down with evidence", () => {
+    expect(signs).toHaveLength(map.signs.length);
     expect(signs.filter(({ title }) => title === "Jessup Hall")).toHaveLength(1);
     expect(signs.filter(({ title }) => title === "Stanley Residence Hall")).toHaveLength(1);
   });
 
-  it("leaves no named university building without a sign, crafted ones included", () => {
-    const signed = new Set(signs.map(({ building }) => building));
-    expect(map.buildings.filter(({ id, isUniversity, name }) => isUniversity && name !== null && !signed.has(id)).map(({ name }) => name)).toEqual([]);
+  it("puts up no sign of its own on a named university building", () => {
+    expect(placeSigns({ ...map, signs: [] })).toEqual([]);
   });
 
   it("never stands inside a building", () => {
@@ -32,20 +29,10 @@ describe("building signs", () => {
     expect(parked.map(({ title }) => title)).toEqual([]);
   });
 
-  it("still names a building with parking on every side", () => {
-    const everywhere: MapSummary = { ...map, lots: [[[-5000, -5000], [5000, -5000], [5000, 5000], [-5000, 5000]]] };
-    expect(placeSigns(everywhere, () => 0)).toHaveLength(signs.length);
-  });
-
-  it("gives small houses a low sign that stands well away from the wall", () => {
+  it("gives small houses a low sign", () => {
     const signOf = (title: string) => requirePresent(signs.find((sign) => sign.title === title), title);
-    for (const title of ["Shambaugh House", "Obermann Center", "Latino Native American Cultural Center"]) expect(signOf(title).scale).toBeLessThan(0.6);
-    for (const title of ["Main Library", "Chemistry Building", "Stanley Residence Hall"]) expect(signOf(title).scale).toBe(1);
-    for (const { title, x, z, scale } of signs.filter((sign) => sign.scale < 1)) {
-      const ring = requirePresent(map.buildings.find(({ name }) => name !== null && titleOf(name) === title), title).ring;
-      const distance = Math.min(...ring.map((from, index) => distanceToSegment(from, requirePresent(ring[(index + 1) % ring.length], "corner"), [x, z])));
-      expect(distance, `${title} ${scale}`).toBeGreaterThan(2);
-    }
+    expect(signOf("Obermann Center").scale).toBeLessThan(0.6);
+    for (const title of ["Main Library", "Stanley Residence Hall"]) expect(signOf(title).scale).toBe(1);
   });
 
   it("takes up as much ground as it is drawn", () => {

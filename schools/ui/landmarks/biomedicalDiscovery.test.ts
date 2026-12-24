@@ -18,10 +18,8 @@ describe("Pappajohn Biomedical Discovery Building", () => {
     expect(map.buildings.find(({ id }) => id === BIOMEDICAL_ID)?.isLandmark).toBe(true);
   });
 
-  it("shows the real name on its sign, clear of the walls", () => {
-    const sign = placeSigns(map, () => 0).find(({ title }) => title === "Pappajohn Biomedical Discovery Building");
-    expect(sign).toBeDefined();
-    expect(biomedicalWalls.some((wall) => isInsideRing(wall, sign?.x ?? 0, sign?.z ?? 0))).toBe(false);
+  it("stands without a sign, because no photograph shows one", () => {
+    expect(placeSigns(map).filter(({ title }) => title === "Pappajohn Biomedical Discovery Building")).toEqual([]);
   });
 
   it("contains no broken coordinates and tops out where the laser says", () => {

@@ -45,6 +45,7 @@ import { MAP_STYLES } from "./app/mapStyle";
 import { createCamera } from "./app/photo";
 import { createMinimap } from "./app/minimap";
 import { loadLandmarks, schoolIdFrom } from "./app/schoolLandmarks";
+import { frontDoorOf } from "./world/buildings/frontDoor";
 import { createSigns, signRings } from "./world/signs/createSigns";
 import { createShopNames } from "./world/signs/shopNames";
 import { placeSigns } from "./world/signs/placeSigns";
@@ -98,7 +99,7 @@ const visitSeed = Math.floor(performance.timeOrigin);
 const generated = { ...summary, lines: outsideOwned(summary.lines, crafted.ownedAreas) };
 const decks = readDecks(generated, terrain);
 const stairs = createStairs(planStairs(generated, terrain.heightAt));
-const signSpots = placeSigns(summary, terrain.heightAt);
+const signSpots = placeSigns(summary);
 const walkWorld = withWater(createWalkWorld(terrain, [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)), ...[...crafted.walls, ...signRings(signSpots)].map((ring) => ({ ring }))], [...decks, ...crafted.decks, ...quayDecks(summary.quays)]), summary.waterLevel);
 const signs = createSigns(signSpots, summary.signColors, terrain.heightAt);
 const aerial = await loadPicture(map.aerialUrl);
@@ -277,7 +278,9 @@ function walkUpTo(wanted: Spot, target: Spot): void {
 const atlas = createAtlas(requirePresent(document.querySelector<HTMLDialogElement>("#atlas"), "#atlas element"), { speaker, area: summary.areaMeters, drawing: drawCampus, destinations }, {
   goToDestination: (destination: Destination) => {
     const { place, street, middle } = destination;
-    const arrival = spotBeforeSign(signSpots, destination, { trees: [...summary.trees, ...crafted.plants], isBlocked: isTaken });
+    const own = summary.buildings.find(({ id }) => id === destination.buildingId);
+    const door = own === undefined ? undefined : frontDoorOf(own, terrain.heightAt);
+    const arrival = spotBeforeSign([...signSpots, ...(door === undefined ? [] : [door])], destination, { trees: [...summary.trees, ...crafted.plants], isBlocked: isTaken });
     if (arrival !== undefined) return walkUpTo(arrival.stand, arrival.sign);
     return place === undefined ? walkUpTo(street ?? middle, middle) : visit(place);
   },

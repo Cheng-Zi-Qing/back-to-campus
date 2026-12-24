@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import golden from "../schools/ui/golden/signs.json";
+import school from "../schools/ui/school.json";
+import { placeSigns } from "../src/world/signs/placeSigns";
+import map from "../public/schools/ui/map.json";
 import { brokenCases, goldenFaults, unprovenSigns } from "./signFaults.mjs";
 
 const seen = [{ from: "41.66,-91.53", heading: 43, month: "2025-08" }];
@@ -37,5 +41,14 @@ describe("golden cases of signs", () => {
   it("reports a case that does not say where and when it was seen", () => {
     expect(brokenCases([standing])).toEqual([]);
     expect(brokenCases([{ ...standing, seen: [] }, { ...standing, seen: [{ from: "41.66,-91.53", month: "last year" }] }, { ...standing, at: undefined }, { ...standing, answer: "maybe" }])).toHaveLength(4);
+  });
+});
+
+describe("the signs of the sample school", () => {
+  it("agree with what was seen in photographs and Street View", () => {
+    const shown = placeSigns(map);
+    expect(brokenCases(golden.cases)).toEqual([]);
+    expect(goldenFaults(golden.cases, shown)).toEqual([]);
+    expect(unprovenSigns(shown, school.signs).map(({ title }) => title)).toEqual([]);
   });
 });

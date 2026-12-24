@@ -18,10 +18,8 @@ describe("Carver Biomedical Research Building", () => {
     expect(map.buildings.find(({ id }) => id === CARVER_RESEARCH_ID)?.isLandmark).toBe(true);
   });
 
-  it("has a sign with its name, clear of the walls", () => {
-    const sign = placeSigns(map, () => 0).find(({ title }) => title === "Carver Biomedical Research Building");
-    expect(sign).toBeDefined();
-    expect(carverResearchWalls.some((wall) => isInsideRing(wall, sign?.x ?? 0, sign?.z ?? 0))).toBe(false);
+  it("stands without a sign, because no photograph shows one", () => {
+    expect(placeSigns(map).filter(({ title }) => title === "Carver Biomedical Research Building")).toEqual([]);
   });
 
   it("contains no broken coordinates and tops out where the laser says", () => {

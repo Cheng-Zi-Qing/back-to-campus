@@ -76,7 +76,7 @@ const mapSchema = z.object({
   aerialMeters: areaSchema,
   lampArea: areaSchema,
   terrainCuts: z.array(z.array(planPointSchema).min(3)),
-  signColors: z.object({ stone: hexColorSchema, panel: hexColorSchema, lettering: hexColorSchema, accent: hexColorSchema }),
+  signColors: z.object({ stone: hexColorSchema, panel: hexColorSchema, lettering: hexColorSchema, accent: hexColorSchema, wordmark: z.string().optional() }),
   water: z.discriminatedUnion("look", [z.object({ look: z.literal("river"), silt: hexColorSchema, shade: hexColorSchema }), z.object({ look: z.literal("lake"), shallow: hexColorSchema, middle: hexColorSchema, deep: hexColorSchema })]),
   signs: z.array(z.object({ building: z.number(), x: z.number(), z: z.number(), facing: planPointSchema, title: z.string().optional(), address: z.string().optional(), scale: z.number().positive().optional() })),
   places: z.array(placeSchema).min(1),

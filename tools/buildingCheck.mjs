@@ -24,7 +24,7 @@ const load = (path) => server.ssrLoadModule(path);
 const [checks, { createHeightGrid }, { createOpeningProbe }, { placeSigns }, { isInsideRing }] = await Promise.all(["/src/world/buildingChecks.ts", "/src/world/heightGrid.ts", "/src/architecture/openingProbe.ts", "/src/world/signs/placeSigns.ts", "/src/world/rings.ts"].map(load));
 const { heightAt } = createHeightGrid(map.areaMeters, terrain);
 const { built, walls } = await loadCrafted(load, schoolId, heightAt);
-const signOf = new Map(placeSigns(map, heightAt).map((sign) => [sign.building, sign]));
+const signOf = new Map(placeSigns(map).map((sign) => [sign.building, sign]));
 
 const boundsOf = (points) => ({ west: Math.min(...points.map(([x]) => x)), east: Math.max(...points.map(([x]) => x)), north: Math.min(...points.map(([, z]) => z)), south: Math.max(...points.map(([, z]) => z)) });
 const isGeometry = (part) => part?.isBufferGeometry === true;
@@ -37,9 +37,9 @@ function partsAround(ring) {
   return new Map(pieces.filter(({ geometry }) => isNear(geometry)).map(({ name, geometry }) => [name, geometry]));
 }
 
-function signNote({ id, isUniversity }) {
+function signNote({ id }) {
   const sign = signOf.get(id);
-  if (sign === undefined) return isUniversity ? ", NO SIGN" : "";
+  if (sign === undefined) return "";
   return walls.some((ring) => isInsideRing(ring, sign.x, sign.z)) ? `, SIGN INSIDE A WALL at ${at(sign)}` : "";
 }
 
