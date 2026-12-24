@@ -77,7 +77,7 @@
     "Hope Lodge": { "wall": "brick", "tint": "#7a6556", "windows": "punched", "roof": "hip", "trim": "#d8ceb8" },
     "Ronald McDonald House": { "wall": "brick", "tint": "#b07d55", "windows": "small", "roof": "gable", "trim": "#d8cbb4" },
     "Lagoon Shelter House": { "wall": "stone", "tint": "#a69c86", "windows": "few", "roof": "gable" },
-    "Water Treatment Plant": { "wall": "metal", "tint": "#b59f68", "windows": "none", "bayMeters": 4 },
+    "Water Treatment Plant": { "wall": "metal", "tint": "#a2a6a8", "windows": "none", "bayMeters": 4 },
     "Lot 11 Parking Attendant Booth": { "wall": "metal", "tint": "#4a5254", "windows": "small" },
     "West Campus Transportation Center": { "wall": "metal", "tint": "#c9b184", "windows": "glazed", "roof": "flat" },
     "Hansen Football Performance Center": { "wall": "brick", "tint": "#8a4638", "windows": "high", "roof": "flat", "trim": "#c9bfa8" },
@@ -214,6 +214,7 @@
     }
   ],
   "scanExceptions": [
+    { "west": 401, "east": 413, "north": -1764, "south": -1753, "reason": "Mayflower Residence Hall 东翼北端：树冠盖住了外墙的缺口，激光打到的是树，西北角街景 2025-08 看到的是缺口" },
     { "west": -1345, "east": -1340, "north": 266, "south": 270, "reason": "Kinnick Stadium 媒体楼塔楼和挑檐的接缝：激光在 47 到 49 米高的屋檐边上打到几个落在墙面的碎点，不是出入口" },
     { "west": -1259, "east": -1254, "north": 390, "south": 394, "reason": "Kinnick Stadium 南看台上段最前沿：激光一半打在矮墙上、一半打在下面的走道上，场内街景 2015-10 看到这里没有出入口" },
     { "west": -260, "east": -195, "north": 280, "south": 362, "reason": "Stanley Museum of Art：激光扫的是 2020 年的施工基坑，楼高按照片" },
@@ -241,6 +242,8 @@
     { "ring": [[-207, 288], [-199.3, 288], [-199.3, 336], [-207, 336]], "evidence": "Stanley Museum of Art 东墙外的花坡，照片 facades/0079；航拍拍到的是刚完工的裸地" }
   ],
   "pavedAreas": [
+    { "ring": [[327.1, -1634.7], [332.5, -1633.5], [362.9, -1770.2], [356.3, -1771.7], [348.9, -1738.5], [350.2, -1738.2]], "evidence": "Mayflower Residence Hall 西墙脚下的水泥平台，激光比草坪低 0.7 米，谷歌街景 2025-08" },
+    { "ring": [[350.1, -1737.7], [347.3, -1725.5], [338.1, -1727.6], [340.8, -1739.8]], "evidence": "Mayflower Residence Hall 正门前的水泥地，谷歌街景 2025-08" },
     { "ring": [[230.2, -96.6], [244.5, -96.6], [244.5, -90.3], [230.2, -90.3]], "evidence": "Biology Building 两楼之间朝 Dubuque 街的水泥车道，谷歌街景 2025-08" },
     { "ring": [[238.4, -58.2], [244.5, -58.2], [244.5, -50.2], [238.4, -50.2]], "evidence": "Biology Building 朝 Dubuque 街的台阶到人行道是水泥地，谷歌街景 2025-08" },
     { "ring": [[334.6, -50.5], [361.9, -50.5], [361.9, -43.6], [334.6, -43.6]], "evidence": "Van Allen Hall 阶梯教室南门廊下面是水泥地，谷歌街景 2015-10" },
@@ -387,6 +390,7 @@
   "water": { "look": "river", "silt": "#8a8069", "shade": "#6e6853" },
   "signColors": { "stone": "#b5a47f", "panel": "#141414", "lettering": "#f2f0ea", "accent": "#c9a54a", "wordmark": "IOWA" },
   "signs": [
+    { "building": 103583271, "x": 339.7, "z": -1726.7, "facing": [0.217, -0.976], "scale": 0.9, "evidence": "谷歌街景 2025-08，正门前水泥地南侧的草坪上，和街垂直；由照片反推，误差约 2 米" },
     { "building": 120257786, "x": 283.5, "z": -17.5, "facing": [0, 1], "scale": 0.8, "evidence": "谷歌街景 2024-06，Iowa 大道入口台阶东侧、红砂岩墙前面" },
     { "building": 116181505, "x": 267.4, "z": -93.6, "facing": [0, 1], "scale": 0.8, "evidence": "谷歌街景 2025-08，Dubuque 街入口雨篷南侧、砖花池前面，和街垂直" },
     { "building": 119257548, "x": -256.4, "z": -106.6, "facing": [1, 0], "scale": 0.8, "evidence": "facades/0048：正门左前方的花坛边；由照片反推，误差约 1 米" },

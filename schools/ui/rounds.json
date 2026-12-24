@@ -273,5 +273,18 @@
     },
     "minutes": 27,
     "unmeasured": "a building made for the first time adds no faults, its windows, doors and columns are compared with Street View pictures"
+  },
+  {
+    "round": 23,
+    "date": "2026-12-24",
+    "did": "Mayflower Residence Hall made, Currier west gables and the Psychology west entrance rebuilt from Street View",
+    "learned": "count the bays of a long front from both corners, and take the map offset off a photo with one scanned corner",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1282,
+      "is": 1284
+    },
+    "minutes": 23,
+    "unmeasured": "Mayflower is scored for the first time: 2 points for the ramp at its south-west corner that is not made yet; no other place changed, the rest is shown by pictures"
   }
 ]

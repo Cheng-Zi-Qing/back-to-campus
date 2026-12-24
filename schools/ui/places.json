@@ -75,7 +75,7 @@
     {
       "id": "mayflower",
       "name": "Mayflower Residence Hall",
-      "detail": "planned",
+      "detail": "crafted",
       "note": "校园最北端的宿舍",
       "osm": {
         "kind": "way",

@@ -46,6 +46,31 @@
    ],
    "placement": []
   },
+  "mayflower": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": 334.5,
+     "z": -1631.5,
+     "area": 16,
+     "scanned": -13.6,
+     "modelled": -14.3,
+     "is_thin": true,
+     "points": 2
+    },
+    {
+     "kind": "missing",
+     "x": 365.5,
+     "z": -1727.5,
+     "area": 16,
+     "scanned": 16.2,
+     "modelled": 15.6,
+     "is_thin": true,
+     "points": 0
+    }
+   ],
+   "placement": []
+  },
   "seamans": {
    "faults": [
     {

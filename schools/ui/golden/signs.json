@@ -1,6 +1,7 @@
 {
   "source": "Google Street View",
   "cases": [
+    { "building": 103583271, "name": "Mayflower Residence Hall", "answer": "standing", "at": [339.7, -1726.7], "note": "正门前水泥地南侧的草坪上，和街垂直；牌面写 1110 North Dubuque St.", "seen": [{ "from": "41.676922,-91.532235", "heading": 105, "month": "2025-08" }, { "from": "41.676566,-91.532339", "heading": 100, "month": "2025-08" }] },
     {"building": 98963424, "name": "Calvin Hall", "answer": "standing", "at": [-26.5, -145], "note": "正门台阶右边的花坛里，和 Jefferson 街垂直；牌面写 2 West Jefferson St.", "seen": [{"from": "41.662487,-91.536639", "heading": 43, "month": "2025-08"}]},
     {"building": 120257785, "name": "Biology Building", "answer": "standing", "at": [239.5, -58.5], "note": "Dubuque 街入口台阶北侧的草地上，和街垂直；牌面写 129 East Jefferson St.", "seen": [{"from": "41.661924,-91.533094", "heading": 236, "month": "2025-08"}, {"from": "41.661700,-91.533094", "heading": 310, "month": "2025-08"}]},
     {"building": 118360990, "name": "Lindquist Center", "answer": "standing", "at": [-115.8, 309.8], "note": "Madison 街入口左边的花坛里，和街垂直；入口右边矮墙上另刻着楼名", "seen": [{"from": "41.658477,-91.537716", "heading": 77, "month": "2024-06"}, {"from": "41.658620,-91.537716", "heading": 125, "month": "2024-06"}]},

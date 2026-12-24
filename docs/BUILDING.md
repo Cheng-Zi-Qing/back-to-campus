@@ -96,6 +96,7 @@ pnpm inspect ui -220,-262,45 <项目外的文件夹>    # 任意一处：x,z,半
 | 读一块激光的数：每格高度、屋顶边界在哪 | `pnpm scan:slice <学校> <西,北,东,南> <低,高> [格子米数]`，约 1 秒；只看落在两个高度之间的点 |
 | 墙面上的斜撑、桁架腹杆 | `strut.ts`：`addStrut`，给两个端点 |
 | 顺着台阶往下的扶手 | `src/architecture/stepRail.ts` 的 `addStepRail` |
+| 混凝土柱梁框起来的砖墙，每跨一条窗带 | `src/architecture/framedWall.ts` 的 `addFramedWall`，`isBlank` 是没有窗的端墙 |
 | 看台：台阶、过道、出入口缺口、场边软垫 | `grandstand.ts`：`addSeating` 的 `openings`、`aisles`、`face` |
 | 窗台和线脚下面的黑色流痕 | `sillStain.ts` `addSillStain`，只用在石墙材质上 |
 | 核对墙面颜色和斑块 | `pnpm photo:surface <照片> <框> <我们的图> <框>` |
