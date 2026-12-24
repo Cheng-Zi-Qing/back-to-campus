@@ -298,5 +298,17 @@
       "is": 1164
     },
     "minutes": 20
+  },
+  {
+    "round": 25,
+    "date": "2026-12-24",
+    "did": "Iowa Advanced Technology Laboratories 第一次精做：钢板方盒群、镜面体块、石灰岩墙、铜板弧顶、下沉院子、坡道和牌子；巡查 307",
+    "learned": "一个街景机位看到好几面乱角度的墙时，先用三个激光量过的墙角反算机位，再一次读完所有墙；做成 pnpm photo:camera",
+    "filedIn": "docs/BUILDING.md",
+    "score": {
+      "was": 1164,
+      "is": 1098
+    },
+    "minutes": 28
   }
 ]

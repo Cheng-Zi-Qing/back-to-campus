@@ -46,6 +46,10 @@
    ],
    "placement": []
   },
+  "iatl": {
+   "faults": [],
+   "placement": []
+  },
   "mayflower": {
    "faults": [
     {
@@ -964,28 +968,7 @@
    ]
   },
   "footbridge": {
-   "faults": [
-    {
-     "kind": "extra",
-     "x": -177.5,
-     "z": -280.5,
-     "area": 73,
-     "scanned": -9.4,
-     "modelled": -6.9,
-     "is_thin": false,
-     "points": 55
-    },
-    {
-     "kind": "extra",
-     "x": -178.5,
-     "z": -296.5,
-     "area": 54,
-     "scanned": 4.4,
-     "modelled": 5.1,
-     "is_thin": false,
-     "points": 11
-    }
-   ],
+   "faults": [],
    "placement": []
   }
  }

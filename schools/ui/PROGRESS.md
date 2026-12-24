@@ -10,7 +10,8 @@
 
 - [x] `Iowa Memorial Union` 沿河大平台：砖挡墙、白栏杆、双跑台阶、南北两段坡道，位置和高度按激光
 - [ ] `Iowa Memorial Union` 沿河大平台没有照片核对（要照片）：栏杆样式、台阶外侧砖墙、铺地是推测；平台上的桌椅没做；标识牌位置是推测
-- [ ] `Iowa Advanced Technology Laboratories` 西南两块屋顶比激光高 0.7 到 2.5 米（`pnpm inspect ui footbridge` 第 2、3 条）
+- [x] `Iowa Advanced Technology Laboratories`：第 25 轮精做，屋顶和激光没有差别；朝中间院子的墙是推测
+- [ ] `Hillcrest Residence Hall` 东面（朝河和 Riverside Drive）完全不对：实物是七开间通高玻璃大厅、两侧玻璃角楼、石灰岩底座带百叶、两翼两层带形窗，南翼底下三个卸货门；现在是一面小窗砖墙（街景 41.65933,-91.54195 朝 270 度，2025-08；巡查 307 第 3 张）
 - [ ] `Pappajohn Business Building`：南边两处台阶被地面盖住 0.3 到 0.4 米；塔楼比照片每边宽约 0.3 米；四面都要存对照照片
 - [ ] 用 `pnpm inspect` 把每栋精做楼过一遍，没过的逐条列进来
 - [ ] 人行桥东端（等用户给街景截图）：石阶、扶手、坡道栏杆是推测；桥台南侧石墙上还有一小块深色斑，原因没查
@@ -29,6 +30,9 @@
 
 ### 3. 群体建筑
 
+- [ ] `Cambus Maintenance Facility` 是公交车库：东面一排敞开的大车位、灰柱、黄色防撞柱，上面一条灰褐金属板，没有二楼小窗；现在做成了办公楼的门和窗（街景 41.65484,-91.53740 朝 270 度，2024-07；巡查 307 第 10 张）
+- [ ] `Johnson Co. Health & Human Services Bldg.` 东端实物是整面砖墙中间一条通高玻璃，白色砌块底座；现在是成排的窗（街景 41.65115,-91.53335 朝 300 度，2024-07；巡查 307 第 9 张）
+- [ ] `Trowbridge Hall` 和 `Plaza Centre One` 的墙面还没在街景里看清（被树和 `Calvin Hall` 挡住），换机位再看（巡查 307）
 - [ ] `Hawkeye Indoor Track Facility` 东面的标识牌立在一面没有门的墙前（巡查 42 第 7 张）
 - [ ] `Goschke Family Werstling Training Center` 是训练馆，却生成了宿舍式的成排小窗；没有照片核对（巡查 42 第 8 张）
 - [x] `Jacobson Athletic Building` 西边的露天院子被盖成 1.2 米高的实心台子：轮廓去掉院子，恢复成能走的铺地
@@ -53,7 +57,7 @@
 - [ ] `Iowa Avenue` 从 Clinton 街到 Linn 街，两边停车位和路口是红砖路面，路口砖拼图案（卫星图和街景 2025-08）；我们是柏油
 - [ ] `Biology Building` 西墙脚下的矮灌木带和带白边的铁格栅还没做（院子街景 2015-10）
 - [ ] `Biology Building East` 南面和东面的窗高用照片量时相机偏低约 0.6 米，低处尺寸可能偏低 0.3 到 0.6 米；用 `road=` 重量一次
-- [ ] 楼牌只看过一面、答案改成「不确定」的楼，要再看另一面：`Gilmore Hall`、`Phillips Hall`、`Trowbridge Hall`、`Pomerantz Center`、`Iowa Advanced Technology Laboratories`、`English-Philosophy Building`、`Stuit Hall`、`Daum Residence Hall`
+- [ ] 楼牌只看过一面、答案改成「不确定」的楼，要再看另一面：`Gilmore Hall`、`Phillips Hall`、`Trowbridge Hall`、`Pomerantz Center`、`English-Philosophy Building`、`Stuit Hall`、`Daum Residence Hall`
 - [x] `Hansen Football Performance Center`：四面照街景重做（2026-12-24）
 - [ ] `Hansen Football Performance Center` 北边的邻楼（-1460,97）：激光是两段屋顶，14.5 米和 11.8 米，我们只有一段 9.2 米
 - [ ] `Indoor Track` 东南面入口上方的格子墙：街景里是木色偏暗的金色，我们的太黄
@@ -344,3 +348,4 @@
 | 2026-12-24 | 宿舍 | `Mayflower Residence Hall` 第一次精做：混凝土框架、窗带、底层玻璃和门窗、平台；`Currier Residence Hall` 两翼西端照院子街景重做；`Water Treatment Plant` 改回灰铁皮；巡查种子 211 十处 | `Mayflower` 东面是推测 |
 | 2026-12-24 | 教学楼 | `Psychological and Brain Sciences Building` 西门：平台抬高 0.95 米到激光的高度，补缓坡、七级台阶、扶手和穿孔栏板，门移到第二、三根柱子之间 | 老楼西墙和北墙是推测 |
 | 2026-12-24 | 教学楼 | `Stanley Museum of Art` 照 2025-08 街景重做：整栋降 1.35 米，台阶 17 级改 11 级；西面改成砖墙、长条磨砂玻璃、卸货门、停车场入口和窄缝；花园墙分高低两段；删掉花坛上那条悬空的步道 | 停车场洞口、天井深度是推测 |
+| 2026-12-24 | 教学楼 | `Iowa Advanced Technology Laboratories` 第一次精做：转 30 度的钢板方盒群、镜面体块、石灰岩长墙、铜板弧墙和弧形屋面、四个入口、下沉院子和坡道、标识牌；新零件 `slantedBlock`、新命令 `pnpm photo:camera`；巡查种子 307 十处 | 朝中间院子的墙是推测；北端洞口和屋顶设备是简化 |
