@@ -158,7 +158,10 @@
 - [ ] `Seamans Center`：旧翼楼消防梯、刻字、庭院大台阶、门前花池和坡道
 - [ ] 地图最外圈的地面是没有质感的纯绿色，`Johnson Co. Health & Human Services Bldg.` 门前看得到
 - [ ] 广场四栋（`Jessup Hall`、`MacLean Hall`、`Macbride Hall`、`Schaeffer Hall`）还没有清单；`Schaeffer Hall` 南面中段应凸出并有三个拱窗，东面山墙上有雕花；四栋在公开地图上比激光偏 0.9 到 2.1 米；`MacLean Hall` 北面 (-29,18) 地面冒出路面 0.2 米
-- [ ] `MacLean Hall` 和 `Jessup Hall` 西边的路是浅色混凝土，现在画成黑沥青（街景 2024 年 6 月）
+- [x] `MacLean Hall` 和 `Jessup Hall` 西边的路是浅色混凝土，原来画成黑沥青（街景 2024 年 6 月）
+- [ ] `Washington Street` 南侧路缘在 `Seamans Center` 北门口 (-53,140) 往里鼓了一块，街景里是直的
+- [ ] `University Capitol Center` 南边停车楼的楼顶是放大的航拍，走近很糊
+- [ ] 停车场仍一律按沥青画；`Kinnick Stadium` 南边的停车场是混凝土。激光的回波强度能分两种路面，但下载时没存（等用户决定要不要重下，约 1 GB）
 - [ ] 其余 30 栋精做楼的清单还没做完，逐栋清掉，名单看 `pnpm building:check ui`
 
 ### 4. 拼接

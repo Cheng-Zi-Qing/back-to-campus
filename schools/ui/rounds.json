@@ -134,5 +134,18 @@
       "is": 2093
     },
     "minutes": 6
+  },
+  {
+    "round": 12,
+    "date": "2026-12-24",
+    "did": "没标路面的路按街景画成混凝土，两条标错的街改正，旧沥青调浅，University Capitol Center 屋顶改深灰并加天窗",
+    "learned": "航拍分不出沥青和混凝土；路面颜色量阴天街景里和人行道的比值",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 2093,
+      "is": 2093
+    },
+    "minutes": 6,
+    "unmeasured": "路面材质和颜色，分数不量颜色"
   }
 ]
