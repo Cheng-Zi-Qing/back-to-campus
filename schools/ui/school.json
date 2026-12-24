@@ -218,6 +218,7 @@
     { "x": -529.8, "z": 284, "reason": "Hillcrest Residence Hall 南翼北墙：步道画到墙边，街景 2025-08 那一段只有窗，没看到门" }
   ],
   "scanExceptions": [
+    { "west": -191, "east": -173, "north": 688, "south": 697, "reason": "Cambus Maintenance Facility 北墙外停着的两只拖车箱，不是房子，卫星图 2026" },
     { "west": -582, "east": -564, "north": 289, "south": 304, "reason": "Hillcrest Residence Hall 南门西边的大树：激光打到的是树冠，街景 2015-10、2025-08" },
     { "west": -594, "east": -567, "north": 231, "south": 256, "reason": "Hillcrest Residence Hall 西院的树：激光打到的是树冠，街景 2015-10、2024-09" },
     { "west": 401, "east": 413, "north": -1764, "south": -1753, "reason": "Mayflower Residence Hall 东翼北端：树冠盖住了外墙的缺口，激光打到的是树，西北角街景 2025-08 看到的是缺口" },
@@ -256,6 +257,7 @@
     { "ring": [[-207, 288], [-199.3, 288], [-199.3, 336], [-207, 336]], "evidence": "Stanley Museum of Art 东墙外的花坡，照片 facades/0079；航拍拍到的是刚完工的裸地" }
   ],
   "pavedAreas": [
+    { "ring": [[-188, 697.4], [-140, 697.4], [-140, 757], [-149.4, 757], [-149.4, 754.9], [-192.6, 754.9], [-192.6, 736.8], [-188, 736.8]], "evidence": "Cambus Maintenance Facility 里面和东面车位前全是水泥地，街景 2024-07、2015-10" },
     { "ring": [[-511.4, 240.5], [-498.5, 240.5], [-498.5, 263], [-511.4, 263]], "evidence": "Hillcrest Residence Hall 餐厅南翼卸货门前的水泥地，街景 2025-08、2024-09" },
     { "ring": [[-170, -273.3], [-154.6, -273.3], [-154.6, -288.7], [-138.7, -288.7], [-138.7, -264.4], [-170, -264.4]], "evidence": "Iowa Advanced Technology Laboratories 南面的坡道和下沉院子是水泥地，街景 2015-10、2024-09" },
     { "ring": [[-255, 312.4], [-243, 312.4], [-243, 321.3], [-255, 321.3]], "evidence": "Stanley Museum of Art 西面停车场的水泥车道，卫星图 2026" },

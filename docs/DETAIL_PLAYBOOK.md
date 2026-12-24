@@ -996,3 +996,9 @@
 - 树冠会让 `pnpm proportions` 报「那里有东西我们没有」：先看街景是不是树，是就写进 `scanExceptions`
 - 截图用 `CLEAN=1 pnpm shots <文件夹> day "名字=x,z,朝向,俯仰=上升毫秒"`，两页同时拍，十张约 25 秒
 - 消防梯 `addFireEscape` 和窗式空调 `addWindowCooler` 是公共零件，`Currier Residence Hall` 也用它们
+
+## 敞开的车库：`Cambus Maintenance Facility`（第 27 轮）
+
+- 能走进去的楼，碰撞范围不写整栋楼，只写墙的薄条和柱子的小方块；测试沿车道每半米走一遍，确认没有挡住
+- 里面要有东西看才不空：地面、柱子、顶上的灯带三样就够。地面不要另铺一块板，会和地形互相穿插；在 `pavedAreas` 里把楼里也圈进去，直接用地形
+- `photo:camera` 报「WRONG CORNER?」时先删掉那个角再信高度：这次屋脊那个角带偏了 0.4 米，改用激光量到的地面和檐口两头对齐换算
