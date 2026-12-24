@@ -48,6 +48,9 @@
 - [x] `Van Allen Hall` 西南角的邻楼 `Biology Building East`（275,-52）：街景里西头是白色金属板墙加红砂岩横带，我们是灰墙长条窗，并且比激光高 2.6 米
 - [x] `Dubuque` 街上连着 `Biology Building` 和 `Biology Building East` 的过街连廊：实物是浅绿波纹钢板、斜撑桁架，三角之间嵌蓝色和橙色玻璃，中间一段加高带斜屋顶；我们是通用的灰白玻璃连廊（街景 2025-08）
 - [ ] `Biology Building East` 门前人行道：实物是灰砖和水泥相间，靠路口有砖铺路口；我们全是大水泥板
+- [ ] `Iowa Avenue` 从 Clinton 街到 Linn 街，两边停车位和路口是红砖路面，路口砖拼图案（卫星图和街景 2025-08）；我们是柏油
+- [ ] `Biology Building` 西墙脚下的矮灌木带和带白边的铁格栅还没做（院子街景 2015-10）
+- [ ] `Biology Building East` 南面和东面的窗高用照片量时相机偏低约 0.6 米，低处尺寸可能偏低 0.3 到 0.6 米；用 `road=` 重量一次
 - [ ] 楼牌只看过一面、答案改成「不确定」的楼，要再看另一面：`Gilmore Hall`、`Phillips Hall`、`Trowbridge Hall`、`Pomerantz Center`、`Iowa Advanced Technology Laboratories`、`English-Philosophy Building`、`Stuit Hall`、`Daum Residence Hall`
 - [x] `Hansen Football Performance Center`：四面照街景重做（2026-12-24）
 - [ ] `Hansen Football Performance Center` 北边的邻楼（-1460,97）：激光是两段屋顶，14.5 米和 11.8 米，我们只有一段 9.2 米
@@ -151,7 +154,7 @@
 - [ ] `Stead Family Children's Hospital` 旁的楼，上半截和下半截之间有一道透光的缝（巡查 6 号第 3 张）
 - [x] 门口的指示牌贴在窗前，挡住窗户（`Hydraulics Wind Tunnel Annex`）：没有依据的牌子全部撤掉
 - [ ] `Lindquist Center` 和街景（2024-06）不符：砖应是浅棕，我们近黑；缺两翼之间架空的连廊、圆柱、花坛、矮墙和墙上的楼名
-- [ ] `Biology Building` 朝 Dubuque 街的墙应是一格格的预制板小窗、凸出的入口和台阶（街景 2025-08），我们是竖条窗大板
+- [x] `Biology Building` 朝 Dubuque 街的墙应是一格格的预制板小窗、凸出的入口和台阶（街景 2025-08），我们是竖条窗大板
 - [ ] `Calvin Hall` 门前缺毛石挡墙和花坛，正门上方缺石阳台（街景 2025-08）
 - [ ] `Old Capitol Museum` 北侧应是一棵大松树和树下花坛（街景 2025-08），我们是红叶树
 - [ ] 看街景补真牌子：教学楼附近 24 栋已看（`golden/signs.json`），其余的楼还没扫；`Becker Communication Studies Building` 北侧那块字看不清
@@ -335,3 +338,4 @@
 | 2026-12-24 | 核心建筑 | `Van Allen Hall` 第一次精做：板墙、砖楼梯塔、弧拱雨篷、阶梯教室和南门廊、东门厅、低层和连廊、屋顶圆顶；补上 `Dubuque` 街的楼牌；巡逻十栋（种子 163）没有新的破面 | 机房外墙材料是推测；东门厅扶手、木栅栏没做 |
 | 2026-12-24 | 核心建筑 | `Biology Building East` 第一次精做：绿玻璃格子墙、白色金属板转角、红砂岩墙、灰褐砖塔、屋顶温室、入口雨篷和楼牌；牌子检查不再接受只看一面就说没有 | 北面东段窗位误差约 1 米；过街连廊还是通用样子 |
 | 2026-12-24 | 核心建筑 | `Dubuque` 街的绿色桁架过街连廊：微拱的矮段、斜屋顶的高段、蓝橙红三色格子窗、两根格构柱和弧形托架；新命令 `pnpm scan:slice`、新零件「斜撑」 | 弧形托架的格条数是约数 |
+| 2026-12-24 | 核心建筑 | `Biology Building` 第一次精做：带肋预制板南楼、石砌老楼、玻璃连接体、台阶和花坛；修了 `addWall` 把墙脚一起抬高的毛病；量墙工具会核对相机高度；连廊里的门不再算地面的门 | 老楼南面起先照远景猜成弧顶阁楼，看到院子街景后重做；机房外墙材料是推测 |

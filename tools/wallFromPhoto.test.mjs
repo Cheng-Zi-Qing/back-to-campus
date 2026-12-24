@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { pointOnWall, rayAt, standFromColumn, standOf } from "./wallFromPhoto.mjs";
+import { cameraFault, pointOnWall, rayAt, standFromColumn, standOf } from "./wallFromPhoto.mjs";
 
 const SIZE = [1512, 781];
 
@@ -21,9 +21,9 @@ describe("a wall measured from a photo", () => {
     expect(rayAt({ heading: 90, pitch: 0, fov: 60, size: SIZE }, middle).x).toBeGreaterThan(0);
   });
 
-  it("finds the camera and any point on the wall again", () => {
+  it("finds the camera and any point on the wall again", async () => {
     const measure = (min, max) => fc.double({ min, max, noNaN: true });
-    fc.assert(fc.property(measure(-25, 25), measure(0, 12), measure(12, 40), measure(2, 28), measure(0, 14), (aside, pitch, distance, along, height) => {
+    await fc.assert(fc.property(measure(-25, 25), measure(0, 12), measure(12, 40), measure(2, 28), measure(0, 14), (aside, pitch, distance, along, height) => {
       const view = { heading: 180 + aside, pitch, fov: 75, size: SIZE };
       const ends = [{ x: 30, z: 0 }, { x: 0, z: 0 }];
       const eye = { x: 15, y: 2.5, z: -distance };
@@ -43,6 +43,12 @@ describe("a wall measured from a photo", () => {
     const seen = (y) => pixelOf(view, eye, { x: 24, y, z: 0 });
     const stand = standFromColumn(view, { ends: [{ x: 30, z: 0 }, { x: 0, z: 0 }], along: 6, top: { pixel: seen(11), height: 11 }, bottom: { pixel: seen(0), height: 0 } });
     expect([stand.x, stand.y, stand.z].map((value, index) => value - [eye.x, eye.y, eye.z][index])).toEqual([expect.closeTo(0, 4), expect.closeTo(0, 4), expect.closeTo(0, 4)]);
+  });
+
+  it("doubts a camera that does not stand as high above the road as the car does", () => {
+    expect(cameraFault({ y: -0.9 }, -3.4)).toBeUndefined();
+    expect(cameraFault({ y: -2.1 }, -3.4)).toContain("1.3 m above the road");
+    expect(cameraFault({ y: 1.5 }, -3.4)).toContain("4.9 m above the road");
   });
 
   it("refuses wall ends given in the wrong order", () => {

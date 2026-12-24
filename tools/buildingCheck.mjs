@@ -56,7 +56,7 @@ function inspect(building) {
     const found = probe({ x: x + inZ * along, z: z - inX * along, inward: [inX, inZ], floor });
     return { ...found, material: found.material?.split("#")[0] ?? null };
   };
-  const people = [...map.entrances.filter((entrance) => { const wall = checks.inwardAt(ring, entrance); return Math.hypot(wall.x - entrance.x, wall.z - entrance.z) < 1; }), ...checks.walksIntoWall(map.lines, ring)];
+  const people = [...map.entrances.filter((entrance) => { const wall = checks.inwardAt(ring, entrance); return Math.hypot(wall.x - entrance.x, wall.z - entrance.z) < 1 && !checks.leadsIndoors(map.lines, entrance); }), ...checks.walksIntoWall(map.lines, ring)];
   const doors = people.filter((spot, index) => !people.slice(0, index).some((other) => Math.hypot(other.x - spot.x, other.z - spot.z) < SAME_DOOR));
   const lanes = checks.lanesIntoWall(map.lines, ring);
   const entries = [

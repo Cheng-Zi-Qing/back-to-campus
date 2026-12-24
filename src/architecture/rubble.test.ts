@@ -8,8 +8,8 @@ import { layRubble } from "./rubble";
 import { createSeededRandom } from "../random";
 
 describe("a rubble stone wall", () => {
-  it("covers the tile once with stones of very different sizes", () => {
-    fc.assert(fc.property(fc.integer({ min: 1, max: 5000 }), (seed) => {
+  it("covers the tile once with stones of very different sizes", async () => {
+    await fc.assert(fc.property(fc.integer({ min: 1, max: 5000 }), (seed) => {
       const stones = layRubble(createSeededRandom(seed));
       const areas = stones.map(({ width, height }) => width * height);
       expect(areas.reduce((sum, area) => sum + area, 0)).toBeCloseTo(1, 5);

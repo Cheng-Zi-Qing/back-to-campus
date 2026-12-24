@@ -26,8 +26,8 @@ describe("collegiate gothic stonework", () => {
     expect(inward).toEqual([]);
   });
 
-  it("tops a turret with a dome that ends exactly at its tip", () => {
-    fc.assert(fc.property(fc.double({ min: 0.5, max: 3, noNaN: true }), fc.double({ min: 1, max: 6, noNaN: true }), (radius, dome) => {
+  it("tops a turret with a dome that ends exactly at its tip", async () => {
+    await fc.assert(fc.property(fc.double({ min: 0.5, max: 3, noNaN: true }), fc.double({ min: 1, max: 6, noNaN: true }), (radius, dome) => {
       const kit = kitOf();
       addDomedTurret(kit, { center: { x: 0, z: 0 }, radius, foot: 0, courses: [4], neck: 10, crown: 12, tip: 12 + dome, stone: "brick", trim: "buffTrim", cap: "copper" });
       expect(boxOf(kit, "copper")?.max.y).toBeCloseTo(12 + dome, 4);

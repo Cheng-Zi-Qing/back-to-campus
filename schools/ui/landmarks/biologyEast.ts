@@ -1,4 +1,3 @@
-import { BoxGeometry, Matrix4 } from "three";
 import type { BufferGeometry } from "three";
 import { addBand, addPlane, addWall } from "../../../src/architecture/curvedBands";
 import { addBox, addCurtain, addGlassDoors, frameOf } from "../../../src/architecture/facade";
@@ -9,6 +8,7 @@ import { createMeshKit } from "../../../src/architecture/meshKit";
 import { addParapetBlock, cornersOf } from "../../../src/architecture/parapetBlock";
 import { facadeFrame, quadsGeometry } from "../../../src/architecture/parts";
 import type { FacadeFrame, PlanPoint } from "../../../src/architecture/parts";
+import { addStepRail } from "../../../src/architecture/stepRail";
 import type { Ring } from "../../../src/world/rings";
 
 export const BIOLOGY_EAST_ID = 120257786;
@@ -149,19 +149,6 @@ function addRedStone(kit: Kit, plot: Plot, { top, plinth, bands, sides }: Readon
 }
 
 const STEP_RAILS = [5.7, 8.4, 11.1];
-const RAIL = { high: 0.95, run: 1.5, back: 0.3, drop: 0.64, thick: 0.05 } as const;
-
-function addStepRail(kit: Kit, front: FacadeFrame, x: number): void {
-  const floor = TERRACE - 0.2;
-  for (const [out, foot] of [[-RAIL.back, floor], [RAIL.run, floor - RAIL.drop]] as const) addBox(kit, front, "steel", { x, bottom: foot - 0.1, top: foot + RAIL.high, width: 0.06, back: out - 0.03, front: out + 0.03 });
-  const reach = RAIL.run + RAIL.back;
-  const slope = new Matrix4().makeRotationX(Math.atan2(RAIL.drop, reach));
-  for (const share of [0.5, 1]) {
-    const middle = new Matrix4().makeTranslation(x, floor - RAIL.drop / 2 + RAIL.high * share, (RAIL.run - RAIL.back) / 2);
-    kit.add("steel", new BoxGeometry(RAIL.thick, RAIL.thick, Math.hypot(reach, RAIL.drop)), front.matrix.clone().multiply(middle).multiply(slope));
-  }
-}
-
 function addEntrance(kit: Kit): void {
   addBand(kit, { outline: cornersOf(CANOPY), bottom: SOFFIT, top: 1.4, edge: "lightMetal", underside: "panel" });
   addRedStone(kit, RED_WALL, { ...RED, sides: ["south", "west", "east"] });
@@ -177,7 +164,7 @@ function addEntrance(kit: Kit): void {
   addBox(kit, front, "formedConcrete", { x: 2.6, bottom: FOOT, top: TERRACE + 0.35, width: 5.2, back: -0.4, front: 0 });
   addBox(kit, frameOf(terrace, "west"), "formedConcrete", { x: 6.9, bottom: FOOT, top: TERRACE + 0.35, width: 9, back: -0.4, front: 0 });
   for (let step = 0; step < 4; step++) addBox(kit, front, "formedConcrete", { x: 8.4, bottom: FOOT, top: TERRACE - 0.36 - step * 0.16, width: 6, back: step * 0.33, front: (step + 1) * 0.33 });
-  for (const x of STEP_RAILS) addStepRail(kit, front, x);
+  for (const x of STEP_RAILS) addStepRail(kit, front, { x, floor: TERRACE - 0.2, run: [-0.3, 1.5], drop: 0.64, high: 0.95, material: "steel" });
 }
 
 const GLASSHOUSE = { x: [272, 322.6], front: -25.7, back: -33.2, sill: 10.7, eave: 13.7, ridge: 17, bars: 34, rails: 5 } as const;

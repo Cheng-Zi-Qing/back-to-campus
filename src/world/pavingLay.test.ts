@@ -10,8 +10,8 @@ describe("paving lay", () => {
     expect(layAt(planPavingLay([], AREA), AREA, [10, 10])).toMatchObject({ angle: 0, phase: 0 });
   });
 
-  it("turns the slabs with the walk and puts a joint on its edge", () => {
-    fc.assert(fc.property(fc.double({ min: 0, max: Math.PI, noNaN: true }), fc.double({ min: 1.5, max: 6, noNaN: true }), (turn, width) => {
+  it("turns the slabs with the walk and puts a joint on its edge", async () => {
+    await fc.assert(fc.property(fc.double({ min: 0, max: Math.PI, noNaN: true }), fc.double({ min: 1.5, max: 6, noNaN: true }), (turn, width) => {
       const [alongX, alongZ] = [Math.cos(turn), Math.sin(turn)];
       const { angle, slab, phase } = layAt(planPavingLay([walk([[20 - alongX * 30, 5 - alongZ * 30], [20 + alongX * 30, 5 + alongZ * 30]], width)], AREA), AREA, [20, 5]);
       expect(Math.abs(Math.sin(angle - turn))).toBeLessThan(0.001);

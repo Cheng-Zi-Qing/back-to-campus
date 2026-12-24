@@ -31,9 +31,9 @@ describe("chimneys", () => {
 });
 
 describe("a wall of two bricks", () => {
-  it("keeps the whole wall and changes brick exactly at the line", () => {
+  it("keeps the whole wall and changes brick exactly at the line", async () => {
     const height = fc.double({ min: 0, max: 20, noNaN: true });
-    fc.assert(fc.property(height, height, height, (from, to, line) => {
+    await fc.assert(fc.property(height, height, height, (from, to, line) => {
       const rect = { left: 0, right: 5, bottom: Math.min(from, to), top: Math.max(from, to) };
       const parts = splitAtLine(rect, line);
       expect(parts.reduce((sum, part) => sum + part.top - part.bottom, 0)).toBeCloseTo(rect.top - rect.bottom, 9);

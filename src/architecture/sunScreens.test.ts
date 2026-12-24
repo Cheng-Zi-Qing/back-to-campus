@@ -23,8 +23,8 @@ describe("sun screens", () => {
     expect(reach(0.6)).toBeGreaterThan(0.4);
   });
 
-  it("swings out more the lower the slat", () => {
-    fc.assert(fc.property(fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), (a, b) => flareAt(Math.min(a, b), 0.6) <= flareAt(Math.max(a, b), 0.6)));
+  it("swings out more the lower the slat", async () => {
+    await fc.assert(fc.property(fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), (a, b) => flareAt(Math.min(a, b), 0.6) <= flareAt(Math.max(a, b), 0.6)));
   });
 
   it("returns to the same place when mirrored twice", () => {

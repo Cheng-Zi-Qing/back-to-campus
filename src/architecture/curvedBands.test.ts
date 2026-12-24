@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { requirePresent } from "../invariant";
 import { isInsideRing } from "../world/rings";
-import { addBand, addGlassRibbon, downlightSpots, smoothOutline } from "./curvedBands";
+import { addBand, addGlassRibbon, addWall, downlightSpots, smoothOutline } from "./curvedBands";
 import type { FacadeMaterial } from "./facade";
 import { createMeshKit } from "./meshKit";
 import type { PlanPoint } from "./parts";
@@ -53,6 +53,19 @@ describe("addBand", () => {
     addBand(kit, { outline: SQUARE, bottom: 0, top: ({ x }) => 5 + x / 10 });
     expect([Math.min(...heights(kit, "roof")), Math.max(...heights(kit, "roof"))]).toEqual([5, 7]);
     expect(Math.max(...heights(kit, "shingleSteel"))).toBe(7);
+  });
+});
+
+describe("addWall", () => {
+  it("keeps its foot down whatever the height of the foot, when the top follows a slope", async () => {
+    await fc.assert(fc.property(fc.double({ min: -20, max: 20, noNaN: true }), (bottom) => {
+      const kit = createMeshKit<FacadeMaterial>();
+      addWall(kit, { path: [{ x: 10, z: 0 }, { x: 0, z: 0 }], closed: false, bottom, top: ({ x }) => bottom + 3 + x / 10, material: "panel" });
+      const position = requirePresent(kit.build().get("panel"), "wall").getAttribute("position");
+      const levels = Array.from({ length: position.count }, (_, index) => position.getY(index));
+      expect(Math.min(...levels)).toBeCloseTo(bottom, 4);
+      expect(Math.max(...levels)).toBeCloseTo(bottom + 4, 4);
+    }));
   });
 });
 
