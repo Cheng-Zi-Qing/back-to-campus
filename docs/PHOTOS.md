@@ -4,7 +4,7 @@
 
 ## 只想看地图
 
-不需要任何照片。`pnpm install`、`pnpm school ui`、`pnpm dev --port 5199`，打开 `http://localhost:5199/`。
+不需要任何照片，也不用下载激光数据。`pnpm install`、`pnpm school ui`（下载一次成品地图）、`pnpm dev --port 5199`，打开 `http://localhost:5199/`。
 
 ## 想改一栋已有的楼
 
@@ -17,7 +17,7 @@
 1. 先读 [BUILDING.md](BUILDING.md)：问记忆、每一面找照片、列清单，然后才写模型
 2. 学校有楼宇名录时，在 `school.json` 写 `buildingDirectory`，运行 `python factory/facade_photos.py <学校> <文件夹>`，会按楼名下载并拼成对照图
 3. 四面街景由用户截图提供；只对照，不批量抓取
-4. 地图、激光和航拍原始数据用 `pnpm school <学校>` 下载并生成
+4. 地图、激光和航拍原始数据用 `pnpm school <学校>` 下载并生成；`ui` 有成品地图，要从原始数据重做时加 `--rebuild`
 
 ## 规矩
 

@@ -1,6 +1,7 @@
 {
   "id": "ui",
   "name": "University of Iowa",
+  "readyMap": { "repository": "Cheng-Zi-Qing/back-to-campus", "tag": "ui-map-1", "file": "ui-map-1.tar.gz", "sha256": "eb58a7d3a3550f7e69b4ec6e3995716a39fa713e1662bf1f445d57ad17dab1f2" },
   "center": {
     "latitude": 41.66131,
     "longitude": -91.53616

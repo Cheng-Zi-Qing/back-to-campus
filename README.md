@@ -45,7 +45,9 @@ pnpm dev --port 5199
 
 Open `http://localhost:5199/`.
 
-`pnpm school ui` downloads public data from OpenStreetMap, USGS and NAIP and builds the map on your machine; the repository contains no map data. The first run can take ten minutes or more, depending on how busy the public map server is. If it stops, run it again and it continues.
+`pnpm school ui` downloads the finished map once, about 35 MB, and the page is then rendered entirely on your computer. The map is a release asset, not part of the repository. While this repository is private, the download needs the [`gh`](https://cli.github.com) command signed in to an account with access.
+
+The raw laser, map and aerial data are only needed to generate a map yourself: for a new school, or with `pnpm school ui --rebuild`. That is a large download, and the public map server can be slow; if it stops, run the command again and it continues.
 
 ## Build your own school
 
