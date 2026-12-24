@@ -1,3 +1,5 @@
+import { groundAt } from "../world/grounds";
+import type { NamedGround } from "../world/grounds";
 import type { Building, Place } from "../world/mapPackage";
 import { isInsideRing } from "../world/rings";
 import { distanceToRing, distanceToSegment } from "../world/segments";
@@ -6,7 +8,7 @@ export type Spot = Readonly<{ x: number; z: number }>;
 type NamedBuilding = Readonly<Pick<Building, "id" | "name" | "ring" | "street">>;
 export type Destination = Readonly<{ id: string; name: string; note: string; isPlace: boolean; middle: Spot; buildingId?: number; place?: Place; ring?: Building["ring"]; street?: Spot }>;
 
-const NEARBY_METERS = 60;
+const BESIDE_METERS = 15;
 const FREE_STEP_METERS = 2;
 const FREE_REACH_METERS = 60;
 const DIRECTIONS = 16;
@@ -33,11 +35,14 @@ export function findDestinations(destinations: readonly Destination[], typed: st
   return destinations.filter(({ name }) => words.every((word) => name.toLowerCase().includes(word)));
 }
 
-export function nearestNamed(destinations: readonly Destination[], spot: Spot): Destination | undefined {
-  return destinations
+export function nearestNamed(destinations: readonly Destination[], spot: Spot, grounds: readonly NamedGround[] = []): Readonly<{ name: string }> | undefined {
+  const groundNames = new Set(grounds.map(({ name }) => name));
+  const beside = destinations
+    .filter(({ name, ring }) => ring !== undefined || !groundNames.has(name))
     .map((destination) => ({ destination, meters: metersTo(destination, spot) }))
-    .filter(({ meters }) => meters < NEARBY_METERS)
+    .filter(({ meters }) => meters < BESIDE_METERS)
     .sort((a, b) => a.meters - b.meters)[0]?.destination;
+  return beside ?? groundAt(grounds, spot);
 }
 
 export function nearestFree(spot: Spot, isBlocked: (x: number, z: number) => boolean): Spot | undefined {

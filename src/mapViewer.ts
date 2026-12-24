@@ -280,7 +280,7 @@ const atlas = createAtlas(requirePresent(document.querySelector<HTMLDialogElemen
   goToSpot: (spot) => walkUpTo(spot, spot),
 });
 const minimapButton = requirePresent(document.querySelector<HTMLElement>("#minimap"), "#minimap element");
-const updateMinimap = createMinimap(minimapButton, drawCampus, destinations);
+const updateMinimap = createMinimap(minimapButton, drawCampus, { destinations, grounds: summary.grounds });
 const openAtlas = (): void => {
   held.clear();
   minimapButton.blur();
@@ -312,7 +312,7 @@ const takePhoto = createCamera({
   canvas: renderer.domElement,
   print: requirePresent(document.querySelector<HTMLElement>("#print"), "#print element"),
   draw: () => composer.render(),
-  caption: () => ({ school: summary.name, place: nearestNamed(destinations, position)?.name ?? "", takenAt: new Date() }),
+  caption: () => ({ school: summary.name, place: nearestNamed(destinations, position, summary.grounds)?.name ?? "", takenAt: new Date() }),
 });
 cameraButton.addEventListener("click", () => {
   cameraButton.blur();

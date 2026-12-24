@@ -80,6 +80,7 @@ const mapSchema = z.object({
   water: z.discriminatedUnion("look", [z.object({ look: z.literal("river"), silt: hexColorSchema, shade: hexColorSchema }), z.object({ look: z.literal("lake"), shallow: hexColorSchema, middle: hexColorSchema, deep: hexColorSchema })]),
   signs: z.array(z.object({ building: z.number(), x: z.number(), z: z.number(), facing: planPointSchema, title: z.string().optional(), address: z.string().optional(), scale: z.number().positive().optional() })),
   places: z.array(placeSchema).min(1),
+  grounds: z.array(z.object({ name: z.string(), ring: z.array(planPointSchema).min(3) })).default([]),
   waterLevel: z.number(),
   buildings: z.array(buildingSchema),
   trees: z.array(z.object({ x: z.number(), z: z.number(), height: z.number(), crownRadius: z.number(), crownBase: z.number().optional(), species: speciesSchema })),
