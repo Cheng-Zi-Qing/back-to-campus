@@ -7,7 +7,7 @@ const SHAFT_SHADER = {
   uniforms: {
     tDiffuse: { value: null },
     uSunSpot: { value: new Vector2(0.5, 0.5) },
-    uTint: { value: new Color(1, 0.62, 0.32) },
+    uTint: { value: new Color(0.95, 0.68, 0.72) },
     uStrength: { value: 0 },
     uAspect: { value: 1 },
   },

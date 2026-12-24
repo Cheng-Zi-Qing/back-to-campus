@@ -8,6 +8,33 @@
 pnpm building ui stanley
 ```
 
+有一张能看到两面墙的照片，就先量再写，不要目测：在 `schools/<学校>/references/<编号>_photo.json` 里写 5 个以上已知位置的点（塔角、屋檐角）和它们在照片里的像素，再写要量的点在哪个平面上，然后运行
+
+```
+pnpm photo:measure schools/ui/references/pappajohn_photo.json
+```
+
+它反算相机位置，并列出每个点差多少像素；差得特别大的点就是标错了。先看相机离地是不是一个人的高度，对了再信量出来的尺寸。照片本身不提交。
+
+做完以后查：
+
+```
+pnpm building:check ui                                  # 所有精做楼，约 3 秒
+pnpm building:check ui pappajohn                        # 一栋，附清单里没做完的部件
+pnpm building:check ui pappajohn --shots <项目外的文件夹>   # 再拍四面和每个入口
+```
+
+它从模型外面朝墙里打射线，不看清单怎么写：
+
+| 查什么 | 报什么 |
+|---|---|
+| 公开地图上的车道通到墙 | `flat`：只是贴了一块板；`too narrow`、`too low`：车进不去；`nothing built`：那里没有墙 |
+| 公开地图标的门、通到墙的步道 | `no door`，并写出打到的材质 |
+| 门牌 | `NO SIGN` 没有牌子；`SIGN INSIDE A WALL` 牌子在模型的墙里 |
+| 清单 | 简化、推测、没做各几条 |
+
+`NOT CHECKED` 是模型没有 `build…` 函数，或者零件不在这栋楼附近，要人去看。新楼有车道通到墙的，把它加进 `schools/<学校>/landmarks/driveways.test.ts`。
+
 自动量好四面的长度、两端地面高差、露出几层、屋顶分段，生成 `schools/ui/references/stanley.md`，照着往里填。换学校只换第一个词。已有的清单不会被覆盖。
 
 ## 现成的零件（`src/architecture/facade.ts`，所有学校共用）
@@ -15,6 +42,7 @@ pnpm building ui stanley
 | 要做的东西 | 用 |
 |---|---|
 | 一段楼的四面墙 | `frameOf`、`addBox`；能走过去的地方用 `ringOf` 单独报碰撞范围 |
+| 车库入口：真的门洞、进深、矮梁、限高牌；墙上留洞用 `addBayWall` 的 `gateways` | `src/architecture/garageEntrance.ts` `addGarageEntrance` |
 | 成排的格子窗 | `centersOf`、`addPanedWindow` |
 | 带竖百叶的窗、竖纹板 | `addLouveredWindow`、`addFluting` |
 | 玻璃幕墙、玻璃门 | `addCurtain`、`addGlassDoors` |

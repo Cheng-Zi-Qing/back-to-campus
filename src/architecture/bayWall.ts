@@ -15,7 +15,9 @@ export type BayWall = Readonly<{
   courses: readonly Course[];
   stone: FacadeMaterial;
   frameMaterial: FacadeMaterial;
+  gateways?: readonly Opening[];
 }>;
+type Courses = Pick<BayWall, "courses" | "stone" | "gateways">;
 const PANE = 1.02;
 const BLIND_PANEL = 0.12;
 
@@ -31,15 +33,22 @@ export function baysAlong(width: number, { unit, wide, narrow }: BaySizes): read
   });
 }
 
-export function addCourses(kit: Kit, frame: FacadeFrame, { courses, stone }: Pick<BayWall, "courses" | "stone">): void {
-  for (const { bottom, top, out } of courses) addBox(kit, frame, stone, { x: frame.width / 2, bottom, top, width: frame.width + 2 * out, back: -0.02, front: out });
+export function addCourses(kit: Kit, frame: FacadeFrame, { courses, stone, gateways = [] }: Courses): void {
+  for (const { bottom, top, out } of courses) {
+    const cuts = gateways.filter((gate) => gate.bottom < top && gate.bottom + gate.height > bottom).map(({ x, width }) => [x - width / 2, x + width / 2] as const);
+    const edges = [-out, ...cuts.flat(), frame.width + out];
+    for (let index = 0; index < edges.length; index += 2) {
+      const [left = 0, right = 0] = edges.slice(index, index + 2);
+      addBox(kit, frame, stone, { x: (left + right) / 2, bottom, top, width: right - left, back: -0.02, front: out });
+    }
+  }
 }
 
 export function addBayWall(kit: Kit, frame: FacadeFrame, wall: BayWall): void {
-  const { bays, foot, top, rows, pilaster, stone, frameMaterial } = wall;
+  const { bays, foot, top, rows, pilaster, stone, frameMaterial, gateways = [] } = wall;
   const openingsOf = (bay: Bay): readonly Opening[] => rows.map(({ sill, height }) => ({ x: bay.x, bottom: sill, width: bay.width, height }));
   const glazed = bays.filter(({ kind }) => kind !== "end").flatMap(openingsOf);
-  kit.add(stone, wallGeometry({ width: frame.width, bottom: foot, top, openings: glazed, reveal: 0.3 }), frame.matrix);
+  kit.add(stone, wallGeometry({ width: frame.width, bottom: foot, top, openings: [...glazed, ...gateways], reveal: 0.3 }), frame.matrix);
   for (const opening of glazed) {
     const panes = [Math.max(1, Math.round(opening.width / PANE)), Math.max(1, Math.round(opening.height / PANE))] as const;
     addPanedWindow(kit, frame, { opening, look: { stone, frame: frameMaterial, bay: 1, windowWidth: opening.width, rows, panes }, hasBlind: false });

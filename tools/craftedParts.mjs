@@ -1,0 +1,27 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { createServer } from "vite";
+
+export const startLoader = () => createServer({ configFile: false, assetsInclude: ["**/*.i16"], server: { middlewareMode: true, hmr: false, ws: false }, logLevel: "silent", appType: "custom", optimizeDeps: { noDiscovery: true } });
+
+export function readSchool(schoolId) {
+  const folder = `public/schools/${schoolId}`;
+  const bytes = readFileSync(`${folder}/terrain.i16`);
+  return { map: JSON.parse(readFileSync(`${folder}/map.json`, "utf8")), terrain: new Int16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length)) };
+}
+
+export async function loadCrafted(load, schoolId, heightAt) {
+  const home = `schools/${schoolId}/landmarks`;
+  const files = readdirSync(home, { withFileTypes: true }).filter((file) => file.isFile() && file.name.endsWith(".ts") && !file.name.endsWith(".test.ts") && file.name !== "index.ts").map(({ name }) => name);
+  const modules = await Promise.all(files.map(async (name) => ({ name, module: await load(`/${home}/${name}`) })));
+  const built = modules.flatMap(({ name, module }) => Object.entries(module).filter(([key, value]) => key.startsWith("build") && typeof value === "function").map(([key, build]) => {
+    try {
+      return { name: `${name} ${key}`, parts: build(heightAt) };
+    } catch (error) {
+      return { name: `${name} ${key}`, skipped: `${name} ${key}: ${error.message}` };
+    }
+  }));
+  const extra = modules.flatMap(({ module }) => (module.ENTRANCE_DOORS === undefined ? [] : [...module.ENTRANCE_DOORS.values()].flat()));
+  const isRing = (ring) => Array.isArray(ring) && Array.isArray(ring[0]) && typeof ring[0][0] === "number";
+  const walls = modules.flatMap(({ module }) => Object.entries(module).filter(([key]) => /walls$/i.test(key)).flatMap(([, value]) => (Array.isArray(value) ? value.filter(isRing) : [])));
+  return { built, extra, walls };
+}

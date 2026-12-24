@@ -1,15 +1,16 @@
 import { BackSide, Color, FogExp2, Mesh, ShaderMaterial, SphereGeometry, Vector3 } from "three";
-import type { Scene } from "three";
+import type { Scene, Texture } from "three";
 import type { TimeOfDay } from "../atmosphere/atmosphere";
-import { NOISE_GLSL } from "../world/groundRelief";
+import { panoramaGlsl, sunTurn } from "../atmosphere/skyPanorama";
 
-type Palette = Readonly<{ top: number; low: number; cloud: number; cloudShade: number; haze: number; hazeDensity: number; brightness: number }>;
+export const PAINTED_CLOUDS = { url: "/sky/painted_cumulus.jpg", sunAcross: { day: 0.594, sunset: 0.2 } } as const;
+
+type Palette = Readonly<{ top: number; low: number; cloud: number; cloudShade: number; glow: number; glowReach: number; sun: number; haze: number; hazeDensity: number; brightness: number }>;
 
 const PALETTES: Readonly<Record<TimeOfDay, Palette>> = {
-  day: { top: 0x62a9d8, low: 0xc9ebf0, cloud: 0xffffff, cloudShade: 0xb4d3e6, haze: 0xb4dbe6, hazeDensity: 0.0021, brightness: 1.5 },
-  sunset: { top: 0x5f86bd, low: 0xffcf8c, cloud: 0xffe0b4, cloudShade: 0xc793a8, haze: 0xf0c39c, hazeDensity: 0.002, brightness: 0.95 },
+  day: { top: 0x62a9d8, low: 0xc9ebf0, cloud: 0xffffff, cloudShade: 0x9cc3e0, glow: 0xfff6dc, glowReach: 0.25, sun: 0xfffbe8, haze: 0xb4dbe6, hazeDensity: 0.0021, brightness: 1.5 },
+  sunset: { top: 0x2a62c0, low: 0x8fa4dc, cloud: 0xec8fa6, cloudShade: 0x7a74c0, glow: 0xff9a5c, glowReach: 1, sun: 0xffe2b8, haze: 0x7f8fc8, hazeDensity: 0.0013, brightness: 0.95 },
 };
-const DRIFT_PER_SECOND = 0.004;
 
 const SKY_VERTEX = /* glsl */ `
   varying vec3 vToward;
@@ -20,46 +21,53 @@ const SKY_VERTEX = /* glsl */ `
 `;
 const SKY_FRAGMENT = /* glsl */ `
   varying vec3 vToward;
-  uniform vec3 uTop, uLow, uCloud, uCloudShade, uSun;
-  uniform float uBrightness, uDrift;
-  ${NOISE_GLSL}
-  float puffs(vec2 at) {
-    float shape = spotNoise(at * 0.9) * 0.52 + spotNoise(at * 2.1 + 7.0) * 0.27 + spotNoise(at * 5.0 + 3.0) * 0.14 + spotNoise(at * 11.0) * 0.07;
-    return shape;
+  uniform vec3 uTop, uLow, uCloud, uCloudShade, uSun, uGlow, uSunColor;
+  uniform float uBrightness, uGlowReach;
+  ${panoramaGlsl}
+
+  vec3 cloudTone(float light, vec3 bright) {
+    vec3 body = mix(uCloudShade, bright, smoothstep(0.1, 0.5, light));
+    return mix(body, uSunColor, smoothstep(0.5, 0.9, light) * 0.7);
   }
+
   void main() {
     vec3 toward = normalize(vToward);
     float rise = max(toward.y, 0.0);
     vec3 sky = mix(uLow, uTop, smoothstep(0.0, 0.42, rise));
-    vec2 at = toward.xz / (rise + 0.24) * 2.3 + vec2(uDrift, uDrift * 0.4);
-    float here = puffs(at);
-    float edge = 0.56;
-    float cover = smoothstep(edge, edge + 0.075, here) * smoothstep(0.03, 0.12, rise);
-    float below = puffs(at + normalize(uSun.xz) * 0.16);
-    float lit = smoothstep(-0.05, 0.02, here - below) * 0.45 + 0.55 * (1.0 - smoothstep(0.66, 0.76, here));
-    vec3 cloud = mix(uCloudShade, uCloud, lit);
-    gl_FragColor = vec4(mix(sky, cloud, cover * 0.94) * uBrightness, 1.0);
+    float sunward = dot(normalize(toward.xz + vec2(0.0001)), normalize(uSun.xz)) * 0.5 + 0.5;
+    float band = exp(-rise * 9.0) * pow(sunward, 4.0) * uGlowReach;
+    sky = mix(sky, uGlow, band);
+    float nearSun = dot(toward, normalize(uSun));
+    sky = mix(sky, uSunColor, pow(max(nearSun, 0.0), 60.0) * 0.3);
+    sky = mix(sky, uSunColor * 1.6, smoothstep(0.9990, 0.9993, nearSun));
+    vec4 clouds = panoramaAlong(toward);
+    float cover = smoothstep(0.2, 0.75, clouds.g) * smoothstep(0.0, 0.09, toward.y);
+    sky = mix(sky, cloudTone(clouds.r, mix(uCloud, uGlow, band)), cover);
+    gl_FragColor = vec4(sky * uBrightness, 1.0);
   }
 `;
 
-export type DrawnSky = Readonly<{ setTime: (time: TimeOfDay) => void; drift: (elapsedSeconds: number) => void }>;
+export type DrawnSky = Readonly<{ setTime: (time: TimeOfDay) => void }>;
 
-export function createDrawnSky(scene: Scene, sunDirection: Vector3): DrawnSky {
-  const uniforms = { uTop: { value: new Color() }, uLow: { value: new Color() }, uCloud: { value: new Color() }, uCloudShade: { value: new Color() }, uSun: { value: sunDirection }, uBrightness: { value: 1 }, uDrift: { value: 0 } };
+export function createDrawnSky(scene: Scene, { sunDirection, clouds }: Readonly<{ sunDirection: Vector3; clouds: Texture }>): DrawnSky {
+  const uniforms = { uPanorama: { value: clouds }, uTurn: { value: 0 }, uTop: { value: new Color() }, uLow: { value: new Color() }, uCloud: { value: new Color() }, uCloudShade: { value: new Color() }, uGlow: { value: new Color() }, uSunColor: { value: new Color() }, uGlowReach: { value: 0 }, uSun: { value: sunDirection }, uBrightness: { value: 1 } };
   const dome = new Mesh(new SphereGeometry(1, 32, 16), new ShaderMaterial({ name: "DrawnSky", uniforms, vertexShader: SKY_VERTEX, fragmentShader: SKY_FRAGMENT, side: BackSide, depthWrite: false }));
   dome.frustumCulled = false;
   scene.add(dome);
   return {
     setTime: (time) => {
-      const { top, low, cloud, cloudShade, haze, hazeDensity, brightness } = PALETTES[time];
+      const { top, low, cloud, cloudShade, glow, glowReach, sun, haze, hazeDensity, brightness } = PALETTES[time];
       uniforms.uTop.value.set(top);
       uniforms.uLow.value.set(low);
       uniforms.uCloud.value.set(cloud);
       uniforms.uCloudShade.value.set(cloudShade);
+      uniforms.uGlow.value.set(glow);
+      uniforms.uGlowReach.value = glowReach;
+      uniforms.uSunColor.value.set(sun);
       uniforms.uBrightness.value = brightness;
+      uniforms.uTurn.value = sunTurn(PAINTED_CLOUDS.sunAcross[time], sunDirection);
       scene.background = null;
       scene.fog = new FogExp2(new Color(haze).multiplyScalar(brightness), hazeDensity);
     },
-    drift: (elapsedSeconds) => { uniforms.uDrift.value = elapsedSeconds * DRIFT_PER_SECOND; },
   };
 }

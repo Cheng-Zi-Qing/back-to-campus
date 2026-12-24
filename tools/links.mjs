@@ -1,18 +1,15 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { createServer } from "vite";
+import { loadCrafted, readSchool, startLoader } from "./craftedParts.mjs";
 
 const [schoolId, ...wanted] = process.argv.slice(2);
 if (!schoolId || wanted.length === 1) throw new Error('usage: pnpm links <school> ["<building>" "<building>"]');
 const LOW = 1.6;
 const ENTRANCE_PART = /door|glass|curtain/i;
-const folder = `public/schools/${schoolId}`;
-const map = JSON.parse(readFileSync(`${folder}/map.json`, "utf8"));
-const bytes = readFileSync(`${folder}/terrain.i16`);
+const { map, terrain } = readSchool(schoolId);
 
-const server = await createServer({ configFile: false, assetsInclude: ["**/*.i16"], server: { middlewareMode: true, hmr: false, ws: false }, logLevel: "silent", appType: "custom", optimizeDeps: { noDiscovery: true } });
+const server = await startLoader();
 const load = (path) => server.ssrLoadModule(path);
 const [links, { createHeightGrid }, { planBuilding }, { doorsOf }, { wallFrame }] = await Promise.all(["links", "heightGrid", "buildings/massing", "buildings/sideDoors", "buildings/meshWriter"].map((name) => load(`/src/world/${name}.ts`)));
-const { heightAt } = createHeightGrid(map.areaMeters, new Int16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length)));
+const { heightAt } = createHeightGrid(map.areaMeters, terrain);
 
 const spotOn = ({ from, to }, along) => { const [x, , z] = wallFrame(from, to).at(along, 0, 0); return { x, z }; };
 const plannedDoors = (building) => planBuilding(building, heightAt).masses.flatMap(({ sides }) => sides.flatMap((side) => [
@@ -26,18 +23,8 @@ const lowSpots = (parts) => [...parts].filter(([material]) => ENTRANCE_PART.test
 });
 
 async function craftedDoors() {
-  const home = `schools/${schoolId}/landmarks`;
-  const files = readdirSync(home, { withFileTypes: true }).filter((file) => file.isFile() && file.name.endsWith(".ts") && !file.name.endsWith(".test.ts") && file.name !== "index.ts").map(({ name }) => name);
-  const modules = await Promise.all(files.map(async (name) => ({ name, module: await load(`/${home}/${name}`) })));
-  const built = modules.flatMap(({ name, module }) => Object.entries(module).filter(([key, value]) => key.startsWith("build") && typeof value === "function").map(([key, build]) => {
-    try {
-      return { spots: lowSpots(build(heightAt)) };
-    } catch (error) {
-      return { spots: [], skipped: `${name} ${key}: ${error.message}` };
-    }
-  }));
-  const extra = modules.flatMap(({ module }) => (module.ENTRANCE_DOORS === undefined ? [] : [...module.ENTRANCE_DOORS.values()].flat()));
-  return { spots: [...extra, ...built.flatMap(({ spots }) => spots)], skipped: built.flatMap(({ skipped }) => skipped ?? []) };
+  const { built, extra } = await loadCrafted(load, schoolId, heightAt);
+  return { spots: [...extra, ...built.flatMap(({ parts }) => (parts === undefined ? [] : lowSpots(parts)))], skipped: built.flatMap(({ skipped }) => skipped ?? []) };
 }
 
 const crafted = await craftedDoors().catch((error) => { if (error.code !== "ENOENT") throw error; return { spots: [], skipped: [] }; });

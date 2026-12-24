@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from start_building import checklist, ground_beside, remembered_note, street_views, wall_of
+from start_building import checklist, ground_beside, remembered_note, street_views, wall_of, ways_in
 
 RING = [[10, 10], [30, 10], [30, 50], [10, 50]]
 AREA = {"west": 0, "east": 60, "north": 0, "south": 60}
@@ -28,6 +28,19 @@ class StartBuilding(unittest.TestCase):
         for side in ("## 东面", "## 南面", "## 西面", "## 北面"):
             self.assertIn(side, text)
         self.assertEqual(text.count("| 没做 |"), 12)
+
+    def test_lists_every_mapped_way_into_the_building(self):
+        summary = {
+            "lines": [{"kind": "service", "points": [[60, 30], [30, 30]]}, {"kind": "footway", "points": [[10, 20], [0, 20]]}, {"kind": "footway", "points": [[50, 50], [55, 50]]}],
+            "entrances": [{"x": 20, "z": 10}, {"x": 90, "z": 90}],
+        }
+        rows = ways_in(summary, RING).split("\n")
+        self.assertEqual(len(rows), 3)
+        self.assertIn("车道", rows[0])
+        self.assertIn("(30.0, 30.0)", rows[0])
+        self.assertIn("(10.0, 20.0)", rows[1])
+        self.assertIn("(20.0, 10.0)", rows[2])
+        self.assertIn("要从照片里找", ways_in({"lines": [], "entrances": []}, RING))
 
     def test_personal_memories_come_from_the_private_file_only(self):
         with tempfile.TemporaryDirectory() as folder:

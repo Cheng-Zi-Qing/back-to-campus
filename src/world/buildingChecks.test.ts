@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import type { Probe } from "../architecture/openingProbe";
+import { doorFault, inwardAt, laneFault, lanesIntoWall, openStates, vehicleFault, walksIntoWall } from "./buildingChecks";
+import type { LinkLine } from "./links";
+
+const ring = [[0, 0], [20, 0], [20, 10], [0, 10]] as const;
+const line = (kind: string, points: LinkLine["points"]): LinkLine => ({ kind, points, bridge: false, tunnel: false, width: 5, surface: null });
+const probe = (changes: Partial<Probe>): Probe => ({ depth: 6, width: 6, headroom: 2.4, material: "bronze", ...changes });
+
+describe("what the public map says ends at a wall", () => {
+  it("finds the driveways, and keeps walks apart from them", () => {
+    const lines = [line("service", [[40, 5], [20.2, 5]]), line("service", [[40, 30], [30, 30]]), line("footway", [[10, 30], [10, 10.3]])];
+    expect(lanesIntoWall(lines, ring)).toEqual([{ x: 20.2, z: 5 }]);
+    expect(walksIntoWall(lines, ring)).toEqual([{ x: 10, z: 10.3 }]);
+  });
+
+  it("does not take a driveway that runs on past the wall for a garage", () => {
+    expect(lanesIntoWall([line("service", [[40, 5], [20.2, 5]]), line("service", [[20.2, 5], [20.4, 40]])], ring)).toEqual([]);
+  });
+
+  it("points into the building from any side, whichever way the ring turns", () => {
+    for (const turned of [ring, [...ring].reverse()]) {
+      expect(inwardAt(turned, { x: 20.3, z: 5 })).toMatchObject({ x: 20, z: 5, inward: [-1, 0] });
+      expect(inwardAt(turned, { x: 10, z: 10.4 })).toMatchObject({ x: 10, z: 10, inward: [0, -1] });
+    }
+  });
+});
+
+describe("judging an entrance", () => {
+  it("refuses a plate, a slot too narrow and a roof too low for cars", () => {
+    expect(vehicleFault(probe({}))).toBeNull();
+    expect(vehicleFault(probe({ depth: -0.1, width: 0 }))).toContain("flat");
+    expect(vehicleFault(probe({ width: 1.9 }))).toContain("narrow");
+    expect(vehicleFault(probe({ headroom: 1.6 }))).toContain("low");
+    expect(vehicleFault(probe({ depth: Infinity, width: Infinity, headroom: Infinity, material: null }))).toContain("nothing");
+  });
+
+  it("accepts a room deeper than the probe reaches", () => {
+    expect(vehicleFault(probe({ depth: Infinity, material: null }))).toBeNull();
+  });
+
+  it("forgives a lane drawn just beside the opening", () => {
+    const wall = probe({ depth: -0.3, width: 0, material: "castStone" });
+    expect(laneFault([wall, probe({})])).toBeNull();
+    expect(laneFault([wall, wall])).toContain("castStone");
+  });
+
+  it("accepts a garage door that closes the opening", () => {
+    expect(vehicleFault(probe({ depth: 0, width: 0, material: "door" }))).toBeNull();
+  });
+
+  it("wants a door, glass or a way in where people walk", () => {
+    expect(doorFault([probe({ depth: 0, material: "smoothStone" }), probe({ depth: 0.1, material: "curtainGlass" })])).toBeNull();
+    expect(doorFault([probe({ depth: 3, material: "smoothStone" })])).toBeNull();
+    expect(doorFault([probe({ depth: 0, material: "smoothStone" })])).toContain("smoothStone");
+  });
+});
+
+describe("reading a checklist", () => {
+  it("lists what is still simplified, guessed or missing under its side", () => {
+    const text = "## 东面\n| 部件 | 依据 | 状态 | 还差什么 |\n|---|---|---|---|\n| 窗 | D | 已做 |  |\n| 车库入口 | D | 简化 | 只做了门洞 |\n";
+    expect(openStates(text)).toEqual([{ side: "东面", part: "车库入口", state: "简化", missing: "只做了门洞" }]);
+  });
+});
