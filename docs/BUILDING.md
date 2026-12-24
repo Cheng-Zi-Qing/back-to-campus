@@ -1,0 +1,157 @@
+# 做一栋楼：开工流程
+
+来自 `Old Capitol`（金顶）和 `Jessup Hall` 转角。每栋精做的楼从第 1 步开始，不许跳步。技法和教训在 [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md)，量尺寸的命令在 [DESIGN.md](DESIGN.md) 4.4。
+
+## 开工命令
+
+```
+pnpm building ui stanley
+```
+
+自动量好四面的长度、两端地面高差、露出几层、屋顶分段，生成 `schools/ui/references/stanley.md`，照着往里填。换学校只换第一个词。已有的清单不会被覆盖。
+
+## 现成的零件（`src/architecture/facade.ts`，所有学校共用）
+
+| 要做的东西 | 用 |
+|---|---|
+| 一段楼的四面墙 | `frameOf`、`addBox`；能走过去的地方用 `ringOf` 单独报碰撞范围 |
+| 成排的格子窗 | `centersOf`、`addPanedWindow` |
+| 带竖百叶的窗、竖纹板 | `addLouveredWindow`、`addFluting` |
+| 玻璃幕墙、玻璃门 | `addCurtain`、`addGlassDoors` |
+| 凹进去的大门洞：斜墙、悬着的二层玻璃、玻璃门 | `addRecessedEntrance`、`recessOutline` |
+| 一层层弯曲挑出的板、檐底筒灯、弯曲玻璃带、圆柱 | `curvedBands.ts`：`smoothOutline`、`addBand`、`addDownlights`、`addGlassRibbon`、`addRoundColumns` |
+| 十字相交的山墙大厅：屋顶、斜顶玻璃墙、砖墩、菱形格板 | `crossGableHall.ts`：`addCrossGableRoof`、`addGableWall`、`addPier`、`addDiamondScreen` |
+| 双坡大棚（训练馆、仓库），带屋脊天窗 | `gabledShed.ts`：`addGabledShed`、`shedCorners` |
+| 石框包着的成组窗 | `framedWindow.ts`：`addFramedWindow` |
+| 露在外面的空间钢架（方格上弦加斜腿） | `spaceFrame.ts`：`addSpaceFrame`、`turnedGrid`；材质 `rustSteel` |
+| 玻璃砖、槽形玻璃 | 材质 `glassBlock`、`channelGlass` |
+| 量一栋楼：激光高度图和航拍图，同比例带坐标 | `factory/building_scan.py <学校> <建筑编号> <文件夹>` |
+| 老石头楼：带窗石墙、托檐石、四坡顶和人字顶、山墙、半圆窗、大拱门、圆楼、尖帽 | `romanesque.ts`：`addStoneWall`、`addDentilCornice`、`addRidgeRoof`、`addGablePeak`、`addHalfRoundWindow`、`addArchedPortal`、`addRoundTower`、`addCone`；材质 `buffStone`、`buffTrim`、`copper` |
+| 傍晚亮灯的玻璃 | 材质的 `name` 写 `WINDOW_GLASS`（窗帘写 `WINDOW_BLIND`），`windowLights.ts` 会自动接上，不用另外写 |
+| 看台：一级级座位、长凳、过道、端墙 | `addSeating`，折线形的看台先用 `decksAlong` 分块（`grandstand.ts`） |
+| 一面墙上开几个拱门 | `archedWall`（`romanesque.ts`） |
+| 牌匾、横幅上的字 | `createSign`（`lettering.ts`） |
+| 过街连廊 | 类型 `skywalk`：`factory/skywalks.py` 认出来并排柱子，`src/world/buildings/raised.ts` 画 |
+| 平顶雨棚（落客区、加油站） | 类型 `canopy`，同样由 `raised.ts` 画，棚底灯用 `LAMP_UV` |
+| 墙顶折成 V 字的混凝土楼：斜顶墙、V 字墙、带玻璃的 V 字墙、白色折面屋顶 | `foldedWall.ts`：`addRakedWall`、`addFold`、`addGlazedRake`、`addFoldCover`；材质 `boardConcrete` |
+| 普通校舍的门：正门一个、侧门几个 | 自动：`factory/doors.py` 找位置，`src/world/buildings/sideDoors.ts` 开门；照片或文字查实的门写进学校配置的 `knownDoors` |
+| 一排拱：透空、封死或装玻璃 | `src/architecture/arcade.ts` `addArcade` |
+| 陶土或金属花格 | `src/architecture/piercedScreen.ts` `addPiercedScreen` |
+| 平屋顶方块，带女儿墙和压顶石 | `src/architecture/parapetBlock.ts` `addParapetBlock` |
+| 宽窄相间的开间墙：窗、壁柱、横线脚 | `src/architecture/bayWall.ts` `baysAlong`、`addBayWall` |
+| 叠两层石板的塔顶 | `src/architecture/slabCrown.ts` `addSlabCrown` |
+| 三角楣门廊，柱子位置可配 | `src/architecture/templeFront.ts` `addTempleFront` |
+| 窗玻璃：映天空，晚霞时会亮灯 | `src/architecture/windowGlass.ts` `createWindowGlass` |
+| 任意轮廓的平顶砖楼：每面自动排窗、石窗框、女儿墙；也能只画一面带窗的墙 | `src/architecture/windowedBlock.ts` `addWindowedBlock`、`addWindowedWall`、`gridOf` |
+| 挑出的混凝土厚屋顶，下面一层窄缝窗，任意轮廓 | `src/architecture/slabRoof.ts` `addSlabRoof`、`slitsAlong`、`edgesOf` |
+| 深色铁斑砖，平铺和凸点两种（梅花丁砌法）；傍晚透暖光的磨砂玻璃 | 材质名 `ironspotBrick`、`studdedBrick`、`frostedGlass`；`stoneTextures.ts` `createIronspotTextures` |
+| 古典石件：转角石块、圆窗、三角或弧形山花、叶形柱头圆柱 | `src/architecture/classicalParts.ts` `addQuoins`、`addRoundWindow`、`addPediment`、`addLeafColumn` |
+| 一排托檐石的石檐口 | `src/architecture/classicalParts.ts` `addModillionCornice` |
+| 窗旁和上下带竖片的墙 | `src/architecture/finWindow.ts` `addFinWall` |
+| 鳞片一样一层压一层的斜玻璃，顶边可以倾斜 | `src/architecture/shingledGlass.ts` `addShingledGlass` |
+| 白色竖纹陶板；透明玻璃后面会在傍晚亮的室内 | 材质名 `terracottaPanel`；`interior`、`litInterior`、`crimsonGlow`（材质名写 `ROOM_SURFACE` 就自动接上） |
+| 每层轮廓都不一样、层层错开的楼：挑出的底面、露台、玻璃栏板、弧形采光井都自动算 | `src/architecture/shiftedLevels.ts` `addShiftedLevels`；每层只填一圈墙的转角和材质 |
+| 穿孔不锈钢板、锌板、浅色槽形玻璃；穿孔板后面傍晚才亮的窗 | 材质名 `perforatedSteel`、`zincPanel`、`paleChannelGlass`、`veiledWindow` |
+| 通高窄窗、整片玻璃凹在墙洞里；等距排开 | `src/architecture/glazedWall.ts` `addGlazedWall`、`evenly`、`setBack` |
+| 米色长条板、深灰长条板（都有深浅和凹凸） | 材质名 `sandPanel`、`slatePanel`；要别的颜色或行高，在 `stoneTextures.ts` 加一份 `MetalPanel` |
+| 窗上的横条遮阳屏，平贴或下端外翘 | `src/architecture/sunScreens.ts` `addSunScreen`（`flare` 是外翘多少米）、`mirrored`（从另一头量的窗换过来） |
+| 深灰陶板、浅灰清水混凝土、浅褐色砖 | 材质名 `charcoalTile`、`formedConcrete`、`buffBrick` |
+| 一圈轮廓里有两栋楼、指示牌要写另一个名字 | `school.json` 的 `signs` 里加 `title` 和 `address` |
+| 楼和正南正北有夹角 | `src/architecture/turnedSite.ts` `createTurnedSite`：按横平竖直建，最后 `place` 整栋转过去；碰撞用 `ringAt`，字母用 `matrix` |
+| 一条实墙一条玻璃带的塔楼，带遮阳板 | `src/architecture/ribbonTower.ts` `addRibbonTower` |
+| 几种颜色混拼的墙板 | `stoneTextures.ts` 的 `MetalPanel` 加 `palette`，例子 `TEAL_PANEL` |
+| 米色石板、花岗岩板、青绿混色板、灰褐板 | 材质名 `limestonePanel`、`graniteSlab`、`tealPanel`、`taupePanel` |
+| 往外（或往里）斜的墙、斜玻璃，墙上再开窗、贴字 | `src/architecture/leaningWall.ts`：`addLeaningBand`、`addLeaningGlass`；`leaningFrame` 给出贴着斜面的坐标，窗和字照常摆 |
+| 玻璃带塔楼，轮廓不是正长方形 | `ribbonTower.ts` 的 `addRibbonWalls`，给轮廓和要做的边 |
+| 石墙上成排方窗，每扇带遮阳板 | `src/architecture/shadedWindows.ts` `addShadedWindows` |
+| 氧化铜板、朝地面的斜玻璃 | 材质名 `patinaPanel`、`groundFacingGlass` |
+| 整块翘起的斜屋顶，玻璃一直顶到斜屋顶下面 | `src/architecture/tiltedRoof.ts`：`planeThrough` 用三个激光点定斜面，`addTiltedSlab` 做屋顶板，`addGlassUnderRoof` 做玻璃 |
+| 从墙上凸出来的斗窗、盒子，侧面轮廓随意 | `src/architecture/projectingBox.ts` `addProjectingBox`，给侧面轮廓就行 |
+| 封闭天桥：上下实板、中间玻璃，竖梃可以斜 | `src/architecture/enclosedBridge.ts` `addEnclosedBridge` |
+| 一栋楼带着连廊、天桥 | `places.json` 的 `madeOf` 列出全部编号，模型分文件写，例子 `medicalEducationWalks.ts` |
+| 两头对称的楼 | 只写一头，用 `ENDS` 把平面镜像到另一头，例子 `ecksteinPlan.ts` |
+| 贴近地面的横条窗发白 | `addRibbonWalls` 的 `lowestGlass: "groundFacingGlass"` |
+| 屋顶上的四分之一圆拱 | `addProjectingBox`，侧面轮廓用圆弧，例子 `eckstein.ts` `addVault` |
+| 浅色墙、横条窗、窗下一条异色砖线 | `src/architecture/stripedRibbonWalls.ts` `addStripedRibbonWalls` |
+| 四根砖墩加玻璃金字塔顶的门亭 | `src/architecture/pyramidPavilion.ts` `cornerPiers`、`addPiers`、`addCover`、`addGlassPyramid` |
+| 台阶形或带山花的独立大门 | `src/architecture/steppedGate.ts` `addSteppedGate`，给天际线几个点就行 |
+| 坡屋顶、尖顶，石板一排排顺着屋檐 | `src/architecture/pitchedRoof.ts` `addPitchedRoof`、`addPointedRoof`；材质 `slateRoof` |
+| 老虎窗、屋顶小气窗 | `pitchedRoof.ts` `addDormer`，给位置和朝向 |
+| 带石框的低拱窗、低拱门洞 | `src/architecture/lowArch.ts` `addLowArchWall` |
+| 砖山墙 | `romanesque.ts` `addGablePeak`，`wall` 选墙的材质 |
+| 大小不一的碎石墙 | 精做楼用材质 `rubbleStone`；普通房子在学校配置里写 `"wall": "rubble"`；贴图在 `src/architecture/rubble.ts` |
+| 露木筋的山墙、贴在墙面的木框窗 | `src/architecture/halfTimber.ts` `addTimberedGable`、`addSurfaceWindow`；材质 `darkTimber`、`stucco` |
+| 木瓦屋顶 | 材质 `woodShingle`，配 `addPitchedRoof` |
+| 小楼的矮指示牌 | `school.json` 的 `signs` 加 `"scale": 0.52` |
+| 普通楼上下两种砖色 | 学校配置 `looks` 里写 `"lowerWall": { "tint", "meters", "isGrooved" }`；`src/world/buildings/lowerWall.ts` |
+| 小房子照片选项：墙高、坡度、屋脊方向、挑檐 | `looks` 里写 `roofShape`；例子见 `school.json` 的 `Law, Health Policy and Disability Center` |
+| 山墙窗、封口山墙；只在某几面起山墙 | `looks` 里写 `gableEnd`、`gables.facing` |
+| 平顶门廊：锥形柱砖墩、封闭成房间 | `looks` 里写 `"porch": "tapered"` 或 `"enclosed"`，加 `porchEnds`、`doorAt`、`porchTint`；`src/world/buildings/flatPorch.ts` |
+| 门廊高度、去掉门廊栏杆、檐下托架、窗距 | `looks` 里写 `porchMeters`、`"hasPorchRailing": false`、`brackets`、`bayMeters` |
+| 后院小屋借用了前楼的名字 | `school.json` 的 `unnamed` 写它的中心点和依据 |
+| 照片里的烟囱 | `looks` 里写 `chimney`（位置从激光高度图读） |
+| 石墩门廊（圆柱成组、带栏杆） | `looks` 里写 `"porch": "piers"`；`src/world/buildings/pieredPorch.ts` |
+| 普通小房子的烟囱 | 自动加，有照片外观的楼不加；`src/world/buildings/chimneys.ts` |
+| 地图上门牌号错了 | 学校配置 `addressFixes` |
+| 四面斜上去、顶上是平台的屋顶 | `pitchedRoof.ts` `addHippedRoof`，给下圈和上圈的角 |
+| 灰绿木瓦 | 材质 `greenShingle` |
+| 正门台阶比地图画的宽 | 学校配置 `stepWidths`，给台阶旁一个点和宽度，不另外做台阶 |
+| 斜切街角的楼 | 街角单独一块用 `createTurnedSite` 建，插进两翼，例子 `currierPavilion.ts` |
+| 半圆拱、尖拱，装玻璃或空着能看进去 | `lowArch.ts` 的 `crown: "round"`、`"point"`，`isOpen: true` |
+| 拱廊顶上的露台：砖墩、压顶、铁栏杆 | 例子 `bedell.ts` `addPorchWall`、`addIronRail` |
+| L 形屋顶 | 两个 `addHippedRoof`，屋脊在转角处相接，坡度相同就能对齐 |
+| 学院哥特式石件：带铜绿洋葱顶的八角塔、斜角凸窗、逐层收进的托座、盾徽 | `src/architecture/collegiateGothic.ts` `addDomedTurret`、`cantedOutline`、`addSteppedCorbel`、`addShield`；任意上下轮廓的石块用 `addLoft` |
+| 普通楼上只精做一面墙 | 例子 `medicalLaboratories.ts`：立面放在原墙外约 0.6 米，楼不标成精做，门、碰撞和其他面照旧；台阶和花坛单独报碰撞 |
+| 砖壁柱配石柱头柱础、深挑檐、带涡卷和圆花的石门框 | `src/architecture/brickOrder.ts` `addBrickPilaster`、`addDeepCornice`、`addStoneDoorcase`；例子 `trowbridgeHall.ts` |
+| 小教堂的方尖塔（拱形百叶、收腰尖顶、尖饰）；打开的拱形窗扇 | `src/architecture/steeple.ts` `addLouveredSteeple`、`addOpenShutters`；例子 `danforthChapel.ts` |
+| 殖民复兴式老宅：带凹槽的爱奥尼柱、放射形石过梁、石瓮、白木栏杆 | `src/architecture/georgian.ts` `addIonicColumn`、`addSplayedLintel`、`addUrn`、`addWoodRailing`；例子 `presidentsResidence.ts` |
+| 斜的扶手、斜杆 | `balustrade.ts` `addSlopedBar`，给两头的点 |
+| 深浅拼色的红板 | 材质 `redPanel` |
+| 屋顶一端翘起、玻璃顶到斜屋顶下、斜切出露台 | `tiltedRoof.ts`，例子 `beckwithBoathouse.ts` |
+| 能走上去的码头、坡道 | 模型文件导出 `Deck` 列表，加进 `landmarks/index.ts` 的 `landmarkDecks` |
+| 哥特塔：带山尖的退阶扶壁、假窗格、卷叶角塔 | `src/architecture/gothicTower.ts` |
+| 零件变成网格并决定投影 | `src/architecture/partMeshes.ts` 的 `createParts` |
+| 全部配套材质 | `facadeMaterials` |
+| 石头的柱子、檐口、栏杆 | `parts.ts`、`balustrade.ts` |
+
+新楼需要的零件先在这里找，没有再写；第二栋楼也用得上的，搬进公共部分。单栋楼的文件里只留尺寸和这栋独有的东西。
+
+## 一栋楼怎么拆：六层
+
+和地面用同一套思路（见 [GROUND.md](GROUND.md)）：**事实 → 配方 → 零件 → 随机 → 核对**。从上往下做，上一层没对，不做下一层。
+
+| 层 | 做什么 | 事实从哪来 | 没有事实时 |
+|---|---|---|---|
+| 1. 体块 | 分几段、各多高、哪里悬空、哪里能穿过 | 轮廓和激光点云；悬空只能看照片 | 不推测，先找照片 |
+| 2. 分格 | 层高、开间、柱距 | 街景反推，已知楼高校准 | 按类型的默认值，标「推测」 |
+| 3. 洞口 | 门、窗、门洞、装卸口的位置和进深 | 街景、楼层平面图 | 照同一栋楼的同款 |
+| 4. 部件 | 窗框、柱、檐口、雨棚、招牌 | 先查公共零件表 | 新写一个，放进公共部分 |
+| 5. 材质 | 砖、石、金属、玻璃，颜色分受光面和阴影面 | 同一张照片取色 | 类型默认值 |
+| 6. 墙根和旧 | 墙根铺地、水渍、色差、玻璃里的东西 | 街景 | 随机，种子固定 |
+
+三档楼走同一套六层，只是事实多少不同：
+
+| 档 | 1 体块 | 2 到 5 层 | 数量 |
+|---|---|---|---|
+| 精做 | 照片核对 | 逐面照片 | 地标 |
+| 逐栋配方 | 实测 | 至少一张照片 | 有名字的校舍 |
+| 类型配方 | 实测 | 全用默认值 | 其余 |
+
+## 顺序
+
+1. **问记忆**：先问用户记得哪一面、从哪个门进、里面是什么。用户记得的那一面最先做。答案只写进本机的 `private/schools/<学校>/memories.json`，清单里只写从公开资料核实到的部件
+2. **每一面都找到照片**：开工命令生成的清单里有四面的谷歌街景链接，**第一时间发给用户，请用户截图**，不要等搜不到照片才说。用户同意时，也可以在用户的浏览器里逐张打开看。街景只对照、只量尺寸，不批量抓取，也不放进游戏；项目要公开发布前，先核对谷歌对街景用途的条款。其他来源也要找：东南西北各至少一张，记下拍摄年份。建筑师官网、学校设施页、校报往往比维基图库全。哪一面没有照片，先找楼层平面图和同一栋楼的同款部件；还没有就写「推测」，再继续
+3. **列部件清单**：先跑开工命令，再填 `schools/<学校>/references/<地标编号>.md`，每面从上到下一行一个部件，写明依据哪张照片。清单没写完，不写模型代码
+4. **量**：一张街景截图就够反推尺寸：用墙角、屋顶线这些已知的点求出相机位置，再读出每扇窗、每根柱的位置，至少留两个点核对。分段和高度用激光点云；窗宽、层高、门的位置从正对墙面的照片按比例量，用已知的楼高校准
+5. **先体块，后部件**：先对上几段、几层、哪里悬空、哪里能走过去；再做窗、门、线脚；最后才是颜色
+6. **同角度对照**：站到照片的位置截图，和照片并排，逐行更新清单
+7. **走一遍**：从用户记忆里的路线走到门口，不卡、不穿、地面不冒草
+8. **补教训**：试过的办法写进 DETAIL_PLAYBOOK，然后才向用户汇报。汇报时先说清单里哪些是推测
+
+## 会拦下来的情况
+
+`src/checklists.test.ts` 对所有学校检查：标成 `crafted` 的楼必须有清单，四面都要写到，每一行都要有依据和状态。规则之前做的五栋在 `places.json` 里标了 `madeBeforeChecklists`，只许减少，不许增加。
+
+## 反例：`Seamans Center`（2026-12-23）
+
+跳过了第 1～3 步，只看了四张照片就动手，正门那一面凭空猜，做完就标成精做。结果大门开错了方向，悬空的楼做成了一整条实墙，一眼就看出不像。建筑师拍的正面照片其实搜一次就能找到；使用者的记忆也能补上，只是没有先问。

@@ -1,0 +1,24 @@
+{
+  "id": "nu",
+  "name": "Northwestern University",
+  "center": { "latitude": 42.05309, "longitude": -87.67503 },
+  "baseElevationMeters": 183,
+  "sourceOffsets": { "lidar": [0.61, 0.65], "aerial": [4.41, 3.14] },
+  "facades": {},
+  "defaultFacade": "redBrick",
+  "heightsMeters": {},
+  "lampArea": { "west": -100, "east": 150, "north": -150, "south": 250 },
+  "water": { "look": "lake", "shallow": "#86a596", "middle": "#2f9ba6", "deep": "#1a62a0" },
+  "signColors": { "stone": "#b8b2a4", "panel": "#4e2a84", "lettering": "#ffffff", "accent": "#b6acd1" },
+  "knownTrees": [],
+  "sources": {
+    "mapDate": "2026-12-24T03:50:13Z",
+    "aerialItem": "il_m_4208759_se_16_060_20250803",
+    "isHazy": true,
+    "isLeafy": true,
+    "addsMissingBuildings": true,
+    "rockShores": "boulders",
+    "lidarSurvey": "USGS_LPC_IL_4County_Cook_2017_LAS_2019"
+  },
+  "scope": { "operator": "Northwestern", "searchMeters": 1700, "linkMeters": 260, "marginMeters": 100, "atLeastMeters": { "east": 900 } }
+}

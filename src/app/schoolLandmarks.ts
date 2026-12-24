@@ -1,0 +1,34 @@
+import { Group } from "three";
+import type { RandomStreams } from "../random";
+import type { Deck } from "../world/bridges";
+import type { HeightGrid } from "../world/heightGrid";
+import type { Building, MapSummary } from "../world/mapPackage";
+import type { Ring } from "../world/rings";
+
+export type LandmarkPlant = MapSummary["trees"][number];
+export type SchoolLandmarks = Readonly<{
+  create: (buildings: readonly Building[], terrain: HeightGrid, streamOf: RandomStreams) => Promise<Group>;
+  decks: readonly Deck[];
+  walls: readonly Ring[];
+  plants: readonly LandmarkPlant[];
+  withOwnRoof: ReadonlySet<number>;
+  withOwnWalls: ReadonlySet<number>;
+}>;
+type LandmarkModules = Readonly<Record<string, () => Promise<SchoolLandmarks>>>;
+
+export const NO_LANDMARKS: SchoolLandmarks = { create: async () => new Group(), decks: [], walls: [], plants: [], withOwnRoof: new Set(), withOwnWalls: new Set() };
+
+const DEFAULT_SCHOOL_ID = "ui";
+const SCHOOL_ID_SHAPE = /^[a-z][a-z0-9-]*$/;
+const modules = import.meta.glob<SchoolLandmarks>("../../schools/*/landmarks/index.ts", { import: "landmarks" });
+
+export function schoolIdFrom(search: string): string {
+  const wanted = new URLSearchParams(search).get("school") ?? DEFAULT_SCHOOL_ID;
+  if (!SCHOOL_ID_SHAPE.test(wanted)) throw new Error(`"${wanted}" is not a school id`);
+  return wanted;
+}
+
+export async function loadLandmarks(schoolId: string, known: LandmarkModules = modules): Promise<SchoolLandmarks> {
+  const load = known[`../../schools/${schoolId}/landmarks/index.ts`];
+  return load === undefined ? NO_LANDMARKS : load();
+}

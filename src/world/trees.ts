@@ -1,0 +1,152 @@
+import { Color, DoubleSide, Euler, Group, InstancedMesh, LOD, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from "three";
+import type { BufferGeometry, Material } from "three";
+import { chooseSpecies, pick } from "../assets/trees/chooseSpecies";
+import { createLeafTexture, LEAF_TEXTURE_SIZE, loadLeafPhotos } from "../assets/trees/leafTextures";
+import type { LeafPhotos } from "../assets/trees/leafTextures";
+import { TREE_RECIPES } from "../assets/trees/recipes";
+import type { TreeRecipe, TreeSpecies } from "../assets/trees/recipes";
+import { loadSurface } from "../assets/materials/loadSurface";
+import { createCrownGeometry, createWoodGeometry, TRUNK_FOOT } from "../assets/trees/treeGeometry";
+import { requirePresent } from "../invariant";
+import { randomBetween } from "../random";
+import type { Random, RandomStreams } from "../random";
+import { groupIntoChunks } from "./chunks";
+import type { HeightGrid } from "./heightGrid";
+import type { MapSummary } from "./mapPackage";
+
+type Tree = MapSummary["trees"][number];
+export type LeafLight = Readonly<{ direction: Vector3; color: Color; wind: { value: number } }>;
+type Planting = Readonly<{ terrain: HeightGrid; streamOf: RandomStreams; leafLight: LeafLight }>;
+
+const VARIANTS = 3;
+const CHUNK_METERS = 120;
+const FAR_METERS = 170;
+const DISTANT_METERS = 420;
+const DISTANT_FORM = { clumps: 16, spraysPerClump: 2, spraySize: 0.42 } as const;
+const CONIFERS: readonly TreeSpecies[] = ["pine", "spruce"];
+const FAR_SPRAY_SHARE = 0.22;
+const FAR_SPRAY_GROWTH = 1.7;
+const MAX_LEAN = 0.035;
+const ROOT_DEPTH = 0.1;
+const FOOT_SPOTS = 12;
+const LEAF_LIGHT_GLSL = /* glsl */ `
+  float backlit = pow(max(dot(normalize(-vViewPosition), normalize((viewMatrix * vec4(uSunDirection, 0.0)).xyz)), 0.0), 5.0);
+  totalEmissiveRadiance += diffuseColor.rgb * uSunColor * (0.13 + 0.45 * backlit);
+  #include <emissivemap_fragment>
+`;
+const LEAF_COVERAGE_GLSL = /* glsl */ `
+  vec4 leafSample = texture2D(map, vMapUv);
+  vec2 leafTexels = fwidth(vMapUv) * ${LEAF_TEXTURE_SIZE}.0;
+  float leafMip = max(0.0, log2(max(leafTexels.x, leafTexels.y)));
+  diffuseColor.rgb *= leafSample.rgb / max(leafSample.a, 0.06);
+  diffuseColor.a = min(1.0, leafSample.a * (1.0 + leafMip * 0.16));
+`;
+const SWAY_GLSL = /* glsl */ `
+  #include <begin_vertex>
+  vec3 rooted = instanceMatrix[3].xyz;
+  float gust = sin(uWind * 0.7 + rooted.x * 0.05 + rooted.z * 0.03) * 0.5 + 0.5;
+  float flutter = sin(uWind * 2.3 + rooted.x + position.x * 5.0 + position.y * 9.0) + 0.5 * sin(uWind * 4.1 + position.z * 11.0);
+  transformed.xz += vec2(0.012, 0.007) * position.y * (gust * 1.6 + flutter * 0.55);
+`;
+
+export async function createTrees(trees: readonly Tree[], { terrain, streamOf, leafLight }: Planting): Promise<Group> {
+  const [{ color, normal, rough }, photos] = await Promise.all([loadSurface("bark"), loadLeafPhotos()]);
+  const bark = new MeshStandardMaterial({ map: color, normalMap: normal, roughnessMap: rough });
+  const planted = trees.map((tree) => plantTree(tree, terrain, streamOf));
+  const assets = new Map(
+    (Object.keys(TREE_RECIPES) as TreeSpecies[]).map((species) => [species, createAsset(species, { bark, leaves: createLeafMaterial(species, { leafLight, photos, random: streamOf(`leaves of ${species}`) }), random: streamOf(`shape of ${species}`) })]),
+  );
+  const distantForms = (["oak", "spruce"] as const).map((species) => ({
+    isConifer: CONIFERS.includes(species),
+    form: { ...requirePresent(assets.get(species), "distant tree asset").far, crown: createCrownGeometry({ ...TREE_RECIPES[species], ...DISTANT_FORM }, streamOf(`distant ${species}`)) },
+  }));
+  const group = new Group();
+  for (const { x, z, items } of groupIntoChunks(planted, CHUNK_METERS, (tree) => tree)) {
+    const [near, far, distant] = [new Group(), new Group(), new Group()];
+    for (const [species, asset] of assets) {
+      const members = items.filter((tree) => tree.species === species);
+      asset.near.forEach((form, variant) => addAll(near, stand(members.filter((tree) => tree.variant === variant), form, { x, z })));
+      addAll(far, stand(members, asset.far, { x, z }));
+    }
+    for (const { isConifer, form } of distantForms) {
+      addAll(distant, stand(items.filter(({ species }) => CONIFERS.includes(species) === isConifer), form, { x, z }).slice(1));
+    }
+    for (const mesh of near.children) mesh.castShadow = true;
+    const levels = new LOD();
+    levels.position.set(x, 0, z);
+    group.add(levels.addLevel(near, 0).addLevel(far, FAR_METERS).addLevel(distant, DISTANT_METERS));
+  }
+  return group;
+}
+
+function addAll(group: Group, meshes: readonly InstancedMesh[]): void {
+  for (const mesh of meshes) group.add(mesh);
+}
+
+type Planted = Readonly<{ x: number; z: number; species: TreeSpecies; variant: number; matrix: Matrix4; color: Color }>;
+type Form = Readonly<{ wood: BufferGeometry; crown: BufferGeometry; bark: Material; leaves: Material }>;
+type Asset = Readonly<{ near: readonly Form[]; far: Form }>;
+
+function lowestAround({ x, z, reach }: Readonly<{ x: number; z: number; reach: number }>, terrain: HeightGrid): number {
+  const rim = Array.from({ length: FOOT_SPOTS }, (_, spot) => {
+    const angle = (spot / FOOT_SPOTS) * Math.PI * 2;
+    return terrain.heightAt(x + Math.cos(angle) * reach, z + Math.sin(angle) * reach);
+  });
+  return Math.min(terrain.heightAt(x, z), ...rim);
+}
+
+export function plantTree({ x, z, height, crownRadius, species: observed }: Tree, terrain: HeightGrid, streamOf: RandomStreams): Planted {
+  const random = streamOf(`tree ${x},${z}`);
+  const species = chooseSpecies(observed, random);
+  const turn = new Euler(randomBetween(random, -MAX_LEAN, MAX_LEAN), randomBetween(random, 0, Math.PI * 2), randomBetween(random, -MAX_LEAN, MAX_LEAN));
+  const spread = new Vector3(crownRadius * randomBetween(random, 0.92, 1.08), height, crownRadius * randomBetween(random, 0.92, 1.08));
+  return {
+    x,
+    z,
+    species,
+    variant: Math.floor(random() * VARIANTS),
+    matrix: new Matrix4().compose(new Vector3(x, lowestAround({ x, z, reach: Math.max(spread.x, spread.z) * TRUNK_FOOT }, terrain) - ROOT_DEPTH, z), new Quaternion().setFromEuler(turn), spread),
+    color: new Color(pick(TREE_RECIPES[species].colors, random)).offsetHSL(randomBetween(random, -0.012, 0.012), 0, randomBetween(random, -0.035, 0.035)),
+  };
+}
+
+function createAsset(species: TreeSpecies, { bark, leaves, random }: Readonly<{ bark: Material; leaves: Material; random: Random }>): Asset {
+  const recipe = TREE_RECIPES[species];
+  const formOf = (shape: TreeRecipe): Form => ({ wood: createWoodGeometry(shape, random), crown: createCrownGeometry(shape, random), bark, leaves });
+  return { near: Array.from({ length: VARIANTS }, () => formOf(recipe)), far: formOf(simplified(recipe)) };
+}
+
+const simplified = (recipe: TreeRecipe): TreeRecipe => ({
+  ...recipe,
+  spraysPerClump: Math.ceil(recipe.spraysPerClump * FAR_SPRAY_SHARE),
+  spraySize: recipe.spraySize * FAR_SPRAY_GROWTH,
+});
+
+function stand(trees: readonly Planted[], { wood, crown, bark, leaves }: Form, center: Readonly<{ x: number; z: number }>): InstancedMesh[] {
+  if (trees.length === 0) return [];
+  const [trunks, crowns] = [new InstancedMesh(wood, bark, trees.length), new InstancedMesh(crown, leaves, trees.length)];
+  const recenter = new Matrix4().makeTranslation(-center.x, 0, -center.z);
+  trees.forEach(({ matrix, color }, index) => {
+    const placed = recenter.clone().multiply(matrix);
+    trunks.setMatrixAt(index, placed);
+    crowns.setMatrixAt(index, placed);
+    crowns.setColorAt(index, color);
+  });
+  for (const mesh of [trunks, crowns]) mesh.receiveShadow = true;
+  return [trunks, crowns];
+}
+
+function createLeafMaterial(species: TreeSpecies, { leafLight, photos, random }: Readonly<{ leafLight: LeafLight; photos: LeafPhotos; random: Random }>): MeshStandardMaterial {
+  const map = createLeafTexture(TREE_RECIPES[species].leaf, photos, random);
+  const material = new MeshStandardMaterial({ map, alphaTest: 0.4, side: DoubleSide, roughness: 0.85, vertexColors: true });
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { uSunDirection: { value: leafLight.direction }, uSunColor: { value: leafLight.color }, uWind: leafLight.wind });
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nuniform float uWind;").replace("#include <begin_vertex>", SWAY_GLSL);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform vec3 uSunDirection;\nuniform vec3 uSunColor;")
+      .replace("#include <map_fragment>", LEAF_COVERAGE_GLSL)
+      .replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;")
+      .replace("#include <emissivemap_fragment>", LEAF_LIGHT_GLSL);
+  };
+  return material;
+}

@@ -1,0 +1,162 @@
+import type { BufferGeometry } from "three";
+import { addWall } from "../../../src/architecture/curvedBands";
+import { addBox } from "../../../src/architecture/facade";
+import type { FacadeMaterial, Kit } from "../../../src/architecture/facade";
+import { addFramedWindow } from "../../../src/architecture/framedWindow";
+import { addSeating, clippedSouthOf, decksAlong } from "../../../src/architecture/grandstand";
+import type { Rake } from "../../../src/architecture/grandstand";
+import type { Sign } from "../../../src/architecture/lettering";
+import { createMeshKit } from "../../../src/architecture/meshKit";
+import { facadeFrame, offsetPath, placedIn, sweepGeometry } from "../../../src/architecture/parts";
+import type { FacadeFrame, PlanPoint } from "../../../src/architecture/parts";
+import { archedWall } from "../../../src/architecture/romanesque";
+import { requirePresent } from "../../../src/invariant";
+import type { Ring } from "../../../src/world/rings";
+import { addPressBox, PRESS_BOX_SIGNS, PRESS_BOX_WALL } from "./kinnickPressBox";
+
+export const KINNICK_IDS = [724621202, 724621203, 724621204, 724621205, 724621206, 964944654] as const;
+
+const outlineOf = (points: Ring): PlanPoint[] => points.map(([x, z]) => ({ x, z }));
+const BRICK = "brownBrick";
+const FIELD = -1.6;
+const GROUND = 7;
+const WALL_TOP = 23.2;
+
+const SIDE_RAKE: Rake = [{ share: 0, y: 0.4 }, { share: 0.1, y: 1.6 }, { share: 0.3, y: 5.2 }, { share: 0.5, y: 9.7 }, { share: 0.7, y: 14 }, { share: 1, y: 21.2 }];
+const EAST = outlineOf([[-1211, 231], [-1161.2, 231], [-1161.2, 360.5], [-1211, 360.5]]);
+const WEST = outlineOf([[-1321.5, 229.5], [-1274.5, 229.5], [-1274.5, 359.5], [-1321.5, 359.5]]);
+
+const NORTH_BACK = outlineOf([[-1320, 214], [-1275, 192.8], [-1214, 193], [-1168, 216]]);
+const NORTH_END = 229.4;
+const NORTH_DECKS = [
+  { back: 2, front: 18.5, rake: [{ share: 0, y: 17.9 }, { share: 1, y: 30 }], foot: { front: 12.6, sides: GROUND } },
+  { back: 20, front: 24.6, rake: [{ share: 0, y: 11.1 }, { share: 1, y: 12.8 }], foot: { front: 5.2, sides: 0 } },
+  { back: 25, front: 38.3, rake: [{ share: 0, y: 0.5 }, { share: 1, y: 5.3 }], foot: { front: FIELD, sides: FIELD } },
+] as const;
+const CONCOURSE = { back: 20, front: 18.5, level: 12.75 } as const;
+
+const SOUTH_LOWER = {
+  front: outlineOf([[-1280, 366], [-1270.5, 361], [-1266, 360], [-1224, 360], [-1219.5, 361], [-1211, 366]]),
+  back: outlineOf([[-1292.5, 369.5], [-1284.5, 379], [-1273.5, 385], [-1217, 385], [-1206, 379], [-1198.5, 369.5]]),
+  rake: [{ share: 0, y: -0.4 }, { share: 1, y: 6.9 }],
+} as const;
+const SOUTH_UPPER = {
+  front: outlineOf([[-1293.5, 377.8], [-1287.5, 383.5], [-1275, 389.8], [-1216, 390.2], [-1203.5, 384.5], [-1196.5, 377.8]]),
+  back: outlineOf([[-1316.5, 395.2], [-1307.5, 406.6], [-1281.5, 419.6], [-1209.5, 419.9], [-1183.5, 407.2], [-1174.5, 396.6]]),
+  rake: [{ share: 0, y: 9.6 }, { share: 1, y: 20.6 }],
+} as const;
+const SOUTH_WALL = outlineOf([[-1173.6, 396.7], [-1183, 408], [-1209.2, 421], [-1281.8, 421], [-1308, 407.6], [-1317.6, 395.2]]);
+const EAST_WALL = outlineOf([[-1160, 230.4], [-1160.4, 361.2]]);
+
+const PORTAL = { x: -1243.5, face: 422.4, wide: 17, floor: 7.9, springing: 13.2, radius: 1.35, spacing: 5.4, top: 23.6, panelFrom: 20.9 } as const;
+const PIER = { wide: 7, top: 24.4, front: 0.9 } as const;
+const PORTAL_FRAME = facadeFrame({ x: PORTAL.x + PORTAL.wide / 2, z: PORTAL.face }, { x: PORTAL.x - PORTAL.wide / 2, z: PORTAL.face });
+const BOARD_STEPS = [[41, 25.2, 37], [31, 37, 39], [20, 39, 40.2], [8, 40.2, 42]] as const;
+const SOUTH_BOARD = facadeFrame({ x: PORTAL.x + 20.5, z: 421.6 }, { x: PORTAL.x - 20.5, z: 421.6 });
+const NORTH_BOARD = facadeFrame({ x: -1262, z: 194 }, { x: -1221.5, z: 194 });
+
+const deckRing = (front: readonly PlanPoint[], back: readonly PlanPoint[]): Ring => [...front, ...[...back].reverse()].map(({ x, z }) => [x, z] as const);
+const plainRing = (outline: readonly PlanPoint[]): Ring => outline.map(({ x, z }) => [x, z] as const);
+const northRing: Ring = [[-1320, 214], [-1275, 191.4], [-1214, 191.4], [-1168, 216], [-1174, 229.4], [-1210, 229.4], [-1222, 231.4], [-1267, 231.4], [-1279, 229.4], [-1314, 229.4]];
+export const kinnickWalls: readonly Ring[] = [plainRing(EAST), plainRing(WEST), northRing, deckRing(SOUTH_LOWER.front, SOUTH_LOWER.back), deckRing(SOUTH_UPPER.front, SOUTH_WALL.toReversed()), PRESS_BOX_WALL];
+
+export const KINNICK_SIGNS: readonly Sign[] = [
+  { width: 13, height: 2, color: "#8b7f6a", lines: [{ text: "KINNICK STADIUM", font: "500 112px Georgia, 'Times New Roman', serif", baseline: 116 }], matrix: placedIn(PORTAL_FRAME, PORTAL.wide / 2, (PORTAL.panelFrom + PORTAL.top) / 2, 0.14) },
+  ...[-PIER.wide / 2, PORTAL.wide + PIER.wide / 2].map((x): Sign => ({
+    width: 3, height: 6.4, color: "#6f6656", background: "#d3c7ae",
+    lines: [{ text: "IOWA", font: "600 250px Georgia, 'Times New Roman', serif", baseline: 420 }, { text: "HAWKEYES", font: "600 170px Georgia, 'Times New Roman', serif", baseline: 1960 }],
+    matrix: placedIn(PORTAL_FRAME, x, 15.6, PIER.front + 0.05),
+  })),
+  ...PRESS_BOX_SIGNS,
+];
+
+export function buildKinnick(): ReadonlyMap<FacadeMaterial, BufferGeometry> {
+  const kit = createMeshKit<FacadeMaterial>();
+  addSideStands(kit);
+  addNorthStand(kit);
+  addSouthStand(kit);
+  addSouthPortal(kit);
+  addBoards(kit);
+  addPressBox(kit);
+  return kit.build();
+}
+
+function addSideStands(kit: Kit): void {
+  const foot = { front: FIELD, sides: FIELD } as const;
+  const [a, b, c, d] = EAST as [PlanPoint, PlanPoint, PlanPoint, PlanPoint];
+  addSeating(kit, { front: [a, d], back: [b, c], profile: SIDE_RAKE, foot, brick: BRICK, walls: [true, true] });
+  addOuterWall(kit, EAST_WALL, true);
+  const [e, f, g, h] = WEST as [PlanPoint, PlanPoint, PlanPoint, PlanPoint];
+  addSeating(kit, { front: [g, f], back: [h, e], profile: SIDE_RAKE, foot, brick: BRICK, walls: [true, true] });
+  addOuterWall(kit, [h, e], false);
+}
+
+function addNorthStand(kit: Kit): void {
+  for (const { back, front, rake, foot } of NORTH_DECKS) {
+    const decks = decksAlong(NORTH_BACK, { back, front });
+    decks.forEach((deck, index) => {
+      const isWing = index !== 1;
+      const edges = isWing ? { front: clippedSouthOf(deck.front, NORTH_END), back: clippedSouthOf(deck.back, NORTH_END) } : deck;
+      addSeating(kit, { ...edges, profile: rake, foot, brick: BRICK, walls: [index === 0, index === decks.length - 1] });
+    });
+  }
+  const [inner, outer] = [CONCOURSE.back, CONCOURSE.front].map((away) => offsetPath(NORTH_BACK, false, -away));
+  if (inner === undefined || outer === undefined) return;
+  kit.add("concrete", sweepGeometry({ path: outer, closed: false, profile: [{ out: 0, y: CONCOURSE.level }, { out: CONCOURSE.front - CONCOURSE.back, y: CONCOURSE.level }] }));
+  addWall(kit, { path: offsetPath(NORTH_BACK, false, -1.9), closed: false, bottom: WALL_TOP - 0.3, top: 31, material: "lightMetal" });
+  kit.add("concrete", sweepGeometry({ path: NORTH_BACK, closed: false, profile: [{ out: 1.3, y: WALL_TOP - 0.2 }, { out: -1.9, y: WALL_TOP - 0.2 }] }));
+  addOuterWall(kit, offsetPath(NORTH_BACK, false, 1.3), false);
+}
+
+function addSouthStand(kit: Kit): void {
+  for (const { front, back, rake, foot } of [{ ...SOUTH_LOWER, foot: FIELD }, { ...SOUTH_UPPER, foot: GROUND }]) {
+    front.slice(1).forEach((to, index) => addSeating(kit, {
+      front: [requirePresent(front[index], "front corner"), to],
+      back: [requirePresent(back[index], "back corner"), requirePresent(back[index + 1], "back corner")],
+      profile: rake, foot: { front: foot, sides: foot }, brick: BRICK, walls: [index === 0, index === front.length - 2],
+    }));
+  }
+  addOuterWall(kit, SOUTH_WALL, false);
+}
+
+const WINDOW = { bay: 8.7, wide: 1.9, bottom: 13.4, top: 16.2, margin: 3 } as const;
+const GATE = { every: 3, wide: 4.6, high: 4.2 } as const;
+
+function addOuterWall(kit: Kit, path: readonly PlanPoint[], hasGates: boolean): void {
+  addWall(kit, { path, closed: false, bottom: GROUND, top: WALL_TOP, material: BRICK });
+  kit.add("precast", sweepGeometry({ path, closed: false, profile: [{ out: 0, y: 19.3 }, { out: 0.12, y: 19.3 }, { out: 0.12, y: 19.75 }, { out: 0, y: 19.75 }] }));
+  kit.add("precast", sweepGeometry({ path, closed: false, profile: [{ out: 0, y: WALL_TOP - 0.35 }, { out: 0.2, y: WALL_TOP - 0.35 }, { out: 0.2, y: WALL_TOP }, { out: -0.8, y: WALL_TOP }, { out: -0.8, y: WALL_TOP - 2.4 }] }));
+  kit.add("precast", sweepGeometry({ path, closed: false, profile: [{ out: 0.15, y: GROUND }, { out: 0.15, y: 8.8 }, { out: 0, y: 8.8 }] }));
+  path.slice(1).forEach((to, index) => addWindowRow(kit, facadeFrame(requirePresent(path[index], "wall corner"), to), hasGates));
+}
+
+function addWindowRow(kit: Kit, frame: FacadeFrame, hasGates: boolean): void {
+  const count = Math.floor((frame.width - 2 * WINDOW.margin) / WINDOW.bay);
+  for (let index = 0; index < count; index++) {
+    const x = frame.width / 2 + (index - (count - 1) / 2) * WINDOW.bay;
+    addFramedWindow(kit, frame, { left: x - WINDOW.wide / 2, right: x + WINDOW.wide / 2, bottom: WINDOW.bottom, top: WINDOW.top, panes: 2 });
+    if (!hasGates || index % GATE.every !== 1) continue;
+    addBox(kit, frame, "bronze", { x, bottom: GROUND, top: PORTAL.floor + GATE.high, width: GATE.wide, back: -0.2, front: 0.17 });
+    addBox(kit, frame, "precast", { x, bottom: PORTAL.floor + GATE.high, top: PORTAL.floor + GATE.high + 0.6, width: GATE.wide + 0.8, back: 0, front: 0.24 });
+  }
+}
+
+function addSouthPortal(kit: Kit): void {
+  const arches = [-1, 0, 1].map((side) => ({ x: PORTAL.wide / 2 + side * PORTAL.spacing, floor: PORTAL.floor, springing: PORTAL.springing, radius: PORTAL.radius }));
+  kit.add(BRICK, archedWall({ width: PORTAL.wide, bottom: GROUND, top: PORTAL.top, depth: 1.1, arches }), placedIn(PORTAL_FRAME, 0, 0, -1.1));
+  addBox(kit, PORTAL_FRAME, "bronze", { x: PORTAL.wide / 2, bottom: GROUND, top: PORTAL.panelFrom, width: PORTAL.wide, back: -1.3, front: -1 });
+  addBox(kit, PORTAL_FRAME, "precast", { x: PORTAL.wide / 2, bottom: PORTAL.panelFrom, top: PORTAL.top, width: PORTAL.wide, back: -0.2, front: 0.1 });
+  for (const x of [-PIER.wide / 2, PORTAL.wide + PIER.wide / 2]) {
+    addBox(kit, PORTAL_FRAME, BRICK, { x, bottom: GROUND, top: PIER.top, width: PIER.wide, back: -1.4, front: PIER.front });
+    for (const [bottom, top] of [[GROUND, 8.8], [19.3, 19.75], [PIER.top - 0.35, PIER.top + 0.05]] as const) addBox(kit, PORTAL_FRAME, "precast", { x, bottom, top, width: PIER.wide + 0.3, back: -1.4, front: PIER.front + 0.15 });
+  }
+}
+
+function addBoards(kit: Kit): void {
+  for (const [width, bottom, top] of BOARD_STEPS) addBox(kit, SOUTH_BOARD, "fin", { x: SOUTH_BOARD.width / 2, bottom, top, width, back: -1.7, front: 0 });
+  addBox(kit, SOUTH_BOARD, "bronze", { x: SOUTH_BOARD.width / 2, bottom: 26, top: 36.2, width: 38.6, back: -1.78, front: -1.7 });
+  for (let post = 0; post <= 6; post++) addBox(kit, SOUTH_BOARD, "steel", { x: 2 + (post * (SOUTH_BOARD.width - 4)) / 6, bottom: 20, top: 25.2, width: 0.45, back: -1.2, front: -0.7 });
+  addBox(kit, NORTH_BOARD, "fin", { x: NORTH_BOARD.width / 2, bottom: 31.2, top: 44.2, width: NORTH_BOARD.width, back: -2.4, front: 0 });
+  addBox(kit, NORTH_BOARD, "bronze", { x: NORTH_BOARD.width / 2, bottom: 32, top: 43.4, width: NORTH_BOARD.width - 1.6, back: -2.48, front: -2.4 });
+  for (let post = 0; post <= 6; post++) addBox(kit, NORTH_BOARD, "steel", { x: 2 + (post * (NORTH_BOARD.width - 4)) / 6, bottom: 22, top: 31.2, width: 0.5, back: -1, front: -0.4 });
+}

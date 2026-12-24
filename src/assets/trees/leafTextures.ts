@@ -1,0 +1,122 @@
+import { ImageLoader } from "three";
+import type { Texture } from "three";
+import { drawTexture } from "../../campus/canvasTextures";
+import { pick } from "./chooseSpecies";
+import { randomBetween } from "../../random";
+import type { Random } from "../../random";
+import type { LeafShape } from "./recipes";
+
+export const LEAF_TEXTURE_SIZE = 1024;
+const REACH = 470;
+const BLADE_COUNT = 8;
+const FROND_STEM_ANGLES = [0, 0, Math.PI] as const;
+const GOLDEN_ANGLE = 2.39996;
+const TWIG_LENGTH = [80, 150] as const;
+const TWIG_COLOR = "hsl(32 18% 42%)";
+
+export type LeafPhotos = Readonly<{ blades: readonly HTMLImageElement[]; fronds: readonly HTMLImageElement[] }>;
+type Twigs = Readonly<{ count: number; spacing: number; leafLength: readonly [number, number]; spread: number }>;
+type LeafPainter = (context: CanvasRenderingContext2D, length: number, source: Readonly<{ photos: LeafPhotos; random: Random }>) => void;
+
+const TWIGS: Readonly<Record<LeafShape, Twigs>> = {
+  oval: { count: 74, spacing: 17, leafLength: [32, 48], spread: 0.95 },
+  lobed: { count: 62, spacing: 22, leafLength: [40, 60], spread: 1 },
+  fan: { count: 74, spacing: 17, leafLength: [28, 42], spread: 1.1 },
+  leaflet: { count: 30, spacing: 40, leafLength: [100, 140], spread: 0.8 },
+  needle: { count: 95, spacing: 3.6, leafLength: [26, 44], spread: 0.6 },
+};
+
+export async function loadLeafPhotos(): Promise<LeafPhotos> {
+  const load = (name: string): Promise<HTMLImageElement> => new ImageLoader().loadAsync(`/textures/leaves/${name}.png`);
+  const [blades, fronds] = await Promise.all([
+    Promise.all(Array.from({ length: BLADE_COUNT }, (_, index) => load(`blade_${index}`))),
+    Promise.all(FROND_STEM_ANGLES.map((_, index) => load(`frond_${index}`))),
+  ]);
+  return { blades, fronds };
+}
+
+export function createLeafTexture(shape: LeafShape, photos: LeafPhotos, random: Random): Texture {
+  const { count, spacing, leafLength, spread } = TWIGS[shape];
+  return drawTexture(LEAF_TEXTURE_SIZE, LEAF_TEXTURE_SIZE, (context) => {
+    for (let twig = 0; twig < count; twig++) {
+      context.save();
+      const heading = twig * GOLDEN_ANGLE;
+      const length = randomBetween(random, ...TWIG_LENGTH);
+      const start = Math.sqrt((twig + 0.5) / count) * (REACH - length - leafLength[1]) * randomBetween(random, 0.85, 1);
+      context.translate(LEAF_TEXTURE_SIZE / 2 + Math.cos(heading) * start, LEAF_TEXTURE_SIZE / 2 + Math.sin(heading) * start);
+      context.rotate(heading + randomBetween(random, -0.9, 0.9));
+      const bend = randomBetween(random, -0.16, 0.16);
+      const sag = (along: number): number => bend * along * (along / length);
+      context.strokeStyle = TWIG_COLOR;
+      context.lineWidth = 3;
+      context.beginPath();
+      context.moveTo(0, 0);
+      context.quadraticCurveTo(length / 2, 0, length, sag(length));
+      context.stroke();
+      let side = 1;
+      for (let along = length * 0.12; along <= length; along += spacing * randomBetween(random, 0.75, 1.25)) {
+        side = -side;
+        context.save();
+        context.translate(along, sag(along));
+        const isTip = along + spacing > length;
+        context.rotate(isTip ? randomBetween(random, -0.2, 0.2) : side * spread * randomBetween(random, 0.6, 1.25));
+        context.filter = `brightness(${randomBetween(random, 0.72, 1.12).toFixed(2)})`;
+        LEAF_PAINTERS[shape](context, randomBetween(random, ...leafLength), { photos, random });
+        context.restore();
+      }
+      context.restore();
+    }
+  });
+}
+
+const LEAF_PAINTERS: Readonly<Record<LeafShape, LeafPainter>> = {
+  oval: (context, length, { photos, random }) => {
+    const photo = pick(photos.blades, random);
+    const width = Math.max(length * 0.46, (photo.width / photo.height) * length);
+    context.rotate(Math.PI / 2);
+    context.drawImage(photo, -width / 2, -length, width, length);
+  },
+  leaflet: (context, length, { photos, random }) => {
+    const index = Math.floor(random() * photos.fronds.length);
+    const photo = pick(photos.fronds.slice(index, index + 1), random);
+    context.translate(length / 2, 0);
+    context.rotate(FROND_STEM_ANGLES[index] ?? 0);
+    const height = (photo.height / photo.width) * length;
+    context.drawImage(photo, -length / 2, -height / 2, length, height);
+  },
+  lobed: (context, length, source) => {
+    paintPhotoInside(context, length, source, () => {
+      context.moveTo(0, 0);
+      for (const [x, y] of LOBED_OUTLINE) context.lineTo(x * length, y * length);
+      for (const [x, y] of LOBED_OUTLINE.toReversed()) context.lineTo(x * length, -y * length);
+    });
+  },
+  fan: (context, length, source) => {
+    paintPhotoInside(context, length, source, () => {
+      context.moveTo(0, 0);
+      context.quadraticCurveTo(length * 0.4, -length * 0.16, length * 0.5, -length * 0.62);
+      context.quadraticCurveTo(length * 1.02, -length * 0.42, length * 0.98, -length * 0.06);
+      context.lineTo(length * 0.76, 0);
+      context.lineTo(length * 0.98, length * 0.06);
+      context.quadraticCurveTo(length * 1.02, length * 0.42, length * 0.5, length * 0.62);
+      context.quadraticCurveTo(length * 0.4, length * 0.16, 0, 0);
+    });
+  },
+  needle: (context, length, { random }) => {
+    context.fillStyle = `hsl(${randomBetween(random, 70, 95)} 14% ${randomBetween(random, 58, 88)}%)`;
+    context.fillRect(0, -1.2, length, 2.4);
+  },
+};
+
+const LOBED_OUTLINE = [
+  [0.18, 0.05], [0.12, 0.3], [0.26, 0.24], [0.32, 0.5], [0.42, 0.36], [0.56, 0.52], [0.56, 0.24], [0.76, 0.3], [0.74, 0.14], [1, 0],
+] as const;
+
+function paintPhotoInside(context: CanvasRenderingContext2D, length: number, { photos, random }: Readonly<{ photos: LeafPhotos; random: Random }>, outline: () => void): void {
+  const photo = pick(photos.blades, random);
+  context.beginPath();
+  outline();
+  context.clip();
+  context.rotate(Math.PI / 2);
+  context.drawImage(photo, photo.width * 0.25, photo.height * 0.2, photo.width * 0.5, photo.height * 0.65, -length * 0.65, -length * 1.02, length * 1.3, length * 1.04);
+}

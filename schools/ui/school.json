@@ -1,0 +1,351 @@
+{
+  "id": "ui",
+  "name": "University of Iowa",
+  "center": {
+    "latitude": 41.66131,
+    "longitude": -91.53616
+  },
+  "baseElevationMeters": 212.7,
+  "sourceOffsets": { "lidar": [1.0, 0.7], "aerial": [-1.65, 0.75] },
+  "buildingDirectory": {
+    "schoolWords": ["ui", "iowa"],
+    "index": "https://facilities.uiowa.edu/buildings",
+    "link": "/building/{number}",
+    "photo": "https://facilities.uiowa.edu/sites/facilities.uiowa.edu/files/building_images/{number}.jpg"
+  },
+  "facades": {
+    "redBrick": [
+      "Iowa Memorial Union",
+      "Halsey Hall",
+      "Trowbridge Hall",
+      "Biology Building",
+      "Chemistry Building",
+      "Main Library",
+      "University Capitol Center",
+      "English-Philosophy Building",
+      "Danforth Chapel",
+      "Old Brick Episcopal Church",
+      "Congregational United Church of Christ",
+      "Becker Communication Studies Building",
+      "Calvin Hall",
+      "Newman Catholic Student Center"
+    ],
+    "limestone": [
+      "Gilmore Hall",
+      "Pappajohn Business Building",
+      "Pomerantz Center",
+      "Seamans Center",
+      "Phillips Hall",
+      "Alder Journalism and Mass Communication Building"
+    ],
+    "darkBrick": [
+      "Stanley Museum of Art"
+    ],
+    "concrete": [
+      "Iowa Memorial Union Parking Ramp - Lot 60",
+      "Capitol Street Ramp - Lot 62",
+      "Lindquist Center",
+      "Sciences Library",
+      "Water Treatment Plant"
+    ]
+  },
+  "defaultFacade": "redBrick",
+  "looks": {
+    "Iowa Memorial Union": { "wall": "brick", "tint": "#8c4a3c", "windows": "punched", "trim": "#cfc4ad" },
+    "Main Library": { "wall": "brick", "tint": "#95513f", "windows": "band", "trim": "#c2b8a6" },
+    "Calvin Hall": { "wall": "brick", "tint": "#a8492f", "windows": "tall", "floorMeters": 5, "roof": "hip", "trim": "#e4dfd2", "floorLines": "#cfc4ad", "gables": { "pitch": 1 }, "friezeMeters": 0.9 },
+    "Halsey Hall": { "wall": "brick", "tint": "#8a5040", "windows": "tall", "floorMeters": 5, "friezeMeters": 0.8, "trim": "#c4b69c" },
+    "Trowbridge Hall": { "wall": "brick", "tint": "#9c5c48", "windows": "punched", "floorMeters": 4.6, "friezeMeters": 1.2, "trim": "#c0b39c" },
+    "Chemistry Building": { "wall": "brick", "tint": "#a5674e", "windows": "sash", "floorMeters": 4.4, "friezeMeters": 0.9, "trim": "#d8ccb0" },
+    "Gilmore Hall": { "wall": "stone", "tint": "#b3a58b", "windows": "tall", "floorMeters": 5, "friezeMeters": 1.2, "trim": "#b8ab92" },
+    "Sciences Library": { "wall": "stone", "tint": "#a89a83", "windows": "punched", "floorMeters": 4.6, "friezeMeters": 1.2, "trim": "#b3a68e" },
+    "Phillips Hall": { "wall": "concrete", "tint": "#a19a8c", "windows": "small", "bayMeters": 2.4, "panelJoints": "#827b6e" },
+    "Pomerantz Center": { "wall": "concrete", "tint": "#bbb2a2", "windows": "band" },
+    "Adler Journalism and Mass Communication Building": { "wall": "brick", "tint": "#a9583c", "windows": "punched", "bayMeters": 3.4, "floorLines": "#cfc4ae" },
+    "General Hospital": { "wall": "brick", "tint": "#8d4a3c", "windows": "punched", "bayMeters": 4.2 },
+    "Roy J. Carver Pavilion": { "wall": "concrete", "tint": "#c4bcaa", "windows": "ribbon", "panelJoints": "#9d9585", "floorMeters": 4.2, "base": { "wall": "concrete", "tint": "#b5ad9b", "windows": "hall" } },
+    "Pappajohn Pavilion": { "wall": "concrete", "tint": "#cdb996", "windows": "ribbon", "panelJoints": "#a39273", "floorMeters": 4.2 },
+    "770687655": { "wall": "metal", "tint": "#3c4448", "windows": "glazed" },
+    "968495142": { "wall": "concrete", "tint": "#c6b89f", "windows": "none" },
+    "728855237": { "wall": "stone", "tint": "#8d5a4d", "windows": "none" },
+    "Lindquist Center": { "wall": "brick", "tint": "#75594a", "windows": "band" },
+    "English-Philosophy Building": { "wall": "brick", "tint": "#7a4038", "windows": "strip", "trim": "#dcd8cd" },
+    "Biology Building": { "wall": "concrete", "tint": "#b8ab9a", "windows": "strip", "bayMeters": 7, "panelJoints": "#94897a" },
+    "Becker Communication Studies Building": { "wall": "brick", "tint": "#96432f", "windows": "few" },
+    "Stanley Museum of Art": { "wall": "brick", "tint": "#5a5a5c", "windows": "few" },
+    "Hope Lodge": { "wall": "brick", "tint": "#7a6556", "windows": "punched", "roof": "hip", "trim": "#d8ceb8" },
+    "Ronald McDonald House": { "wall": "brick", "tint": "#b07d55", "windows": "small", "roof": "gable", "trim": "#d8cbb4" },
+    "Lagoon Shelter House": { "wall": "stone", "tint": "#a69c86", "windows": "few", "roof": "gable" },
+    "Water Treatment Plant": { "wall": "metal", "tint": "#b59f68", "windows": "none", "bayMeters": 4 },
+    "Lot 11 Parking Attendant Booth": { "wall": "metal", "tint": "#4a5254", "windows": "small" },
+    "West Campus Transportation Center": { "wall": "metal", "tint": "#c9b184", "windows": "glazed", "roof": "flat" },
+    "Hansen Football Performance Center": { "wall": "brick", "tint": "#8a4638", "windows": "high", "roof": "flat", "trim": "#c9bfa8" },
+    "Hawkeye Indoor Track Facility": { "wall": "brick", "tint": "#8f5f48", "windows": "hall", "roof": "flat", "trim": "#4a4038" },
+    "Hancher Auditorium": { "wall": "metal", "tint": "#c9cccd", "windows": "none", "roof": "flat", "roofScan": "tiers", "trim": "#d3d5d5", "base": { "wall": "metal", "tint": "#c9cccd", "windows": "band" } },
+    "Carver-Hawkeye Arena": { "wall": "metal", "tint": "#5d4a40", "windows": "glazed", "roof": "flat", "roofScan": "none", "trim": "#5a453a", "roofTruss": { "module": 15, "height": 7, "tint": "#6b4634" } },
+    "Pomerantz Family Pavilion": { "wall": "concrete", "tint": "#a9a08f", "windows": "band" },
+    "Field House": { "wall": "brick", "tint": "#84503f", "windows": "sash" },
+    "Stead Family Children's Hospital": { "wall": "metal", "tint": "#8d959c", "windows": "punched" },
+    "Campus Recreation and Wellness Center": { "wall": "brick", "tint": "#87493b", "windows": "glazed" },
+    "Catlett Residence Hall": { "wall": "brick", "tint": "#8a4034", "windows": "small", "base": { "wall": "stone", "tint": "#b7a48c", "windows": "band" }, "sides": [{ "facing": ["west"], "isOutermost": true, "wall": "metal", "tint": "#56737a", "windows": "glazed" }] },
+    "Hillcrest Residence Hall": { "wall": "brick", "tint": "#6b4238", "windows": "sash" },
+    "UI Health Care Medical Center Downtown": { "wall": "brick", "tint": "#8f5038", "windows": "small" },
+    "Burge Residence Hall": { "wall": "brick", "tint": "#9a6a55", "windows": "punched" },
+    "Bowen Science Building": { "wall": "brick", "tint": "#8b6a58", "windows": "small", "floorLines": "#b3a891" },
+    "Voxman Music Building": { "wall": "concrete", "tint": "#cfcfcb", "windows": "punched" },
+    "Van Allen Hall": { "wall": "concrete", "tint": "#c6baab", "windows": "punched", "bayMeters": 5, "panelJoints": "#877b6e", "base": { "wall": "brick", "tint": "#a98d72", "windows": "few" }, "sides": [{ "facing": ["east", "west"], "wall": "brick", "tint": "#a98d72", "windows": "few" }] },
+    "College of Pharmacy Building": { "wall": "stone", "tint": "#cfc6b4", "windows": "strip" },
+    "Medical Laboratories": { "wall": "brick", "tint": "#8d5443", "windows": "sash", "floorMeters": 4.4, "floorLines": "#c9b89a", "friezeMeters": 0.8, "trim": "#c9b89a" },
+    "Boyd Law Building": { "wall": "metal", "tint": "#b9bcbe", "windows": "band" },
+    "Mayflower Residence Hall": { "wall": "brick", "tint": "#5d5248", "windows": "band", "floorLines": "#b9ac98" },
+    "Currier Residence Hall": { "wall": "brick", "tint": "#7b4336", "windows": "sash", "roof": "hip", "friezeMeters": 1, "trim": "#e8e4d8", "dormers": { "count": 13, "width": 1.5, "height": 1.3 } },
+    "Dental Science Building": { "wall": "concrete", "tint": "#9b9385", "windows": "band" },
+    "Medical Education Research Facility ( MERF )": { "wall": "stone", "tint": "#b9ae98", "windows": "punched" },
+    "Petersen Residence Hall": { "wall": "brick", "tint": "#c2a77c", "windows": "punched", "base": { "wall": "brick", "tint": "#5b3f36", "windows": "few" } },
+    "Iowa Advanced Technology Laboratories": { "wall": "stone", "tint": "#b3a68e", "windows": "few" },
+    "Carver Biomedical Research Building": { "wall": "stone", "tint": "#b8ab96", "windows": "punched" },
+    "College of Public Health Building": { "wall": "stone", "tint": "#c6a97c", "windows": "punched" },
+    "John W Eckstein Medical Research Building": { "wall": "concrete", "tint": "#8f9399", "windows": "band" },
+    "Visual Arts Building": { "wall": "metal", "tint": "#a3a7aa", "windows": "few" },
+    "Hardin Library for the Health Sciences": { "wall": "concrete", "tint": "#93836c", "windows": "few" },
+    "Levitt Center for University Advancement": { "wall": "metal", "tint": "#d6d7d6", "windows": "punched" },
+    "Medical Education Building": { "wall": "brick", "tint": "#80503f", "windows": "sash", "roof": "gable" },
+    "Stanley Residence Hall": { "wall": "brick", "tint": "#a3553c", "windows": "punched", "sides": [{ "facing": ["south"], "wall": "brick", "tint": "#a3553c", "windows": "none" }] },
+    "College of Nursing Building": { "wall": "concrete", "tint": "#9a9384", "windows": "band" },
+    "Dance Building": { "wall": "concrete", "tint": "#b8a98c", "windows": "small" },
+    "Slater Residence Hall": { "wall": "brick", "tint": "#8a4a3c", "windows": "strip" },
+    "Rienow Residence Hall": { "wall": "brick", "tint": "#8a4a3c", "windows": "strip" },
+    "Iowa Bioscience Innovation Facility": { "wall": "metal", "tint": "#a7abb0", "windows": "small", "base": { "wall": "concrete", "tint": "#a39c8e", "windows": "band" } },
+    "Center for Disabilities and Development": { "wall": "brick", "tint": "#7d4238", "windows": "small" },
+    "North Hall": { "wall": "brick", "tint": "#8a4a3c", "windows": "punched", "floorMeters": 4.6, "trim": "#c9bda6" },
+    "Art Building West": { "wall": "metal", "tint": "#6a2a20", "windows": "band" },
+    "Medical Research Center": { "wall": "brick", "tint": "#84473a", "windows": "strip" },
+    "Madison Street Services Building": { "wall": "brick", "tint": "#b49c72", "windows": "few" },
+    "Biology Building East": { "wall": "concrete", "tint": "#cfcfca", "windows": "band" },
+    "Daum Residence Hall": { "wall": "metal", "tint": "#7d7f83", "windows": "punched", "sides": [{ "facing": ["east", "west"], "wall": "brick", "tint": "#b0614a", "windows": "few" }] },
+    "University Services Building": { "wall": "brick", "tint": "#8c5f4c", "windows": "punched" },
+    "Jacobson Athletic Building": { "wall": "concrete", "tint": "#d2d3d1", "windows": "few" },
+    "Plaza Centre One": { "wall": "brick", "tint": "#8d5842", "windows": "band" },
+    "Blank Honors Center": { "wall": "metal", "tint": "#8e979c", "windows": "glazed" },
+    "UI Health Care Iowa City Jefferson Street": { "wall": "brick", "tint": "#99543a", "windows": "band", "roof": "flat" },
+    "Graduate College Building": { "wall": "brick", "tint": "#5e3f37", "windows": "sash" },
+    "Jefferson Building": { "wall": "brick", "tint": "#8a3a2c", "windows": "sash", "friezeMeters": 1.4, "trim": "#dcc797" },
+    "College of Medicine Administration Building": { "wall": "concrete", "tint": "#93979b", "windows": "band" },
+    "Cambus Maintenance Facility": { "wall": "metal", "tint": "#7b6a5c", "windows": "few" },
+    "Gerdin Athletic Learning Center": { "wall": "stone", "tint": "#bba582", "windows": "punched" },
+    "Parklawn Residence Hall": { "wall": "brick", "tint": "#9a4c38", "windows": "punched" },
+    "Hydraulics Model Annex": { "wall": "metal", "tint": "#b8b39c", "windows": "few" },
+    "Engineering Research Facility": { "wall": "metal", "tint": "#80858a", "windows": "few" },
+    "State Historical Society": { "wall": "brick", "tint": "#96523f", "windows": "punched" },
+    "Clinton Street Building": { "wall": "brick", "tint": "#70443a", "windows": "band" },
+    "Hydraulics East Annex": { "wall": "metal", "tint": "#b5a68c", "windows": "few" },
+    "Advancement Services Building": { "wall": "concrete", "tint": "#93836d", "windows": "few" },
+    "Hydraulics Wind Tunnel Annex": { "wall": "metal", "tint": "#aaa28c", "windows": "few" },
+    "Stuit Hall": { "wall": "brick", "tint": "#d3984c", "lowerWall": { "tint": "#b0503c", "meters": 3.55, "isGrooved": true }, "windows": "sash", "roof": "gable", "friezeMeters": 0.6, "trim": "#eceae2", "dormers": { "count": 8, "width": 1.6, "height": 1.2 } },
+    "Bedell Entrepreneurship Learning Laboratory": { "wall": "brick", "tint": "#7d4c3d", "windows": "sash", "roof": "gable" },
+    "Social Sciences Research Center": { "wall": "brick", "tint": "#74463a", "windows": "few", "roof": "hip" },
+    "108 River Street": { "wall": "brick", "tint": "#8e4231", "windows": "sash", "roof": "gable" },
+    "Asian Pacific American Cultural Center": { "wall": "siding", "tint": "#55504a", "windows": "small" },
+    "Dey House": { "wall": "siding", "tint": "#e6e3da", "windows": "sash", "roof": "hip", "trim": "#26493f", "floorMeters": 3.35, "friezeMeters": 0.6, "brackets": "#cbbd9c", "porch": "piers", "porchTint": "#26493f", "porchMeters": 3.3, "hasPorchRailing": false, "gables": { "pitch": 0.45, "facing": ["east", "north"] }, "gableEnd": { "windows": { "count": 1, "width": 0.75, "height": 0.9 } }, "roofShape": { "pitch": 0.42, "wallMeters": 6.7, "overhang": 0.6 } },
+    "Afro-American Cultural Center": { "wall": "siding", "tint": "#c3b6a6", "windows": "sash", "roof": "hip", "trim": "#4a352b", "porch": "enclosed", "porchTint": "#c3b6a6", "doorAt": 0.3, "gables": { "pitch": 0.68, "facing": ["north"] }, "gableEnd": { "isClosed": true, "windows": { "count": 1, "width": 0.8, "height": 0.9 } }, "roofShape": { "pitch": 0.6, "wallMeters": 5.6, "overhang": 0.5 } },
+    "Latino Native American Cultural Center": { "wall": "brick", "tint": "#5a4239", "windows": "pair", "roof": "hip", "trim": "#ddd2b8", "friezeMeters": 0.45, "porch": "enclosed", "porchEnds": [0, 0.75], "doorAt": 0.72, "gables": { "pitch": 0.62, "facing": ["south"] }, "gableEnd": { "tint": "#e4ddca", "isClosed": true, "windows": { "count": 2, "width": 1.7, "height": 0.75 } }, "roofShape": { "pitch": 0.55, "wallMeters": 6.1, "overhang": 0.85 }, "chimney": { "x": -640, "z": 466.2, "above": 0.8 } },
+    "Shambaugh House": { "wall": "siding", "tint": "#b9b4a8", "windows": "sash", "roof": "hip", "trim": "#ece9e2", "porch": "piers", "dormers": { "count": 1, "width": 3.6, "height": 1.5 } },
+    "Rainbow Day Care": { "wall": "siding", "tint": "#b8ac9c", "windows": "pair", "roof": "hip", "trim": "#83786a", "porch": "tapered", "porchTint": "#6f665b", "porchEnds": [0.26, 0.66], "doorAt": 0.46, "dormers": { "count": 1, "width": 3.2, "height": 1.2 }, "roofShape": { "ridge": "eastWest", "pitch": 0.55, "wallMeters": 6.4, "overhang": 0.8 } },
+    "Obermann Center": { "wall": "rubble", "tint": "#a8916a", "windows": "sash", "roof": "gable", "trim": "#4a3c34", "porch": "none", "dormers": { "count": 2, "width": 1.6, "height": 1.3 } },
+    "Bowman House": { "wall": "brick", "tint": "#5a4038", "windows": "sash", "roof": "gable", "trim": "#f0eee8", "porch": "portico", "dormers": { "count": 1, "width": 3.4, "height": 0.25 } },
+    "Sprout House": { "wall": "siding", "tint": "#2f6b50", "windows": "sash", "roof": "gable", "porch": "portico", "hasPorchRailing": false, "trim": "#eeece6", "dormers": { "count": 2, "width": 2, "height": 1.4 }, "roofShape": { "ridge": "eastWest", "pitch": 0.95, "wallMeters": 2.9, "overhang": 0.4 } },
+    "Kuhl House": { "wall": "rubble", "tint": "#a49a82", "windows": "sash", "roof": "gable", "porch": "none", "dormers": { "count": 3, "width": 1.5, "height": 1.35 } },
+    "Law, Health Policy and Disability Center": { "wall": "siding", "tint": "#b5a696", "windows": "sash", "roof": "gable", "trim": "#e6e2da", "porch": "tapered", "doorAt": 0.16, "gableEnd": { "windows": { "count": 1, "width": 0.7, "height": 1.25 } }, "roofShape": { "ridge": "northSouth", "pitch": 0.56, "wallMeters": 6.3, "overhang": 0.6 }, "chimney": { "x": -659.5, "z": 531.6, "above": 0 } },
+    "The Mary Jo Small Child Care Center at Brookland Woods": { "wall": "siding", "tint": "#d3cec6", "windows": "sash", "roof": "gable", "trim": "#7d7468", "porch": "full", "gables": { "pitch": 1, "facing": ["north"] }, "gableEnd": { "windows": { "count": 1, "width": 0.8, "height": 0.8 } }, "roofShape": { "ridge": "eastWest", "pitch": 0.75, "wallMeters": 5.9, "overhang": 0.45 }, "chimney": { "x": -633.8, "z": 531.3, "above": 0.7 } },
+    "110 East Bloomington": { "wall": "brick", "tint": "#a5432f", "windows": "sash", "bayMeters": 2.7, "roof": "gable", "trim": "#e9e7e0", "porch": "portico", "hasPorchRailing": false, "doorAt": 0.27, "roofShape": { "ridge": "northSouth", "pitch": 0.46, "wallMeters": 6.8, "overhang": 0.5 }, "chimney": { "x": 173.8, "z": -400, "above": 0.2 } }
+  },
+  "types": {
+    "house": [
+      "Dey House",
+      "Afro-American Cultural Center",
+      "Latino Native American Cultural Center",
+      "Shambaugh House",
+      "Rainbow Day Care",
+      "Obermann Center",
+      "Bowman House",
+      "Sprout House",
+      "Kuhl House",
+      "Law, Health Policy and Disability Center",
+      "The Mary Jo Small Child Care Center at Brookland Woods",
+      "110 East Bloomington"
+    ],
+    "venue": [
+      964944654
+    ],
+    "campus": [
+      770687655,
+      968495142
+    ]
+  },
+  "heightsMeters": {
+    "Stanley Museum of Art": 21.2
+  },
+  "terrainCuts": [
+    {
+      "ring": [[-28.2, -29], [-22.6, -29], [-22.6, 29.6], [-28.2, 29.6], [-28.2, 5], [-29.9, 3.4], [-30.6, 0.3], [-29.9, -2.8], [-28.2, -4.4]],
+      "height": -3.7,
+      "evidence": "Old Capitol 西侧挡墙平台，激光点云 2019；平台本身由 schools/ui/landmarks/westTerrace.ts 搭建"
+    },
+    {
+      "ring": [[-34, 216.5], [-17, 216.5], [-17, 249.5], [-34, 249.5]],
+      "height": -3.69,
+      "evidence": "Seamans Center 玻璃大厅的室内地面，比正门外的路面低一点，免得草冒进室内"
+    }
+  ],
+  "terrainGrades": [
+    { "ring": [[-14, -368], [-7.4, -368], [-7.4, -269], [-14, -269]], "from": [0, -368, 1.5], "to": [0, -269, 0.55], "evidence": "Chemistry Building 东墙根：激光在墙边少了点，地面被压低约 2 米；照片 facades/0003 里墙根和广场是平的" },
+    { "ring": [[-252, 285], [-200, 285], [-200, 356], [-252, 356]], "height": -13.9, "evidence": "Stanley Museum of Art：激光扫的是 2020 年的施工基坑，按四周没动过的地面填平" },
+    { "ring": [[-207, 288], [-198.4, 288], [-198.4, 336], [-207, 336]], "from": [-205.8, 0, -11.9], "to": [-198.8, 0, -13.8], "evidence": "Stanley Museum of Art 东墙外的花坡，馆方照片 1652_003；坡脚和坡顶高度由照片反推" }
+  ],
+  "plantedAreas": [
+    { "ring": [[-110, -141.6], [-60, -141.6], [-60, -139.2], [-110, -139.2]], "evidence": "Halsey Hall 南面，facades/0015 和航拍：人行道和马路之间的草带" },
+    { "ring": [[-109, -147.2], [-94, -147.2], [-94, -145], [-109, -145]], "evidence": "Halsey Hall 南面，facades/0015 和航拍：矮楼前的草地" },
+    { "ring": [[-85.2, -147.6], [-80.2, -147.6], [-80.2, -144.8], [-85.2, -144.8]], "evidence": "Halsey Hall 南面，facades/0015 和航拍：西段台阶前的花坛" },
+    { "ring": [[-78.6, -147.6], [-72.8, -147.6], [-72.8, -144.8], [-78.6, -144.8]], "evidence": "Halsey Hall 南面，facades/0015 和航拍：台阶之间的花坛" },
+    { "ring": [[-207, 288], [-199.3, 288], [-199.3, 336], [-207, 336]], "evidence": "Stanley Museum of Art 东墙外的花坡，照片 facades/0079；航拍拍到的是刚完工的裸地" }
+  ],
+  "pavedAreas": [
+    { "ring": [[-760, 16.6], [-740, 16.6], [-740, 21.4], [-760, 21.4]], "evidence": "Medical Laboratories 东门，facades/0028 和航拍：台阶前是一段铺平的车道" },
+    { "ring": [[-644.3, -112.5], [-634.3, -111.4], [-635.8, -98.0], [-645.9, -99.2]], "evidence": "Pappajohn Biomedical Discovery Building，facades/0025 和航拍：东南门前是铺地" },
+    { "ring": [[472.5, -26.6], [485, -26.6], [485, -16], [472.5, -16]], "evidence": "Psychological and Brain Sciences Building，建筑师平面图和 facades/0189：东门前是小广场" },
+    { "ring": [[-770, 190.5], [-742, 188], [-742, 197.4], [-770, 197.4]], "evidence": "College of Pharmacy Building，facades/0106 和建筑师照片：西门和大玻璃窗前是铺地" },
+    { "ring": [[-447.0, -503.3], [-433.2, -516.4], [-441.7, -520.7], [-447.9, -514.9]], "evidence": "Visual Arts Building，facades/0090、建筑师平面图：东南门前是铺地" },
+    { "ring": [[-471.5, -515.3], [-465.1, -508.9], [-461.5, -512.3], [-461.4, -517.2], [-468.6, -518.0]], "evidence": "Visual Arts Building，facades/0090、建筑师平面图：西南门前是铺地" },
+    { "ring": [[-438.4, -565.8], [-446.2, -573.6], [-451.3, -564.6], [-446.4, -559.6]], "evidence": "Visual Arts Building，facades/0090、建筑师平面图：东北门前是铺地" },
+    { "ring": [[52, 390.8], [94, 390.8], [94, 396.6], [52, 396.6]], "evidence": "Voxman Music Building，facades/0125 和建筑师照片：音乐厅下面到花坛之间是铺地" },
+    { "ring": [[93, 389], [113, 389], [113, 398], [93, 398]], "evidence": "Voxman Music Building，facades/0125 和建筑师照片：街角大门前是铺地" },
+    { "ring": [[109, 397], [112.2, 397], [112.2, 456], [109, 456]], "evidence": "Voxman Music Building，facades/0125 和建筑师照片：东墙根是铺地，花坛靠马路一侧" },
+    {
+      "ring": [[-13.5, -352], [-3, -352], [-3, -301], [-13.5, -301]],
+      "evidence": "Chemistry Building 门前，照片 facades/0003 里石柱脚下和北侧自行车架一带是铺地；南北两端到哪里是推测"
+    },
+    {
+      "ring": [[-24, -31], [-18.6, -31], [-18.6, 31.5], [-24, 31.5]],
+      "evidence": "Old Capitol 西侧平台，激光点云 2019 是一整块平地；南端 x -20 以东铺到哪里是推测"
+    }
+  ],
+  "university": {
+    "also": ["Visual Arts Building", "Carver-Hawkeye Arena", "Hansen Football Performance Center", "Danforth Chapel", "Shambaugh House", "General Hospital", "Roy J. Carver Pavilion", "Pappajohn Pavilion", "Stead Family Children's Hospital", "Pomerantz Family Pavilion", "UI Health Care Medical Center Downtown", "UI Health Care Iowa City Jefferson Street"],
+    "not": ["Phi Delta Theta"]
+  },
+  "knownDoors": {
+    "Calvin Hall": { "spots": [[-31.1, -154.8]] },
+    "Halsey Hall": { "spots": [[-75.4, -150.5]] }
+  },
+  "unnamed": [
+    { "at": [178.3, -423.7], "evidence": "facades/0056 和激光高度图：照片是前面的二层楼，后面是单层四坡小屋，地图把两栋记成同一个名字" }
+  ],
+  "frontsToward": {
+    "Stanley Residence Hall": [23, -505],
+    "Seamans Center": [0, 185],
+    "Bowman House": [135, -353.5],
+    "Shambaugh House": [135, -600.5],
+    "Latino Native American Cultural Center": [-638, 500],
+    "Sprout House": [-752, 500],
+    "The Mary Jo Small Child Care Center at Brookland Woods": [-645, 500]
+  },
+  "nameFixes": {
+    "C. Maxwell Hydraulics Laboratory": "C. Maxwell Stanley Hydraulics Laboratory",
+    "Alder Journalism and Mass Communication Building": "Adler Journalism and Mass Communication Building",
+    "College of Public Health Buidling": "College of Public Health Building",
+    "Old Carnegie Public Libary": "Old Carnegie Public Library",
+    "Bedell Entrepreneurship Learning Labratory": "Bedell Entrepreneurship Learning Laboratory"
+  },
+  "stepWidths": [
+    { "at": [116.8, -516.4], "width": 7.8, "evidence": "facades/0044：Currier Residence Hall 正门台阶，和门窗间距比出来的" }
+  ],
+  "addressFixes": {
+    "Latino Native American Cultural Center": "308 Melrose Avenue",
+    "Danforth Chapel": "15 West Jefferson Street",
+    "Bedell Entrepreneurship Learning Laboratory": "322 North Clinton Street",
+    "Stuit Hall": "335 East Jefferson Street"
+  },
+  "splitFootprints": [
+    {
+      "of": 473458738,
+      "between": [[-980.6, 133.37], [-974.91, 140.48]],
+      "parts": [{ "id": 473458738, "name": "General Hospital", "inside": [-954, 21] }, { "id": 4734587381, "name": "Roy J. Carver Pavilion", "inside": [-950, 230] }],
+      "evidence": "地图把整片医院画成一栋；北半边是红砖老楼（facades/0031），南半边是米灰混凝土病房楼（facades/0375、0421），中间只有一条斜连廊"
+    },
+    {
+      "of": 4734587381,
+      "between": [[-978.91, 277.84], [-1036.3, 291.41]],
+      "parts": [{ "id": 4734587381, "name": "Roy J. Carver Pavilion", "inside": [-950, 230] }, { "id": 4734587382, "name": "Pappajohn Pavilion", "inside": [-1005, 320] }],
+      "evidence": "facades/0421 拍的是南端：左边是儿童医院，右边是玻璃天桥；切口沿屋顶高度变化的位置，推测"
+    }
+  ],
+  "outlines": {
+    "Dey House": [[97.15, -669.04], [97.14, -666.02], [106.1, -665.99], [106.1, -663.1], [106.8, -663.1], [106.8, -656.6], [106.1, -656.6], [106.09, -653.69], [95.39, -653.73], [95.4, -655.91], [86.1, -655.95], [86.15, -669.08]],
+    "Rainbow Day Care": [[-710.2, 530.2], [-697.7, 530.4], [-697.8, 541.6], [-710.3, 541.4]],
+    "Afro-American Cultural Center": [[-616.2, 521.5], [-608.8, 521.5], [-608.8, 531.0], [-611.5, 531.0], [-611.5, 537.5], [-616.2, 537.5]],
+    "The Mary Jo Small Child Care Center at Brookland Woods": [[-637.3, 527.4], [-632.9, 527.05], [-632.95, 526.35], [-629.06, 526.05], [-628.3, 535.7], [-629.9, 535.83], [-629.3, 543.3], [-633.8, 543.65], [-634.4, 536.2], [-636.6, 536.4]],
+    "Sprout House": [[-761.5, 524.3], [-747.0, 524.3], [-747.0, 525.5], [-743.0, 525.5], [-743.0, 531.5], [-747.0, 531.5], [-747.0, 533.5], [-761.5, 533.5]],
+    "Latino Native American Cultural Center": [[-630.2, 462.8], [-630.4, 473.0], [-633.3, 473.0], [-633.4, 475.0], [-639.9, 474.9], [-639.9, 474.0], [-644.4, 473.9], [-644.2, 462.4]],
+    "Law, Health Policy and Disability Center": [[-660.0, 528.5], [-651.6, 528.7], [-651.85, 539.4], [-660.25, 539.2]],
+    "Trowbridge Hall": [[-68.59, -221.12], [-68.88, -244.8], [-13.8, -244.83], [-13.9, -216.79], [-28.7, -216.7], [-29.13, -220.65]],
+    "Stanley Residence Hall": [[23.64, -600.93], [29.04, -598.48], [31.44, -593.3], [31.16, -540.81], [34.01, -540.76], [34.0, -532.0], [27.0, -530.0], [19.29, -530.76], [16.09, -536.15], [15.74, -586.01], [17.27, -596.73]]
+  },
+  "water": { "look": "river", "silt": "#8a8069", "shade": "#6e6853" },
+  "signColors": { "stone": "#b5a47f", "panel": "#141414", "lettering": "#f2f0ea", "accent": "#c9a54a" },
+  "signs": [
+    { "building": 119257548, "x": -256.4, "z": -106.6, "facing": [1, 0], "scale": 0.8, "evidence": "facades/0048：正门左前方的花坛边；由照片反推，误差约 1 米" },
+    { "building": 102239314, "x": -15.4, "z": 75.8, "facing": [1, 0], "evidence": "photos2/23：东南门右侧约 6 米，草坪边，面朝东" },
+    { "building": 102239316, "x": -13.2, "z": -87.5, "facing": [1, 0], "evidence": "photos2/34：东北门右侧约 6 米，草坪边，面朝东" },
+    { "building": 180648307, "x": 59.2, "z": 67.4, "facing": [0, 1], "evidence": "photos2/14：东门廊台阶前偏南，侧面朝东；距离是目测" },
+    { "building": 102239322, "x": 60.2, "z": -68, "facing": [0, 1], "evidence": "推测：照 Schaeffer Hall 的位置对称放置，待核实" },
+    { "building": 116418643, "x": 41.2, "z": -511.3, "facing": [0, 1], "evidence": "facades/0277：楼梯右侧、Currier Residence Hall 墙前；由照片反推，误差约 1 米" },
+    { "building": 119109780, "x": -938, "z": -78.5, "facing": [0.7, 0.714], "evidence": "设施处照片：大门前铺装的左侧草地边，面朝东南；由照片反推，误差约 2 米" },
+    { "building": 99618933, "x": -390.6, "z": -334.5, "facing": [-1, 0], "evidence": "推测：放在朝马路台阶的北侧；2008 年洪水照片里门牌在拱窗墙前，但看不出是哪一段墙" },
+    { "building": 102239324, "x": -143.6, "z": 249.4, "facing": [0.8, 0.6], "evidence": "facades/0136：东南街角，斜步道北侧、长凳西边，面朝路口；由照片反推，误差约 2 米" },
+    { "building": 120069935, "x": -6.5, "z": -266.2, "facing": [0.7, 0.714], "evidence": "推测：照片 facades/0003 里正门旁边没有牌子，暂放在东南角路口" },
+    { "building": 119109777, "x": -84.6, "z": -145.8, "facing": [0, 1], "evidence": "facades/0015：石塔入口右侧，面朝 Jefferson 街；由照片反推，误差约 1 米" },
+    { "building": 439821883, "x": -640.2, "z": -202.5, "facing": [0.999, 0.05], "evidence": "推测：照片 facades/0455 里没看到牌子，暂放在东门外的草地边" },
+    { "building": 2083330, "title": "Medical Education Building", "address": "500 Newton Road", "x": -872.6, "z": -93.1, "facing": [-0.046, 0.999], "evidence": "facades/0034：正门小路左边的牌子；位置误差约 4 米" },
+    { "building": 119275844, "x": 123.8, "z": -522.5, "facing": [0.716, 0.698], "evidence": "facades/0044：正门台阶右侧、矮墙前；位置误差约 3 米" },
+    { "building": 142330416, "title": "Obermann Center", "address": "111 Church Street", "x": 182.5, "z": -731.5, "facing": [0, -1], "scale": 0.52, "evidence": "facades/0055：门前草坡上朝街的牌子；位置误差约 3 米" },
+    { "building": 155058658, "title": "Eckstein Medical Research Building", "address": "431 Newton Road", "x": -804.3, "z": -85.9, "facing": [-0.726, -0.688], "evidence": "facades/0401：东北砖亭前立着一块牌子，看不清；位置误差约 3 米" },
+    { "building": 97402194, "x": -780, "z": -114.5, "facing": [-0.8, 0.6], "evidence": "推测：照片 facades/0447 里没看到牌子，暂放在西南大门外的步道边" },
+    { "building": 439821288, "title": "Pappajohn Biomedical Discovery Building", "x": -638.8, "z": -98.9, "facing": [0.993, 0.117], "evidence": "facades/0025：东南门前的椭圆花坛，实物的楼名刻在花坛上；这里先用校园统一的牌子" },
+    { "building": 116418644, "title": "Psychological and Brain Sciences Building", "address": "340 Iowa Avenue", "x": 484, "z": -13.5, "facing": [0, 1], "evidence": "facades/0189 和建筑师照片：东边小广场靠路口的花坛里；误差约 2 米" },
+    { "building": 724469412, "x": -752, "z": 187.6, "facing": [-1, 0], "evidence": "推测：放在西门旁，照片里没拍到牌子" },
+    { "building": 439822443, "x": -434.9, "z": -516.0, "facing": [0.703, 0.711], "evidence": "facades/0090：东南门右侧墙前，面朝草坪；由照片反推，误差约 2 米" },
+    { "building": 10032651, "x": 113.2, "z": 407.5, "facing": [0.7, -0.714], "evidence": "facades/0125：东北街角南侧花坛边，面朝路口；由照片反推，误差约 2 米" }
+  ],
+  "lampArea": {
+    "west": -112,
+    "east": 118,
+    "north": -108,
+    "south": 108
+  },
+  "knownTrees": [
+    {
+      "x": -14,
+      "z": 37,
+      "species": "ginkgo",
+      "evidence": "维基共享资源照片 54369094971，旧州议会大厦西南角垂下扇形叶"
+    },
+    {
+      "x": -14,
+      "z": 93,
+      "species": "ginkgo",
+      "evidence": "推测：与上一棵成对种植，两年航拍颜色一致，待核实"
+    }
+  ],
+  "sources": {
+    "mapDate": "2026-12-23T09:06:01Z",
+    "aerialItem": "ia_m_4109120_se_15_060_20250927",
+    "rockShores": "rubble",
+    "lidarSurvey": "IA_Eastern_1_2019"
+  },
+  "scope": {
+    "operator": "University of Iowa",
+    "searchMeters": 3500,
+    "linkMeters": 260,
+    "marginMeters": 100
+  }
+}

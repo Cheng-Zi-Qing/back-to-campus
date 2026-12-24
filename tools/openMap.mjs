@@ -1,0 +1,23 @@
+import { chromium } from "playwright-core";
+
+const MAP_URL = process.env.MAP_URL ?? "http://localhost:5199/map.html";
+const READY_MS = 60_000;
+const DRAWING_FAILURE = /Shader Error|Context Lost/i;
+
+export const launch = (extra = []) => chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--enable-gpu", "--no-proxy-server", ...extra] });
+
+export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID ?? "ui", prepare = async () => {} }) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 810 } });
+  page.on("pageerror", (error) => process.stderr.write(`page error: ${error.message}\n`));
+  page.on("console", (message) => {
+    if (!DRAWING_FAILURE.test(message.text())) return;
+    process.exitCode = 1;
+    process.stderr.write(`drawing failed, pictures are not usable: ${message.text().slice(0, 120)}\n`);
+  });
+  await prepare(page);
+  await page.goto(`${MAP_URL}?school=${schoolId}#${pose}`);
+  await page.waitForFunction(() => document.body.dataset.lighting, undefined, { timeout: READY_MS });
+  return page;
+}
+
+export const moveTo = (page, pose) => page.evaluate((hash) => { window.location.hash = hash; }, pose);

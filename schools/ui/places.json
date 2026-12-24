@@ -1,0 +1,494 @@
+{
+  "places": [
+    {
+      "id": "old-capitol",
+      "madeBeforeChecklists": true,
+      "name": "Old Capitol",
+      "detail": "crafted",
+      "note": "金顶、门廊、爱荷华横幅",
+      "osm": {
+        "kind": "way",
+        "id": 102239320
+      },
+      "spot": {
+        "x": 76,
+        "z": 0,
+        "heading": 1.5708,
+        "pitch": 0.06
+      }
+    },
+    {
+      "id": "west-lawn",
+      "name": "Pentacrest West Lawn",
+      "detail": "measured",
+      "note": "从坡底回望金顶",
+      "spot": {
+        "x": -106,
+        "z": 4,
+        "heading": -1.5359,
+        "pitch": 0.12
+      }
+    },
+    {
+      "id": "van-allen",
+      "name": "Van Allen Hall",
+      "detail": "planned",
+      "note": "物理与天文系",
+      "osm": {
+        "kind": "way",
+        "id": 116181505
+      }
+    },
+    {
+      "id": "stanley",
+      "name": "Stanley Residence Hall",
+      "detail": "planned",
+      "note": "折板屋顶门厅的高层宿舍",
+      "osm": {
+        "kind": "way",
+        "id": 116418643
+      }
+    },
+    {
+      "id": "mayflower",
+      "name": "Mayflower Residence Hall",
+      "detail": "planned",
+      "note": "校园最北端的宿舍",
+      "osm": {
+        "kind": "way",
+        "id": 103583271
+      }
+    },
+    {
+      "id": "seamans",
+      "name": "Seamans Center",
+      "detail": "crafted",
+      "note": "工学院，三层楼嵌在坡里",
+      "osm": {
+        "kind": "way",
+        "id": 125702885
+      }
+    },
+    {
+      "id": "capitol-center",
+      "name": "University Capitol Center",
+      "detail": "crafted",
+      "note": "老商场改的教学楼；朝 Capitol Street 的门正对工学院",
+      "osm": {
+        "kind": "way",
+        "id": 102650568
+      }
+    },
+    {
+      "id": "schaeffer",
+      "madeBeforeChecklists": true,
+      "name": "Schaeffer Hall",
+      "detail": "crafted",
+      "note": "旧州议会大厦周边四栋之一",
+      "osm": {
+        "kind": "way",
+        "id": 180648307
+      },
+      "spot": {
+        "x": 92,
+        "z": 62,
+        "heading": 1.6057,
+        "pitch": 0.04
+      }
+    },
+    {
+      "id": "macbride",
+      "madeBeforeChecklists": true,
+      "name": "Macbride Hall",
+      "detail": "crafted",
+      "note": "旧州议会大厦周边四栋之一",
+      "osm": {
+        "kind": "way",
+        "id": 102239322
+      }
+    },
+    {
+      "id": "maclean",
+      "madeBeforeChecklists": true,
+      "name": "MacLean Hall",
+      "detail": "crafted",
+      "note": "旧州议会大厦周边四栋之一",
+      "osm": {
+        "kind": "way",
+        "id": 102239314
+      }
+    },
+    {
+      "id": "jessup",
+      "madeBeforeChecklists": true,
+      "name": "Jessup Hall",
+      "detail": "crafted",
+      "note": "旧州议会大厦周边四栋之一",
+      "osm": {
+        "kind": "way",
+        "id": 102239316
+      }
+    },
+    {
+      "id": "kinnick",
+      "name": "Kinnick Stadium",
+      "detail": "crafted",
+      "note": "橄榄球主场",
+      "osm": {
+        "kind": "way",
+        "id": 31137127
+      },
+      "madeOf": [
+        724621202,
+        724621203,
+        724621204,
+        724621205,
+        724621206,
+        964944654
+      ]
+    },
+    {
+      "id": "carver",
+      "name": "Carver-Hawkeye Arena",
+      "detail": "crafted",
+      "note": "篮球与摔跤主场",
+      "osm": {
+        "kind": "way",
+        "id": 155058610
+      }
+    },
+    {
+      "id": "memorial-union",
+      "name": "Iowa Memorial Union",
+      "detail": "crafted",
+      "note": "学生活动中心，临河",
+      "osm": {
+        "kind": "way",
+        "id": 98963423
+      }
+    },
+    {
+      "id": "main-library",
+      "name": "Main Library",
+      "detail": "crafted",
+      "note": "",
+      "osm": {
+        "kind": "way",
+        "id": 102239324
+      }
+    },
+    {
+      "id": "stanley-museum",
+      "name": "Stanley Museum of Art",
+      "detail": "crafted",
+      "note": "2022 年新馆，深色铁斑砖",
+      "osm": {
+        "kind": "way",
+        "id": 123830283
+      }
+    },
+    {
+      "id": "chemistry",
+      "name": "Chemistry Building",
+      "detail": "crafted",
+      "note": "1922 年，东面石柱门廊",
+      "osm": {
+        "kind": "way",
+        "id": 120069935
+      }
+    },
+    {
+      "id": "halsey",
+      "name": "Halsey Hall",
+      "detail": "crafted",
+      "note": "原女子体育馆，南面三角山墙、双向台阶、石塔入口",
+      "osm": {
+        "kind": "way",
+        "id": 119109777
+      }
+    },
+    {
+      "id": "voxman",
+      "name": "Voxman Music Building",
+      "detail": "crafted",
+      "note": "2016 年，白色陶板、鳞片玻璃和红色演奏厅",
+      "osm": {
+        "kind": "way",
+        "id": 10032651
+      }
+    },
+    {
+      "id": "visual-arts",
+      "name": "Visual Arts Building",
+      "detail": "crafted",
+      "note": "2016 年，四层楼板逐层错开，七个弧形采光井，不锈钢穿孔板",
+      "osm": {
+        "kind": "way",
+        "id": 439822443
+      }
+    },
+    {
+      "id": "pharmacy",
+      "name": "College of Pharmacy Building",
+      "detail": "crafted",
+      "note": "2020 年，米色长板主楼、转角玻璃盒子、深灰斜墙的三层教学楼",
+      "osm": {
+        "kind": "way",
+        "id": 724469412
+      }
+    },
+    {
+      "id": "psychology",
+      "name": "Psychological and Brain Sciences Building",
+      "detail": "crafted",
+      "note": "2020 年，深灰陶板和横条遮阳屏；西边连着 1968 年的 Spence Laboratories of Psychology",
+      "osm": {
+        "kind": "way",
+        "id": 116418644
+      }
+    },
+    {
+      "id": "biomedical",
+      "name": "Pappajohn Biomedical Discovery Building",
+      "detail": "crafted",
+      "note": "2014 年，米色石材主楼、八列凸窗、南北两头青绿混色板的玻璃塔、圆筒和门厅",
+      "osm": {
+        "kind": "way",
+        "id": 439821288
+      }
+    },
+    {
+      "id": "carver-research",
+      "name": "Carver Biomedical Research Building",
+      "detail": "crafted",
+      "note": "2005 年，东端铜绿板和玻璃带的塔楼、往外斜的铜板裙房，西边米色石墙方窗",
+      "osm": {
+        "kind": "way",
+        "id": 439821883
+      }
+    },
+    {
+      "id": "medical-education",
+      "name": "Medical Education Research Facility",
+      "detail": "crafted",
+      "note": "2002 年，米色石墙长楼、弧形铜板门头、尖角叠层玻璃塔和扇形斜屋顶大厅",
+      "osm": {
+        "kind": "way",
+        "id": 97402194
+      },
+      "madeOf": [
+        97402194,
+        727538090,
+        723230680
+      ]
+    },
+    {
+      "id": "eckstein",
+      "name": "Eckstein Medical Research Building",
+      "detail": "crafted",
+      "note": "1988 年，浅灰砌块墙配红砖线，两头是玻璃尖锥门厅和红色拱顶，沿街一排砖柱廊",
+      "osm": {
+        "kind": "way",
+        "id": 155058658
+      },
+      "madeOf": [
+        155058658,
+        968278397
+      ]
+    },
+    {
+      "id": "medicine-administration",
+      "name": "College of Medicine Administration Building",
+      "detail": "crafted",
+      "note": "浅灰砌块墙配红砖线，门口是玻璃金字塔顶的砖亭，旁边一座带山花的砖大门",
+      "osm": {
+        "kind": "way",
+        "id": 968278399
+      },
+      "madeOf": [
+        968278399,
+        968278398
+      ]
+    },
+    {
+      "id": "medical-education-old",
+      "name": "Medical Education Building",
+      "detail": "crafted",
+      "note": "1919 年的老砖楼，陡坡石板屋顶、老虎窗、凸窗、拱门，两翼山墙各三扇大拱窗",
+      "osm": {
+        "kind": "way",
+        "id": 2083330
+      }
+    },
+    {
+      "id": "obermann",
+      "name": "Obermann Center",
+      "detail": "crafted",
+      "note": "1920 年代的都铎式小楼，碎石墙、陡坡木瓦顶、露木筋山墙、黄砖大烟囱",
+      "osm": {
+        "kind": "way",
+        "id": 142330416
+      }
+    },
+    {
+      "id": "currier",
+      "name": "Currier Residence Hall",
+      "detail": "crafted",
+      "note": "1914 年的红砖宿舍，三翼围着院子，斜切的街角是带白栏杆的正门，屋顶一圈白色老虎窗",
+      "osm": {
+        "kind": "way",
+        "id": 119275844
+      }
+    },
+    {
+      "id": "bedell",
+      "name": "Bedell Entrepreneurship Learning Laboratory",
+      "detail": "crafted",
+      "note": "深褐砖老宅，西面和南面一圈拱廊，上面是露台，两翼交角有白色木筋山墙",
+      "osm": {
+        "kind": "way",
+        "id": 723853342
+      }
+    },
+    {
+      "id": "hydraulics",
+      "name": "C. Maxwell Stanley Hydraulics Laboratory",
+      "detail": "crafted",
+      "note": "水坝边的红砖实验楼，中间塔楼，两翼一排拱窗，下面是斜面混凝土墙脚",
+      "osm": {
+        "kind": "way",
+        "id": 99435867
+      }
+    },
+    {
+      "id": "presidents",
+      "name": "Presidents Residence",
+      "detail": "crafted",
+      "note": "校长官邸：红砖老宅，四根白色大柱的门廊，橙色木门，西侧两层玻璃阳光房",
+      "osm": {
+        "kind": "way",
+        "id": 117239886
+      }
+    },
+    {
+      "id": "beckwith",
+      "name": "Beckwith Boathouse",
+      "detail": "crafted",
+      "note": "河边的赛艇队船库：石板底层、红色拼板、整排玻璃，屋顶向东翘起，水边有一长条浮码头",
+      "osm": {
+        "kind": "way",
+        "id": 642845063
+      }
+    },
+    {
+      "id": "danforth",
+      "name": "Danforth Chapel",
+      "detail": "crafted",
+      "note": "河边的红砖小教堂，白色百叶尖塔，拱窗两边有白色窗扇",
+      "osm": {
+        "kind": "way",
+        "id": 119257548
+      }
+    },
+    {
+      "id": "hancher",
+      "name": "Hancher Auditorium",
+      "detail": "crafted",
+      "note": "北侧临河",
+      "osm": {
+        "kind": "way",
+        "id": 338537652
+      }
+    },
+    {
+      "id": "art-west",
+      "name": "Art Building West",
+      "detail": "measured",
+      "note": "一部分悬在水塘上",
+      "osm": {
+        "kind": "way",
+        "id": 99618935
+      }
+    },
+    {
+      "id": "hillcrest",
+      "name": "Hillcrest Residence Hall",
+      "detail": "measured",
+      "note": "西岸宿舍",
+      "osm": {
+        "kind": "way",
+        "id": 119109778
+      }
+    },
+    {
+      "id": "burge",
+      "name": "Burge Residence Hall",
+      "detail": "measured",
+      "note": "东岸宿舍",
+      "osm": {
+        "kind": "way",
+        "id": 120257788
+      }
+    },
+    {
+      "id": "indoor-track",
+      "name": "Hawkeye Indoor Track Facility",
+      "detail": "crafted",
+      "note": "黄色菱形格板的室内田径馆",
+      "osm": {
+        "kind": "way",
+        "id": 117021876
+      }
+    },
+    {
+      "id": "hansen",
+      "name": "Hansen Football Performance Center",
+      "detail": "crafted",
+      "note": "橄榄球训练中心，玻璃大厅和大挑檐",
+      "osm": {
+        "kind": "way",
+        "id": 314166279
+      }
+    },
+    {
+      "id": "courthouse",
+      "name": "Johnson County Courthouse",
+      "detail": "crafted",
+      "note": "1901 年的砂岩法院，中间一座高塔",
+      "osm": {
+        "kind": "way",
+        "id": 171734715
+      }
+    },
+    {
+      "id": "hardin",
+      "name": "Hardin Library for the Health Sciences",
+      "detail": "crafted",
+      "note": "1974 年 Walter Netsch 设计的混凝土图书馆，墙顶折成 V 字",
+      "osm": {
+        "kind": "way",
+        "id": 119109780
+      }
+    },
+    {
+      "id": "graduate-college",
+      "name": "Graduate College Building",
+      "detail": "crafted",
+      "note": "1936 年的老 Art Building，George Horner 设计，朝河白石大门上刻着 Ars longa vita brevis est",
+      "osm": {
+        "kind": "way",
+        "id": 99618933
+      }
+    },
+    {
+      "id": "pappajohn",
+      "name": "Pappajohn Business Building",
+      "detail": "crafted",
+      "note": "1993 年的商学院，浅黄色石材，转角小塔叠两层石板，内院有绿色格子花架",
+      "osm": {
+        "kind": "way",
+        "id": 155058634
+      }
+    }
+  ]
+}

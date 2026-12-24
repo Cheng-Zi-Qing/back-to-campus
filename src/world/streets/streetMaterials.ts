@@ -1,0 +1,35 @@
+import { DoubleSide, MeshStandardMaterial } from "three";
+import type { Surface } from "../../assets/materials/loadSurface";
+
+const SPOT_VERTEX = ["#include <begin_vertex>", "#include <begin_vertex>\nvSpot = (modelMatrix * vec4(position, 1.0)).xz + position.y;"] as const;
+const WEAR_GLSL = /* glsl */ `
+  float grain(vec2 p) {
+    vec2 cell = floor(p), part = fract(p);
+    part = part * part * (3.0 - 2.0 * part);
+    vec4 corner = fract(sin(vec4(dot(cell, vec2(12.99, 78.23)), dot(cell + vec2(1, 0), vec2(12.99, 78.23)), dot(cell + vec2(0, 1), vec2(12.99, 78.23)), dot(cell + vec2(1, 1), vec2(12.99, 78.23)))) * 43758.5);
+    return mix(mix(corner.x, corner.y, part.x), mix(corner.z, corner.w, part.x), part.y);
+  }
+`;
+
+export function kerbMaterial({ color, gain, tileMeters }: Surface): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({ roughness: 0.92, side: DoubleSide });
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { uStone: { value: color }, uStoneGain: { value: gain } });
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSpot;").replace(...SPOT_VERTEX);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vSpot;\nuniform sampler2D uStone;\nuniform vec3 uStoneGain;")
+      .replace("#include <map_fragment>", `diffuseColor.rgb = texture2D(uStone, vSpot / ${tileMeters.toFixed(2)}).rgb * uStoneGain * 1.08;`);
+  };
+  return material;
+}
+
+export function paintMaterial(): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({ roughness: 0.75, side: DoubleSide, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSpot;").replace(...SPOT_VERTEX);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\nvarying vec2 vSpot;\n${WEAR_GLSL}`)
+      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat nearby = 1.0 - smoothstep(8.0, 30.0, length(vViewPosition));\nfloat wear = mix(0.6, grain(vSpot * 70.0) * 0.6 + grain(vSpot * 2.3) * 0.4, nearby);\nif (wear < 0.24) discard;\ndiffuseColor.rgb *= 0.78 + 0.3 * wear;");
+  };
+  return material;
+}

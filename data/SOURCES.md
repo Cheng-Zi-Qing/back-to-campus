@@ -1,0 +1,95 @@
+# 素材来源
+
+## 随游戏发布
+- 建筑与道路轮廓：OpenStreetMap contributors，2026-12-23 导出，ODbL，游戏内需署名
+- 晚霞天空：程序实时渲染，没有用照片
+- 白天天空：Poly Haven `kloppenheim_06_puresky`，CC0
+- 地面、砖墙、树皮材质：Poly Haven `leafy_grass`、`asphalt_04`、`red_brick_03`、`bark_brown_02`、`brushed_concrete`、`brick_floor_003`，CC0
+- 树叶：Poly Haven 扫描树 `island_tree_01`（单叶）和 `jacaranda_tree`（羽状叶）的叶片贴图，CC0；由 `factory/leaf_sprites.py` 切成 `public/textures/leaves/`
+- 墙角样板：Poly Haven `beige_wall_002`、`plastered_wall`、`brushed_concrete`、模型 `grass_bermuda_01`，CC0；墙角由 `factory/blender/hall_corner.py` 在 Blender 5.3.1 里生成
+- 墙角样板的石面颗粒和特写对照：[Oolitic limestone (Salem Limestone; Bedford, Indiana) 1.jpg](https://commons.wikimedia.org/wiki/File:Oolitic_limestone_(Salem_Limestone,_Middle_Mississippian;_Bedford,_Indiana,_USA)_1.jpg)，James St. John，CC BY-SA 4.0；`public/samples/limestone_packed.jpg` 由 `factory/limestone_photo.py` 从它生成，公开发布时要署名并沿用同一许可
+- 墙角样板的对照照片：Jessup Hall 两张，w_lemay，CC BY-SA 2.0，见下方照片列表
+- 墙角样板的石块花纹：`public/samples/photo_stones.jpg` 由 `factory/photo_stones.py` 从 Jessup Hall 照片（54369495965，w_lemay，CC BY-SA 2.0）拉正墙面后逐块切出；转角石墩、柱身、腰线、底座的石面按解出的机位从这张照片原位取出（`factory/photo_facade.py`，控制点在 `schools/ui/references/jessup_corner.json`），公开发布时要署名并沿用同一许可
+- 航拍图（屋顶和远处地面）：USDA NAIP，2025-09-27 拍摄，0.6 米精度，公有领域
+
+## 只用于测量或对照，不发布
+- 激光雷达点云：USGS 3DEP `IA_Eastern_1_2019`，2019 年，公有领域。没查到更新的一期；2019 年后新建的楼高度需另外核实
+
+### 旧州议会大厦参考照片（维基共享资源）
+- [Capitol Street, Iowa City, IA.jpg](https://commons.wikimedia.org/wiki/File:Capitol_Street,_Iowa_City,_IA.jpg)，w_lemay，CC BY-SA 2.0
+- [Capitol Street, Iowa City, IA - 54369091441.jpg](https://commons.wikimedia.org/wiki/File:Capitol_Street,_Iowa_City,_IA_-_54369091441.jpg)，w_lemay，CC BY-SA 2.0
+- [Iowa City Old Capitol (9052924947).jpg](https://commons.wikimedia.org/wiki/File:Iowa_City_Old_Capitol_(9052924947).jpg)，Alan Light，CC BY 2.0
+- [Iowa City Old Capitol - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Iowa_City_Old_Capitol_-_panoramio.jpg)，Bohao Zhao，CC BY 3.0
+- [Iowa Old Capitol.jpg](https://commons.wikimedia.org/wiki/File:Iowa_Old_Capitol.jpg)，Farragutful，CC BY-SA 4.0
+- [Iowa Old Capitol Museum, Iowa City - University of Iowa (42696029261).jpg](https://commons.wikimedia.org/wiki/File:Iowa_Old_Capitol_Museum,_Iowa_City_-_University_of_Iowa_(42696029261).jpg)，Tony Webster from Minneapolis, Minnesota, United States，CC BY 2.0
+- [Old Capitol, Iowa City fenced off.jpg](https://commons.wikimedia.org/wiki/File:Old_Capitol,_Iowa_City_fenced_off.jpg)，Alan Light，CC BY 2.0
+- [Old Capitol Iowa City.jpg](https://commons.wikimedia.org/wiki/File:Old_Capitol_Iowa_City.jpg)，Billwhittaker (talk)，CC BY-SA 3.0
+- [Old Capitol Iowa City 2013.jpg](https://commons.wikimedia.org/wiki/File:Old_Capitol_Iowa_City_2013.jpg)，Vkulikov，CC BY-SA 3.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54368225097.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54368225097.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54368225322.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54368225322.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369094316.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369094316.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369307899.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369307899.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369308784.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369308784.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369308934.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369308934.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369309499.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369309499.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369310954.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369310954.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369336583.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369336583.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369336673.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369336673.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369498240.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369498240.jpg)，w_lemay，CC BY-SA 2.0
+- [Old State Capitol at Iowa City - History of Iowa.jpg](https://commons.wikimedia.org/wiki/File:Old_State_Capitol_at_Iowa_City_-_History_of_Iowa.jpg)，Published in above-mentioned work, which was by Benjamin F. Gue，Public domain
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54368224387.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54368224387.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54368226522.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54368226522.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54368226957.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54368226957.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369095606.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369095606.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369096256.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369096256.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369308839.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369308839.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369311789.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369311789.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369311849.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369311849.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369495490.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369495490.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369496740.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369496740.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369496875.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369496875.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369497340.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369497340.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54368224407.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54368224407.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369308954.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369308954.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369338398.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369338398.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369496250.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369496250.jpg)，w_lemay，CC BY-SA 2.0
+- [Old Iowa State House, University of Iowa, Clinton Street, Iowa City, IA - 54369497420.jpg](https://commons.wikimedia.org/wiki/File:Old_Iowa_State_House,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369497420.jpg)，w_lemay，CC BY-SA 2.0
+
+### 周边四栋教学楼参考照片（维基共享资源）
+- [Iowa city banner.jpg](https://commons.wikimedia.org/wiki/File:Iowa_city_banner.jpg)，Phil Roeder from Des Moines, IA, USA，CC BY 2.0
+- [Macbride Hall, University of Iowa, Clinton Street, Iowa City, IA.jpg](https://commons.wikimedia.org/wiki/File:Macbride_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA.jpg)，w_lemay，CC BY-SA 2.0
+- [Macbride Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369095961.jpg](https://commons.wikimedia.org/wiki/File:Macbride_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369095961.jpg)，w_lemay，CC BY-SA 2.0
+- [Macbride Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369096791.jpg](https://commons.wikimedia.org/wiki/File:Macbride_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369096791.jpg)，w_lemay，CC BY-SA 2.0
+- [Macbride Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369310389.jpg](https://commons.wikimedia.org/wiki/File:Macbride_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369310389.jpg)，w_lemay，CC BY-SA 2.0
+- [Macbride Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369338028.jpg](https://commons.wikimedia.org/wiki/File:Macbride_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369338028.jpg)，w_lemay，CC BY-SA 2.0
+- [Macbride Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369498680.jpg](https://commons.wikimedia.org/wiki/File:Macbride_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369498680.jpg)，w_lemay，CC BY-SA 2.0
+- [Macbride Hall.jpg](https://commons.wikimedia.org/wiki/File:Macbride_Hall.jpg)，Farragutful，CC BY-SA 4.0
+- [Schaeffer Hall, College of Liberal Arts, University of Iowa, Iowa City (36501051952).jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall,_College_of_Liberal_Arts,_University_of_Iowa,_Iowa_City_(36501051952).jpg)，Tony Webster from Minneapolis, Minnesota, United States，CC BY-SA 2.0
+- [Schaeffer Hall, University of Iowa, Clinton Street, Iowa City, IA.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA.jpg)，w_lemay，CC BY-SA 2.0
+- [Schaeffer Hall, University of Iowa, Clinton Street, Iowa City, IA - 54368227447.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54368227447.jpg)，w_lemay，CC BY-SA 2.0
+- [Schaeffer Hall, University of Iowa, Clinton Street, Iowa City, IA - 54368228862.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54368228862.jpg)，w_lemay，CC BY-SA 2.0
+- [Schaeffer Hall, University of Iowa, Clinton Street, Iowa City, IA - 54368228922.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54368228922.jpg)，w_lemay，CC BY-SA 2.0
+- [Schaeffer Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369095056.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369095056.jpg)，w_lemay，CC BY-SA 2.0
+- [Schaeffer Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369311994.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369311994.jpg)，w_lemay，CC BY-SA 2.0
+- [Schaeffer Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369338633.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369338633.jpg)，w_lemay，CC BY-SA 2.0
+- [Schaeffer Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369340048.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369340048.jpg)，w_lemay，CC BY-SA 2.0
+- [Schaeffer Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369498695.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369498695.jpg)，w_lemay，CC BY-SA 2.0
+- [Schaeffer Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369499710.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369499710.jpg)，w_lemay，CC BY-SA 2.0
+- [Schaeffer Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369500115.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369500115.jpg)，w_lemay，CC BY-SA 2.0
+- [Schaeffer Hall - University of Iowa 01.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall_-_University_of_Iowa_01.jpg)，Farragutful，CC BY-SA 4.0
+- [Schaeffer Hall - University of Iowa 02.jpg](https://commons.wikimedia.org/wiki/File:Schaeffer_Hall_-_University_of_Iowa_02.jpg)，Farragutful，CC BY-SA 4.0
+- [MacLean Hall, University of Iowa, Clinton Street, Iowa City, IA.jpg](https://commons.wikimedia.org/wiki/File:MacLean_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA.jpg)，w_lemay，CC BY-SA 2.0
+- [MacLean Hall, University of Iowa, Clinton Street, Iowa City, IA - 54368226192.jpg](https://commons.wikimedia.org/wiki/File:MacLean_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54368226192.jpg)，w_lemay，CC BY-SA 2.0
+- [MacLean Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369094586.jpg](https://commons.wikimedia.org/wiki/File:MacLean_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369094586.jpg)，w_lemay，CC BY-SA 2.0
+- [MacLean Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369335973.jpg](https://commons.wikimedia.org/wiki/File:MacLean_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369335973.jpg)，w_lemay，CC BY-SA 2.0
+- [Maclean Hall - University of Iowa.jpg](https://commons.wikimedia.org/wiki/File:Maclean_Hall_-_University_of_Iowa.jpg)，Farragutful，CC BY-SA 4.0
+- [Old Capitol Iowa City 2001 Fire.jpg](https://commons.wikimedia.org/wiki/File:Old_Capitol_Iowa_City_2001_Fire.jpg)，Jabuol，CC BY-SA 3.0
+- [Jessup Hall, University of Iowa, Clinton Street, Iowa City, IA.jpg](https://commons.wikimedia.org/wiki/File:Jessup_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA.jpg)，w_lemay，CC BY-SA 2.0
+- [Jessup Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369094971.jpg](https://commons.wikimedia.org/wiki/File:Jessup_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369094971.jpg)，w_lemay，CC BY-SA 2.0
+- [Jessup Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369337093.jpg](https://commons.wikimedia.org/wiki/File:Jessup_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369337093.jpg)，w_lemay，CC BY-SA 2.0
+- [Jessup Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369495965.jpg](https://commons.wikimedia.org/wiki/File:Jessup_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369495965.jpg)，w_lemay，CC BY-SA 2.0
+- [Jessup Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369496545.jpg](https://commons.wikimedia.org/wiki/File:Jessup_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369496545.jpg)，w_lemay，CC BY-SA 2.0
+- [Jessup Hall, University of Iowa, Clinton Street, Iowa City, IA - 54369496905.jpg](https://commons.wikimedia.org/wiki/File:Jessup_Hall,_University_of_Iowa,_Clinton_Street,_Iowa_City,_IA_-_54369496905.jpg)，w_lemay，CC BY-SA 2.0
+- [Jessup Hall.jpg](https://commons.wikimedia.org/wiki/File:Jessup_Hall.jpg)，Farragutful，CC BY-SA 4.0
+- [Iowa - Iowa City - NARA - 23940087.jpg](https://commons.wikimedia.org/wiki/File:Iowa_-_Iowa_City_-_NARA_-_23940087.jpg)，Unknown authorUnknown author or not provided，Public domain

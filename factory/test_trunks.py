@@ -1,0 +1,56 @@
+import unittest
+
+from ground_plan import Canvas, line_field
+from survey import line_width
+from trunks import off_the_road, planting_field
+
+CANVAS = Canvas(west=-20.0, north=-20.0, width=40, depth=40)
+
+
+def line(points, width, kind):
+    return {"kind": kind, "width": width, "points": points, "bridge": False, "tunnel": False}
+
+
+def tree(x, z, crown=4.0):
+    return {"x": x, "z": z, "height": 9.0, "crownRadius": crown, "species": "oak", "isMapped": False}
+
+
+STREET = line([[0, -30], [0, 30]], 8.0, "tertiary")
+
+
+def planting(lines):
+    return planting_field(CANVAS, line_field(CANVAS, [STREET]), lines)
+
+
+class TrunksTest(unittest.TestCase):
+    def test_a_trunk_in_the_street_moves_to_the_nearest_verge(self):
+        [moved] = off_the_road(CANVAS, [tree(2.5, 0.0)], planting([STREET]))
+        self.assertGreater(moved["x"], 4.4)
+        self.assertLess(moved["x"], 5.4)
+        self.assertAlmostEqual(moved["z"], 0, delta=0.6)
+
+    def test_a_tree_beside_the_street_stays_exactly_where_it_was(self):
+        self.assertEqual(off_the_road(CANVAS, [tree(9.3, 1.1)], planting([STREET])), [tree(9.3, 1.1)])
+
+    def test_a_tree_whose_crown_cannot_reach_the_verge_is_not_a_tree(self):
+        self.assertEqual(off_the_road(CANVAS, [tree(0.0, 0.0, crown=1.0)], planting([STREET])), [])
+
+    def test_a_trunk_leaves_a_footpath_but_may_stand_in_a_pedestrian_street(self):
+        path, mall = (line([[12, -30], [12, 30]], width, kind) for width, kind in ((2.4, "footway"), (6.0, "pedestrian")))
+        [beside] = off_the_road(CANVAS, [tree(12.2, 0.0)], planting([STREET, path]))
+        self.assertGreater(abs(beside["x"] - 12), 1.4)
+        self.assertEqual(off_the_road(CANVAS, [tree(12.2, 0.0)], planting([STREET, mall])), [tree(12.2, 0.0)])
+
+
+class LineWidthTest(unittest.TestCase):
+    def test_a_width_no_street_can_have_is_ignored(self):
+        street = {"kind": "tertiary", "lanes": 2, "width": "80"}
+        self.assertEqual(line_width(street), line_width({**street, "width": None}))
+        self.assertEqual(line_width({**street, "width": "12.5"}), 12.5)
+
+    def test_a_slip_road_is_as_wide_as_a_road(self):
+        self.assertGreater(line_width({"kind": "primary_link", "lanes": 1, "width": None}), 3.5)
+
+
+if __name__ == "__main__":
+    unittest.main()

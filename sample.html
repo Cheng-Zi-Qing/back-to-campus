@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>墙角样板 · 重返校园</title>
+    <style>
+      #grain { position: fixed; left: 24px; bottom: 70px; padding: 14px 18px; border-radius: 10px; background: rgb(18 16 20 / 0.66); color: #fff; font: 14px/1.4 system-ui, sans-serif; pointer-events: auto; }
+      #grain label { display: grid; grid-template-columns: 64px 170px 38px; gap: 10px; align-items: center; height: 30px; }
+      #photo { position: fixed; inset: 0 0 0 50%; margin: 0; background: #111; border-left: 2px solid #fff; }
+      #photo[hidden] { display: none; }
+      #photo img { width: 100%; height: 100%; object-fit: cover; }
+      #photo figcaption { position: absolute; right: 0; bottom: 0; padding: 6px 12px; background: rgb(0 0 0 / 0.65); color: #fff; font: 13px/1.4 system-ui, sans-serif; }
+      #photo a { color: #ffd27a; }
+    </style>
+  </head>
+  <body>
+    <main id="stage"></main>
+    <h1 class="overlay title">转角样板</h1>
+    <nav id="places" class="overlay places" aria-label="对照"></nav>
+    <figure id="photo" hidden>
+      <img alt="实景照片" />
+      <figcaption>实景照片：<a target="_blank" rel="noreferrer"></a></figcaption>
+    </figure>
+    <section id="grain" class="overlay" aria-label="颗粒"></section>
+    <ul class="overlay keys">
+      <li><b>点左侧</b> 换对照</li>
+      <li><b>拖动</b> 转视角</li>
+      <li><b>滚轮</b> 靠近</li>
+      <li><b>空格</b> 白天 / 晚霞</li>
+    </ul>
+    <script type="module" src="/src/sampleViewer.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+__pycache__
+.env*
+.claude/settings.local.json
+data/raw
+data/preview
+docs/reference
+public/samples
+*.jsonl
+private
+public/schools

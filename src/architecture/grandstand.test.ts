@@ -1,0 +1,69 @@
+import { Mesh, MeshBasicMaterial, DoubleSide, Raycaster, Vector3 } from "three";
+import { describe, expect, it } from "vitest";
+import { requirePresent } from "../invariant";
+import type { FacadeMaterial } from "./facade";
+import { addSeating, clippedSouthOf, decksAlong } from "./grandstand";
+import type { SeatingBlock } from "./grandstand";
+import { createMeshKit } from "./meshKit";
+
+const BLOCK: SeatingBlock = {
+  front: [{ x: 0, z: 0 }, { x: 0, z: 40 }], back: [{ x: 16, z: 0 }, { x: 16, z: 40 }],
+  profile: [{ share: 0, y: 1 }, { share: 0.5, y: 4 }, { share: 1, y: 9 }], foot: { front: -1, sides: -1 }, walls: [true, true],
+};
+const partsOf = (block: SeatingBlock) => {
+  const kit = createMeshKit<FacadeMaterial>();
+  addSeating(kit, block);
+  return kit.build();
+};
+const meshes = new Map([...partsOf(BLOCK)].map(([name, geometry]) => [name, new Mesh(geometry, new MeshBasicMaterial({ side: DoubleSide }))]));
+const heightOf = (name: FacadeMaterial, x: number, z: number): number | undefined => {
+  const mesh = requirePresent(meshes.get(name), `${name} part of the stand`);
+  return new Raycaster(new Vector3(x, 100, z), new Vector3(0, -1, 0)).intersectObject(mesh)[0]?.point.y;
+};
+
+describe("a grandstand", () => {
+  it("follows the measured profile within half a step", () => {
+    for (const [x, y] of [[0.4, 1.1], [8, 4], [12, 6.5], [15.6, 8.8]] as const) expect(Math.abs((heightOf("concrete", x, 10.3) ?? 99) - y)).toBeLessThan(0.3);
+  });
+
+  it("climbs in level steps rather than a slope", () => {
+    const heights = Array.from({ length: 150 }, (_, index) => heightOf("concrete", 0.55 + index * 0.1, 10.3) ?? 99);
+    const steps = heights.slice(1).map((height, index) => height - (heights[index] ?? 0));
+    expect(steps.every((step) => step > -1e-6)).toBe(true);
+    expect(steps.filter((step) => step > 0.05).length).toBeLessThan(25);
+  });
+
+  it("leaves aisles without benches from front to back", () => {
+    const benchShares = Array.from({ length: 200 }, (_, index) => index * 0.2 + 0.1).map((z) => Array.from({ length: 40 }, (_, step) => heightOf("lightMetal", step * 0.4 + 0.1, z)).some((height) => height !== undefined));
+    const empty = benchShares.filter((hasBench) => !hasBench).length / benchShares.length;
+    expect(empty).toBeGreaterThan(0.05);
+    expect(empty).toBeLessThan(0.3);
+  });
+
+  it("closes only the ends that are asked for", () => {
+    const open = partsOf({ ...BLOCK, walls: [false, false] }).get("redBrick")?.getAttribute("position").count ?? 0;
+    expect(partsOf(BLOCK).get("redBrick")?.getAttribute("position").count).toBeGreaterThan(open);
+  });
+});
+
+describe("decks along a bent back wall", () => {
+  const path = [{ x: 0, z: 10 }, { x: 10, z: 0 }, { x: 30, z: 0 }];
+  it("share their corner edge so no gap opens at the bend", () => {
+    const [first, second] = decksAlong(path, { back: 2, front: 8 });
+    expect(first?.back[1]).toEqual(second?.back[0]);
+    expect(first?.front[1]).toEqual(second?.front[0]);
+  });
+  it("stay in front of the wall", () => {
+    const [, second] = decksAlong(path, { back: 2, front: 8 });
+    expect(second?.back[1].z).toBeCloseTo(2);
+    expect(second?.front[1].z).toBeCloseTo(8);
+  });
+  it("shrink to their nearest corner when they lie wholly beyond the line", () => {
+    expect(clippedSouthOf([{ x: 0, z: 10 }, { x: 10, z: 6 }], 4)).toEqual([{ x: 10, z: 6 }, { x: 10, z: 6 }]);
+  });
+  it("can be cut off along a line", () => {
+    const [cut] = clippedSouthOf([{ x: 0, z: 10 }, { x: 10, z: 0 }], 4);
+    expect(cut.z).toBeCloseTo(4);
+    expect(cut.x).toBeCloseTo(6);
+  });
+});

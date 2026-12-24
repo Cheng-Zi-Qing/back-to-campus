@@ -1,0 +1,35 @@
+{
+  "name": "back-to-campus",
+  "private": true,
+  "version": "0.1.0-beta.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "node tools/check.mjs",
+    "test:factory": "cd factory && PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements requirements.txt python -m unittest -q",
+    "school": "node tools/prepareSchool.mjs",
+    "shots": "node tools/shots.mjs",
+    "load": "node tools/loadTime.mjs",
+    "patrol": "node tools/patrol.mjs",
+    "cost": "node tools/frameCost.mjs",
+    "building": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/start_building.py",
+    "replica": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/replica.py"
+  },
+  "dependencies": {
+    "n8ao": "^2.1.2",
+    "postprocessing": "^6.39.6",
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "fast-check": "^5.0.1",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,102 @@
+import { BufferGeometry, Float32BufferAttribute, Group, LOD, Mesh, Object3D } from "three";
+import type { Material } from "three";
+import type { Surface } from "../../assets/materials/loadSurface";
+import { requirePresent } from "../../invariant";
+import type { HeightGrid } from "../heightGrid";
+import type { MapSummary } from "../mapPackage";
+import type { Ring } from "../rings";
+import { drapedHeight } from "./drape";
+import type { HeightAt } from "./drape";
+import { indexRamps, KERB, planKerb } from "./kerbs";
+import { planMarkings, planStalls } from "./planMarkings";
+import type { Stripe } from "./planMarkings";
+import { stationsAlong, subdivide } from "./ribbon";
+import { kerbMaterial, paintMaterial } from "./streetMaterials";
+
+const CHUNK_METERS = 400;
+const SEEN_METERS = 420;
+const PAINT_LIFT = 0.012;
+const PAINT_STEP = 1;
+const EDGE_TUCK = 0.06;
+const KERB_BATTER = 0.02;
+const PAINT = { white: [0.62, 0.61, 0.57], yellow: [0.62, 0.4, 0.07] } as const;
+
+type Spot = readonly [number, number, number];
+type Sheet = { positions: number[]; normals: number[]; colors: number[] };
+type Chunk = { kerb: Sheet; verge: Sheet; paint: Sheet };
+type StreetGround = Readonly<{ terrain: HeightGrid; groundMaterial: Material; concrete: Surface }>;
+
+export function createStreets({ kerbs, ramps, lines, stalls }: MapSummary, { terrain, groundMaterial, concrete }: StreetGround): Group {
+  const heightAt = drapedHeight(terrain);
+  const chunks = new Map<string, Chunk>();
+  const chunkAt = (x: number, z: number): Chunk => {
+    const key = `${Math.floor(x / CHUNK_METERS)},${Math.floor(z / CHUNK_METERS)}`;
+    const chunk = chunks.get(key) ?? { kerb: emptySheet(), verge: emptySheet(), paint: emptySheet() };
+    chunks.set(key, chunk);
+    return chunk;
+  };
+  const rampIndex = indexRamps(ramps);
+  for (const kerb of kerbs) addKerb(planKerb(kerb, rampIndex), heightAt, chunkAt);
+  for (const stripe of [...planMarkings(lines), ...planStalls(stalls)]) addStripe(stripe, heightAt, chunkAt);
+  const materials = { kerb: kerbMaterial(concrete), verge: groundMaterial, paint: paintMaterial() };
+  return new Group().add(...[...chunks].map(([key, chunk]) => createChunk(key, chunk, materials)));
+}
+
+const emptySheet = (): Sheet => ({ positions: [], normals: [], colors: [] });
+
+function addKerb(stations: ReturnType<typeof planKerb>, heightAt: HeightAt, chunkAt: (x: number, z: number) => Chunk): void {
+  const sections = stations.map(({ x, z, sideX, sideZ, rise }) => {
+    const at = (out: number, above: number): Spot => [x + sideX * out, heightAt(x + sideX * out, z + sideZ * out) + above, z + sideZ * out];
+    const back = KERB_BATTER + KERB.width;
+    return { foot: at(0, -EDGE_TUCK), lip: at(KERB_BATTER, rise), back: at(back, rise), end: at(back + KERB.verge, -EDGE_TUCK), face: [-sideX, 0.12, -sideZ] as Spot };
+  });
+  sections.slice(1).forEach((to, index) => {
+    const from = requirePresent(sections[index], "kerb section");
+    const { kerb, verge } = chunkAt(from.foot[0], from.foot[2]);
+    addQuad(kerb, [from.foot, to.foot, to.lip, from.lip], { normals: [from.face, to.face, to.face, from.face] });
+    addQuad(kerb, [from.lip, to.lip, to.back, from.back], {});
+    addQuad(verge, [from.back, to.back, to.end, from.end], {});
+  });
+}
+
+function addStripe({ points, width, color }: Stripe, heightAt: HeightAt, chunkAt: (x: number, z: number) => Chunk): void {
+  const edges = stationsAlong(subdivide(points as Ring, PAINT_STEP)).map(({ x, z, sideX, sideZ }) =>
+    [-width / 2, width / 2].map((out): Spot => [x + sideX * out, heightAt(x + sideX * out, z + sideZ * out) + PAINT_LIFT, z + sideZ * out]),
+  );
+  edges.slice(1).forEach(([toLeft, toRight], index) => {
+    const [fromLeft, fromRight] = requirePresent(edges[index], "stripe edge");
+    if (fromLeft === undefined || fromRight === undefined || toLeft === undefined || toRight === undefined) return;
+    addQuad(chunkAt(fromLeft[0], fromLeft[2]).paint, [fromLeft, toLeft, toRight, fromRight], { color: PAINT[color] });
+  });
+}
+
+const UP: Spot = [0, 1, 0];
+const PLAIN: Spot = [1, 1, 1];
+
+function addQuad(sheet: Sheet, [a, b, c, d]: readonly [Spot, Spot, Spot, Spot], { normals = [UP, UP, UP, UP], color = PLAIN }: Readonly<{ normals?: readonly [Spot, Spot, Spot, Spot]; color?: Spot }>): void {
+  const [na, nb, nc, nd] = normals;
+  sheet.positions.push(...a, ...b, ...c, ...a, ...c, ...d);
+  sheet.normals.push(...na, ...nb, ...nc, ...na, ...nc, ...nd);
+  for (let corner = 0; corner < 6; corner++) sheet.colors.push(...color);
+}
+
+function createChunk(key: string, chunk: Chunk, materials: Readonly<Record<keyof Chunk, Material>>): LOD {
+  const [column = 0, row = 0] = key.split(",").map(Number);
+  const [x, z] = [(column + 0.5) * CHUNK_METERS, (row + 0.5) * CHUNK_METERS];
+  const near = new Group();
+  for (const part of ["kerb", "verge", "paint"] as const) {
+    const { positions, normals, colors } = chunk[part];
+    if (positions.length === 0) continue;
+    const geometry = new BufferGeometry()
+      .setAttribute("position", new Float32BufferAttribute(positions, 3))
+      .setAttribute("normal", new Float32BufferAttribute(normals, 3))
+      .setAttribute("color", new Float32BufferAttribute(colors, 3));
+    const mesh = new Mesh(geometry.translate(-x, 0, -z), materials[part]);
+    mesh.receiveShadow = true;
+    near.add(mesh);
+  }
+  const levels = new LOD();
+  levels.position.set(x, 0, z);
+  return levels.addLevel(near, 0).addLevel(new Object3D(), SEEN_METERS);
+}
+

@@ -1,0 +1,501 @@
+import json
+import math
+import shutil
+import sys
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+from scipy.spatial import cKDTree
+
+import describe_buildings
+from alignment import aerial_bounds, source_offset
+from ground_plan import (REACH, ROAD_KINDS, STREET_KINDS, WALK_KINDS, Canvas, encode_distance, even_verge, kerb_lines, line_field, mask_field, ramp_points, without_potholes,
+                         ring_field, round_corners, see_through_canopy)
+from aerial_colors import levels_of, streets_of, without_haze
+from doors import entrances_in
+from geo import LocalFrame, join_segments
+from grading import grade_terrain, with_planting
+from rasters import choose_viewpoint, fill_gaps
+from roof_cover import bare_roof, eaves_under_ridge
+from islands import island_field, without_islands
+from stalls import find_rows
+from trunks import off_the_road, planting_field
+from ring_fit import kept_inside
+from roof_boxes import boxes_on_tiers, find_roof_boxes, without_next_door
+from sloped_wings import roofed_parts
+from quays import CLOSE_TO_BRIDGE, quay_lines
+from shores import rock_mask, rounded_banks, rubble_mask, sand_mask, scatter_rocks, sloping_beach
+from scanned_buildings import missing_buildings
+from split_footprints import split_ways
+from tier_roofs import tier_slope
+from tiers import find_tiers, follow_ring, lowest_level, snap_to_ring, without_spikes
+
+STANDING, GROUND, WATER, BRIDGE = 1, 2, 9, 17
+SORTED_STANDING = (3, 4, 5, 6)
+ROOF = 6
+OPEN_WATERS = frozenset({"river", "lake", "lagoon", "harbour"})
+TREE_MIN_HEIGHT = 3.5
+EVERGREEN_GROUND_SHARE = 0.16
+EVERGREEN_TAPER = 0.4
+MIN_PAVED_AREA = 80
+MASK_PER_METER = 2
+CROWN_REACH = 2.2
+LANE_WIDTH, SHOULDERS = 3.3, 1.0
+WIDEST_LANE = 8.0
+RAIL_BED = 4
+HEIGHT_BITS, HEIGHT_OFFSET = 24, 8000
+CONCRETE_SURFACES = ("concrete", "concrete:plates", "concrete:lanes", "paving_stones", "bricks")
+UNDER_SEATS = 1.2
+OPEN_ROOF_KINDS = ("stadium", "grandstand")
+STEEPLED_KINDS = ("church", "chapel", "cathedral")
+
+SMALLEST_STEPPED = 200
+LEAST_STOREY = 2.2
+
+
+class Site(LocalFrame):
+    def __init__(self, school, scope):
+        super().__init__(school["center"])
+        self.base = school["baseElevationMeters"]
+        area = scope["areaMeters"]
+        self.west, self.east, self.north, self.south = (area[k] for k in ("west", "east", "north", "south"))
+        self.width, self.depth = self.east - self.west, self.south - self.north
+
+    def contains(self, x, z):
+        return self.west < x < self.east and self.north < z < self.south
+
+    def raster(self, rings, per_meter=1, holes=()):
+        image = Image.new("L", (self.width * per_meter, self.depth * per_meter))
+        draw = ImageDraw.Draw(image)
+        for ring, fill in [(r, 1) for r in rings] + [(h, 0) for h in holes]:
+            if len(ring) > 2:
+                draw.polygon([((x - self.west) * per_meter, (z - self.north) * per_meter) for x, z in ring], fill=fill)
+        return np.asarray(image).astype(bool)
+
+
+    def window(self, ring):
+        xs, zs = [x for x, _ in ring], [z for _, z in ring]
+        left, right = (int(np.clip(math.floor(v) - self.west, 0, self.width)) for v in (min(xs) - 2, max(xs) + 3))
+        top, bottom = (int(np.clip(math.floor(v) - self.north, 0, self.depth)) for v in (min(zs) - 2, max(zs) + 3))
+        image = Image.new("L", (max(1, right - left), max(1, bottom - top)))
+        ImageDraw.Draw(image).polygon([(x - self.west - left, z - self.north - top) for x, z in ring], fill=1)
+        return (slice(top, max(bottom, top + 1)), slice(left, max(right, left + 1))), np.asarray(image).astype(bool)
+
+
+def standing_on(tier, tiers):
+    return np.logical_or.reduce([np.zeros_like(tier["region"]), *(other["region"] for other in tiers if other["base"] >= tier["top"])]) & tier["region"]
+
+
+def grid_statistic(site, points, statistic):
+    column = np.floor(points[:, 0] - site.west).astype(int)
+    row = np.floor(points[:, 2] - site.north).astype(int)
+    cell = row * site.width + column
+    millimetres = np.round((points[:, 1].astype("f8") + HEIGHT_OFFSET) * 1000).astype("i8")
+    ordered = np.sort((cell.astype("i8") << HEIGHT_BITS) | millimetres)
+    cells, start, count = np.unique(ordered >> HEIGHT_BITS, return_index=True, return_counts=True)
+    pick = {"low": start + count // 10, "median": start + count // 2, "high": start + (count * 9) // 10, "max": start + count - 1}[statistic]
+    grid = np.full(site.width * site.depth, np.nan, "f4")
+    grid[cells] = (ordered[np.minimum(pick, start + count - 1)] & ((1 << HEIGHT_BITS) - 1)) / 1000 - HEIGHT_OFFSET
+    return grid.reshape(site.depth, site.width)
+
+
+def lowest_standing(site, points, layers):
+    column, row = np.floor(points[:, 0] - site.west).astype(int), np.floor(points[:, 2] - site.north).astype(int)
+    stands = layers["built"][row, column] & (points[:, 1] > layers["ground"][row, column] + LEAST_STOREY)
+    return grid_statistic(site, points[stands], "low")
+
+
+def looks_evergreen(heights, height, *, is_leafy):
+    if float((heights < 1).mean()) >= EVERGREEN_GROUND_SHARE:
+        return False
+    low, top = ((heights >= 1) & (heights < height * 0.5)).sum(), (heights > height * 0.8).sum()
+    return not is_leafy or bool(low > EVERGREEN_TAPER * (low + top))
+
+
+def find_trees(site, canopy, covers, evidence):
+    smooth = ndimage.gaussian_filter(np.where(covers["blocked"], 0, canopy), 1.0)
+    peaks = (smooth == ndimage.maximum_filter(smooth, size=9)) & (smooth > TREE_MIN_HEIGHT) & covers["green"]
+    mapped = [(x, z) for x, z in evidence["mapped"] if site.contains(x, z)]
+    spots, nearby = list(mapped), {}
+    for x, z in mapped:
+        nearby.setdefault((int(x // 11), int(z // 11)), []).append((x, z))
+    candidates = sorted(((smooth[r, c], site.west + c + 0.5, site.north + r + 0.5) for r, c in np.argwhere(peaks)), reverse=True)
+    for height, x, z in candidates:
+        gap = max(5.0, height * 0.32)
+        cell = (int(x // 11), int(z // 11))
+        around = (spot for dx in (-1, 0, 1) for dz in (-1, 0, 1) for spot in nearby.get((cell[0] + dx, cell[1] + dz), ()))
+        if all(math.hypot(x - px, z - pz) > gap for px, pz in around):
+            spots.append((x, z))
+            nearby.setdefault(cell, []).append((x, z))
+    rows, columns = np.nonzero((canopy > 2.5) & ~covers["walls"])
+    distance, owner = cKDTree(spots).query(np.c_[site.west + columns + 0.5, site.north + rows + 0.5], distance_upper_bound=11)
+    area = np.bincount(owner[np.isfinite(distance)], minlength=len(spots))
+    cloud, base = evidence["cloud"], evidence["ground"]
+    reach, nearest = cKDTree(spots).query(cloud[:, [0, 2]], distance_upper_bound=CROWN_REACH, workers=-1)
+    close = np.flatnonzero(np.isfinite(reach))
+    close = close[np.argsort(nearest[close], kind="stable")]
+    starts = np.searchsorted(nearest[close], np.arange(len(spots) + 1))
+    trees = []
+    for index, (x, z) in enumerate(spots):
+        row, column = int(z - site.north), int(x - site.west)
+        around = close[starts[index]:starts[index + 1]]
+        heights = np.clip(cloud[around, 1] - base[row, column], 0, 34)
+        height = float(np.percentile(heights, 98)) if len(heights) > 7 else 0
+        is_young = height < 3 or covers["walls"][row, column]
+        height = 5.0 if is_young else height
+        radius = 1.6 if is_young else min(max(math.sqrt(area[index] / math.pi), height * 0.14), height * 0.62, 11)
+        is_evergreen = not is_young and height > 5 and looks_evergreen(heights, height, is_leafy=evidence["isLeafy"])
+        trees.append({"x": round(x, 1), "z": round(z, 1), "height": round(height, 1), "crownRadius": round(radius, 1),
+                      "species": known_species(evidence["known"], x, z) or ("evergreen" if is_evergreen else "broadleaf"), "isMapped": index < len(mapped)})
+    return trees
+
+
+def known_species(known, x, z):
+    return next((tree["species"] for tree in known if math.hypot(tree["x"] - x, tree["z"] - z) < 5), None)
+
+
+def signed_area(ring):
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1])) / 2
+
+
+def ways(osm, site):
+    for element in osm["elements"]:
+        tags = element.get("tags", {})
+        if element["type"] == "way" and element.get("geometry"):
+            yield element["id"], tags, [site.local(p["lon"], p["lat"]) for p in element["geometry"] if p]
+        if element["type"] == "relation":
+            outer = [[site.local(p["lon"], p["lat"]) for p in member["geometry"] if p]
+                     for member in element.get("members", []) if member.get("role") == "outer" and member.get("geometry")]
+            for ring in join_segments(outer):
+                yield element["id"], tags, ring
+
+
+ROAD_WIDTHS = {"primary": 14, "secondary": 13, "tertiary": 11, "unclassified": 9, "residential": 8, "service": 5,
+               "pedestrian": 5, "footway": 2.6, "path": 2.4, "cycleway": 3, "steps": 2.8}
+
+
+STEPS_REACH = 4
+
+
+def is_open_water(tags, ring):
+    return tags.get("water") in OPEN_WATERS and math.dist(ring[0], ring[-1]) < 1
+
+
+def crafted_buildings(places):
+    made = [p for p in places if p["detail"] == "crafted" and "osm" in p]
+    return {identity for p in made for identity in [p["osm"]["id"], *p.get("madeOf", [])]}
+
+
+def under_stands(ground, seats, stands):
+    return np.where(stands & ~np.isnan(seats), np.minimum(ground, seats - UNDER_SEATS), ground)
+
+
+def cut_terrain(site, ground, cuts):
+    lowered = ground.copy()
+    for cut in cuts:
+        inside = site.raster([cut["ring"]])
+        lowered[inside] = np.minimum(lowered[inside], cut["height"])
+    return lowered
+
+
+def facade_of(school, tags):
+    matches = [style for style, names in school["facades"].items() if tags.get("name") in names]
+    return matches[0] if matches else school["defaultFacade"]
+
+
+def measured_width(line, flights):
+    near = [flight["width"] for flight in flights if line["kind"] == "steps" and min(math.dist(flight["at"], point) for point in line["points"]) < STEPS_REACH]
+    return near[0] if near else None
+
+
+def line_width(line):
+    lanes = line["lanes"] or 0
+    try:
+        tagged = float(line["width"])
+    except (TypeError, ValueError):
+        tagged = math.inf
+    if tagged <= max(lanes, 2) * WIDEST_LANE:
+        return tagged
+    if line["kind"] in STREET_KINDS and lanes > 2:
+        return lanes * LANE_WIDTH + SHOULDERS
+    return ROAD_WIDTHS.get(line["kind"].removesuffix("_link"), 2.4)
+
+
+def aerial_colors(site, school, scope, root):
+    size = (site.width * MASK_PER_METER, site.depth * MASK_PER_METER)
+    west, east, north, south = (aerial_bounds(site, scope["dataBounds"], school)[edge] for edge in ("west", "east", "north", "south"))
+    aerial = Image.open(root / "public/schools" / school["id"] / "aerial.jpg")
+    ratio = (aerial.width / (east - west), aerial.height / (south - north))
+    crop = aerial.transform(size, Image.AFFINE, (ratio[0] / MASK_PER_METER, 0, (site.west - west) * ratio[0],
+                                                0, ratio[1] / MASK_PER_METER, (site.north - north) * ratio[1]), Image.BILINEAR)
+    return np.asarray(crop)
+
+
+def read_greenness(colors):
+    red, green, blue = (ndimage.gaussian_filter(colors[..., c].astype("f4"), 2.2) for c in range(3))
+    planted = ((2 * green - red - blue) / (red + green + blue + 1) > 0.055) & (green < 178)
+    brightness = (red + green + blue) / 3
+    is_paved = ~planted & (red - blue < 0.24 * brightness) & (brightness > 118)
+    is_shaded = brightness < 78
+    nearest = ndimage.distance_transform_edt(is_shaded, return_distances=False, return_indices=True)
+    paved = is_paved[tuple(nearest)]
+    patches, count = ndimage.label(paved)
+    sizes = np.bincount(patches.ravel(), minlength=count + 1)
+    paved &= sizes[patches] > MIN_PAVED_AREA * MASK_PER_METER**2
+    return planted, ~paved
+
+
+def classify_ground(site, planted, covers):
+    canvas = Canvas(site.west, site.north, site.width, site.depth)
+    lines = covers["lines"]
+    canopy = ndimage.binary_dilation(covers["canopy"], iterations=1).repeat(MASK_PER_METER, 0).repeat(MASK_PER_METER, 1)
+    planted = ndimage.median_filter(see_through_canopy(planted, canopy).astype("u1"), size=9).astype(bool)
+    streets = [line for line in lines if line["kind"] in STREET_KINDS]
+    drives = [line for line in lines if line["kind"] == "service"]
+    walks = [line for line in lines if line["kind"] not in ROAD_KINDS]
+    kerbside = round_corners(canvas, line_field(canvas, streets), streets)
+    lots = ring_field(canvas, covers["parking"])
+    islands = island_field(canvas, lots, covers["colors"], covers["trees"])
+    lots = without_islands(lots, islands)
+    kerbed = np.maximum(kerbside, lots)
+    roads = without_potholes(canvas, np.maximum(kerbed, line_field(canvas, drives)), covers["trees"])
+    paved = np.maximum(mask_field(~planted), line_field(canvas, walks))
+    plazas = ring_field(canvas, covers["plazas"])
+    paved = np.where((roads < 0) & (roads > -REACH), np.maximum(even_verge(paved), line_field(canvas, walks)), paved)
+    paved = np.maximum(without_islands(paved, np.where(roads < 0, islands, -REACH)), plazas)
+    paved = with_planting(paved, ring_field(canvas, covers["beds"]))
+    bridges = line_field(canvas, [{"width": RAIL_BED, **line, "bridge": False, "tunnel": False} for line in lines + covers["rails"] if line["bridge"]]) > -CLOSE_TO_BRIDGE
+    ballast = line_field(canvas, [{**rail, "width": RAIL_BED, "tunnel": False} for rail in covers["rails"]])
+    shores = classify_shores({**covers, "planted": planted, "crossed": bridges | (ballast > 0), "hard": np.maximum(roads, line_field(canvas, walks)) > 0})
+    sand, rocks = mask_field(shores["sand"]), mask_field(shores["rocks"])
+    paved = np.maximum.reduce([paved, sand, rocks])
+    hard = (paved > 0) & ~shores["sand"] & ~shores["rocks"]
+    quays = quay_lines(canvas, {"water": covers["water"], "ground": covers["untouched"], "paved": hard, "colors": covers["colors"], "bridges": bridges}, covers["waterLevel"])
+    concrete = line_field(canvas, [line for line in streets + drives if line["surface"] in CONCRETE_SURFACES])
+    asphalt = np.maximum(line_field(canvas, [line for line in streets + drives if line["surface"] not in CONCRETE_SURFACES]), lots)
+    hidden = covers["hidden"].repeat(MASK_PER_METER, 0).repeat(MASK_PER_METER, 1)
+    kerbs = [[[round(x, 2), round(z, 2)] for x, z in line] for line in kerb_lines(canvas, roads, kerbed, hidden)]
+    grounds = {"lots": (lots > 0) & (kerbside <= 0) & (line_field(canvas, drives) <= 0), "open": roads > 0}
+    stalls = [row for ring in covers["parking"] for row in find_rows(canvas, [list(point) for point in ring[:-1]], covers["colors"], grounds)]
+    ramps = ramp_points(canvas, roads, [line for line in lines if line["kind"] in WALK_KINDS])
+    cover = Image.merge("RGB", [Image.fromarray(encode_distance(field)) for field in (paved, roads, ballast)])
+    return {"cover": cover, "surfaces": Image.merge("RGB", [Image.fromarray(encode_distance(field)) for field in (concrete - np.maximum(asphalt, -REACH / 2), sand, rocks)]), "rocks": scatter_rocks(shores["rocks"], (site.west, site.north), MASK_PER_METER, covers["rockShores"] or "boulders", ground=covers["shaped"]), "kerbs": kerbs, "ramps": ramps, "stalls": stalls, "quays": quays, "planting": planting_field(canvas, kerbed, lines)}
+
+
+def classify_shores(covers):
+    water, built = (covers[name].repeat(MASK_PER_METER, 0).repeat(MASK_PER_METER, 1) for name in ("water", "built"))
+    sand = sand_mask(covers["beaches"], water, built | covers["hard"], MASK_PER_METER)
+    if covers["rockShores"] is None:
+        return {"sand": sand, "rocks": np.zeros(sand.shape, bool)}
+    layers = {"water": water, "taken": sand | built | covers["hard"], "planted": covers["planted"], "colors": covers["colors"]}
+    if covers["rockShores"] == "boulders":
+        return {"sand": sand, "rocks": rock_mask(layers, MASK_PER_METER)}
+    rubble = rubble_mask({**layers, "taken": layers["taken"] | covers["crossed"], "ground": covers["untouched"]}, MASK_PER_METER)
+    return {"sand": sand, "rocks": rubble}
+
+
+def crossing_marks(tags):
+    if tags.get("footway") != "crossing" and tags.get("path") != "crossing" and tags.get("cycleway") != "crossing":
+        return None
+    painted = tags.get("crossing:markings")
+    if painted in ("no", "surface") or (painted is None and tags.get("crossing") in ("unmarked", None)):
+        return "none"
+    return "zebra" if painted in ("zebra", "ladder") else "lines"
+
+
+def lane_count(tags):
+    lanes = tags.get("lanes", "")
+    return int(lanes) if lanes.isdigit() else None
+
+
+def deck_heights(points, cloud):
+    dense = []
+    for (x0, z0), (x1, z1) in zip(points, points[1:]):
+        steps = max(1, round(math.hypot(x1 - x0, z1 - z0) / 4))
+        dense += [(x0 + (x1 - x0) * i / steps, z0 + (z1 - z0) * i / steps) for i in range(steps)]
+    dense.append(tuple(points[-1]))
+    deck = []
+    for x, z in dense:
+        near = cloud[(np.abs(cloud[:, 0] - x) < 2.5) & (np.abs(cloud[:, 2] - z) < 2.5), 1]
+        deck.append([round(x, 2), round(float(np.median(near)), 2) if len(near) > 2 else None, round(z, 2)])
+    return deck
+
+
+def longest_edge(ring):
+    edges = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(ring, [*ring[1:], ring[0]])]
+    return max(edges, key=lambda edge: math.hypot(*edge))
+
+
+def plain_kinds(kinds):
+    return np.where(np.isin(kinds, SORTED_STANDING), STANDING, kinds)
+
+
+def read_cloud(site, scope, path, offset):
+    points = np.load(path, mmap_mode="r")
+    origin_x, origin_z = site.local(scope["dataBounds"]["west"], scope["dataBounds"]["south"])
+    x = origin_x - offset[0] + np.asarray(points[:, 0]) * site.scale
+    z = origin_z - offset[1] - np.asarray(points[:, 1]) * site.scale
+    inside = (x > site.west) & (x < site.east) & (z > site.north) & (z < site.south)
+    return np.c_[x[inside], np.asarray(points[:, 2])[inside] - site.base, z[inside], np.asarray(points[:, 3])[inside]].astype("f4")
+
+
+def publish_aerial(raw, out, streets, *, extent):
+    if extent is None:
+        shutil.copyfile(raw / "aerial.jpg", out / "aerial.jpg")
+        return
+    photo = Image.open(raw / "aerial.jpg").convert("RGB")
+    without_haze(photo, levels_of(photo, extent, streets)).save(out / "aerial.jpg", quality=90)
+
+
+def main(school_id):
+    root = Path(__file__).resolve().parent.parent
+    school = json.loads((root / "schools" / school_id / "school.json").read_text())
+    scope = json.loads((root / "schools" / school_id / "scope.json").read_text())
+    places = json.loads((root / "schools" / school_id / "places.json").read_text())["places"]
+    crafted = crafted_buildings(places)
+    raw, out = root / "data/raw" / school_id, root / "public/schools" / school_id
+    out.mkdir(parents=True, exist_ok=True)
+    site = Site(school, scope)
+    cloud = read_cloud(site, scope, raw / "lidar.npy", source_offset(school, "lidar"))
+    roofs = cloud[cloud[:, 3] == ROOF][:, [0, 2]]
+    cloud = np.c_[cloud[:, :3], plain_kinds(cloud[:, 3])]
+    kind = cloud[:, 3]
+    osm = json.loads((raw / "osm.json").read_text())
+    publish_aerial(raw, out, streets_of(ways(osm, site)), extent=aerial_bounds(site, scope["dataBounds"], school) if school["sources"].get("isHazy") else None)
+    features = [f for f in split_ways(ways(osm, site), school) if any(site.contains(x, z) for x, z in f[2])]
+
+    footprints = [(i, t, r[:-1]) for i, t, r in features if "building" in t and len(r) > 3]
+    if school["sources"].get("addsMissingBuildings"):
+        footprints += [(i, t, r[:-1]) for i, t, r in missing_buildings(site, roofs, site.raster([r for _, _, r in footprints], 2))]
+    built = site.raster([r for _, _, r in footprints])
+    water_level = float(np.median(cloud[kind == WATER, 1]))
+    ground = ndimage.median_filter(fill_gaps(grid_statistic(site, cloud[kind == GROUND], "median")), size=3)
+    ground = grade_terrain(site, ndimage.gaussian_filter(ground, 0.7), school.get("terrainGrades", []))
+    river = ndimage.binary_closing(~np.isnan(grid_statistic(site, cloud[kind == WATER], "median")), iterations=5)
+    for identity, tags, ring in features:
+        if is_open_water(tags, ring):
+            river |= site.raster([ring])
+    untouched = ground
+    ground = rounded_banks(ground, river, water_level)
+    beaches = [r[:-1] for _, t, r in features if t.get("natural") in ("beach", "sand")]
+    ground = sloping_beach(ground, river, site.raster(beaches), water_level)
+    top = grid_statistic(site, cloud[(kind == STANDING) | (kind == GROUND)], "high")
+    canopy = np.nan_to_num(top - ground, nan=0)
+    near_building = ndimage.binary_dilation(built, iterations=1)
+    colors = aerial_colors(site, school, scope, root)
+    greenery, planted = read_greenness(colors)
+    walls = ndimage.binary_dilation(built, iterations=2)
+    covers = {"blocked": ndimage.binary_dilation(built, iterations=4) | river, "walls": walls, "green": ndimage.binary_dilation(greenery[::MASK_PER_METER, ::MASK_PER_METER], iterations=2)}
+    mapped = [site.local(e["lon"], e["lat"]) for e in osm["elements"] if e["type"] == "node" and e.get("tags", {}).get("natural") == "tree"]
+    trees = find_trees(site, np.clip(canopy, 0, 34), covers, {"mapped": mapped, "known": school["knownTrees"], "cloud": cloud, "ground": ground, "isLeafy": school["sources"].get("isLeafy", False)})
+
+    lowest, bare = lowest_standing(site, cloud[(kind == STANDING) | (kind == GROUND)], {"ground": ground, "built": built}), top.copy()
+    buildings, flattened, settled = [], np.zeros(built.shape, bool), np.full(built.shape, np.nan)
+    for identity, tags, ring in footprints:
+        window, inside = site.window(ring)
+        if not inside.any():
+            continue
+        ground_here = ground[window]
+        floor = float(np.percentile(ground_here[inside], 8))
+        bare[window] = bare_roof(bare[window], lowest[window], inside, floor=floor, has_steeple=tags["building"] in STEEPLED_KINDS or tags.get("amenity") == "place_of_worship")
+        roof_here = bare[window]
+        core = ndimage.binary_erosion(inside)
+        heights = roof_here[core if core.sum() > 20 else inside]
+        heights = heights[~np.isnan(heights)]
+        if len(heights) < 8:
+            continue
+        raised = school["heightsMeters"].get(tags.get("name"))
+        if raised is not None:
+            heights = np.full(len(heights), floor + raised)
+        if np.percentile(heights, 50) - floor < 1.5:
+            continue
+        rim = roof_here[inside & ~ndimage.binary_erosion(inside, iterations=3)]
+        rim = heights if raised is not None else rim[~np.isnan(rim)]
+        rim = rim[rim > floor + 2] if (rim > floor + 2).any() else heights
+        ring = ring if signed_area(ring) > 0 else ring[::-1]
+        eaves = float(np.percentile(rim, 45))
+        is_open = tags["building"] in OPEN_ROOF_KINDS
+        measured = fill_gaps(np.where(inside, roof_here, np.nan)) if raised is None and not is_open else None
+        kind_here = describe_buildings.type_of({"id": identity, "name": tags.get("name"), "kind": tags["building"], "ring": ring, "eaves": eaves, "ground": floor}, tags, school)
+        is_stepped = measured is not None and not describe_buildings.has_one_roof(kind_here, measured, inside)
+        if measured is not None and not is_stepped:
+            eaves = eaves_under_ridge(measured, inside, rim=eaves)
+        if is_stepped and identity not in crafted and inside.sum() > SMALLEST_STEPPED:
+            measured = without_next_door(measured, inside, np.where(built[window], roof_here, np.nan), eaves)
+            standing = inside & (measured - ground_here > LEAST_STOREY)
+            eaves = lowest_level(measured, standing, eaves) if standing.any() else eaves
+        tiers = [] if not is_stepped else find_tiers(measured, inside, eaves)
+        shift_x, shift_z = window[1].start + site.west, window[0].start + site.north
+        slope_of = lambda region, corners, seen: tier_slope(measured, region, [[c + shift_x, r + shift_z] for c, r in corners], shift=(shift_x, shift_z), seen=seen)
+        seen_roof = school.get("looks", {}).get(tags.get("name"), {}).get("roof")
+        tiers = [part for tier in tiers for part in roofed_parts(tier, measured, slope_of, on_top=standing_on(tier, tiers), seen=seen_roof)]
+        for tier in tiers:
+            flattened[window] |= ndimage.binary_dilation(tier["region"], iterations=2)
+        boxes = []
+        if is_stepped and identity not in crafted:
+            deck = inside & ~flattened[window]
+            direction = longest_edge(ring)
+            boxes, calm = find_roof_boxes(np.where(deck, measured, eaves), deck, eaves, direction=direction)
+            boxes += boxes_on_tiers(measured, [tier for tier in tiers if tier["slope"] is None], direction=direction)
+            settled[window] = np.where(deck, calm, settled[window])
+        buildings.append({"tiers": [{"ring": [[round(float(x), 2), round(float(z), 2)] for x, z in without_spikes(follow_ring(kept_inside(snap_to_ring([(c + shift_x, r + shift_z) for c, r in tier["ring"]], ring), ring), ring))], "base": round(tier["base"], 2), "top": round(tier["top"], 2), "slope": tier["slope"]} for tier in tiers],
+                          "roofBoxes": [{"ring": [[round(float(x + shift_x), 2), round(float(z + shift_z), 2)] for x, z in box["ring"]], "base": round(box["base"], 2), "top": round(box["top"], 2)} for box in boxes],
+                          "id": identity, "name": tags.get("name"), "levels": tags.get("building:levels"), "kind": tags["building"],
+                          "ring": [[round(x, 2), round(z, 2)] for x, z in ring],
+                          "ground": round(floor, 2), "facade": facade_of(school, tags), "eaves": round(eaves, 2),
+                          "isLandmark": identity in crafted, "isRoofMeasured": raised is None, "isOpenRoof": is_open,
+                          "roof": round(float(np.percentile(heights, 50)), 2), "roofHigh": round(float(np.percentile(heights, 96)), 2)})
+
+    lines = [{"kind": t["highway"], "bridge": t.get("bridge") == "yes", "surface": t.get("surface"), "width": t.get("width"),
+              "footway": t.get("footway"), "lanes": lane_count(t), "oneway": t.get("oneway") in ("yes", "-1"), "crossing": crossing_marks(t), "name": t.get("name"), "tunnel": "tunnel" in t or t.get("indoor") == "yes",
+              "points": [[round(x, 2), round(z, 2)] for x, z in r]} for _, t, r in features if "highway" in t]
+    rails = [{"bridge": t.get("bridge") == "yes", "points": [[round(x, 2), round(z, 2)] for x, z in r]} for _, t, r in features if "railway" in t]
+    decks = cloud[kind == BRIDGE]
+    for line in lines + rails:
+        if line["bridge"]:
+            line["deck"] = deck_heights(line["points"], decks)
+    out.mkdir(parents=True, exist_ok=True)
+    parking = [r for _, t, r in features if t.get("amenity") == "parking" and "building" not in t and t.get("parking") != "multi-storey"]
+    covers = {"canopy": ndimage.binary_opening((canopy > 3) & ~near_building), "parking": parking, "colors": colors, "trees": trees, "lines": lines, "rails": rails, "hidden": built | river, "water": river, "untouched": untouched, "shaped": ground, "waterLevel": water_level, "built": built, "beaches": site.raster(beaches, MASK_PER_METER), "rockShores": school["sources"].get("rockShores"), "plazas": [area["ring"] for area in school.get("pavedAreas", [])], "beds": [area["ring"] for area in school.get("plantedAreas", [])]}
+    for line in lines:
+        line["width"] = measured_width(line, school.get("stepWidths", [])) or line_width(line)
+    plan = classify_ground(site, planted, covers)
+    trees = off_the_road(Canvas(site.west, site.north, site.width, site.depth), trees, plan["planting"])
+    plan["cover"].save(out / "ground.png")
+    plan["surfaces"].save(out / "roads.png")
+    blocked = built | river | (canopy > 2.5)
+    views = []
+    for place in places:
+        view, half = place.get("spot"), 0
+        if view is None:
+            ring = next((r for i, _, r in features if i == place["osm"]["id"]), None)
+            if ring is None:
+                raise RuntimeError(f"place {place['id']} has no footprint in the map data")
+            xs, zs = [x for x, _ in ring], [z for _, z in ring]
+            half = max(max(xs) - min(xs), max(zs) - min(zs)) / 2
+            view = choose_viewpoint(((min(xs) + max(xs)) / 2 - site.west, (min(zs) + max(zs)) / 2 - site.north, half), blocked)
+            if view is None:
+                raise RuntimeError(f"no open ground to look at {place['id']} from")
+            view = {**view, "x": round(view["x"] + site.west, 1), "z": round(view["z"] + site.north, 1), "heading": round(view["heading"], 3)}
+        views.append({"id": place["id"], "name": place["name"], "note": place["note"], "detail": place["detail"], **view})
+    print("river cells", int(river.sum()), "bridges", [(l["kind"], l["name"], [d[1] for d in l["deck"]][:6]) for l in lines if l["bridge"]])
+    ground = under_stands(cut_terrain(site, ground, school.get("terrainCuts", [])), bare, site.raster([b["ring"] for b in buildings if b["isOpenRoof"]]))
+    np.clip(np.round(ground * 100), -32000, 32000).astype("<i2").tofile(out / "terrain.i16")
+    roof = fill_gaps(np.where(built, np.maximum(bare, ground), np.nan)) if built.any() else ground
+    for target, cover in ((raw / "roof_scan.i16", roof), (out / "roofs.i16", np.where(np.isnan(settled), roof, settled))):
+        ndimage.median_filter(np.where(flattened, ground, cover), size=3).__mul__(100).round().astype("<i2").tofile(target)
+    summary = {"id": school["id"], "name": school["name"], "lampArea": school["lampArea"], "signColors": school["signColors"], "water": school["water"], "terrainCuts": [cut["ring"] for cut in school.get("terrainCuts", [])],
+               "aerialMeters": aerial_bounds(site, scope["dataBounds"], school), "areaMeters": scope["areaMeters"], "places": views, "waterLevel": round(water_level, 2), "buildings": buildings,
+               "trees": trees, "lines": lines, "rails": rails, "entrances": entrances_in(osm["elements"], site.local), "kerbs": plan["kerbs"], "ramps": plan["ramps"], "stalls": plan["stalls"], "rocks": plan["rocks"], "quays": plan["quays"],
+               "lots": [[[round(x, 2), round(z, 2)] for x, z in ring[:-1]] for ring in parking]}
+    (out / "map.json").write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")))
+    print("buildings", len(buildings), "trees", len(trees), Counter((t["species"], t["isMapped"]) for t in trees), "lines", len(lines), "rails", len(rails), "water", water_level)
+    describe_buildings.main(school_id)
+    print("ground range", ground.min(), ground.max(), "water tags", [(i, t.get("natural"), t.get("water")) for i, t, _ in features if t.get("natural") == "water" or "waterway" in t])
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
