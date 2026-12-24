@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { isOnSite, leaksIn, privateNotes, siteName } from "./siteFiles.mjs";
+
+describe("isOnSite", () => {
+  it.each(["index.html", "map.html", "_headers", "assets/map-abc.js", "sky/sunny_cumulus.jpg", "sound/trees_in_wind.mp3", "textures/leaves/blade_0.png", "schools/ui/map.json", "schools/ui/terrain.i16.gz"])("keeps %s", (file) => {
+    expect(isOnSite(file, "ui")).toBe(true);
+  });
+
+  it.each(["samples/hall_corner.glb", "samples/photos/front.jpg", "schools/nu/map.json", "schools/ui/memories.json", "schools/ui/photo.jpg", "private/schools/ui/memories.json", ".env"])("leaves out %s", (file) => {
+    expect(isOnSite(file, "ui")).toBe(false);
+  });
+});
+
+describe("leaksIn", () => {
+  it("finds a private note without repeating it", () => {
+    const leaks = leaksIn([{ file: "assets/map.js", text: 'const a="we met under this tree"' }], ["we met under this tree"]);
+    expect(leaks).toEqual(["assets/map.js holds a private note"]);
+  });
+
+  it("finds a folder of somebody's computer and an e-mail address", () => {
+    expect(leaksIn([{ file: "a.js", text: "/Users/someone/work" }, { file: "b.json", text: "write to someone@example.com" }], [])).toEqual(["a.js holds a folder of this computer", "b.json holds an e-mail address"]);
+  });
+
+  it("passes ordinary code", () => {
+    expect(leaksIn([{ file: "a.js", text: "const speed = 3; // three.js @license" }], ["a private note"])).toEqual([]);
+  });
+});
+
+describe("privateNotes", () => {
+  it("leaves out what places.json already says in public", () => {
+    expect(privateNotes([{ note: "Physics building" }, { note: "we met here" }, {}], [{ note: "Physics building" }])).toEqual(["we met here"]);
+  });
+});
+
+describe("siteName", () => {
+  it("gives the preview an address of its own", () => {
+    expect([siteName("ui", "live"), siteName("ui", "preview")]).toEqual(["back-to-campus-ui", "back-to-campus-ui-preview"]);
+  });
+});

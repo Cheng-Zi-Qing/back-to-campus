@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { requirePresent } from "../invariant";
 
 const areaSchema = z.object({ west: z.number(), east: z.number(), north: z.number(), south: z.number() });
 const planPointSchema = z.tuple([z.number(), z.number()]);
@@ -110,10 +111,16 @@ export async function loadMapPackage(schoolId: string): Promise<MapPackage> {
   const base = `/schools/${schoolId}`;
   const [summary, terrain, roofs] = await Promise.all([
     fetchFile(`${base}/map.json`).then(async (response) => mapSchema.parse(await response.json())),
-    fetchFile(`${base}/terrain.i16`).then(async (response) => new Int16Array(await response.arrayBuffer())),
-    fetchFile(`${base}/roofs.i16`).then(async (response) => new Int16Array(await response.arrayBuffer())),
+    fetchHeights(`${base}/terrain.i16`),
+    fetchHeights(`${base}/roofs.i16`),
   ]);
   return { summary, terrain, roofs, aerialUrl: `${base}/aerial.jpg`, groundUrl: `${base}/ground.png`, roadsUrl: `${base}/roads.png` };
+}
+
+async function fetchHeights(url: string): Promise<Int16Array> {
+  if (!import.meta.env["VITE_PACKED_HEIGHTS"]) return new Int16Array(await (await fetchFile(url)).arrayBuffer());
+  const { body } = await fetchFile(`${url}.gz`);
+  return new Int16Array(await new Response(requirePresent(body, "packed heights").pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
 }
 
 async function fetchFile(url: string): Promise<Response> {

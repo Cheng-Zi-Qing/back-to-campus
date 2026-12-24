@@ -1,0 +1,21 @@
+const SHARED = [/^(?:index|map)\.html$/, /^_headers$/, /^assets\//, /^sky\//, /^sound\//, /^textures\//];
+const MAP_FILES = ["map.json", "aerial.jpg", "ground.png", "roads.png", "terrain.i16.gz", "roofs.i16.gz"];
+const SIGNS_OF_PRIVACY = [
+  { pattern: /\/(?:Users|home)\/[\w.-]+\//, what: "a folder of this computer" },
+  { pattern: /[\w.+-]+@[\w-]+\.(?:com|edu|org|net)\b/, what: "an e-mail address" },
+];
+
+export const isOnSite = (file, schoolId) => SHARED.some((pattern) => pattern.test(file)) || MAP_FILES.some((name) => file === `schools/${schoolId}/${name}`);
+
+export const leaksIn = (files, notes) => files.flatMap(({ file, text }) => [
+  ...(notes.some((note) => text.includes(note)) ? [`${file} holds a private note`] : []),
+  ...SIGNS_OF_PRIVACY.filter(({ pattern }) => pattern.test(text)).map(({ what }) => `${file} holds ${what}`),
+]);
+
+const SHORTEST_NOTE = 4;
+export function privateNotes(memories, places) {
+  const published = new Set(places.map(({ note }) => note));
+  return memories.map(({ note }) => note).filter((note) => note?.length >= SHORTEST_NOTE && !published.has(note));
+}
+
+export const siteName = (schoolId, where) => `back-to-campus-${schoolId}${where === "preview" ? "-preview" : ""}`;
