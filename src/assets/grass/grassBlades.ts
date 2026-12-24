@@ -40,7 +40,7 @@ const BLADE_GLSL = /* glsl */ `
   vec3 transformed = vec3(root.x + blade.x * step(0.02, grown) + sway, ground.x - 0.012 + blade.y * grown, root.y + blade.z * step(0.02, grown));
   float wave = smoothstep(0.52, 0.74, spotNoise(root * 0.16 + uWind * vec2(0.55, 0.35)) * 0.75 + spotNoise(root * 0.6 + uWind * 0.8) * 0.25) * smoothstep(0.0, 0.7, uBreeze);
   #ifdef DRAWN
-    transformed.xz += vec2(0.09, 0.055) * (0.12 + 0.35 * uBreeze + wave) * blade.y / 0.2 * grown;
+    transformed.xz += mat2(cos(uVeer), sin(uVeer), -sin(uVeer), cos(uVeer)) * vec2(0.09, 0.055) * (0.12 + 0.35 * uBreeze + wave) * blade.y / 0.2 * grown;
     vGust = wave;
     vWash = spotNoise(root / 6.0) * 0.55 + spotNoise(root / 1.7 + 9.0) * 0.3 + spotNoise(root * 1.9) * 0.15;
   #endif
@@ -56,6 +56,7 @@ const HEADER_GLSL = /* glsl */ `
   uniform vec4 uArea;
   uniform float uWind;
   uniform float uBreeze;
+  uniform float uVeer;
   uniform float uReach;
   uniform sampler2D uCoverMap;
   uniform sampler2D uTerrain;
@@ -80,19 +81,20 @@ const HEADER_GLSL = /* glsl */ `
 `;
 
 export type GrassGround = Readonly<{ area: Vector4; coverMap: Texture; heightsCentimeters: Int16Array }>;
-export type GrassBlades = Readonly<{ mesh: Group; follow: (eye: Vector3, wind: Readonly<{ seconds: number; breeze: number }>) => void }>;
+export type GrassBlades = Readonly<{ mesh: Group; follow: (eye: Vector3, wind: Readonly<{ seconds: number; breeze: number; veer: number }>) => void }>;
 
 export function createGrassBlades({ area, coverMap, heightsCentimeters }: GrassGround, random: Random): GrassBlades {
   const terrain = new DataTexture(new Float32Array(heightsCentimeters).map((height) => height / 100), area.z, area.w, RedFormat, FloatType);
   terrain.needsUpdate = true;
-  const uniforms = { uEye: { value: new Vector3() }, uWind: { value: 0 }, uBreeze: { value: 0 }, uArea: { value: area }, uCoverMap: { value: coverMap }, uTerrain: { value: terrain } };
+  const uniforms = { uEye: { value: new Vector3() }, uWind: { value: 0 }, uBreeze: { value: 0 }, uVeer: { value: 0 }, uArea: { value: area }, uCoverMap: { value: coverMap }, uTerrain: { value: terrain } };
   const mesh = new Group().add(...LAYERS.map((layer) => createLayer(layer, uniforms, random)));
   return {
     mesh,
-    follow: (eye, { seconds, breeze }) => {
+    follow: (eye, { seconds, breeze, veer }) => {
       uniforms.uEye.value.copy(eye);
       uniforms.uWind.value = seconds;
       uniforms.uBreeze.value = breeze;
+      uniforms.uVeer.value = veer;
     },
   };
 }
