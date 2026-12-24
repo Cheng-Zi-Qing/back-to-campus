@@ -26,6 +26,8 @@
 
 ### 3. 群体建筑
 
+- [x] `Jacobson Athletic Building` 西边的露天院子被盖成 1.2 米高的实心台子：轮廓去掉院子，恢复成能走的铺地
+- [ ] `Jacobson Athletic Building` 朝院子一面的门和开窗是推测，要照片
 - [ ] **全校园**：还有 24 栋校舍没对上名录照片（多半是改过名，如 `Westlawn`、`Spence Laboratories of Psychology`、`Pappajohn Biological Discovery Building`）。在学校配置里写明名录编号再取。最大的 `University of Iowa Health Care` 是一整片医院，要按分楼拆开
 - [ ] `Van Allen Hall` 还缺：南面入口上方的大混凝土雨棚和柱子、屋顶的天文圆顶和碟形天线、顶上一圈竖条
 - [ ] `Daum Residence Hall` 转角的白色阳台板和底层折板雨棚

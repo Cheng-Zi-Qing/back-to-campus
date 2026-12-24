@@ -10,5 +10,17 @@
       "is": 4508
     },
     "minutes": 47
+  },
+  {
+    "round": 2,
+    "date": "2026-12-24",
+    "did": "gave Jacobson Athletic Building its open courtyard back",
+    "learned": "map outlines may include an open courtyard; cut it out in outlines",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 4508,
+      "is": 3766
+    },
+    "minutes": 0
   }
 ]

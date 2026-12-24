@@ -1067,16 +1067,6 @@
   "indoor-track": {
    "faults": [
     {
-     "kind": "extra",
-     "x": -1492.5,
-     "z": 104.5,
-     "area": 112,
-     "scanned": 8,
-     "modelled": 9.2,
-     "is_thin": false,
-     "points": 134
-    },
-    {
      "kind": "missing",
      "x": -1434.5,
      "z": 227.5,
@@ -1111,16 +1101,6 @@
   },
   "hansen": {
    "faults": [
-    {
-     "kind": "extra",
-     "x": -1494.5,
-     "z": 92.5,
-     "area": 507,
-     "scanned": 8,
-     "modelled": 9.2,
-     "is_thin": false,
-     "points": 608
-    },
     {
      "kind": "extra",
      "x": -1540.5,
