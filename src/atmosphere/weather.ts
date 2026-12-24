@@ -39,7 +39,7 @@ export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
   },
   sunset: {
     sky: { url: "/sky/evening_scattered.jpg", sunAcross: 0.598 },
-    drawn: { top: 0x1b4596, low: 0x6c8cc8, cloud: 0xec8fa6, cloudShade: 0x7a74c0, glow: 0xff8a3c, glowReach: 1, sun: 0xffa050, light: 0.2, haze: 0x4e5886, hazeDensity: 0.0009, brightness: 1.25, cloudsAcross: 0.2,
+    drawn: { top: 0x1b4596, low: 0x6c8cc8, cloud: 0xec8fa6, cloudShade: 0x7a74c0, glow: 0xff8a3c, glowReach: 1, sun: 0xffa050, light: 0.95, haze: 0x4e5886, hazeDensity: 0.0009, brightness: 1.25, cloudsAcross: 0.2,
       lowSunClouds: { lit: [0xffb45c, 0xff8448, 0xc4607a, 0x5c5688, 0x3c4a80], shaded: [0x9c5040, 0x5c3f62, 0x3c3868, 0x2a3464, 0x20305c] } },
     visibleSun: SUN_ANGLES,
     sun: { color: 0xffb08a, intensity: 0.8, elevationDegrees: 5 },
