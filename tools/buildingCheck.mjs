@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { loadCrafted, readSchool, startLoader } from "./craftedParts.mjs";
+import { piecesOf } from "./craftedPieces.mjs";
 import { partIds } from "./placeArea.mjs";
 
 const [schoolId, ...rest] = process.argv.slice(2);
@@ -28,8 +29,7 @@ const { built, walls } = await loadCrafted(load, schoolId, heightAt);
 const signOf = new Map(placeSigns(map).map((sign) => [sign.building, sign]));
 
 const boundsOf = (points) => ({ west: Math.min(...points.map(([x]) => x)), east: Math.max(...points.map(([x]) => x)), north: Math.min(...points.map(([, z]) => z)), south: Math.max(...points.map(([, z]) => z)) });
-const isGeometry = (part) => part?.isBufferGeometry === true;
-const pieces = built.flatMap(({ name, parts }) => (parts instanceof Map ? [...parts].filter(([, part]) => isGeometry(part)).map(([material, geometry]) => ({ name: `${material}#${name}`, geometry })) : []));
+const pieces = piecesOf(built);
 for (const { geometry } of pieces) geometry.computeBoundingBox();
 
 function partsAround(ring) {
