@@ -1,5 +1,6 @@
 const LARGEST_STEP = 0.25;
 const JUST_BEYOND = 0.5;
+const SAME_LANDING = 1;
 const ACROSS = [-0.35, 0, 0.35];
 
 function endOf(points, isStart) {
@@ -8,9 +9,14 @@ function endOf(points, isStart) {
   return { end, outX: (end.x - inner.x) / length, outZ: (end.z - inner.z) / length };
 }
 
+function isLanding(decks, index, { x, y, z }) {
+  return decks.some(({ points }, other) => other !== index && [points[0], points.at(-1)].some((end) => Math.hypot(end.x - x, end.z - z) < SAME_LANDING && Math.abs(end.y - y) < LARGEST_STEP));
+}
+
 export function bridgeEndFaults(decks, surfaceBeyond) {
   return decks.flatMap((deck, index) => [true, false].flatMap((isStart) => {
     const { end, outX, outZ } = endOf(deck.points, isStart);
+    if (isLanding(decks, index, end)) return [];
     const steps = ACROSS.map((share) => {
       const [x, z] = [end.x + outX * JUST_BEYOND - outZ * deck.width * share, end.z + outZ * JUST_BEYOND + outX * deck.width * share];
       return end.y - surfaceBeyond({ x, z, fromY: end.y, index });

@@ -27,7 +27,8 @@ import { isKeyOf, KEYS } from "./app/keys";
 import { clampPitch, stepFlyer } from "./walk/flyer";
 import { stepWalker } from "./walk/walker";
 import type { WalkerPosition } from "./walk/walker";
-import { createBridges, outsideOwned, readDecks } from "./world/bridges";
+import { outsideOwned, readDecks } from "./world/bridges";
+import { createBridges } from "./world/createBridges";
 import { createBuildings } from "./world/buildings/createBuildings";
 import { createRoofs } from "./world/buildings/flatRoofs";
 import { createGround } from "./world/ground";
@@ -133,7 +134,7 @@ const [landmarkPieces, ground, buildings, trees] = await Promise.all([
   createTrees([...summary.trees, ...crafted.plants], { look, terrain, streamOf, leafLight }),
 ]);
 const water = createWaterSurface(summary, { terrain, surfaces: ground.surfaces }, streamOf("river"));
-const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource), createBridges(decks), stairs, createQuays(summary.quays, { waterLevel: summary.waterLevel, paving: ground.material, concrete: ground.concrete }), createShoreRocks(summary.rocks, { groundAt: terrain.heightAt, waterLevel: summary.waterLevel }, streamOf("shore rocks"))];
+const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource), createBridges(decks, { terrain, waterLevel: summary.waterLevel, concrete: ground.concrete }), stairs, createQuays(summary.quays, { waterLevel: summary.waterLevel, paving: ground.material, concrete: ground.concrete }), createShoreRocks(summary.rocks, { groundAt: terrain.heightAt, waterLevel: summary.waterLevel }, streamOf("shore rocks"))];
 scene.add(...builtOnce, ground.blades.mesh, trees, lamps.group, signs.group, shopNames.group);
 const grown = new Group();
 scene.add(grown, water.mesh);

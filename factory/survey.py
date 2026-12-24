@@ -20,6 +20,7 @@ from geo import LocalFrame, join_segments
 from grading import grade_terrain, with_planting
 from grounds import named_grounds
 from rasters import choose_viewpoint, fill_gaps
+from ring_fit import is_within
 from roof_cover import bare_roof, eaves_under_ridge, is_clear_roof
 from islands import island_field, without_islands
 from roof_alignment import moved_elements, shifts_of
@@ -38,6 +39,12 @@ from tier_roofs import tier_slope
 from tiers import find_tiers, follow_ring, lowest_level, snap_to_ring, without_spikes
 
 STANDING, GROUND, WATER, BRIDGE = 1, 2, 9, 17
+UNMARKED_REACH = 1.1
+FLAT_LAYER = 0.35
+FLAT_SHARE = 0.45
+FEWEST_DECK_POINTS = 5
+STEEPEST_STEP = 1.2
+AT_THE_WALL = 1.5
 SORTED_STANDING = (3, 4, 5, 6)
 ROOF = 6
 OPEN_WATERS = frozenset({"river", "lake", "lagoon", "harbour"})
@@ -342,6 +349,14 @@ def lane_count(tags):
     return int(lanes) if lanes.isdigit() else None
 
 
+def bridge_looks(rows, features):
+    bridges = {way for way, tags, _ in features if tags.get("bridge") == "yes"}
+    unknown = [row["way"] for row in rows if row["way"] not in bridges]
+    if unknown:
+        raise RuntimeError(f"bridgeLooks names ways that are not bridges on the public map: {unknown}")
+    return {row["way"]: {"bridgeLook": row["look"]} for row in rows}
+
+
 def deck_heights(points, cloud):
     dense = []
     for (x0, z0), (x1, z1) in zip(points, points[1:]):
@@ -353,6 +368,45 @@ def deck_heights(points, cloud):
         near = cloud[(np.abs(cloud[:, 0] - x) < 2.5) & (np.abs(cloud[:, 2] - z) < 2.5), 1]
         deck.append([round(x, 2), round(float(np.median(near)), 2) if len(near) > 2 else None, round(z, 2)])
     return deck
+
+
+def unmarked_deck_heights(points, cloud):
+    deck = []
+    for x, _, z in deck_heights(points, cloud[:0]):
+        near = np.sort(cloud[np.hypot(cloud[:, 0] - x, cloud[:, 2] - z) < UNMARKED_REACH, 1])
+        layers = np.searchsorted(near, near + FLAT_LAYER, side="right") - np.arange(len(near))
+        is_flat = len(near) >= FEWEST_DECK_POINTS and layers.max() >= len(near) * FLAT_SHARE
+        first = int(np.argmax(layers)) if is_flat else 0
+        deck.append([x, round(float(np.median(near[first:first + layers[first]])), 2) if is_flat else None, z])
+    return deck
+
+
+def is_even(deck):
+    known = [height for _, height, _ in deck if height is not None]
+    return all(abs(a - b) < STEEPEST_STEP for a, b in zip(known, known[1:]))
+
+
+def ends_of(deck):
+    return [(x, height, z) for x, height, z in (deck[0], deck[-1])]
+
+
+def open_walkways(decks, rings):
+    touches_wall = lambda deck: any(is_within((x, z), ring, slack=AT_THE_WALL) for x, _, z in ends_of(deck) for ring in rings)
+    even = {index: deck for index, deck in enumerate(decks) if any(height is not None for _, height, _ in deck) and is_even(deck)}
+    found = {index for index, deck in even.items() if not touches_wall(deck)}
+    meets = lambda a, b: any((ax, az) == (bx, bz) and ay is not None and by is not None and abs(ay - by) < STEEPEST_STEP for ax, ay, az in ends_of(a) for bx, by, bz in ends_of(b))
+    while True:
+        linked = {index for index, deck in even.items() if index not in found and any(meets(deck, even[other]) for other in found)}
+        if not linked:
+            return found
+        found |= linked
+
+
+def with_shared_ends(lines):
+    spot = lambda row: (row[0], row[2])
+    known = {spot(row): row[1] for line in lines for row in (line["deck"][0], line["deck"][-1]) if row[1] is not None}
+    ended = lambda row: [row[0], known.get(spot(row)) if row[1] is None else row[1], row[2]]
+    return [{**line, "deck": [ended(line["deck"][0]), *line["deck"][1:-1], ended(line["deck"][-1])]} for line in lines]
 
 
 def longest_edge(ring):
@@ -485,14 +539,21 @@ def main(school_id):
                           "isLandmark": identity in crafted, "isRoofMeasured": raised is None, "isRoofClear": is_clear_roof(top[window], lowest[window], inside), "isOpenRoof": is_open,
                           "roof": round(float(np.percentile(heights, 50)), 2), "roofHigh": round(float(np.percentile(heights, 96)), 2)})
 
+    looks = bridge_looks(school.get("bridgeLooks", []), features)
     lines = [{"kind": t["highway"], "bridge": t.get("bridge") == "yes", "surface": t.get("surface"), "width": t.get("width"),
               "footway": t.get("footway"), "lanes": lane_count(t), "oneway": t.get("oneway") in ("yes", "-1"), "crossing": crossing_marks(t), "name": t.get("name"), "tunnel": "tunnel" in t or t.get("indoor") == "yes",
-              "points": [[round(x, 2), round(z, 2)] for x, z in r]} for _, t, r in features if "highway" in t]
-    rails = [{"bridge": t.get("bridge") == "yes", "points": [[round(x, 2), round(z, 2)] for x, z in r]} for _, t, r in features if "railway" in t]
+              "points": [[round(x, 2), round(z, 2)] for x, z in r], **looks.get(way, {})} for way, t, r in features if "highway" in t]
+    rails = [{"bridge": t.get("bridge") == "yes", "points": [[round(x, 2), round(z, 2)] for x, z in r], **looks.get(way, {})} for way, t, r in features if "railway" in t]
     decks = cloud[kind == BRIDGE]
     for line in lines + rails:
         if line["bridge"]:
             line["deck"] = deck_heights(line["points"], decks)
+    unmarked = [line for line in lines + rails if line["bridge"] and all(height is None for _, height, _ in line["deck"])]
+    found = [unmarked_deck_heights(line["points"], cloud[kind == STANDING]) for line in unmarked]
+    for index in open_walkways(found, [building["ring"] for building in buildings]):
+        unmarked[index]["deck"] = found[index]
+    for line, joined in zip([line for line in lines + rails if line["bridge"]], with_shared_ends([line for line in lines + rails if line["bridge"]])):
+        line["deck"] = joined["deck"]
     out.mkdir(parents=True, exist_ok=True)
     parking = [r for _, t, r in features if t.get("amenity") == "parking" and "building" not in t and t.get("parking") != "multi-storey"]
     covers = {"canopy": ndimage.binary_opening((canopy > 3) & ~near_building), "parking": parking, "colors": colors, "trees": trees, "lines": lines, "rails": rails, "hidden": built | river, "water": river, "untouched": untouched, "shaped": ground, "waterLevel": water_level, "built": built, "beaches": site.raster(beaches, MASK_PER_METER), "rockShores": school["sources"].get("rockShores"), "plazas": [area["ring"] for area in school.get("pavedAreas", [])], "beds": [area["ring"] for area in school.get("plantedAreas", [])]}

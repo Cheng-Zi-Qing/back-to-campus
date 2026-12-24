@@ -19,4 +19,9 @@ describe("bridge ends", () => {
   it("reports a deck that ends inside the bank", () => {
     expect(bridgeEndFaults([deck], ({ x }) => (x > 20 ? 6 : 5))).toMatchObject([{ x: 40, step: -1 }]);
   });
+
+  it("accepts a landing in the air where a ramp turns onto the bridge", () => {
+    const ramp = { kind: "path", name: null, width: 2, points: [{ x: 40, y: 5, z: 0 }, { x: 40, y: 0, z: 30 }] };
+    expect(bridgeEndFaults([deck, ramp], ({ x, z }) => (x > 20 && z < 20 ? 0 : z > 20 ? 0 : 5))).toEqual([]);
+  });
 });

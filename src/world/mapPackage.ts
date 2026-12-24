@@ -3,8 +3,16 @@ import { requirePresent } from "../invariant";
 
 const areaSchema = z.object({ west: z.number(), east: z.number(), north: z.number(), south: z.number() });
 const planPointSchema = z.tuple([z.number(), z.number()]);
-const deckSchema = z.array(z.tuple([z.number(), z.number().nullable(), z.number()]));
 const colorSchema = z.string().regex(/^#[0-9a-f]{6}$/);
+const bridgeLookSchema = z.object({
+  railing: z.enum(["bars", "pickets"]).optional(),
+  color: colorSchema.optional(),
+  hasBarrier: z.boolean().optional(),
+  arches: z.number().int().positive().optional(),
+  piers: z.number().int().nonnegative().optional(),
+});
+export type BridgeLook = z.infer<typeof bridgeLookSchema>;
+const deckSchema = z.array(z.tuple([z.number(), z.number().nullable(), z.number()]));
 const wallLookSchema = z.object({
   wall: z.enum(["brick", "stone", "rubble", "concrete", "metal", "siding"]),
   tint: colorSchema,
@@ -87,7 +95,7 @@ const mapSchema = z.object({
   buildings: z.array(buildingSchema),
   trees: z.array(z.object({ x: z.number(), z: z.number(), height: z.number(), crownRadius: z.number(), crownBase: z.number().optional(), species: speciesSchema })),
   lines: z.array(
-    z.object({ kind: z.string(), bridge: z.boolean(), tunnel: z.boolean(), width: z.number(), points: z.array(planPointSchema), deck: deckSchema.optional(), lanes: z.number().int().positive().nullable(), oneway: z.boolean(), crossing: z.enum(["zebra", "lines", "none"]).nullable() }),
+    z.object({ kind: z.string(), bridge: z.boolean(), tunnel: z.boolean(), width: z.number(), points: z.array(planPointSchema), deck: deckSchema.optional(), lanes: z.number().int().positive().nullable(), oneway: z.boolean(), crossing: z.enum(["zebra", "lines", "none"]).nullable(), surface: z.string().nullable().optional(), bridgeLook: bridgeLookSchema.optional() }),
   ),
   kerbs: z.array(z.array(planPointSchema).min(2)),
   ramps: z.array(z.tuple([z.number(), z.number(), z.number()])),
@@ -95,7 +103,7 @@ const mapSchema = z.object({
   stalls: z.array(z.object({ start: planPointSchema, step: planPointSchema, depth: planPointSchema, stalls: z.number().int().positive() })),
   quays: z.array(z.array(z.tuple([z.number(), z.number(), z.number()])).min(2)),
   rocks: z.array(z.tuple([z.number(), z.number(), z.number().positive()])),
-  rails: z.array(z.object({ bridge: z.boolean(), points: z.array(planPointSchema), deck: deckSchema.optional() })),
+  rails: z.array(z.object({ bridge: z.boolean(), points: z.array(planPointSchema), deck: deckSchema.optional(), bridgeLook: bridgeLookSchema.optional() })),
 });
 
 export type Area = z.infer<typeof areaSchema>;

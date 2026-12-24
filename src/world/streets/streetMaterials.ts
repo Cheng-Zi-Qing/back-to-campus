@@ -11,15 +11,22 @@ const WEAR_GLSL = /* glsl */ `
   }
 `;
 
-export function kerbMaterial({ color, gain, tileMeters }: Surface): MeshStandardMaterial {
+type Pour = Readonly<{ tone: number; tint: readonly [number, number, number]; veins: number }>;
+const KERB_POUR = { tone: 1.08, tint: [1, 1, 1], veins: 1 } as const;
+const glsl = (value: number): string => value.toFixed(3);
+
+export const kerbMaterial = (concrete: Surface): MeshStandardMaterial => concreteMaterial(concrete, KERB_POUR);
+
+export function concreteMaterial({ color, gain, tileMeters }: Surface, { tone, tint, veins }: Pour): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ roughness: 0.92, side: DoubleSide });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { uStone: { value: color }, uStoneGain: { value: gain } });
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSpot;").replace(...SPOT_VERTEX);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vSpot;\nuniform sampler2D uStone;\nuniform vec3 uStoneGain;")
-      .replace("#include <map_fragment>", `diffuseColor.rgb = texture2D(uStone, vSpot / ${tileMeters.toFixed(2)}).rgb * uStoneGain * 1.08;\n#ifdef DRAWN\ndiffuseColor.rgb = vec3(0.53, 0.51, 0.45);\n#endif`);
+      .replace("#include <map_fragment>", `vec2 spotUv = vSpot / ${glsl(tileMeters)};\ndiffuseColor.rgb = mix(texture2D(uStone, spotUv, 12.0).rgb, texture2D(uStone, spotUv).rgb, ${glsl(veins)}) * uStoneGain * vec3(${tint.map((part) => glsl(part * tone)).join(", ")});\n#ifdef DRAWN\ndiffuseColor.rgb = vec3(0.53, 0.51, 0.45) * ${glsl(tone / KERB_POUR.tone)};\n#endif`);
   };
+  material.customProgramCacheKey = () => `concrete ${tone} ${veins}`;
   return material;
 }
 

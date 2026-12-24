@@ -48,6 +48,8 @@ export function planMarkings(lines: readonly StreetLine[]): Stripe[] {
   ];
 }
 
+export const planBridgeMarkings = (bridge: StreetLine): Stripe[] => (MARKED_KINDS.has(bridge.kind) ? laneStripes(bridge, []) : []);
+
 function laneStripes(road: StreetLine, keepClear: readonly Spot[]): Stripe[] {
   const { oneway, width } = road;
   const lanes = road.lanes ?? (oneway ? 1 : 2);
