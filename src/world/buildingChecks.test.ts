@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Probe } from "../architecture/openingProbe";
-import { doorFault, inwardAt, laneFault, lanesIntoWall, openStates, unfinishedParts, vehicleFault, walksIntoWall } from "./buildingChecks";
+import { doorFault, inwardAt, laneFault, lanesIntoWall, leadsIndoors, openStates, unfinishedParts, vehicleFault, walksIntoWall } from "./buildingChecks";
 import type { LinkLine } from "./links";
 
 const ring = [[0, 0], [20, 0], [20, 10], [0, 10]] as const;
@@ -12,6 +12,12 @@ describe("what the public map says ends at a wall", () => {
     const lines = [line("service", [[40, 5], [20.2, 5]]), line("service", [[40, 30], [30, 30]]), line("footway", [[10, 30], [10, 10.3]])];
     expect(lanesIntoWall(lines, ring)).toEqual([{ x: 20.2, z: 5 }]);
     expect(walksIntoWall(lines, ring)).toEqual([{ x: 10, z: 10.3 }]);
+  });
+
+  it("knows a door that only a corridor of a skywalk or a tunnel leads to", () => {
+    const lines = [{ ...line("corridor", [[40, 5], [20, 5]]), tunnel: true }, line("footway", [[10, 30], [10, 10]])];
+    expect(leadsIndoors(lines, { x: 20, z: 5 })).toBe(true);
+    expect(leadsIndoors(lines, { x: 10, z: 10 })).toBe(false);
   });
 
   it("does not take a driveway that runs on past the wall for a garage", () => {

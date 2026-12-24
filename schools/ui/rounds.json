@@ -260,5 +260,18 @@
     },
     "minutes": 9,
     "unmeasured": "the old skywalk already had the measured height; shape, trusses and colors were compared with Street View side by side"
+  },
+  {
+    "round": 22,
+    "date": "2026-12-24",
+    "did": "Biology Building made from Street View, the scan and a courtyard picture of 2015; addWall no longer lifts the foot of a wall; photo:wall checks the camera height",
+    "learned": "a side hidden from the street is often seen from a walkway picture inside the courtyard; check the camera height before trusting measured heights",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1282,
+      "is": 1282
+    },
+    "minutes": 27,
+    "unmeasured": "a building made for the first time adds no faults, its windows, doors and columns are compared with Street View pictures"
   }
 ]

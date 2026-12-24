@@ -69,12 +69,14 @@ export function addWall(kit: Kit, { path, closed, bottom, top, material }: Wall)
   kit.add(material, typeof top === "number" ? geometry : raisedTo(geometry, bottom, top));
 }
 
+const RAISED_ABOVE = 0.5;
+
 function raisedTo(geometry: BufferGeometry, bottom: number, topAt: (spot: PlanPoint) => number): BufferGeometry {
   const raised = geometry.clone();
   const position = raised.getAttribute("position");
   const uv = raised.getAttribute("uv");
   for (let vertex = 0; vertex < position.count; vertex++) {
-    if (position.getY(vertex) <= bottom) continue;
+    if (position.getY(vertex) < bottom + RAISED_ABOVE) continue;
     const top = topAt({ x: position.getX(vertex), z: position.getZ(vertex) });
     position.setY(vertex, top);
     if (uv !== undefined) uv.setY(vertex, top);

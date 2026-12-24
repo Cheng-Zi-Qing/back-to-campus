@@ -32,6 +32,7 @@ export function facadeMaterials({ smoothStone, sash, glass, blind, agedStone, br
     copper: new MeshStandardMaterial({ color: 0x5f8576, roughness: 0.7, metalness: 0.15, side: DoubleSide }),
     rustSteel: new MeshStandardMaterial({ color: 0x46302a, roughness: 0.75, metalness: 0.15 }),
     channelGlass: new MeshStandardMaterial({ color: 0xb7d3b4, roughness: 0.35, emissive: 0x9fc98c, emissiveIntensity: 0.3 }),
+    tanPrecast: new MeshStandardMaterial({ color: 0x9f907b, roughness: 0.92, side: DoubleSide }),
     sageSteel: new MeshStandardMaterial({ color: 0x8b8f78, roughness: 0.6, metalness: 0.1, side: DoubleSide }),
     sageSheet: new MeshStandardMaterial({ color: 0x8e9679, roughness: 0.6, metalness: 0.1, side: DoubleSide }),
     spruceSheet: new MeshStandardMaterial({ color: 0x55695a, roughness: 0.6, metalness: 0.1, side: DoubleSide }),

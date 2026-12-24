@@ -37,8 +37,8 @@ describe("a brick order with stone dressings", () => {
     expect(blocking).toEqual([]);
   });
 
-  it("lays rosettes evenly on both sides of any doorway", () => {
-    fc.assert(fc.property(fc.double({ min: 0.7, max: 3, noNaN: true }), fc.double({ min: 2, max: 6, noNaN: true }), (half, high) => {
+  it("lays rosettes evenly on both sides of any doorway", async () => {
+    await fc.assert(fc.property(fc.double({ min: 0.7, max: 3, noNaN: true }), fc.double({ min: 2, max: 6, noNaN: true }), (half, high) => {
       const spots = rosetteSpots({ half, floor: 0, top: high });
       expect(spots.reduce((sum, { x }) => sum + x, 0)).toBeCloseTo(0);
     }));

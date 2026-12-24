@@ -34,8 +34,8 @@ describe("walking beside water", () => {
     expect(end.x).toBeLessThan(RIVER_FROM);
   });
 
-  it("never lets anyone stand below the surface", () => {
-    fc.assert(fc.property(fc.double({ min: 1, max: 38, noNaN: true }), fc.double({ min: 1, max: 38, noNaN: true }), (x, z) => world.surfaceAt(x, z, Number.POSITIVE_INFINITY) >= LEVEL));
+  it("never lets anyone stand below the surface", async () => {
+    await fc.assert(fc.property(fc.double({ min: 1, max: 38, noNaN: true }), fc.double({ min: 1, max: 38, noNaN: true }), (x, z) => world.surfaceAt(x, z, Number.POSITIVE_INFINITY) >= LEVEL));
   });
 
   it("follows the nearest part of a deck where its slope changes", () => {

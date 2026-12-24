@@ -46,6 +46,8 @@ const endsAtWall = (lines: readonly LinkLine[], ring: Ring, isWanted: (line: Lin
 };
 
 export const lanesIntoWall = (lines: readonly LinkLine[], ring: Ring): LinkSpot[] => endsAtWall(lines, ring, ({ kind }) => kind === "service");
+export const leadsIndoors = (lines: readonly LinkLine[], { x, z }: LinkSpot): boolean =>
+  lines.some((line) => (line.bridge || line.tunnel) && [line.points[0], line.points.at(-1)].some((end) => end !== undefined && Math.hypot(end[0] - x, end[1] - z) < GOES_ON));
 export const walksIntoWall = (lines: readonly LinkLine[], ring: Ring): LinkSpot[] => endsAtWall(lines, ring, ({ kind }) => WALKED.has(kind));
 
 export function vehicleFault({ depth, width, headroom, material }: Probe): string | null {

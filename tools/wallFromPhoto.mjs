@@ -43,3 +43,10 @@ export function standFromColumn(view, { ends: [left, right], along, top, bottom 
   const reach = distance / Math.hypot(high.x, high.z);
   return { x: left.x + ((right.x - left.x) * along) / length - high.x * reach, y: top.height - high.y * reach, z: left.z + ((right.z - left.z) * along) / length - high.z * reach };
 }
+
+const CAR_CAMERA = { least: 1.9, most: 3.2 };
+
+export function cameraFault({ y }, road) {
+  const above = y - road;
+  return above >= CAR_CAMERA.least && above <= CAR_CAMERA.most ? undefined : `the camera comes out ${above.toFixed(1)} m above the road, a Street View car carries it ${CAR_CAMERA.least} to ${CAR_CAMERA.most} m high: check the wall ends and the known height against pnpm scan:slice before using these numbers`;
+}

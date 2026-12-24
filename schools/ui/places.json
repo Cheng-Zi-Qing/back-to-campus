@@ -30,6 +30,16 @@
       }
     },
     {
+      "id": "biology-building",
+      "name": "Biology Building",
+      "detail": "crafted",
+      "note": "南楼是带肋的预制板墙，北楼是石砌老楼",
+      "osm": {
+        "kind": "way",
+        "id": 120257785
+      }
+    },
+    {
       "id": "biology-east",
       "name": "Biology Building East",
       "detail": "crafted",

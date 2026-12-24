@@ -12,6 +12,10 @@
     }
    ]
   },
+  "biology-building": {
+   "faults": [],
+   "placement": []
+  },
   "biology-east": {
    "faults": [
     {

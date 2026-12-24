@@ -13,7 +13,7 @@ export const BIOLOGY_SKYWALK_ID = 825178218;
 
 const SEAM = 253.6;
 const LOW = { west: SEAM, east: 267, north: [-33.65, -33.65], south: [-29.75, -29.75], bottom: 1.75 } as const;
-const HIGH = { west: 237.3, east: SEAM, north: [-33.9, -34.75], south: [-30.9, -29.3], bottom: 1.3 } as const;
+const HIGH = { west: 237.3, east: SEAM, north: [-33.9, -34.75], south: [-30.9, -29.3], bottom: 1.62 } as const;
 type Section = Readonly<{ west: number; east: number; north: readonly [number, number]; south: readonly [number, number]; bottom: number }>;
 
 const ARCH = { crown: 6.15, fall: 1.15, flat: 255.5 } as const;
@@ -104,14 +104,14 @@ function addLowTruss(kit: Kit, side: SideFace): void {
 }
 
 const HIGH_BAYS: readonly TrussBay[] = [{ from: 0.2, to: 5.45, apex: 2.5 }, { from: 5.45, to: 11, apex: 8.25 }, { from: 11, to: 16.1, apex: 13.3 }];
-const MID_BEAM = { atSeam: 5.75, fall: 0.03 } as const;
+const MID_BEAM = { atSeam: 6.05, fall: 0.03 } as const;
 const PEAK = { out: 1.6, height: 9.75 } as const;
 const HIGH_PANES: readonly Pane[] = [
-  { middle: 2.75, width: 2.65, bottom: 1.6, top: 4.75, glass: "amberGlass", columns: 5, rows: 5 },
-  { middle: 8.1, width: 2.4, bottom: 1.6, top: 4.5, glass: "amberGlass", columns: 5, rows: 5 },
-  { middle: 13.2, width: 2, bottom: 1.6, top: 3.95, glass: "amberGlass", columns: 4, rows: 4 },
-  { middle: 2.7, width: 2.65, bottom: 6.05, top: 8.2, glass: "wineGlass", columns: 6, rows: 4 },
-  { middle: 8.1, width: 2.4, bottom: 5.8, top: 7.05, glass: "wineGlass", columns: 6, rows: 2 },
+  { middle: 2.75, width: 2.65, bottom: 2.3, top: 5.25, glass: "amberGlass", columns: 5, rows: 5 },
+  { middle: 8.1, width: 2.4, bottom: 2.3, top: 4.98, glass: "amberGlass", columns: 5, rows: 5 },
+  { middle: 13.2, width: 2, bottom: 2.3, top: 4.55, glass: "amberGlass", columns: 4, rows: 4 },
+  { middle: 2.7, width: 2.65, bottom: 6.4, top: 8.45, glass: "wineGlass", columns: 6, rows: 4 },
+  { middle: 8.1, width: 2.4, bottom: 6.1, top: 7.35, glass: "wineGlass", columns: 6, rows: 2 },
 ];
 
 function addHighTruss(kit: Kit, side: SideFace): void {
