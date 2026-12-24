@@ -8,7 +8,7 @@ import { buried, deckFaults, swallowed } from "./placement";
 import type { Fault } from "./placement";
 import { crownsDrawn } from "./crowns";
 import type { Crown } from "./crowns";
-import { hazeOf, skyAt } from "./sky";
+import { hazeOf, skyAt, skyInMirrors } from "./sky";
 import type { Haze, SkyMoment } from "./sky";
 import { edgesSeen } from "./sightlines";
 import type { SeenEdge, Sight, SightLine } from "./sightlines";
@@ -22,7 +22,7 @@ type Campus = Readonly<{
   solids: ReadonlySet<Object3D>; decks: readonly Deck[]; walls: readonly Ring[]; trees: readonly Spot[]; lamps: readonly Spot[]; signs: readonly Spot[];
   camera: Camera; sun: Vector3; light: Vector3; blow: (seconds: number) => void;
 }>;
-export type Inspector = Readonly<{ edges: (view: Readonly<{ sight: Sight; lines: readonly SightLine[] }>) => SeenEdge[][]; heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
+export type Inspector = Readonly<{ edges: (view: Readonly<{ sight: Sight; lines: readonly SightLine[] }>) => SeenEdge[][]; heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; mirrors: () => ReturnType<typeof skyInMirrors>; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
 
 export function createInspector({ renderer, scene, terrain, world, growAround, solids, decks, walls, trees, lamps, signs, camera, sun, light, blow }: Campus): Inspector {
   return {
@@ -34,6 +34,7 @@ export function createInspector({ renderer, scene, terrain, world, growAround, s
     },
     crowns: () => crownsDrawn(scene, terrain),
     sky: (seconds) => skyAt(renderer, { scene, sun, blow }, seconds),
+    mirrors: () => skyInMirrors(renderer, { scene, sun, blow }),
     sunAngles: () => ({ heading: Math.atan2(-sun.x, -sun.z), elevation: MathUtils.radToDeg(Math.asin(sun.y)) }),
     shadowsOff: () => MathUtils.radToDeg(light.angleTo(sun)),
     haze: () => hazeOf(scene, camera.position.y - terrain.heightAt(camera.position.x, camera.position.z)),

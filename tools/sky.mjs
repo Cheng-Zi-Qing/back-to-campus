@@ -1,5 +1,5 @@
 import { launch, moveTo, openMap } from "./openMap.mjs";
-import { cloudWarmth, colorFault, colorLeft, hazeFault, shadowFault, sunFault, sunShownShare } from "./skyFaults.mjs";
+import { cloudWarmth, colorFault, colorLeft, hazeFault, mirrorDifference, mirrorFault, shadowFault, sunFault, sunShownShare } from "./skyFaults.mjs";
 import { cloudLight, patchOf, blackShare, streakedShare, sunsetFaults, warmHighShare } from "./sunsetFaults.mjs";
 
 const [schoolId] = process.argv.slice(2);
@@ -69,9 +69,10 @@ async function lookUp(look) {
   for (const time of ["day", "sunset"]) {
     await turnTo(page, time);
     const moments = await page.evaluate((seconds) => seconds.map((second) => window.campusInspector.sky(second)), MOMENTS);
+    const skies = await page.evaluate(() => window.campusInspector.mirrors());
     const nearGround = await hazeSeen(page);
     const sunset = time === "sunset" ? await sunsetSeen(page, moments, look) : undefined;
-    times.push({ sunset, look, time, moments, hazes: [nearGround], shadowsOff: await page.evaluate(() => window.campusInspector.shadowsOff()) });
+    times.push({ skies, sunset, look, time, moments, hazes: [nearGround], shadowsOff: await page.evaluate(() => window.campusInspector.shadowsOff()) });
   }
   times.at(-1).hazes.push(await hazeSeen(page));
   await turnTo(page, "day");
@@ -82,10 +83,10 @@ async function lookUp(look) {
 
 const seen = (await Promise.all(["real", "drawn"].map(lookUp))).flat();
 await browser.close();
-for (const { look, time, moments, hazes, shadowsOff, sunset } of seen) {
-  const faults = [sunFault(moments), shadowFault(shadowsOff), look === "drawn" && time === "sunset" ? colorFault(moments) : undefined, ...hazes.map(hazeFault), ...(sunset ? sunsetFaults(sunset) : [])].filter(Boolean);
+for (const { look, time, moments, hazes, shadowsOff, sunset, skies } of seen) {
+  const faults = [sunFault(moments), shadowFault(shadowsOff), look === "real" ? mirrorFault(skies) : undefined, look === "drawn" && time === "sunset" ? colorFault(moments) : undefined, ...hazes.map(hazeFault), ...(sunset ? sunsetFaults(sunset) : [])].filter(Boolean);
   const warmth = look === "real" ? "not judged, the clouds are a photograph" : cloudWarmth(moments).map(({ from, warmth: value }) => `${from}° ${value.toFixed(2)}`).join(", ");
-  process.stdout.write(`${look} ${time}: sun shown ${percent(sunShownShare(moments))}, light ${shadowsOff.toFixed(1)}° from the sun, cloud warmth from the sun outward ${warmth || "not enough clouds"}, color left at 500 m ${hazes.map(({ density, height }) => `${percent(colorLeft(density))} from ${Math.round(height)} m up`).join(", ")}\n`);
+  process.stdout.write(`${look} ${time}: sun shown ${percent(sunShownShare(moments))}, light ${shadowsOff.toFixed(1)}° from the sun, cloud warmth from the sun outward ${warmth || "not enough clouds"}, color left at 500 m ${hazes.map(({ density, height }) => `${percent(colorLeft(density))} from ${Math.round(height)} m up`).join(", ")}, sky in windows ${mirrorDifference(skies).toFixed(2)} from the sky overhead\n`);
   if (sunset) process.stdout.write(`  ground is ${(sunset.ground.light / sunset.sky.light).toFixed(2)} of the sky, sky light ${sunset.sky.light.toFixed(2)} and saturation around the sun ${sunset.sky.saturation.toFixed(2)}, sun ${sunset.sunElevation.toFixed(1)}° up, warm sky high up ${percent(sunset.warmHigh)}, clouds ${sunset.clouds?.toFixed(2) ?? "not judged"} of the sky, nearly black ${percent(sunset.black)}, streaks over the horizon ${percent(sunset.streaked)}\n`);
   for (const fault of faults) process.stdout.write(`  FAULT ${fault}\n`);
   if (faults.length > 0) process.exitCode = 1;

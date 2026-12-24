@@ -55,4 +55,23 @@ export function skyAt(renderer: WebGLRenderer, sky: Sky, seconds: number): SkyMo
   return moment;
 }
 
+export function skyInMirrors(renderer: WebGLRenderer, sky: Sky): Readonly<{ seen: readonly SkySample[]; mirrored: readonly SkySample[] }> {
+  const { scene } = sky;
+  const shown = scene.children.filter((item) => item.visible);
+  const others = shown.filter((item) => !isDome(item));
+  const before = { background: scene.background, turn: scene.backgroundRotation.clone() };
+  const lookAround = (): SkySample[] => HEADINGS.flatMap((heading) => samplesToward(renderer, sky, heading));
+  for (const item of others) item.visible = false;
+  sky.blow(0);
+  const seen = lookAround();
+  for (const item of shown) item.visible = false;
+  scene.background = scene.environment;
+  scene.backgroundRotation.copy(scene.environmentRotation);
+  const mirrored = lookAround();
+  scene.background = before.background;
+  scene.backgroundRotation.copy(before.turn);
+  for (const item of shown) item.visible = true;
+  return { seen, mirrored };
+}
+
 export const hazeOf = (scene: Scene, height: number): Haze => ({ density: scene.fog instanceof FogExp2 ? scene.fog.density : 0, height });
