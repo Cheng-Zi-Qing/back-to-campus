@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { stopClock } from "./roundClock.mjs";
+import { startClock, stopClock } from "./roundClock.mjs";
 import { NOTHING_NEW, dueAfter, withRound } from "./rounds.mjs";
 import { STALLED_AFTER, isStalled, verdict } from "./scores.mjs";
 import { sweep } from "./sweep.mjs";
@@ -24,6 +24,7 @@ if (refusal !== undefined) {
 const rounds = withRound(earlier, { ...lesson, score: { was, is }, minutes: stopClock(schoolId), unmeasured }, existsSync);
 writeFileSync(file, `${JSON.stringify(rounds, null, 2)}\n`);
 writeFileSync(scoreFile, `${JSON.stringify(now, null, 1)}\n`);
+startClock(schoolId);
 process.stdout.write(`round ${rounds.length} recorded, score ${was} -> ${is}\n`);
 for (const { name, todo } of dueAfter(rounds.length)) process.stdout.write(`due now, ${name}: ${todo}\n`);
 if (isStalled(rounds)) process.stdout.write(`no progress in the last ${STALLED_AFTER} rounds: mark that item (stuck) and take a different place\n`);
