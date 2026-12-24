@@ -1,0 +1,91 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { saveContactSheet } from "./contactSheet.mjs";
+import { launch, moveTo, openMap } from "./openMap.mjs";
+import { QUESTIONS, guesses, openQuestions } from "./photoAnswers.mjs";
+import { fourSides, streetViewLink } from "./streetView.mjs";
+
+const [schoolId, target, folder] = process.argv.slice(2);
+if (!schoolId || !target || !folder) throw new Error('usage: pnpm inspect <school> <place id, or x,z,meters> <folder outside the project>');
+const MARGIN = 15;
+const CELLS_PER_METER = 2;
+const SETTLE_MS = 1500;
+const PYTHON = ["run", "-q", "--no-project", "--python", "3.12", "--with-requirements", "factory/requirements.txt", "python"];
+const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
+const say = (text) => process.stdout.write(`${text}\n`);
+
+const viewsFile = `schools/${schoolId}/references/${target}_views.json`;
+const { center } = readJson(`schools/${schoolId}/school.json`);
+const spot = target.split(",").map(Number);
+const isSpot = spot.length === 3 && spot.every(Number.isFinite);
+const kept = existsSync(viewsFile) ? readJson(viewsFile) : undefined;
+const patch = findPatch();
+const comparison = kept ?? (isSpot ? undefined : { views: fourSides(inner(patch)) });
+if (kept === undefined && comparison !== undefined) writeFileSync(viewsFile, `${JSON.stringify(comparison, null, 2)}\n`);
+mkdirSync(folder, { recursive: true });
+
+function inner({ west, east, north, south }) {
+  return { west: west + MARGIN, east: east - MARGIN, north: north + MARGIN, south: south - MARGIN };
+}
+
+function findPatch() {
+  if (isSpot) return { west: Math.floor(spot[0] - spot[2]), east: Math.ceil(spot[0] + spot[2]), north: Math.floor(spot[1] - spot[2]), south: Math.ceil(spot[1] + spot[2]) };
+  if (kept?.area !== undefined) return kept.area;
+  const place = readJson(`schools/${schoolId}/places.json`).places.find(({ id }) => id === target);
+  const building = readJson(`public/schools/${schoolId}/map.json`).buildings.find(({ id }) => id === place?.osm?.id);
+  if (building === undefined) throw new Error(`${target} is no place in places.json with a building, and ${viewsFile} gives no area`);
+  const [xs, zs] = [building.ring.map(([x]) => x), building.ring.map(([, z]) => z)];
+  return { west: Math.floor(Math.min(...xs)) - MARGIN, east: Math.ceil(Math.max(...xs)) + MARGIN, north: Math.floor(Math.min(...zs)) - MARGIN, south: Math.ceil(Math.max(...zs)) + MARGIN };
+}
+
+const photosAt = `data/raw/photos/${schoolId}/${target}`;
+function photoOf({ name, photo }) {
+  mkdirSync(photosAt, { recursive: true });
+  const saved = readdirSync(photosAt).find((file) => file.replace(/\.\w+$/, "") === name);
+  if (saved !== undefined) return readFileSync(`${photosAt}/${saved}`);
+  if (photo === undefined) return undefined;
+  execFileSync("curl", ["-fsSL", "-m", "40", "-A", "campus-map-fetch/1.0", "-o", `${photosAt}/${name}.jpg`, photo]);
+  return readFileSync(`${photosAt}/${name}.jpg`);
+}
+
+const browser = await launch();
+const middle = `${(patch.west + patch.east) / 2},${(patch.north + patch.south) / 2},0,0`;
+const page = await openMap(browser, { schoolId, pose: middle, isInspected: true });
+await page.waitForFunction(() => window.campusInspector !== undefined);
+const [heights, faults] = await page.evaluate(([area, perMeter]) => [window.campusInspector.heights(area, perMeter), window.campusInspector.faults(area)], [patch, CELLS_PER_METER]);
+writeFileSync(`${folder}/model.json`, JSON.stringify({ patch, cellsPerMeter: CELLS_PER_METER, heights }));
+const photos = new Map((comparison?.views ?? []).map((view) => [view.name, photoOf(view)]));
+const [seen, unseen] = [true, false].map((hasPhoto) => (comparison?.views ?? []).filter(({ name }) => (photos.get(name) !== undefined) === hasPhoto));
+if (seen.length > 0) await savePairs(seen);
+await browser.close();
+const scan = JSON.parse(execFileSync("uv", [...PYTHON, "factory/compare_scan.py", schoolId, `${folder}/model.json`, folder], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" } }).toString().trim().split("\n").at(-1));
+
+async function savePairs(views) {
+  await page.addStyleTag({ content: "body>*:not(#stage):not(canvas){visibility:hidden!important}#stage,#stage *{visibility:visible!important}" });
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() => document.body.dataset.lighting === "day");
+  const shots = [];
+  for (const view of views) {
+    await moveTo(page, [view.x, view.z, view.heading, view.pitch].join(","));
+    await page.waitForTimeout(SETTLE_MS);
+    shots.push({ label: `${view.name}: photo`, image: photos.get(view.name) }, { label: `${view.name}: ours`, image: await page.screenshot() });
+  }
+  await saveContactSheet(browser, shots, `${folder}/pairs.jpg`);
+}
+
+say(`1. Compared with the laser scan${scan.skipped ? `: NOT CHECKED, ${scan.skipped}` : `, numbers as in ${folder}/scan.jpg (scan, ours, aerial)`}`);
+const differences = scan.differences ?? [];
+for (const [index, { kind, x, z, area, scanned, modelled, reason }] of differences.entries()) say(`  ${index + 1}. ${kind === "missing" ? "MISSING in ours" : "ONLY in ours"} at ${x},${z}: ${area} m2, scan ${scanned} m, ours ${modelled} m${reason ? `  (known: ${reason})` : ""}`);
+say("2. Floating, poking through, standing inside walls");
+for (const { kind, x, z, detail } of faults) say(`  ${kind} at ${x.toFixed(1)},${z.toFixed(1)}: ${detail}`);
+const open = openQuestions({ views: seen });
+say(`3. Compared with photos${comparison === undefined ? ": NOT CHECKED, a bare spot has no photos; name a place" : seen.length > 0 ? `, side by side in ${folder}/pairs.jpg` : ""}, answers go into ${viewsFile}`);
+for (const view of unseen) say(`  ${view.name}: NO PHOTO. Look for a public one first; else ask the user to open Google Street View and save a screenshot as ${photosAt}/${view.name}.jpg\n    ${streetViewLink(view, center)}`);
+for (const key of new Set(open.filter(({ state }) => state === "not answered").map((question) => question.key))) say(`  ${key}: ${QUESTIONS[key]}`);
+for (const { view, key, state } of open) say(`  ${view}, ${key}: ${state}`);
+for (const { view, key, state } of guesses({ views: seen })) say(`  ${view}, ${key}: ${state}`);
+
+const unexplained = differences.filter(({ reason }) => reason === null).length;
+const isPassed = !scan.skipped && comparison !== undefined && unexplained + faults.length + open.length + unseen.length === 0;
+say(isPassed ? "PASSED" : `NOT PASSED: ${unexplained} differences without a reason, ${faults.length} placement faults, ${open.length} photo questions open, ${unseen.length} sides without a photo`);
+process.exitCode = isPassed ? 0 : 1;

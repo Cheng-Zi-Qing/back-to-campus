@@ -16,8 +16,8 @@ One round is one finished improvement. After a round, start the next without ask
 ## Every round
 
 1. **Choose:** `pnpm harness <school>`. Do what it says is due, then the task it names. Something the user just pointed out comes before both
-2. **Do:** a building by the `make-building` skill, anything else by steps 2 to 5 of `polish-campus`
-3. **Prove:** the same pictures before and after, side by side, and `pnpm check` with exit code 0. No proof, not finished
+2. **Do:** a building by the `make-building` skill, anything else by steps 2 to 6 of `polish-campus`. For a fault, first a check that reports it, then the fix
+3. **Prove:** the same pictures before and after, side by side, `pnpm inspect` on the changed spot, and `pnpm check` with exit code 0. A side that waits for a Street View screenshot from the user is noted, not a reason to stop. No proof, not finished
 4. **Learn:** ask what would have prevented this fault, or made this round shorter, and write it where it will be used:
 
    | What you learned | Where it goes |

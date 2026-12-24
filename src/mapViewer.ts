@@ -31,7 +31,7 @@ import { createBuildings } from "./world/buildings/createBuildings";
 import { createRoofs } from "./world/buildings/flatRoofs";
 import { createGround } from "./world/ground";
 import { createHeightGrid } from "./world/heightGrid";
-import { createLamps } from "./world/lamps";
+import { createLamps, lampPositions } from "./world/lamps";
 import { loadMapPackage, MapMissingError } from "./world/mapPackage";
 import type { Place } from "./world/mapPackage";
 import { loadPicture } from "./assets/loadPicture";
@@ -129,7 +129,8 @@ const [landmarkPieces, ground, buildings, trees] = await Promise.all([
   createTrees([...summary.trees, ...crafted.plants], { look, terrain, streamOf, leafLight }),
 ]);
 const water = createWaterSurface(summary, { terrain, surfaces: ground.surfaces }, streamOf("river"));
-scene.add(ground.group, ground.blades.mesh, buildings.group, createRoofs(halls, roofSource), trees, createBridges(decks), lamps.group, signs.group, shopNames.group, stairs, createQuays(summary.quays, { waterLevel: summary.waterLevel, paving: ground.material, concrete: ground.concrete }), createShoreRocks(summary.rocks, { groundAt: terrain.heightAt, waterLevel: summary.waterLevel }, streamOf("shore rocks")));
+const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource), createBridges(decks), stairs, createQuays(summary.quays, { waterLevel: summary.waterLevel, paving: ground.material, concrete: ground.concrete }), createShoreRocks(summary.rocks, { groundAt: terrain.heightAt, waterLevel: summary.waterLevel }, streamOf("shore rocks"))];
+scene.add(...builtOnce, ground.blades.mesh, trees, lamps.group, signs.group, shopNames.group);
 const grown = new Group();
 scene.add(grown, water.mesh);
 const growth = createGrowth([...landmarkPieces, ...buildings.pieces, ...createStreets(summary, { terrain, groundMaterial: ground.material, concrete: ground.concrete })], { now: () => performance.now(), place: (built) => {
@@ -324,6 +325,15 @@ await changeTime(time);
 growth.growWithin(position, FIRST_VIEW_METERS);
 scene.updateMatrixWorld();
 scene.matrixWorldAutoUpdate = false;
+if (new URLSearchParams(window.location.search).has("inspect")) {
+  const { createInspector } = await import("./inspect/inspector");
+  Object.assign(window, { campusInspector: createInspector({
+    renderer, scene, terrain, world: walkWorld, growAround: (spot, meters) => growth.growWithin(spot, meters),
+    solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), decks: [...decks, ...crafted.decks],
+    walls: [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).map(({ ring }) => ring), ...crafted.walls],
+    trees: summary.trees, lamps: lampPositions(summary),
+  }) });
+}
 const still = new Set<Object3D>([ground.group, buildings.group, trees, grown]);
 const moving = scene.children.filter((child) => !still.has(child));
 function growRest(): void {
