@@ -811,6 +811,10 @@
    "faults": [],
    "placement": []
   },
+  "cambus": {
+   "faults": [],
+   "placement": []
+  },
   "indoor-track": {
    "faults": [
     {

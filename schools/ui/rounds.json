@@ -323,5 +323,18 @@
     },
     "minutes": 26,
     "unmeasured": "the score compares roof heights, which were already right; this round replaced the walls, windows and doors, proven with pictures against Street View"
+  },
+  {
+    "round": 27,
+    "date": "2026-12-24",
+    "did": "make Cambus Maintenance Facility as an open bus garage that can be walked through",
+    "learned": "a building one can enter gets thin wall strips and post squares as walls, and its floor is the paved terrain",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1098,
+      "is": 1098
+    },
+    "minutes": 14,
+    "unmeasured": "roof heights were already right; closed walls became open bays, proven with pictures against Street View"
   }
 ]

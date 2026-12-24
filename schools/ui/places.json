@@ -454,6 +454,16 @@
       }
     },
     {
+      "id": "cambus",
+      "name": "Cambus Maintenance Facility",
+      "detail": "crafted",
+      "note": "校车维修库",
+      "osm": {
+        "kind": "way",
+        "id": 180646502
+      }
+    },
+    {
       "id": "burge",
       "name": "Burge Residence Hall",
       "detail": "measured",
