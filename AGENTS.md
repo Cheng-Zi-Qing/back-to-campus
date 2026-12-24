@@ -55,6 +55,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm score <school> [--keep]` | Measure every hand-made place against the laser scan in half a minute: worst faults first, and what became worse |
 | `pnpm round <school> "<done>" "<learned>" <file>` | Record a finished round with its score before and after; refuses a round that improved nothing or damaged another place |
 | `pnpm trees <school>` | Compare every tree as drawn with the laser scan: height, and how far the crown hangs down |
+| `pnpm sky <school>` | Check the weather in both looks: shadows come from the sun, clouds never cover it, sunset clouds cool step by step away from the sun, the distance is not gray from the ground or from the air |
 | `pnpm photos <school> [count]` | Google Street View links for the sides where a photo from the user helps most |
 | `pnpm building <school> <place>` | Measure a building and start its parts list |
 | `pnpm photo:measure <json>` | Work out real sizes from one photo |

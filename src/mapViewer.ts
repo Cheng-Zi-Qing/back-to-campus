@@ -333,6 +333,7 @@ if (new URLSearchParams(window.location.search).has("inspect")) {
     solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), decks: [...decks, ...crafted.decks],
     walls: [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).map(({ ring }) => ring), ...crafted.walls],
     trees: summary.trees, lamps: lampPositions(summary), signs: signSpots,
+    camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); },
   }) });
 }
 const still = new Set<Object3D>([ground.group, buildings.group, trees, grown]);

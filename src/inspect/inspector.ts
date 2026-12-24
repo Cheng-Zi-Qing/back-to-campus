@@ -1,4 +1,5 @@
-import type { Object3D, Scene, WebGLRenderer } from "three";
+import { MathUtils } from "three";
+import type { Camera, Object3D, Scene, Vector3, WebGLRenderer } from "three";
 import type { Deck } from "../world/bridges";
 import type { HeightGrid } from "../world/heightGrid";
 import type { Ring } from "../world/rings";
@@ -7,6 +8,8 @@ import { buried, deckFaults, swallowed } from "./placement";
 import type { Fault } from "./placement";
 import { crownsDrawn } from "./crowns";
 import type { Crown } from "./crowns";
+import { hazeOf, skyAt } from "./sky";
+import type { Haze, SkyMoment } from "./sky";
 import { heightsFromAbove } from "./topView";
 import type { Patch } from "./topView";
 
@@ -14,12 +17,16 @@ type Spot = Readonly<{ x: number; z: number }>;
 type Campus = Readonly<{
   renderer: WebGLRenderer; scene: Scene; terrain: HeightGrid; world: WalkWorld; growAround: (spot: Spot, meters: number) => void;
   solids: ReadonlySet<Object3D>; decks: readonly Deck[]; walls: readonly Ring[]; trees: readonly Spot[]; lamps: readonly Spot[]; signs: readonly Spot[];
+  camera: Camera; sun: Vector3; light: Vector3; blow: (seconds: number) => void;
 }>;
-export type Inspector = Readonly<{ heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; crowns: () => Crown[] }>;
+export type Inspector = Readonly<{ heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; haze: () => Haze; shadowsOff: () => number }>;
 
-export function createInspector({ renderer, scene, terrain, world, growAround, solids, decks, walls, trees, lamps, signs }: Campus): Inspector {
+export function createInspector({ renderer, scene, terrain, world, growAround, solids, decks, walls, trees, lamps, signs, camera, sun, light, blow }: Campus): Inspector {
   return {
     crowns: () => crownsDrawn(scene, terrain),
+    sky: (seconds) => skyAt(renderer, { scene, sun, blow }, seconds),
+    shadowsOff: () => MathUtils.radToDeg(light.angleTo(sun)),
+    haze: () => hazeOf(scene, camera.position.y - terrain.heightAt(camera.position.x, camera.position.z)),
     heights: (patch, cellsPerMeter) => {
       const middle = { x: (patch.west + patch.east) / 2, z: (patch.north + patch.south) / 2 };
       growAround(middle, Math.hypot(patch.east - patch.west, patch.south - patch.north) / 2);
