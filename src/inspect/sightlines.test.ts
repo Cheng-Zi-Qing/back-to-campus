@@ -19,4 +19,10 @@ describe("edgesAlong", () => {
   it("finds the outline against the open sky", () => {
     expect(edgesAlong([undefined, undefined, undefined, ...wall(30, 9)])).toEqual([{ at: 3, distance: 30 }]);
   });
+
+  it("finds the corner where the side of an opening turns away from the wall", () => {
+    const edges = edgesAlong([...wall(20, 40), ...Array.from({ length: 10 }, (_, step) => 1 / (1 / 20 - (step + 1) * 0.0003)), ...wall(1 / (1 / 20 - 0.003), 40)]);
+    expect(edges).toHaveLength(2);
+    expect(Math.abs((edges[0]?.at ?? 0) - 40)).toBeLessThanOrEqual(1);
+  });
 });
