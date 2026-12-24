@@ -3,6 +3,7 @@
 - 做或改任何一栋单独的楼之前，先读 `docs/BUILDING.md` 并按顺序做：问记忆、每一面找照片、列部件清单，然后才写模型
 - 开工命令：`pnpm building <学校> <地标编号>`；公共零件在 `src/architecture/facade.ts`，先找再写
 - 做或改地面、道路、人行道之前，先读 `docs/GROUND.md`
+- 做或改两栋楼之间的路、门和相对位置之前，先读 `docs/CONNECTIONS.md`；先跑 `pnpm outlines <学校>` 和 `pnpm links <学校> "<楼A>" "<楼B>"`
 - 自动打磨按 `docs/LOOP.md`：环节顺序、问题清单、进度都在里面，每轮做完就更新
 - 打磨任何一个功能都按 `docs/FEATURE.md` 走；每轮结束按里面的「收纳」表把可重复的经验、零件、脚本归位，再向用户汇报
 - 长时间自动打磨时，会话、截图和临时文件按 `docs/SESSIONS.md` 管

@@ -43,7 +43,7 @@ export type Recipe = Readonly<{
   friezeMeters?: number;
   hasDoor: boolean;
   hasEntrance: boolean;
-  entranceStyle?: EntranceStyle;
+  entranceStyle: EntranceStyle;
   tallest: number;
 }>;
 
@@ -67,7 +67,7 @@ const SASH: WindowLook = { kind: "sash", width: 0.95, height: 1.55, sill: 0.85, 
 const NO_WINDOW: WindowLook = { kind: "none", width: 0, height: 0, sill: 0, depth: 0 };
 const PLAIN: Recipe = {
   wall: "concrete", tint: "#a8a194", trim: "#a59d8f", frame: "#4b4a47", accent: "#33383b", floorMeters: 3.9, bayMeters: 3.4, window: NO_WINDOW,
-  groundFloor: "same", isPitched: false, pitch: 0.5, hasPorch: false, hasDoor: false, hasEntrance: false, tallest: Number.POSITIVE_INFINITY,
+  groundFloor: "same", isPitched: false, pitch: 0.5, hasPorch: false, hasDoor: false, hasEntrance: false, entranceStyle: "canopy", tallest: Number.POSITIVE_INFINITY,
 };
 
 export function footprintArea(ring: Building["ring"]): number {

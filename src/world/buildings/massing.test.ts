@@ -6,6 +6,7 @@ import { wallFrame } from "./meshWriter";
 import { SURFACE_KEYS } from "./meshWriter";
 import type { Corners, Writers } from "./meshWriter";
 import { openStretches, writeBuilding } from "./writeBuilding";
+import { doorsOf } from "./sideDoors";
 import { isBuriedEnd } from "./pitchedRoof";
 
 const { buildings } = JSON.parse(rawMap) as { buildings: Building[] };
@@ -102,6 +103,13 @@ describe("building massing", () => {
       expect([...covered].sort((a, b) => a - b)).toEqual([20, 20, 20]);
       expect(openStretches([{ left: 20, right: 40 }], 40)).toEqual([{ left: 0, right: 20 }]);
     });
+  });
+
+  it.each(["ramp", "shop", "block"] as const)("gives a %s a door at every entrance on the public map", (type) => {
+    const doors = [[8, 0], [30, 12]] as Building["doors"];
+    const block: Building = { ...house, type, isPitched: false, ring: [[0, 0], [30, 0], [30, 20], [0, 20]], eaves: 12, roof: 12, street: [15, 60], doors };
+    const spots = planBuilding(block, () => 0).masses.flatMap(({ sides }) => sides.flatMap((side) => doorsOf(side).map(({ along }) => wallFrame(side.from, side.to).at(along, 0, 0).map(Math.round))));
+    expect(spots.map(([x, , z]) => [x, z]).sort((a, b) => (a[0] ?? 0) - (b[0] ?? 0))).toEqual(doors);
   });
 
   it("raises the entrance with the ground outside and clears the windows behind it", () => {

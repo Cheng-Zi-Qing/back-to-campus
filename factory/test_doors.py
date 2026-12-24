@@ -39,6 +39,11 @@ class Doors(unittest.TestCase):
         for own in ({"type": "house"}, {"isLandmark": True}):
             self.assertEqual(find_doors({**HALL, **own}, [walk((20, -30), (20, 0))], []), [])
 
+    def test_a_ramp_and_a_shop_get_the_entrances_on_the_map_but_none_from_a_walk(self):
+        marks = [{"x": 10, "z": 0, "kind": "yes"}]
+        for kind in ("ramp", "shop"):
+            self.assertEqual(find_doors({**HALL, "type": kind}, [walk((40, -30), (40, 0))], marks), [[10, 0]])
+
     def test_a_hall_never_gets_more_doors_than_the_limit(self):
         ring = [(0, 0), (300, 0), (300, 20), (0, 20)]
         walks = [walk((x, -30), (x, 0)) for x in range(10, 290, 12)]

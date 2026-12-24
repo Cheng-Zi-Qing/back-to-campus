@@ -75,6 +75,12 @@ class LookTest(unittest.TestCase):
         names = [entry["name"] for entry in without_borrowed_names([front, back], {"unnamed": [{"at": [6, 25]}]})]
         self.assertEqual(names, ["110 East Bloomington", None])
 
+    def test_a_street_that_clips_the_wall_still_counts_as_outside_that_wall(self):
+        hall = {"ring": [[0, 0], [10, 0], [10, 40], [0, 40]]}
+        x, z = nearest_street(hall, [{"kind": "residential", "points": [[-30, 39.6], [40, 39.6]]}])
+        self.assertGreater(z, 40)
+        self.assertTrue(0 <= x <= 10)
+
     def test_nearest_street_point_is_found_along_a_long_segment(self):
         roads = [{"kind": "residential", "points": [[-50, 20], [50, 20]]}, {"kind": "footway", "points": [[-50, 11], [50, 11]]}]
         x, z = nearest_street(building(), roads)

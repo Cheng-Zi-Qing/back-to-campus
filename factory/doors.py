@@ -4,7 +4,8 @@ from gates import is_near, wall_ahead
 from ring_fit import nearest_on, walls_of
 
 WALKS = ("footway", "path", "steps", "pedestrian")
-WITH_DOORS = ("campus", "block")
+DOORS_BY_WALKS = ("campus", "block")
+DOORS_BY_MARKS = (*DOORS_BY_WALKS, "ramp", "shop")
 ON_WALL = 1.5
 SAME_DOOR = 8.0
 MOST_DOORS = 8
@@ -21,12 +22,12 @@ def entrances_in(elements, local):
 
 
 def find_doors(building, lines, entrances, street=None):
-    if building["type"] not in WITH_DOORS or building["isLandmark"]:
+    if building["type"] not in DOORS_BY_MARKS or building["isLandmark"]:
         return []
     ring = [tuple(point) for point in building["ring"]]
     known = [(KNOWN_RANK, spot) for mark in building.get("knownDoors", []) if (spot := on_wall(mark, ring)) is not None]
     seen = [(KIND_RANK[mark["kind"]], spot) for mark in entrances if (spot := on_wall((mark["x"], mark["z"]), ring)) is not None]
-    walked = [(WALK_RANK, spot) for line in lines if is_walk(line) and is_near(line["points"], ring) for spot in ends_at(line["points"], ring)]
+    walked = [(WALK_RANK, spot) for line in lines if building["type"] in DOORS_BY_WALKS and is_walk(line) and is_near(line["points"], ring) for spot in ends_at(line["points"], ring)]
     away = (lambda spot: math.dist(spot, street)) if street else (lambda _: 0)
     kept = []
     for _, spot in known + sorted(seen + walked, key=lambda door: (door[0], away(door[1]))):

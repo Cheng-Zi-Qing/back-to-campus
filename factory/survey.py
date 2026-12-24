@@ -21,6 +21,8 @@ from grading import grade_terrain, with_planting
 from rasters import choose_viewpoint, fill_gaps
 from roof_cover import bare_roof, eaves_under_ridge
 from islands import island_field, without_islands
+from roof_alignment import moved_elements, shifts_of
+from footprints import roof_cells
 from stalls import find_rows
 from trunks import off_the_road, planting_field
 from ring_fit import kept_inside
@@ -211,6 +213,25 @@ def measured_width(line, flights):
     return near[0] if near else None
 
 
+def with_measured_streets(elements, fixes):
+    tags_of = {fix["way"]: fix["tags"] for fix in fixes}
+    missing = tags_of.keys() - {element["id"] for element in elements if element["type"] == "way"}
+    if missing:
+        raise ValueError(f"streetFixes names ways that are not in the public map: {sorted(missing)}")
+    return [{**element, "tags": {**element.get("tags", {}), **tags_of[element["id"]]}} if element["type"] == "way" and element["id"] in tags_of else element
+            for element in elements]
+
+
+def placed_by_hand(school, crafted, elements):
+    named = school.get("outlines", {}).keys()
+    split = {part["of"] for part in school.get("splitFootprints", [])}
+    return crafted | split | {element["id"] for element in elements if element["type"] == "way" and element.get("tags", {}).get("name") in named}
+
+
+def painted_stalls(rows):
+    return [{name: value for name, value in row.items() if name != "evidence"} for row in rows]
+
+
 def line_width(line):
     lanes = line["lanes"] or 0
     try:
@@ -361,9 +382,14 @@ def main(school_id):
     site = Site(school, scope)
     cloud = read_cloud(site, scope, raw / "lidar.npy", source_offset(school, "lidar"))
     roofs = cloud[cloud[:, 3] == ROOF][:, [0, 2]]
+    scan = roof_cells(cloud, site), (site.west, site.north)
     cloud = np.c_[cloud[:, :3], plain_kinds(cloud[:, 3])]
     kind = cloud[:, 3]
     osm = json.loads((raw / "osm.json").read_text())
+    osm = {**osm, "elements": with_measured_streets(osm["elements"], school.get("streetFixes", []))}
+    shifts = shifts_of(osm["elements"], site, scan, fixed=placed_by_hand(school, crafted, osm["elements"]))
+    osm = {**osm, "elements": moved_elements(osm["elements"], shifts, site)}
+    print("outlines moved onto their roofs", len(shifts), Counter(shifts.values()).most_common(6))
     publish_aerial(raw, out, streets_of(ways(osm, site)), extent=aerial_bounds(site, scope["dataBounds"], school) if school["sources"].get("isHazy") else None)
     features = [f for f in split_ways(ways(osm, site), school) if any(site.contains(x, z) for x, z in f[2])]
 
@@ -489,7 +515,7 @@ def main(school_id):
         ndimage.median_filter(np.where(flattened, ground, cover), size=3).__mul__(100).round().astype("<i2").tofile(target)
     summary = {"id": school["id"], "name": school["name"], "lampArea": school["lampArea"], "signColors": school["signColors"], "water": school["water"], "terrainCuts": [cut["ring"] for cut in school.get("terrainCuts", [])],
                "aerialMeters": aerial_bounds(site, scope["dataBounds"], school), "areaMeters": scope["areaMeters"], "places": views, "waterLevel": round(water_level, 2), "buildings": buildings,
-               "trees": trees, "lines": lines, "rails": rails, "entrances": entrances_in(osm["elements"], site.local), "kerbs": plan["kerbs"], "ramps": plan["ramps"], "stalls": plan["stalls"], "rocks": plan["rocks"], "quays": plan["quays"],
+               "trees": trees, "lines": lines, "rails": rails, "entrances": entrances_in(osm["elements"], site.local), "kerbs": plan["kerbs"], "ramps": plan["ramps"], "stalls": plan["stalls"] + painted_stalls(school.get("paintedStalls", [])), "rocks": plan["rocks"], "quays": plan["quays"],
                "lots": [[[round(x, 2), round(z, 2)] for x, z in ring[:-1]] for ring in parking]}
     (out / "map.json").write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")))
     print("buildings", len(buildings), "trees", len(trees), Counter((t["species"], t["isMapped"]) for t in trees), "lines", len(lines), "rails", len(rails), "water", water_level)
