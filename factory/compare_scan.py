@@ -14,6 +14,7 @@ TOLERANCE = 0.6
 SMALLEST = 12
 FLATTEST = 0.35
 FEWEST_POINTS = 6
+THIN_CORE = 0.15
 SURE = (2, 6, 17)
 PIXELS_PER_METER = 7
 MISSING, EXTRA = "missing", "extra"
@@ -27,6 +28,7 @@ class Difference:
     area: int
     scanned: float
     modelled: float
+    is_thin: bool
 
 
 def cells_of(cloud, window):
@@ -52,7 +54,10 @@ def solid_tops(cloud, window):
     spread = np.sqrt(np.maximum(around[2] / number - mean**2, 0))
     is_flat = (around[0] >= FEWEST_POINTS) & (spread < FLATTEST) & (count > 0)
     top = np.where(is_flat, np.maximum(top, total / np.maximum(count, 1)), top)
-    return np.where(np.isinf(top), np.nan, top)
+    highest_loose = np.full(shape, -np.inf)
+    np.maximum.at(highest_loose, loose_cells, heights)
+    is_unclear = highest_loose > top + TOLERANCE
+    return np.where(np.isinf(top) | is_unclear, np.nan, top)
 
 
 def model_range(model, per_meter):
@@ -61,6 +66,11 @@ def model_range(model, per_meter):
     known = np.where(model == NOTHING, np.nan, model)
     middle = slice(per_meter // 2, None, per_meter)
     return tuple(measure(np.nan_to_num(known, nan=fill), **reach)[middle, middle] for measure, fill in ((ndimage.minimum_filter, 9999), (ndimage.maximum_filter, NOTHING)))
+
+
+def is_thin(cells):
+    core = ndimage.binary_erosion(cells, structure=np.ones((3, 3)))
+    return bool(core.sum() < THIN_CORE * cells.sum())
 
 
 def differences(scanned, model, per_meter, window):
@@ -76,8 +86,12 @@ def differences(scanned, model, per_meter, window):
                 continue
             nearest = np.argmin((rows - rows.mean()) ** 2 + (columns - columns.mean()) ** 2)
             modelled = high if kind == MISSING else low
-            found.append(Difference(kind, window.west + int(columns[nearest]) + 0.5, window.north + int(rows[nearest]) + 0.5, len(rows), round(float(np.median(scanned[rows, columns])), 1), round(float(np.median(modelled[rows, columns])), 1)))
+            found.append(Difference(kind, window.west + int(columns[nearest]) + 0.5, window.north + int(rows[nearest]) + 0.5, len(rows), round(float(np.median(scanned[rows, columns])), 1), round(float(np.median(modelled[rows, columns])), 1), is_thin(groups == number)))
     return sorted(found, key=lambda difference: -difference.area * abs(difference.scanned - difference.modelled))
+
+
+def is_river_level(difference, water_level):
+    return difference.kind == EXTRA and abs(difference.modelled - water_level) < 0.2
 
 
 def explained(difference, exceptions):
@@ -116,10 +130,11 @@ def main(school_id, model_path, folder):
     model = np.array(given["heights"], dtype="f4").reshape((window.south - window.north) * per_meter, -1)
     cloud = survey.read_cloud(survey.Site(school, scope), scope, raw, survey.source_offset(school, "lidar"))
     scanned = solid_tops(cloud, window)
-    found = differences(scanned, model, per_meter, window)
+    campus = json.loads((package / "map.json").read_text())
+    found = [difference for difference in differences(scanned, model, per_meter, window) if not is_river_level(difference, campus["waterLevel"])]
     known = np.where(model == NOTHING, np.nan, model)[per_meter // 2 :: per_meter, per_meter // 2 :: per_meter]
     low, high = np.nanpercentile(scanned, [1, 99])
-    aerial = aerial_picture(package, json.loads((package / "map.json").read_text())["aerialMeters"], window)
+    aerial = aerial_picture(package, campus["aerialMeters"], window)
     save_picture(Path(folder) / "scan.jpg", [picture_of(scanned, low, high), picture_of(known, low, high), aerial], found, window)
     print(json.dumps({"differences": [{**asdict(difference), "reason": explained(difference, school.get("scanExceptions", []))} for difference in found]}, ensure_ascii=False))
 

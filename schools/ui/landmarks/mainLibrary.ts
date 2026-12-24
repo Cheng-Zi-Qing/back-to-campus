@@ -23,7 +23,7 @@ const CROSS: readonly PlanPoint[] = [
 ];
 const EDGE = { east: 5, south: 8, west: 11 } as const;
 const SET_BACK = 1.2;
-const ROOF: Omit<SlabRoof, "outline"> = { slab: { bottom: 5.7, top: 7.4, out: 2 }, storey: { bottom: 0.9, band: 0.45 }, slits: { sill: 2.4, height: 2.6, width: 0.4, pitch: 3.1 }, wall: BRICK, trim: CONCRETE };
+const ROOF: Omit<SlabRoof, "outline"> = { slab: { bottom: 5.7, top: 7.4, out: 2, surface: 6.55 }, storey: { bottom: 0.9, band: 0.45 }, slits: { sill: 2.4, height: 2.6, width: 0.4, pitch: 3.1 }, wall: BRICK, trim: CONCRETE };
 const UNDER = offsetPath(CROSS, true, -SET_BACK);
 
 const NORTH_EAST: Plot = { x: [-180, -146], z: [152, 176] };

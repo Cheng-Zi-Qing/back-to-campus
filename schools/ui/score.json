@@ -1,0 +1,1253 @@
+{
+ "rules": "68ee890888c3",
+ "places": {
+  "old-capitol": {
+   "faults": [],
+   "placement": [
+    {
+     "x": -20.0375,
+     "z": -26.999999999999996,
+     "kind": "ground pokes through",
+     "detail": "0.1 m over the walking surface, along about 1 m"
+    }
+   ]
+  },
+  "seamans": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -26.5,
+     "z": 282.5,
+     "area": 1041,
+     "scanned": 14,
+     "modelled": 15.1,
+     "is_thin": false,
+     "points": 344
+    },
+    {
+     "kind": "missing",
+     "x": -43.5,
+     "z": 156.5,
+     "area": 463,
+     "scanned": 12.4,
+     "modelled": 11.1,
+     "is_thin": false,
+     "points": 181
+    },
+    {
+     "kind": "missing",
+     "x": -38.5,
+     "z": 241.5,
+     "area": 32,
+     "scanned": 1.1,
+     "modelled": -7.1,
+     "is_thin": false,
+     "points": 160
+    },
+    {
+     "kind": "extra",
+     "x": -68.5,
+     "z": 284.5,
+     "area": 88,
+     "scanned": -5.9,
+     "modelled": -4.2,
+     "is_thin": false,
+     "points": 45
+    },
+    {
+     "kind": "missing",
+     "x": -37.5,
+     "z": 202.5,
+     "area": 73,
+     "scanned": 13.5,
+     "modelled": 12.2,
+     "is_thin": false,
+     "points": 28
+    },
+    {
+     "kind": "missing",
+     "x": -63.5,
+     "z": 222.5,
+     "area": 98,
+     "scanned": 15.1,
+     "modelled": 14.3,
+     "is_thin": false,
+     "points": 24
+    },
+    {
+     "kind": "missing",
+     "x": -63.5,
+     "z": 186.5,
+     "area": 80,
+     "scanned": 15.1,
+     "modelled": 14.3,
+     "is_thin": false,
+     "points": 19
+    },
+    {
+     "kind": "missing",
+     "x": -46.5,
+     "z": 207.5,
+     "area": 31,
+     "scanned": 12.2,
+     "modelled": 10.3,
+     "is_thin": false,
+     "points": 18
+    },
+    {
+     "kind": "extra",
+     "x": -48.5,
+     "z": 231.5,
+     "area": 101,
+     "scanned": 9.1,
+     "modelled": 10.3,
+     "is_thin": true,
+     "points": 7
+    },
+    {
+     "kind": "missing",
+     "x": -42.5,
+     "z": 171.5,
+     "area": 155,
+     "scanned": 4.8,
+     "modelled": 4.1,
+     "is_thin": true,
+     "points": 3
+    },
+    {
+     "kind": "extra",
+     "x": -57.5,
+     "z": 203.5,
+     "area": 29,
+     "scanned": 12.3,
+     "modelled": 14.3,
+     "is_thin": true,
+     "points": 3
+    }
+   ],
+   "placement": []
+  },
+  "capitol-center": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": 56.5,
+     "z": 146.5,
+     "area": 14,
+     "scanned": 0.8,
+     "modelled": 8,
+     "is_thin": true,
+     "points": 14
+    },
+    {
+     "kind": "missing",
+     "x": 30.5,
+     "z": 170.5,
+     "area": 19,
+     "scanned": 8.9,
+     "modelled": 8,
+     "is_thin": false,
+     "points": 5
+    },
+    {
+     "kind": "missing",
+     "x": 90.5,
+     "z": 256.5,
+     "area": 14,
+     "scanned": 8.9,
+     "modelled": 8,
+     "is_thin": true,
+     "points": 1
+    }
+   ],
+   "placement": []
+  },
+  "schaeffer": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": 40.5,
+     "z": 61.5,
+     "area": 289,
+     "scanned": 17.1,
+     "modelled": 16.3,
+     "is_thin": false,
+     "points": 69
+    },
+    {
+     "kind": "missing",
+     "x": 32.5,
+     "z": 42.5,
+     "area": 50,
+     "scanned": 17.1,
+     "modelled": 16.3,
+     "is_thin": false,
+     "points": 12
+    },
+    {
+     "kind": "missing",
+     "x": 31.5,
+     "z": 90.5,
+     "area": 47,
+     "scanned": 17.1,
+     "modelled": 16.3,
+     "is_thin": false,
+     "points": 11
+    },
+    {
+     "kind": "missing",
+     "x": 47.5,
+     "z": 90.5,
+     "area": 39,
+     "scanned": 17.2,
+     "modelled": 16.3,
+     "is_thin": false,
+     "points": 11
+    },
+    {
+     "kind": "missing",
+     "x": 39.5,
+     "z": 99.5,
+     "area": 13,
+     "scanned": 16.5,
+     "modelled": 12.7,
+     "is_thin": true,
+     "points": 3
+    }
+   ],
+   "placement": []
+  },
+  "macbride": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": 41.5,
+     "z": -90.5,
+     "area": 133,
+     "scanned": 18.2,
+     "modelled": 16.5,
+     "is_thin": true,
+     "points": 14
+    },
+    {
+     "kind": "missing",
+     "x": 38.5,
+     "z": -65.5,
+     "area": 93,
+     "scanned": 18.8,
+     "modelled": 16.5,
+     "is_thin": true,
+     "points": 13
+    },
+    {
+     "kind": "missing",
+     "x": 32.5,
+     "z": -41.5,
+     "area": 65,
+     "scanned": 18.2,
+     "modelled": 16.5,
+     "is_thin": true,
+     "points": 7
+    },
+    {
+     "kind": "missing",
+     "x": 41.5,
+     "z": -79.5,
+     "area": 32,
+     "scanned": 19.5,
+     "modelled": 16.5,
+     "is_thin": true,
+     "points": 6
+    },
+    {
+     "kind": "missing",
+     "x": 45.5,
+     "z": -41.5,
+     "area": 32,
+     "scanned": 18.6,
+     "modelled": 16.5,
+     "is_thin": true,
+     "points": 4
+    },
+    {
+     "kind": "missing",
+     "x": 41.5,
+     "z": -51.5,
+     "area": 18,
+     "scanned": 19.7,
+     "modelled": 16.5,
+     "is_thin": true,
+     "points": 3
+    },
+    {
+     "kind": "missing",
+     "x": 52.5,
+     "z": -40.5,
+     "area": 33,
+     "scanned": 18,
+     "modelled": 16.5,
+     "is_thin": true,
+     "points": 3
+    }
+   ],
+   "placement": []
+  },
+  "maclean": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": -31.5,
+     "z": 62.5,
+     "area": 472,
+     "scanned": 17.5,
+     "modelled": 16.3,
+     "is_thin": false,
+     "points": 170
+    },
+    {
+     "kind": "extra",
+     "x": -43.5,
+     "z": 42.5,
+     "area": 16,
+     "scanned": -4.5,
+     "modelled": 12.1,
+     "is_thin": true,
+     "points": 16
+    }
+   ],
+   "placement": []
+  },
+  "jessup": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": -29.5,
+     "z": -74.5,
+     "area": 362,
+     "scanned": 17.6,
+     "modelled": 16.4,
+     "is_thin": false,
+     "points": 130
+    },
+    {
+     "kind": "missing",
+     "x": -30.5,
+     "z": -41.5,
+     "area": 104,
+     "scanned": 17.5,
+     "modelled": 16.4,
+     "is_thin": false,
+     "points": 34
+    }
+   ],
+   "placement": [
+    {
+     "x": -20.0375,
+     "z": -26.999999999999996,
+     "kind": "ground pokes through",
+     "detail": "0.1 m over the walking surface, along about 1 m"
+    }
+   ]
+  },
+  "carver": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": -1501.5,
+     "z": -392.5,
+     "area": 190,
+     "scanned": 13,
+     "modelled": 8.2,
+     "is_thin": false,
+     "points": 274
+    },
+    {
+     "kind": "missing",
+     "x": -1574.5,
+     "z": -385.5,
+     "area": 22,
+     "scanned": 9.1,
+     "modelled": -7.8,
+     "is_thin": true,
+     "points": 22
+    },
+    {
+     "kind": "missing",
+     "x": -1581.5,
+     "z": -397.5,
+     "area": 18,
+     "scanned": 9,
+     "modelled": -7.6,
+     "is_thin": true,
+     "points": 18
+    },
+    {
+     "kind": "extra",
+     "x": -1603.5,
+     "z": -356.5,
+     "area": 27,
+     "scanned": 7.4,
+     "modelled": 10,
+     "is_thin": true,
+     "points": 4
+    },
+    {
+     "kind": "extra",
+     "x": -1592.5,
+     "z": -397.5,
+     "area": 18,
+     "scanned": 7.3,
+     "modelled": 9.1,
+     "is_thin": true,
+     "points": 1
+    }
+   ],
+   "placement": []
+  },
+  "memorial-union": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -150.5,
+     "z": -178.5,
+     "area": 106,
+     "scanned": -0.2,
+     "modelled": 1.2,
+     "is_thin": false,
+     "points": 45
+    },
+    {
+     "kind": "extra",
+     "x": -212.5,
+     "z": -212.5,
+     "area": 38,
+     "scanned": -0.5,
+     "modelled": 2.3,
+     "is_thin": false,
+     "points": 32
+    },
+    {
+     "kind": "missing",
+     "x": -201.5,
+     "z": -177.5,
+     "area": 42,
+     "scanned": -3.8,
+     "modelled": -7.5,
+     "is_thin": false,
+     "points": 23
+    },
+    {
+     "kind": "extra",
+     "x": -192.5,
+     "z": -185.5,
+     "area": 215,
+     "scanned": -0.1,
+     "modelled": 0.5,
+     "is_thin": false,
+     "points": 19
+    },
+    {
+     "kind": "missing",
+     "x": -203.5,
+     "z": -211.5,
+     "area": 28,
+     "scanned": -3.8,
+     "modelled": -7.2,
+     "is_thin": true,
+     "points": 6
+    },
+    {
+     "kind": "extra",
+     "x": -186.5,
+     "z": -155.5,
+     "area": 24,
+     "scanned": 2.7,
+     "modelled": 3.6,
+     "is_thin": false,
+     "points": 6
+    },
+    {
+     "kind": "missing",
+     "x": -201.5,
+     "z": -191.5,
+     "area": 14,
+     "scanned": -3.8,
+     "modelled": -7.5,
+     "is_thin": true,
+     "points": 2
+    },
+    {
+     "kind": "missing",
+     "x": -162.5,
+     "z": -192.5,
+     "area": 38,
+     "scanned": 2.4,
+     "modelled": 1.2,
+     "is_thin": true,
+     "points": 1
+    },
+    {
+     "kind": "missing",
+     "x": -165.5,
+     "z": -186.5,
+     "area": 24,
+     "scanned": 1.9,
+     "modelled": 0.5,
+     "is_thin": true,
+     "points": 1
+    },
+    {
+     "kind": "missing",
+     "x": -149.5,
+     "z": -223.5,
+     "area": 23,
+     "scanned": 7,
+     "modelled": 6.1,
+     "is_thin": true,
+     "points": 1
+    },
+    {
+     "kind": "missing",
+     "x": -161.5,
+     "z": -160.5,
+     "area": 34,
+     "scanned": -0.3,
+     "modelled": -0.9,
+     "is_thin": true,
+     "points": 1
+    },
+    {
+     "kind": "missing",
+     "x": -143.5,
+     "z": -195.5,
+     "area": 12,
+     "scanned": 1.5,
+     "modelled": 0.2,
+     "is_thin": true,
+     "points": 1
+    },
+    {
+     "kind": "extra",
+     "x": -162.5,
+     "z": -207.5,
+     "area": 17,
+     "scanned": -0.3,
+     "modelled": 0.5,
+     "is_thin": true,
+     "points": 0
+    }
+   ],
+   "placement": []
+  },
+  "main-library": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -206.5,
+     "z": 173.5,
+     "area": 49,
+     "scanned": -1.3,
+     "modelled": 6.6,
+     "is_thin": true,
+     "points": 7
+    },
+    {
+     "kind": "extra",
+     "x": -166.5,
+     "z": 173.5,
+     "area": 21,
+     "scanned": -1.3,
+     "modelled": 6.6,
+     "is_thin": true,
+     "points": 6
+    },
+    {
+     "kind": "missing",
+     "x": -227.5,
+     "z": 242.5,
+     "area": 15,
+     "scanned": -11.6,
+     "modelled": -13,
+     "is_thin": true,
+     "points": 4
+    }
+   ],
+   "placement": []
+  },
+  "stanley-museum": {
+   "faults": [],
+   "placement": [
+    {
+     "x": -197.8,
+     "z": 351.5,
+     "kind": "ends in the air",
+     "detail": "3.2 m above what comes next"
+    },
+    {
+     "x": -242.3,
+     "z": 351.5,
+     "kind": "ends in the air",
+     "detail": "3.1 m above what comes next"
+    }
+   ]
+  },
+  "chemistry": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": -42.5,
+     "z": -348.5,
+     "area": 42,
+     "scanned": -2.9,
+     "modelled": -4.5,
+     "is_thin": false,
+     "points": 20
+    },
+    {
+     "kind": "missing",
+     "x": -74.5,
+     "z": -340.5,
+     "area": 21,
+     "scanned": -7.3,
+     "modelled": -11.6,
+     "is_thin": true,
+     "points": 9
+    },
+    {
+     "kind": "missing",
+     "x": -40.5,
+     "z": -282.5,
+     "area": 16,
+     "scanned": -5,
+     "modelled": -6.7,
+     "is_thin": true,
+     "points": 5
+    },
+    {
+     "kind": "extra",
+     "x": -65.5,
+     "z": -307.5,
+     "area": 17,
+     "scanned": 10.3,
+     "modelled": 13.4,
+     "is_thin": true,
+     "points": 2
+    },
+    {
+     "kind": "missing",
+     "x": -55.5,
+     "z": -316.5,
+     "area": 15,
+     "scanned": 16.7,
+     "modelled": 15.1,
+     "is_thin": true,
+     "points": 1
+    }
+   ],
+   "placement": []
+  },
+  "halsey": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -84.5,
+     "z": -181.5,
+     "area": 19,
+     "scanned": 6.3,
+     "modelled": 7.1,
+     "is_thin": true,
+     "points": 0
+    }
+   ],
+   "placement": []
+  },
+  "voxman": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": 49.5,
+     "z": 474.5,
+     "area": 70,
+     "scanned": 4.5,
+     "modelled": 2.8,
+     "is_thin": false,
+     "points": 18
+    },
+    {
+     "kind": "missing",
+     "x": 87.5,
+     "z": 458.5,
+     "area": 22,
+     "scanned": 13.6,
+     "modelled": 9.2,
+     "is_thin": true,
+     "points": 3
+    },
+    {
+     "kind": "extra",
+     "x": 73.5,
+     "z": 416.5,
+     "area": 16,
+     "scanned": 18.7,
+     "modelled": 19.4,
+     "is_thin": true,
+     "points": 1
+    }
+   ],
+   "placement": []
+  },
+  "visual-arts": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -457.5,
+     "z": -542.5,
+     "area": 94,
+     "scanned": 10.7,
+     "modelled": 13,
+     "is_thin": false,
+     "points": 32
+    },
+    {
+     "kind": "missing",
+     "x": -492.5,
+     "z": -581.5,
+     "area": 86,
+     "scanned": 4.4,
+     "modelled": 3,
+     "is_thin": false,
+     "points": 18
+    },
+    {
+     "kind": "missing",
+     "x": -472.5,
+     "z": -538.5,
+     "area": 73,
+     "scanned": 13,
+     "modelled": 12.2,
+     "is_thin": true,
+     "points": 4
+    },
+    {
+     "kind": "missing",
+     "x": -466.5,
+     "z": -554.5,
+     "area": 33,
+     "scanned": 12.9,
+     "modelled": 12.2,
+     "is_thin": true,
+     "points": 1
+    }
+   ],
+   "placement": []
+  },
+  "pharmacy": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -712.5,
+     "z": 227.5,
+     "area": 45,
+     "scanned": 4.8,
+     "modelled": 8.4,
+     "is_thin": true,
+     "points": 32
+    },
+    {
+     "kind": "extra",
+     "x": -709.5,
+     "z": 208.5,
+     "area": 47,
+     "scanned": 5.4,
+     "modelled": 8.4,
+     "is_thin": true,
+     "points": 28
+    },
+    {
+     "kind": "extra",
+     "x": -706.5,
+     "z": 219.5,
+     "area": 18,
+     "scanned": 5.1,
+     "modelled": 8.4,
+     "is_thin": true,
+     "points": 12
+    }
+   ],
+   "placement": []
+  },
+  "psychology": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": 423.5,
+     "z": -19.5,
+     "area": 12,
+     "scanned": 13.2,
+     "modelled": -3.4,
+     "is_thin": true,
+     "points": 12
+    }
+   ],
+   "placement": []
+  },
+  "biomedical": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -656.5,
+     "z": -177.5,
+     "area": 61,
+     "scanned": 32.8,
+     "modelled": 33.7,
+     "is_thin": false,
+     "points": 16
+    },
+    {
+     "kind": "extra",
+     "x": -660.5,
+     "z": -110.5,
+     "area": 61,
+     "scanned": 32.8,
+     "modelled": 33.7,
+     "is_thin": false,
+     "points": 16
+    },
+    {
+     "kind": "missing",
+     "x": -638.5,
+     "z": -101.5,
+     "area": 13,
+     "scanned": 3,
+     "modelled": 2.4,
+     "is_thin": true,
+     "points": 2
+    },
+    {
+     "kind": "extra",
+     "x": -647.5,
+     "z": -104.5,
+     "area": 20,
+     "scanned": 11.3,
+     "modelled": 12.4,
+     "is_thin": true,
+     "points": 1
+    }
+   ],
+   "placement": []
+  },
+  "carver-research": {
+   "faults": [],
+   "placement": []
+  },
+  "medical-education": {
+   "faults": [],
+   "placement": []
+  },
+  "eckstein": {
+   "faults": [],
+   "placement": []
+  },
+  "medicine-administration": {
+   "faults": [],
+   "placement": []
+  },
+  "medical-education-old": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": -868.5,
+     "z": -148.5,
+     "area": 17,
+     "scanned": 7.4,
+     "modelled": 4.1,
+     "is_thin": true,
+     "points": 6
+    },
+    {
+     "kind": "missing",
+     "x": -858.5,
+     "z": -129.5,
+     "area": 32,
+     "scanned": 19.1,
+     "modelled": 18.5,
+     "is_thin": true,
+     "points": 1
+    }
+   ],
+   "placement": []
+  },
+  "obermann": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": 195.5,
+     "z": -727.5,
+     "area": 12,
+     "scanned": 8.5,
+     "modelled": 7.6,
+     "is_thin": true,
+     "points": 2
+    }
+   ],
+   "placement": []
+  },
+  "currier": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": 72.5,
+     "z": -562.5,
+     "area": 264,
+     "scanned": 9.4,
+     "modelled": 8.6,
+     "is_thin": false,
+     "points": 211
+    },
+    {
+     "kind": "missing",
+     "x": 33.5,
+     "z": -600.5,
+     "area": 31,
+     "scanned": 2.1,
+     "modelled": -1.3,
+     "is_thin": false,
+     "points": 105
+    },
+    {
+     "kind": "missing",
+     "x": 57.5,
+     "z": -596.5,
+     "area": 110,
+     "scanned": 21.7,
+     "modelled": 20.4,
+     "is_thin": false,
+     "points": 43
+    },
+    {
+     "kind": "missing",
+     "x": 85.5,
+     "z": -596.5,
+     "area": 97,
+     "scanned": 21.7,
+     "modelled": 20.4,
+     "is_thin": false,
+     "points": 38
+    },
+    {
+     "kind": "missing",
+     "x": 94.5,
+     "z": -537.5,
+     "area": 13,
+     "scanned": 9,
+     "modelled": 4.3,
+     "is_thin": true,
+     "points": 12
+    },
+    {
+     "kind": "missing",
+     "x": 94.5,
+     "z": -587.5,
+     "area": 17,
+     "scanned": 8.6,
+     "modelled": 3.9,
+     "is_thin": true,
+     "points": 8
+    },
+    {
+     "kind": "missing",
+     "x": 54.5,
+     "z": -530.5,
+     "area": 39,
+     "scanned": 20.8,
+     "modelled": 20,
+     "is_thin": true,
+     "points": 2
+    },
+    {
+     "kind": "extra",
+     "x": 28.5,
+     "z": -594.5,
+     "area": 15,
+     "scanned": 26,
+     "modelled": 26.6,
+     "is_thin": true,
+     "points": 1
+    }
+   ],
+   "placement": []
+  },
+  "bedell": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": 181.5,
+     "z": -468.5,
+     "area": 12,
+     "scanned": 2.8,
+     "modelled": 2.1,
+     "is_thin": true,
+     "points": 2
+    }
+   ],
+   "placement": []
+  },
+  "hydraulics": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": -439.5,
+     "z": 441.5,
+     "area": 28,
+     "scanned": -0.8,
+     "modelled": -1.4,
+     "is_thin": true,
+     "points": 1
+    }
+   ],
+   "placement": []
+  },
+  "presidents": {
+   "faults": [],
+   "placement": []
+  },
+  "beckwith": {
+   "faults": [],
+   "placement": []
+  },
+  "danforth": {
+   "faults": [],
+   "placement": []
+  },
+  "hancher": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -121.5,
+     "z": -1042.5,
+     "area": 44,
+     "scanned": 4.7,
+     "modelled": 10.6,
+     "is_thin": true,
+     "points": 13
+    },
+    {
+     "kind": "missing",
+     "x": -136.5,
+     "z": -1037.5,
+     "area": 12,
+     "scanned": 1.4,
+     "modelled": -1.6,
+     "is_thin": true,
+     "points": 2
+    },
+    {
+     "kind": "extra",
+     "x": -130.5,
+     "z": -1029.5,
+     "area": 48,
+     "scanned": -2.3,
+     "modelled": -1.6,
+     "is_thin": true,
+     "points": 2
+    }
+   ],
+   "placement": []
+  },
+  "indoor-track": {
+   "faults": [
+    {
+     "kind": "missing",
+     "x": -1434.5,
+     "z": 227.5,
+     "area": 55,
+     "scanned": 21.3,
+     "modelled": 9.9,
+     "is_thin": true,
+     "points": 55
+    },
+    {
+     "kind": "missing",
+     "x": -1437.5,
+     "z": 233.5,
+     "area": 31,
+     "scanned": 10.9,
+     "modelled": 9.9,
+     "is_thin": true,
+     "points": 6
+    },
+    {
+     "kind": "missing",
+     "x": -1433.5,
+     "z": 108.5,
+     "area": 24,
+     "scanned": 5,
+     "modelled": 3.8,
+     "is_thin": true,
+     "points": 6
+    }
+   ],
+   "placement": []
+  },
+  "hansen": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -1540.5,
+     "z": 143.5,
+     "area": 464,
+     "scanned": 18.2,
+     "modelled": 19.1,
+     "is_thin": false,
+     "points": 125
+    },
+    {
+     "kind": "missing",
+     "x": -1532.5,
+     "z": 230.5,
+     "area": 900,
+     "scanned": 19.9,
+     "modelled": 19.1,
+     "is_thin": false,
+     "points": 108
+    },
+    {
+     "kind": "missing",
+     "x": -1463.5,
+     "z": 89.5,
+     "area": 229,
+     "scanned": 14.6,
+     "modelled": 13.9,
+     "is_thin": false,
+     "points": 48
+    },
+    {
+     "kind": "extra",
+     "x": -1517.5,
+     "z": 184.5,
+     "area": 105,
+     "scanned": 18.2,
+     "modelled": 19.1,
+     "is_thin": false,
+     "points": 28
+    },
+    {
+     "kind": "missing",
+     "x": -1550.5,
+     "z": 235.5,
+     "area": 39,
+     "scanned": 19.4,
+     "modelled": 9.4,
+     "is_thin": true,
+     "points": 20
+    },
+    {
+     "kind": "missing",
+     "x": -1649.5,
+     "z": 277.5,
+     "area": 33,
+     "scanned": 21.5,
+     "modelled": 14.6,
+     "is_thin": true,
+     "points": 10
+    },
+    {
+     "kind": "missing",
+     "x": -1462.5,
+     "z": 98.5,
+     "area": 27,
+     "scanned": 11.9,
+     "modelled": 9.2,
+     "is_thin": true,
+     "points": 7
+    },
+    {
+     "kind": "missing",
+     "x": -1662.5,
+     "z": 262.5,
+     "area": 20,
+     "scanned": 19.3,
+     "modelled": 14.8,
+     "is_thin": true,
+     "points": 5
+    },
+    {
+     "kind": "missing",
+     "x": -1547.5,
+     "z": 192.5,
+     "area": 15,
+     "scanned": 32.7,
+     "modelled": 32,
+     "is_thin": true,
+     "points": 0
+    }
+   ],
+   "placement": []
+  },
+  "courthouse": {
+   "faults": [],
+   "placement": []
+  },
+  "hardin": {
+   "faults": [],
+   "placement": []
+  },
+  "graduate-college": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -369.5,
+     "z": -328.5,
+     "area": 19,
+     "scanned": -0.6,
+     "modelled": 0.2,
+     "is_thin": true,
+     "points": 0
+    }
+   ],
+   "placement": []
+  },
+  "pappajohn": {
+   "faults": [],
+   "placement": [
+    {
+     "x": 81.25,
+     "z": -147.68999999999997,
+     "kind": "ground pokes through",
+     "detail": "0.3 m over the walking surface, along about 1 m"
+    },
+    {
+     "x": 103.44999999999999,
+     "z": -147.68999999999997,
+     "kind": "ground pokes through",
+     "detail": "0.4 m over the walking surface, along about 1 m"
+    }
+   ]
+  },
+  "footbridge": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -177.5,
+     "z": -280.5,
+     "area": 73,
+     "scanned": -9.4,
+     "modelled": -6.9,
+     "is_thin": false,
+     "points": 55
+    },
+    {
+     "kind": "extra",
+     "x": -178.5,
+     "z": -296.5,
+     "area": 54,
+     "scanned": 4.4,
+     "modelled": 5.1,
+     "is_thin": false,
+     "points": 11
+    }
+   ],
+   "placement": []
+  }
+ }
+}

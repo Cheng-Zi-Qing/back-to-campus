@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Deck } from "../world/bridges";
-import { deckFaults, swallowed } from "./placement";
+import { buried, deckFaults, swallowed } from "./placement";
 
 const flatGround: Parameters<typeof deckFaults>[1] = { groundAt: () => 0, surfaceAt: () => 0, isBlocked: () => false };
 const ramp = (from: number, to: number): Deck => ({ kind: "path", width: 2, points: [{ x: 0, y: from, z: 0 }, { x: 10, y: to, z: 0 }] });
@@ -18,6 +18,11 @@ describe("placement faults", () => {
 
   it("finds ground that rises through a floor", () => {
     expect(kindsOf([ramp(0.1, 0.1)], { ...flatGround, groundAt: (x) => (x > 5 ? 0.6 : 0) })).toEqual(["ground pokes through"]);
+  });
+
+  it("finds a lamp buried under a terrace, but not one below a high bridge", () => {
+    const terrace = { groundAt: () => 0, surfaceAt: (x: number, _z: number, fromY: number) => (x < 5 && fromY > 1.6 ? 2.6 : x > 20 && fromY > 5 ? 6 : 0) };
+    expect(buried("lamp", [{ x: 2, z: 0 }, { x: 10, z: 0 }, { x: 25, z: 0 }], terrace)).toEqual([{ x: 2, z: 0, kind: "buried under a floor", detail: "lamp" }]);
   });
 
   it("finds a tree standing inside a building", () => {

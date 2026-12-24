@@ -20,6 +20,10 @@ describe("rounds of the loop", () => {
     expect(withRound([], { ...lesson, filedIn: "docs/GROUND.md" }, everythingExists)[0].filedIn).toBe("docs/GROUND.md");
   });
 
+  it("keeps the score and the time a round took", () => {
+    expect(withRound([], { ...ROUND, score: { was: 90, is: 20 }, minutes: 12 }, everythingExists)[0]).toMatchObject({ score: { was: 90, is: 20 }, minutes: 12 });
+  });
+
   it("asks for a patrol every third round, a review and a report every fifth, a fresh session every tenth", () => {
     expect(names(0)).toEqual([]);
     expect(names(1)).toEqual([]);

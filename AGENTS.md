@@ -52,7 +52,9 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | Command | Purpose |
 |---|---|
 | `pnpm harness <school>` | Show what is finished and what to do now |
-| `pnpm round <school> "<done>" "<learned>" <file>` | Record a finished round and see what is due |
+| `pnpm score <school> [--keep]` | Measure every hand-made place against the laser scan in half a minute: worst faults first, and what became worse |
+| `pnpm round <school> "<done>" "<learned>" <file>` | Record a finished round with its score before and after; refuses a round that improved nothing or damaged another place |
+| `pnpm photos <school> [count]` | Google Street View links for the sides where a photo from the user helps most |
 | `pnpm building <school> <place>` | Measure a building and start its parts list |
 | `pnpm photo:measure <json>` | Work out real sizes from one photo |
 | `pnpm building:check <school> [place]` | Find doors, driveways and signs that are missing or blocked |

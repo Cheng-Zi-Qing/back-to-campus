@@ -55,6 +55,18 @@ describe("what the agent should do next", () => {
     expect(nextOf({}).todo).toContain("pnpm patrol xx");
   });
 
+  it("puts a fault the checks measured before new buildings and the written list", () => {
+    const planned = { id: "tower", name: "Bell Tower", detail: "planned", hasChecklist: false };
+    const measured = { isScored: true, worst: { id: "hall", points: 900, text: "missing at 1,2" } };
+    expect(nextOf({ places: [...READY.places, planned], openItems: ["later"], measured }).todo).toContain("hall: missing at 1,2");
+    expect(nextOf({ measured: { isScored: false } }).todo).toContain("pnpm score xx --keep");
+  });
+
+  it("leaves items that need a photo for last", () => {
+    expect(nextOf({ openItems: ["`Hall` 北面要照片", "fix the bridge"] }).todo).toContain("fix the bridge");
+    expect(nextOf({ openItems: ["`Hall` 北面要照片"] }).todo).toContain("Hall");
+  });
+
   it("reads open items from a progress file and skips finished ones and those waiting for the user", () => {
     expect(unchecked("- [x] done\n- [ ] first\ntext\n- [ ] `Hall`：等用户给街景\n- [ ] gate (waiting for the user)\n  - [ ] second\n")).toEqual(["first", "second"]);
   });

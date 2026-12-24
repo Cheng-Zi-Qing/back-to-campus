@@ -12,6 +12,7 @@ import type { WindowGrid, WindowSpot } from "../../../src/architecture/windowedB
 import type { Ring } from "../../../src/world/rings";
 import { addUnionEntrance, UNION_ENTRANCE_WALLS } from "./memorialUnionEntrance";
 import { addUnionWalkway, unionWalkwayWalls } from "./memorialUnionWalkway";
+import { addUnionTerrace, TERRACE_FLOOR, unionTerraceWalls } from "./memorialUnionTerrace";
 import { addUnionHall, UNION_HALL } from "./memorialUnionHall";
 
 export const MEMORIAL_UNION_ID = 98963423;
@@ -40,12 +41,13 @@ const TOP = { offices: -0.4, ballroom: 1, lobby: 1.7, penthouse: 7.6, hotel: 2.8
 const OFFICE = { upper: { sill: -3.7, height: 2.1 }, lower: { sill: -6.8, height: 2 }, width: 3, strip: { sill: -10.8, head: -8.3, pitch: 2.05, width: 1.55 }, spotsEast: [2.6, 7, 15.4, 19.9], slit: { x: 11.3, width: 0.95, sill: -8.3, head: -1.6 } } as const;
 const PLAIN: WindowGrid = { rows: [], bay: 4, width: 1, panes: [1, 1] };
 const HOTEL_GRID: WindowGrid = { rows: [-0.3, -3.6, -6.9, -10.2, -13.4].map((sill) => ({ sill, height: 1.65 })), bay: 3.2, width: 1.35, panes: [2, 2] };
+const ABOVE_TERRACE: WindowGrid = { ...HOTEL_GRID, rows: HOTEL_GRID.rows.filter(({ sill }) => sill > TERRACE_FLOOR) };
 const PORCH_GRID: WindowGrid = { rows: [{ sill: -12, height: 3.4 }], bay: 3.5, width: 2.2, panes: [3, 4] };
 
 const outlineRing = (outline: readonly PlanPoint[]): Ring => outline.map(({ x, z }) => [x, z] as const);
 export const memorialUnionWalls: readonly Ring[] = [
   ...[OFFICES, BALLROOM, LOBBY, HOTEL_SOUTH, SOUTH_TOWER, SOUTH_PORCH, HOTEL_STAIR, COURT, RIVER_WING, RIVER_DECK, NORTH_PORCH, UNION_HALL].map(ringOf),
-  outlineRing(HOTEL_WEST), outlineRing(SUN_PORCH), ...UNION_ENTRANCE_WALLS, ...unionWalkwayWalls,
+  outlineRing(HOTEL_WEST), outlineRing(SUN_PORCH), ...UNION_ENTRANCE_WALLS, ...unionWalkwayWalls, ...unionTerraceWalls,
 ];
 
 export function buildMemorialUnion(): ReadonlyMap<FacadeMaterial, BufferGeometry> {
@@ -59,6 +61,7 @@ export function buildMemorialUnion(): ReadonlyMap<FacadeMaterial, BufferGeometry
   addUnionHall(kit, FOOT);
   addUnionEntrance(kit, FOOT);
   addUnionWalkway(kit);
+  addUnionTerrace(kit);
   return kit.build();
 }
 
@@ -89,7 +92,7 @@ function addOffices(kit: Kit): void {
 function addHotel(kit: Kit): void {
   const hotel = { foot: FOOT, top: TOP.hotel, drop: 0.5, wall: BRICK, trim: STONE, grid: HOTEL_GRID } as const;
   addWindowedBlock(kit, { ...hotel, outline: cornersOf(HOTEL_SOUTH), blankEdges: [0, 1] });
-  addWindowedBlock(kit, { ...hotel, outline: HOTEL_WEST, blankEdges: [4] });
+  addWindowedBlock(kit, { ...hotel, outline: HOTEL_WEST, grid: ABOVE_TERRACE, blankEdges: [4] });
   addPlainBlock(kit, HOTEL_STAIR, TOP.stair);
   addPlainBlock(kit, HOTEL_ROOFTOP, TOP.penthouse);
   addPlainBlock(kit, COURT, TOP.court);

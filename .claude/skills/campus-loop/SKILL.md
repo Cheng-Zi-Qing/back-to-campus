@@ -11,12 +11,13 @@ One round is one finished improvement. After a round, start the next without ask
 
 1. `pnpm harness <school>`. If the map is not ready or not lined up, finish `new-school` first
 2. `pnpm check` must pass. If it does not, repairing it is round one
-3. Ask everything you need in one message, then do not ask again: which `pnpm` commands to allow for the session, and may you commit each round to a branch named `loop/<school>`? Without a yes, leave the changes uncommitted
+3. `pnpm score <school> --keep` when the school has no `score.json` yet
+4. Ask everything you need in one message, then do not ask again: which `pnpm` commands to allow for the session, and may you commit each round to a branch named `loop/<school>`? Without a yes, leave the changes uncommitted
 
 ## Every round
 
-1. **Choose:** `pnpm harness <school>`. Do what it says is due, then the task it names. Something the user just pointed out comes before both
-2. **Do:** a building by the `make-building` skill, anything else by steps 2 to 6 of `polish-campus`. For a fault, first a check that reports it, then the fix
+1. **Choose:** `pnpm harness <school>`. Do what it says is due, then the task it names: the worst fault the checks measured, then buildings to make, then the written list. Something the user just pointed out comes before all of these. Check a measured fault against the aerial before touching the model: when the scan is out of date or saw through glass, write a `scanExceptions` entry with the reason instead of a fix
+2. **Do:** a building by the `make-building` skill, anything else by steps 2 to 6 of `polish-campus`. For a fault, first a check that reports it, then the fix; after changing a check, `pnpm score <school> --keep` before the fix, so that the two scores can be compared
 3. **Prove:** the same pictures before and after, side by side, `pnpm inspect` on the changed spot, and `pnpm check` with exit code 0. A side that waits for a Street View screenshot from the user is noted, not a reason to stop. No proof, not finished
 4. **Learn:** ask what would have prevented this fault, or made this round shorter, and write it where it will be used:
 
@@ -34,11 +35,13 @@ One round is one finished improvement. After a round, start the next without ask
    pnpm round <school> "<what was done>" "<what was learned>" <file it was written in>
    ```
 
-   Pass `"nothing new"` without a file when nothing was learned. The command refuses a lesson that was not written down, and tells you what is due: a patrol every 3 rounds, a review of the harness and a report every 5, a fresh session every 10
+   It measures the campus again and refuses the round when another place became worse or nothing improved. For work the score cannot show (windows, colors, sound) add `--unmeasured "<why>"` and prove it with pictures. Pass `"nothing new"` without a file when nothing was learned. The command refuses a lesson that was not written down, and tells you what is due: a patrol every 3 rounds, a review of the harness and a report every 5, a fresh session every 10
 
 ## When something does not work
 
 - Two rounds without success on the same item: write down what was tried, add `(stuck)` to the item, go on
+- `pnpm harness` says there was no progress in two rounds: change the place, not the numbers
+- It needs a photo: with the next report, give the user the list from `pnpm photos <school>`, all at once, not one by one
 - It needs a memory, a photo or a decision: add `(waiting for the user)`, go on. Never fill the gap with a guess that is not marked 「推测」
 - Never make a check pass by loosening or deleting it
 
