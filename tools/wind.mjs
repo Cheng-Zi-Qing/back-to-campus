@@ -8,8 +8,11 @@ const BREEZES = [0, 0.5, 1];
 
 const server = await startLoader();
 const [{ windMoves }, drift] = await Promise.all(["/src/atmosphere/windMoves.ts", "/src/atmosphere/cloudDrift.ts"].map((path) => server.ssrLoadModule(path)));
-const isTurningBack = (driftAt) => SECONDS.some((second) => driftAt(second + 1) < driftAt(second));
-const moves = windMoves(isTurningBack(drift.tetheredDrift));
+const isTurningBack = SECONDS.some((second) => {
+  const [now, next] = [drift.passingClouds(second), drift.passingClouds(second + 1)];
+  return next.drift < now.drift && next.before < now.drift;
+});
+const moves = windMoves(isTurningBack);
 await server.close();
 const browser = await launch();
 const page = await browser.newPage();

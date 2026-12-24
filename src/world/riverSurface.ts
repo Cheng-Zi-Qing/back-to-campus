@@ -1,14 +1,14 @@
 import { Color } from "three";
 import type { ShaderMaterial } from "three";
 import type { Random } from "../random";
-import { waveAngles } from "../atmosphere/prevailingWind";
+import { waveAngles, WIND_TOWARD } from "../atmosphere/prevailingWind";
 import type { MapSummary } from "./mapPackage";
 import { shadeWater } from "./waterShading";
 import type { ShaderEdit } from "./waterShading";
 
 export type RiverLook = Extract<MapSummary["water"], { look: "river" }>;
 
-export const RIVER_WAVES_TOWARD = [1.35, 1.9, 1.1] as const;
+export const RIVER_WAVES_TOWARD = [WIND_TOWARD - 0.1, WIND_TOWARD + 0.45, WIND_TOWARD - 0.35] as const;
 const WAVE_ANGLES = waveAngles(RIVER_WAVES_TOWARD);
 const RIVER_HEADER = /* glsl */ `
   uniform vec3 uSilt, uShade;

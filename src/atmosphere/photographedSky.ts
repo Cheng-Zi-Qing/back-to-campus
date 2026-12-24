@@ -5,10 +5,19 @@ import { createSkyDome, SKY_RADIUS } from "./skyDome";
 import { sunTurn } from "./skyPanorama";
 import type { TimeOfDay } from "./weather";
 
+const PASSING_GLSL = /* glsl */ `
+  uniform float uBefore, uBeforeShare;
+
+  vec3 cloudsPassing(vec3 ray) {
+    float freedom = awayFromSun(ray);
+    return mix(panoramaAlong(ray, freedom).rgb, panoramaDrifted(ray, uBefore * freedom).rgb, uBeforeShare);
+  }
+`;
+
 const SUNNY_FRAGMENT = /* glsl */ `
   void main() {
     vec3 ray = normalize(vRay);
-    vec3 photo = panoramaAlong(ray, awayFromSun(ray)).rgb;
+    vec3 photo = cloudsPassing(ray);
     float brightness = dot(photo, vec3(0.2126, 0.7152, 0.0722));
     vec3 color = mix(vec3(brightness), photo, 0.86) * vec3(0.9, 1.1, 1.0) * 2.0;
     color = mix(color, vec3(0.62, 0.86, 1.15), exp(-max(ray.y, 0.0) * 14.0) * 0.55);
@@ -24,7 +33,7 @@ const DUSK_FRAGMENT = /* glsl */ `
   void main() {
     vec3 ray = normalize(vRay);
     float rise = max(ray.y, 0.0);
-    vec3 photo = panoramaAlong(ray, awayFromSun(ray)).rgb;
+    vec3 photo = cloudsPassing(ray);
     float brightness = dot(photo, vec3(0.2126, 0.7152, 0.0722));
     float glare = smoothstep(1.25, 0.15, acos(clamp(dot(ray, normalize(uSun)), -1.0, 1.0)));
     float cloud = smoothstep(mix(0.5, 1.15, glare), mix(0.95, 2.3, glare), photo.r / max(photo.b, 0.001)) * mix(1.0, 0.6, glare);
@@ -48,11 +57,11 @@ const DUSK_FRAGMENT = /* glsl */ `
 `;
 
 const FRAGMENTS: Readonly<Record<TimeOfDay, string>> = { day: SUNNY_FRAGMENT, sunset: DUSK_FRAGMENT };
-type SkyView = Readonly<{ picture: Texture; sun: Direction; sunAcross: number; drift: { value: number } }>;
+type SkyView = Readonly<{ picture: Texture; sun: Direction; sunAcross: number; clouds: Readonly<Record<"uDrift" | "uBefore" | "uBeforeShare", { value: number }>> }>;
 
-export function createPhotographedDome(time: TimeOfDay, { picture, sun, sunAcross, drift }: SkyView): Mesh {
-  const uniforms = { uPanorama: { value: picture }, uTurn: { value: sunTurn(sunAcross, sun) }, uDrift: drift, uSun: { value: new Vector3(sun.x, sun.y, sun.z) } };
-  return createSkyDome({ name: "PhotographedSky", fragmentShader: FRAGMENTS[time], uniforms });
+export function createPhotographedDome(time: TimeOfDay, { picture, sun, sunAcross, clouds }: SkyView): Mesh {
+  const uniforms = { uPanorama: { value: picture }, uTurn: { value: sunTurn(sunAcross, sun) }, ...clouds, uSun: { value: new Vector3(sun.x, sun.y, sun.z) } };
+  return createSkyDome({ name: "PhotographedSky", fragmentShader: `${PASSING_GLSL}\n${FRAGMENTS[time]}`, uniforms });
 }
 
 export function bakeLighting(renderer: WebGLRenderer, dome: Mesh): Texture {

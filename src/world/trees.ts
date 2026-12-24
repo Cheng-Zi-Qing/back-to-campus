@@ -1,4 +1,4 @@
-import { alongWind } from "../atmosphere/prevailingWind";
+import { alongWind, WIND_TOWARD } from "../atmosphere/prevailingWind";
 import type { WindMove } from "../atmosphere/prevailingWind";
 import { Color, DoubleSide, Euler, Group, InstancedMesh, LOD, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from "three";
 import type { BufferGeometry, Material } from "three";
@@ -51,8 +51,8 @@ const LEAF_COVERAGE_GLSL = /* glsl */ `
   diffuseColor.rgb *= leafSample.rgb / max(leafSample.a, 0.06);
   diffuseColor.a = min(1.0, leafSample.a * (1.0 + leafMip * 0.16));
 `;
-const LEAVES_TOWARD = 0.5281;
-const GUSTS_TOWARD = Math.atan2(-0.03, -0.05);
+const LEAVES_TOWARD = WIND_TOWARD;
+const GUSTS_TOWARD = WIND_TOWARD;
 export const TREE_MOVES: readonly WindMove[] = [{ what: "leaves leaning", toward: LEAVES_TOWARD }, { what: "gusts through the trees", toward: GUSTS_TOWARD }];
 
 const SWAY_GLSL = /* glsl */ `

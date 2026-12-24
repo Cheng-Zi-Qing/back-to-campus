@@ -2,7 +2,7 @@ import { Color, DataTexture, LinearFilter, RGFormat, Vector4 } from "three";
 import type { ShaderMaterial, Texture } from "three";
 import type { Random } from "../random";
 import type { HeightGrid } from "./heightGrid";
-import { waveAngles } from "../atmosphere/prevailingWind";
+import { waveAngles, WIND_TOWARD } from "../atmosphere/prevailingWind";
 import type { MapSummary } from "./mapPackage";
 import { shadeWater } from "./waterShading";
 import type { ShaderEdit } from "./waterShading";
@@ -13,7 +13,7 @@ export type LakeLook = Extract<MapSummary["water"], { look: "lake" }>;
 
 const FARTHEST_METERS = 255;
 const OPEN_WATER = { openMeters: 200, channelHalfWidth: 8 } as const;
-export const LAKE_WAVES_TOWARD = [2.8, 3.25, 2.55, 3.0] as const;
+export const LAKE_WAVES_TOWARD = [WIND_TOWARD - 0.1, WIND_TOWARD + 0.35, WIND_TOWARD - 0.35, WIND_TOWARD + 0.1] as const;
 const WAVE_ANGLES = waveAngles(LAKE_WAVES_TOWARD);
 const LAKE_HEADER = /* glsl */ `
   uniform sampler2D uShoreMap, uSurfacesMap;

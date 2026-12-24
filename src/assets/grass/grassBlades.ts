@@ -1,4 +1,4 @@
-import { alongWind } from "../../atmosphere/prevailingWind";
+import { alongWind, WIND_TOWARD } from "../../atmosphere/prevailingWind";
 import type { WindMove } from "../../atmosphere/prevailingWind";
 import { DataTexture, DoubleSide, FloatType, InstancedBufferAttribute, InstancedBufferGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, RedFormat, Vector3, Vector4 } from "three";
 import type { IUniform, Texture } from "three";
@@ -19,8 +19,8 @@ const BLADE_HEIGHT = 0.058;
 const STEEPEST_LAWN = 0.6;
 const BLADE_SPLAY = 0.55;
 
-const LEAN_TOWARD = 0.5486;
-const WAVES_TOWARD = { wide: Math.atan2(-0.35, -0.55), fine: Math.atan2(-0.8, -0.8) } as const;
+const LEAN_TOWARD = WIND_TOWARD;
+const WAVES_TOWARD = { wide: WIND_TOWARD, fine: WIND_TOWARD + 0.25 } as const;
 export const GRASS_MOVES: readonly WindMove[] = [{ what: "grass leaning", toward: LEAN_TOWARD }, { what: "wide gusts over the grass", toward: WAVES_TOWARD.wide }, { what: "fine gusts over the grass", toward: WAVES_TOWARD.fine }];
 
 const BLADE_GLSL = /* glsl */ `
