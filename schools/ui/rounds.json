@@ -349,5 +349,18 @@
     },
     "minutes": 11,
     "unmeasured": "the wall look is not in the score; pictures match Street View now"
+  },
+  {
+    "round": 29,
+    "date": "2026-12-24",
+    "did": "make Parklawn Residence Hall from Street View",
+    "learned": "when a photo shows only one corner, use the symmetry of the wall and the storey height to correct the window spacing",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1040,
+      "is": 1040
+    },
+    "minutes": 16,
+    "unmeasured": "heights were already right; windows, stone strips and doors are proven with pictures against Street View"
   }
 ]
