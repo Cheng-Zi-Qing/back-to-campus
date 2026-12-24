@@ -36,7 +36,7 @@ async function shootLook(look) {
   const shots = [];
   for (const time of times) {
     if (time === "day") {
-      await page.keyboard.press("Space");
+      await page.keyboard.press("KeyT");
       await page.waitForFunction(() => document.body.dataset.lighting === "day");
     }
     for (const { name, pose } of views) {

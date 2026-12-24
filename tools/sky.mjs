@@ -23,9 +23,9 @@ const SHRUNK = { width: 96, height: 36 };
 
 async function rise(page) {
   await page.waitForFunction((meters) => window.campusInspector.haze().height < meters, HIGH_METERS, { timeout: RISE_MS });
-  await page.keyboard.down("KeyE");
+  await page.keyboard.down("Space");
   await page.waitForFunction((meters) => window.campusInspector.haze().height > meters, HIGH_METERS, { timeout: RISE_MS });
-  await page.keyboard.up("KeyE");
+  await page.keyboard.up("Space");
 }
 
 async function pixelsSeen(page, pitch, { isHigh = false, turned = 0, clip = PATCH, size = SHRUNK } = {}) {
@@ -52,7 +52,7 @@ async function streaksSeen(page) {
 }
 
 async function turnTo(page, time) {
-  if (await page.evaluate((wanted) => document.body.dataset.lighting !== wanted, time)) await page.keyboard.press("Space");
+  if (await page.evaluate((wanted) => document.body.dataset.lighting !== wanted, time)) await page.keyboard.press("KeyT");
   await page.waitForFunction((wanted) => document.body.dataset.lighting === wanted, time);
   await page.waitForTimeout(100);
 }

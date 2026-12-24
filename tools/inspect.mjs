@@ -62,7 +62,7 @@ const scan = JSON.parse(execFileSync("uv", [...PYTHON, "factory/compare_scan.py"
 
 async function savePairs(views) {
   await page.addStyleTag({ content: "body>*:not(#stage):not(canvas){visibility:hidden!important}#stage,#stage *{visibility:visible!important}" });
-  await page.keyboard.press("Space");
+  await page.keyboard.press("KeyT");
   await page.waitForFunction(() => document.body.dataset.lighting === "day");
   const shots = [];
   for (const view of views) {

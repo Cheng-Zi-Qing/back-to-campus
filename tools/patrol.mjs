@@ -14,7 +14,7 @@ const views = pickViews(buildings, { seed, count: COUNT });
 await mkdir(folder, { recursive: true });
 const browser = await launch();
 const page = await openMap(browser, { pose: views[0].pose, schoolId: school });
-await page.keyboard.press("Space");
+await page.keyboard.press("KeyT");
 const shots = [];
 for (const [index, { name, pose }] of views.entries()) {
   await moveTo(page, pose);

@@ -23,6 +23,7 @@ import { createSunShafts } from "./atmosphere/sunShafts";
 import { requirePresent } from "./invariant";
 import { createRandomStreams } from "./random";
 import { createRenderer } from "./renderer";
+import { isKeyOf, KEYS } from "./app/keys";
 import { clampPitch, stepFlyer } from "./walk/flyer";
 import { stepWalker } from "./walk/walker";
 import type { WalkerPosition } from "./walk/walker";
@@ -163,7 +164,7 @@ let time: TimeOfDay = "sunset";
 let isOverhead = false;
 let isFlying = false;
 const held = new Set<string>();
-const WALK_KEYS: ReadonlySet<string> = new Set(["KeyW", "KeyA", "KeyS", "KeyD"]);
+const WALKING = ["forward", "back", "left", "right"] as const;
 const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enabled = false;
 orbit.maxPolarAngle = Math.PI * 0.47;
@@ -222,21 +223,20 @@ window.addEventListener("blur", () => held.clear());
 window.addEventListener("keyup", ({ code }) => held.delete(code));
 window.addEventListener("keydown", (event) => {
   if (event.metaKey || event.ctrlKey) return;
-  if (event.code === "KeyN" && !(event.target instanceof HTMLInputElement)) {
+  if (isKeyOf("atlas", event.code) && !(event.target instanceof HTMLInputElement)) {
     event.preventDefault();
     return openAtlas();
   }
   if (atlas.isOpen()) return;
+  if (isKeyOf("up", event.code)) event.preventDefault();
   held.add(event.code);
   if (event.repeat) return;
-  if (event.code === "KeyM" || (isOverhead && WALK_KEYS.has(event.code))) toggleOverhead();
-  if (event.code === "KeyL") speaker.toggle();
-  if (event.code === "KeyP") switchLook();
-  if (event.code === "KeyC") void takePhoto();
-  if (event.code === "KeyV") toggleSound();
-  if (event.code !== "Space") return;
-  event.preventDefault();
-  void changeTime(time === "day" ? "sunset" : "day");
+  if (isKeyOf("overhead", event.code) || (isOverhead && WALKING.some((action) => isKeyOf(action, event.code)))) toggleOverhead();
+  if (isKeyOf("language", event.code)) speaker.toggle();
+  if (isKeyOf("look", event.code)) switchLook();
+  if (isKeyOf("photo", event.code)) void takePhoto();
+  if (isKeyOf("sound", event.code)) toggleSound();
+  if (isKeyOf("time", event.code)) void changeTime(time === "day" ? "sunset" : "day");
 });
 renderer.domElement.addEventListener("pointermove", ({ buttons, movementX, movementY }) => {
   if (isOverhead || buttons === 0) return;
@@ -248,14 +248,14 @@ const axis = (positive: readonly string[], negative: readonly string[]): number 
 
 function walk(seconds: number): void {
   const input = {
-    forward: axis(["KeyW", "ArrowUp"], ["KeyS", "ArrowDown"]),
-    right: axis(["KeyD"], ["KeyA"]),
+    forward: axis(KEYS.forward, KEYS.back),
+    right: axis(KEYS.right, KEYS.left),
     heading: gaze.heading,
-    isRunning: held.has("ShiftLeft") || held.has("ShiftRight"),
+    isRunning: KEYS.run.some((code) => held.has(code)),
     seconds,
   };
-  gaze = { ...gaze, heading: gaze.heading + axis(["ArrowLeft"], ["ArrowRight"]) * seconds * 1.6 };
-  const up = axis(["KeyE"], ["KeyQ"]);
+  gaze = { ...gaze, heading: gaze.heading + axis(KEYS.turnLeft, KEYS.turnRight) * seconds * 1.6 };
+  const up = axis(KEYS.up, KEYS.down);
   if (isFlying || up > 0) ({ position, isFlying } = stepFlyer(position, { ...input, up, pitch: gaze.pitch }, walkWorld.surfaceAt));
   else position = stepWalker(position, input, walkWorld);
   camera.position.set(position.x, position.y + EYE_HEIGHT, position.z);
