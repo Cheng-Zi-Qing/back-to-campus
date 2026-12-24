@@ -8,7 +8,7 @@ const STATES = ["已做", "简化", "推测", "没做"] as const;
 const SIDES = ["东面", "南面", "西面", "北面"] as const;
 const FEWEST_PARTS = 10;
 const LARGEST_DEBT = 5;
-const MOST_UNFINISHED = 31;
+const MOST_UNFINISHED = 30;
 
 const crafted = Object.entries(placeFiles).flatMap(([file, text]) => {
   const { places } = JSON.parse(text) as { places: readonly PlaceRecord[] };

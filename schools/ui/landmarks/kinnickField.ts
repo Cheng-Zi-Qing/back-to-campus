@@ -4,13 +4,16 @@ import type { Random } from "../../../src/random";
 
 const YARD = 0.9144;
 const CENTER = { x: -1241.7, z: 295.9, y: -0.86 } as const;
-const BORDER = 1.8;
-const SURROUND = { x: [-1274.6, -1210.2], z: [231, 361.2], y: -0.9, color: 0x35523c } as const;
+const BORDER = 5;
+const WHITE_BORDER = 1.4;
+const COACH_STRIP = { from: 27.6 * YARD, to: 92.4 * YARD, wide: 0.9 } as const;
+const DASH = { away: 3.7, long: 0.35, step: 0.95 } as const;
+const SURROUND = { x: [-1274.6, -1210.2], z: [231, 361.2], y: -0.9, color: 0x294c31 } as const;
 const SIZE = { wide: 160 / 3 * YARD, long: 120 * YARD } as const;
 export const FIELD = { place: "kinnick", center: CENTER, ...SIZE } as const;
 const PIXELS = 26;
 const LINE = 0.14;
-const COLORS = { turf: ["#4a6b3c", "#456538"], line: "#eef0ea", endZone: "#1d1e20", letters: "#e7b41c" } as const;
+const COLORS = { turf: ["#2f5a37", "#2b5333"], around: "#294c31", line: "#eef0ea", endZone: "#1b1d26", letters: "#d99a35" } as const;
 const POST = { wide: 5.64, bar: 3.05, top: 12.2, thick: 0.16, back: 1.6 } as const;
 const HASH_FROM_SIDE = 20 * YARD;
 const NUMBERS_FROM_SIDE = 8 * YARD;
@@ -41,9 +44,10 @@ function paintField(random: Random): HTMLCanvasElement {
   canvas.height = Math.round((SIZE.long + 2 * BORDER) * PIXELS);
   const brush = requirePresent(canvas.getContext("2d"), "football field canvas");
   brush.scale(PIXELS, PIXELS);
-  brush.fillStyle = COLORS.line;
+  brush.fillStyle = COLORS.around;
   brush.fillRect(0, 0, SIZE.wide + 2 * BORDER, SIZE.long + 2 * BORDER);
   brush.translate(BORDER, BORDER);
+  paintBorder(brush);
   for (let strip = 0; strip < 24; strip++) {
     brush.fillStyle = COLORS.turf[strip % 2] ?? COLORS.turf[0];
     brush.fillRect(0, strip * 5 * YARD, SIZE.wide, 5 * YARD);
@@ -55,10 +59,20 @@ function paintField(random: Random): HTMLCanvasElement {
   return canvas;
 }
 
+function paintBorder(brush: CanvasRenderingContext2D): void {
+  const { wide, long } = SIZE;
+  brush.fillStyle = COLORS.line;
+  brush.fillRect(-WHITE_BORDER, -WHITE_BORDER, wide + 2 * WHITE_BORDER, long + 2 * WHITE_BORDER);
+  for (let along = -DASH.away; along < long + DASH.away; along += DASH.step) for (const across of [-DASH.away, wide + DASH.away]) brush.fillRect(across - 0.05, along, 0.1, DASH.long);
+  for (let across = -DASH.away; across < wide + DASH.away; across += DASH.step) for (const along of [-DASH.away, long + DASH.away]) brush.fillRect(across, along - 0.05, DASH.long, 0.1);
+  brush.fillStyle = COLORS.letters;
+  for (const across of [-WHITE_BORDER - COACH_STRIP.wide, wide + WHITE_BORDER]) brush.fillRect(across, COACH_STRIP.from, COACH_STRIP.wide, COACH_STRIP.to - COACH_STRIP.from);
+}
+
 function paintSpeckles(brush: CanvasRenderingContext2D, random: Random): void {
-  for (let speck = 0; speck < 16000; speck++) {
-    brush.fillStyle = random() < 0.5 ? "rgba(20,40,10,0.10)" : "rgba(190,210,140,0.07)";
-    brush.fillRect(random() * SIZE.wide, random() * SIZE.long, 0.25, 0.25);
+  for (let speck = 0; speck < 60000; speck++) {
+    brush.fillStyle = random() < 0.5 ? "rgba(12,30,12,0.22)" : "rgba(170,200,140,0.13)";
+    brush.fillRect(random() * SIZE.wide, random() * SIZE.long, 0.08, 0.08);
   }
 }
 
