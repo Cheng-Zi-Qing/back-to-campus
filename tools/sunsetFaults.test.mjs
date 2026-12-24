@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blackShare, cloudLight, patchOf, sunsetFaults, uprightEdges, warmHighShare } from "./sunsetFaults.mjs";
+import { blackShare, cloudLight, patchOf, sunsetFaults, streakedShare, warmHighShare } from "./sunsetFaults.mjs";
 
 const real = { sky: { light: 0.2, saturation: 0.65 }, ground: { light: 0.02, saturation: 0.4 }, sunElevation: 3, warmHigh: 0, clouds: 0.8 };
 const blue = { red: 0.05, green: 0.2, blue: 0.6, degreesFromSun: 90, elevation: 40 };
@@ -38,11 +38,11 @@ describe("faults of a sunset", () => {
     expect(blackShare([[18, 28, 50], [90, 100, 130]])).toBe(0.5);
   });
 
-  it("finds upright streaks but not soft or level clouds", () => {
+  it("finds streaks over the horizon but not level bands or an even glow", () => {
     const pictureOf = (lightAt) => Array.from({ length: 200 * 64 }, (_, pixel) => Array(3).fill(lightAt(pixel % 200, Math.floor(pixel / 200))));
-    expect(uprightEdges(pictureOf((x) => (Math.floor(x / 20) % 2) * 8 + 90), 200)).toBeGreaterThan(0.2);
-    expect(uprightEdges(pictureOf((x, y) => (Math.floor(y / 20) % 2) * 8 + 90), 200)).toBe(0);
-    expect(uprightEdges(pictureOf((x) => 90 + x * 0.1), 200)).toBe(0);
+    expect(streakedShare(pictureOf((x) => (Math.floor(x / 20) % 2) * 8 + 90), 200)).toBeGreaterThan(0.2);
+    expect(streakedShare(pictureOf((x, y) => (Math.floor(y / 20) % 2) * 8 + 90), 200)).toBe(0);
+    expect(streakedShare(pictureOf((x) => 90 + x * 0.5), 200)).toBe(0);
   });
 
   it("reads light and saturation from a picture", () => {

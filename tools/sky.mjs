@@ -1,6 +1,6 @@
 import { launch, moveTo, openMap } from "./openMap.mjs";
 import { cloudWarmth, colorFault, colorLeft, hazeFault, shadowFault, sunFault, sunShownShare } from "./skyFaults.mjs";
-import { cloudLight, patchOf, blackShare, sunsetFaults, uprightEdges, warmHighShare } from "./sunsetFaults.mjs";
+import { cloudLight, patchOf, blackShare, streakedShare, sunsetFaults, warmHighShare } from "./sunsetFaults.mjs";
 
 const [schoolId] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm sky <school>");
@@ -16,11 +16,13 @@ const LOOK_AT_LOW_SKY = 0.2;
 const LOOK_DOWN = -0.8;
 const LOOK_AT_HORIZON = 0.07;
 const LOOK_AHEAD = 0;
+const STREAK_BAND = 56;
 const PATCH = { x: 240, y: 60, width: 960, height: 360 };
 const UNDER_SKY = { x: 240, y: 330, width: 960, height: 360 };
 const SHRUNK = { width: 96, height: 36 };
 
 async function rise(page) {
+  await page.waitForFunction((meters) => window.campusInspector.haze().height < meters, HIGH_METERS, { timeout: RISE_MS });
   await page.keyboard.down("KeyE");
   await page.waitForFunction((meters) => window.campusInspector.haze().height > meters, HIGH_METERS, { timeout: RISE_MS });
   await page.keyboard.up("KeyE");
@@ -45,8 +47,8 @@ const patchSeen = async (page, pitch, options) => patchOf(await pixelsSeen(page,
 
 async function streaksSeen(page) {
   const { width, height } = page.viewportSize();
-  const clip = { x: 0, y: Math.round(height * 0.44), width, height: 96 };
-  return uprightEdges(await pixelsSeen(page, LOOK_AT_HORIZON, { isHigh: true, turned: Math.PI, clip, size: { width, height: 96 } }), width);
+  const clip = { x: 0, y: Math.round(height * 0.495), width, height: STREAK_BAND };
+  return streakedShare(await pixelsSeen(page, LOOK_AT_HORIZON, { isHigh: true, turned: Math.PI, clip, size: { width, height: STREAK_BAND } }), width);
 }
 
 async function turnTo(page, time) {
@@ -57,7 +59,7 @@ async function turnTo(page, time) {
 
 async function sunsetSeen(page, moments, look) {
   const sunElevation = await page.evaluate(() => window.campusInspector.sunAngles().elevation);
-  return { look, ground: await patchSeen(page, LOOK_DOWN), black: blackShare(await pixelsSeen(page, LOOK_AHEAD, { clip: UNDER_SKY })), sky: await patchSeen(page, LOOK_AT_LOW_SKY, { isHigh: true }), upright: await streaksSeen(page), sunElevation, warmHigh: warmHighShare(moments), clouds: look === "drawn" ? cloudLight(moments) : undefined };
+  return { look, ground: await patchSeen(page, LOOK_DOWN), black: blackShare(await pixelsSeen(page, LOOK_AHEAD, { clip: UNDER_SKY })), sky: await patchSeen(page, LOOK_AT_LOW_SKY, { isHigh: true }), streaked: await streaksSeen(page), sunElevation, warmHigh: warmHighShare(moments), clouds: look === "drawn" ? cloudLight(moments) : undefined };
 }
 
 async function lookUp(look) {
@@ -84,7 +86,7 @@ for (const { look, time, moments, hazes, shadowsOff, sunset } of seen) {
   const faults = [sunFault(moments), shadowFault(shadowsOff), look === "drawn" && time === "sunset" ? colorFault(moments) : undefined, ...hazes.map(hazeFault), ...(sunset ? sunsetFaults(sunset) : [])].filter(Boolean);
   const warmth = look === "real" ? "not judged, the clouds are a photograph" : cloudWarmth(moments).map(({ from, warmth: value }) => `${from}° ${value.toFixed(2)}`).join(", ");
   process.stdout.write(`${look} ${time}: sun shown ${percent(sunShownShare(moments))}, light ${shadowsOff.toFixed(1)}° from the sun, cloud warmth from the sun outward ${warmth || "not enough clouds"}, color left at 500 m ${hazes.map(({ density, height }) => `${percent(colorLeft(density))} from ${Math.round(height)} m up`).join(", ")}\n`);
-  if (sunset) process.stdout.write(`  ground is ${(sunset.ground.light / sunset.sky.light).toFixed(2)} of the sky, sky light ${sunset.sky.light.toFixed(2)} and saturation around the sun ${sunset.sky.saturation.toFixed(2)}, sun ${sunset.sunElevation.toFixed(1)}° up, warm sky high up ${percent(sunset.warmHigh)}, clouds ${sunset.clouds?.toFixed(2) ?? "not judged"} of the sky, nearly black ${percent(sunset.black)}, upright streaks ${percent(sunset.upright)}\n`);
+  if (sunset) process.stdout.write(`  ground is ${(sunset.ground.light / sunset.sky.light).toFixed(2)} of the sky, sky light ${sunset.sky.light.toFixed(2)} and saturation around the sun ${sunset.sky.saturation.toFixed(2)}, sun ${sunset.sunElevation.toFixed(1)}° up, warm sky high up ${percent(sunset.warmHigh)}, clouds ${sunset.clouds?.toFixed(2) ?? "not judged"} of the sky, nearly black ${percent(sunset.black)}, streaks over the horizon ${percent(sunset.streaked)}\n`);
   for (const fault of faults) process.stdout.write(`  FAULT ${fault}\n`);
   if (faults.length > 0) process.exitCode = 1;
 }

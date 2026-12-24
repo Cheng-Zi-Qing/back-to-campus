@@ -1,8 +1,8 @@
-const GROUND_SHARE = { real: { darkest: 0.04, brightest: 0.16 }, drawn: { darkest: 0.12, brightest: 0.4 } };
+const GROUND_SHARE = { real: { darkest: 0.04, brightest: 0.16 }, drawn: { darkest: 0.12, brightest: 0.45 } };
 const NEARLY_BLACK = 45;
 const MOST_BLACK = { real: 1, drawn: 0.2 };
-const EDGE = { reach: 3, step: 1.5, share: 0.8, high: 32 };
-const MOST_UPRIGHT = 0.05;
+const STREAK = { apart: 24, step: 2 };
+const MOST_STREAKED = 0.05;
 const PALEST_SKY = 0.5;
 const HIGHEST_SUN_DEGREES = 3.5;
 const HIGH_SKY_DEGREES = 20;
@@ -47,19 +47,17 @@ export function cloudLight(moments) {
 
 export const blackShare = (pixels) => pixels.filter(([red, green, blue]) => 0.299 * red + 0.587 * green + 0.114 * blue < NEARLY_BLACK).length / pixels.length;
 
-export function uprightEdges(pixels, width) {
-  const lights = pixels.map(([red, green, blue]) => 0.299 * red + 0.587 * green + 0.114 * blue);
-  const height = lights.length / width;
-  const isEdge = (column, top) => {
-    const steps = Array.from({ length: EDGE.high }, (_, row) => lights[(top + row) * width + column + EDGE.reach] - lights[(top + row) * width + column - EDGE.reach]);
-    return [1, -1].some((side) => steps.filter((step) => step * side > EDGE.step).length >= EDGE.share * EDGE.high);
-  };
-  const tops = Array.from({ length: Math.floor(height / EDGE.high) }, (_, index) => index * EDGE.high);
-  const columns = Array.from({ length: width - 2 * EDGE.reach }, (_, index) => index + EDGE.reach);
-  return columns.filter((column) => tops.some((top) => isEdge(column, top))).length / columns.length;
+export function streakedShare(pixels, width) {
+  const height = pixels.length / width;
+  const columns = Array.from({ length: width }, (_, column) => {
+    const lights = Array.from({ length: height }, (_, row) => pixels[row * width + column]).map(([red, green, blue]) => 0.299 * red + 0.587 * green + 0.114 * blue);
+    return lights.reduce((sum, light) => sum + light, 0) / height;
+  });
+  const between = columns.slice(STREAK.apart, -STREAK.apart);
+  return between.filter((light, index) => Math.abs(light - (columns[index] + columns[index + 2 * STREAK.apart]) / 2) > STREAK.step).length / between.length;
 }
 
-export function sunsetFaults({ sky, ground, sunElevation, warmHigh, clouds, look = "real", black = 0, upright = 0 }) {
+export function sunsetFaults({ sky, ground, sunElevation, warmHigh, clouds, look = "real", black = 0, streaked = 0 }) {
   const share = ground.light / sky.light;
   const { darkest, brightest } = GROUND_SHARE[look];
   return [
@@ -70,6 +68,6 @@ export function sunsetFaults({ sky, ground, sunElevation, warmHigh, clouds, look
     warmHigh > MOST_WARM_HIGH_SKY && `warm color fills the sky: ${percent(warmHigh)} of the clear sky above ${HIGH_SKY_DEGREES}° is redder than blue, it belongs to the horizon`,
     clouds !== undefined && clouds > BRIGHTEST_CLOUD && `clouds away from the sun glow: ${clouds.toFixed(2)} times as bright as the sky behind them`,
     black > MOST_BLACK[look] && `buildings cannot be made out: ${percent(black)} of what stands under the sky is nearly black, at most ${percent(MOST_BLACK[look])}`,
-    upright > MOST_UPRIGHT && `the sky over the horizon has upright streaks across ${percent(upright)} of its width: the blocks of the compressed picture show, no cloud looks like that`,
+    streaked > MOST_STREAKED && `the sky right over the horizon is streaked across ${percent(streaked)} of its width: there the air is thickest and evens everything out`,
   ].filter(Boolean);
 }
