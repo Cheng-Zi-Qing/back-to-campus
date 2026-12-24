@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from survey import crafted_buildings, is_open_water, looks_evergreen, measured_width, painted_stalls, plain_kinds, under_stands, with_measured_streets
+from survey import crafted_buildings, is_open_water, looks_evergreen, measured_width, painted_stalls, plain_kinds, under_stands, with_measured_streets, with_usual_surface
 
 
 class GroundUnderStands(unittest.TestCase):
@@ -75,6 +75,23 @@ class MeasuredStreets(unittest.TestCase):
     def test_a_fix_for_a_street_that_is_not_on_the_map_is_refused(self):
         with self.assertRaisesRegex(ValueError, "99"):
             with_measured_streets(self.elements, [{"way": 99, "tags": {}, "evidence": "photo"}])
+
+
+class UsualRoadSurface(unittest.TestCase):
+    usual = {"surface": "concrete", "evidence": "Street View"}
+
+    def test_a_road_without_a_surface_gets_the_one_seen_all_over_the_campus(self):
+        road = {"type": "way", "id": 1, "tags": {"highway": "tertiary"}}
+        self.assertEqual(with_usual_surface([road], self.usual)[0]["tags"], {"highway": "tertiary", "surface": "concrete"})
+        self.assertNotIn("surface", road["tags"])
+
+    def test_what_the_map_says_and_what_is_not_a_road_stay(self):
+        kept = [{"type": "way", "id": 1, "tags": {"highway": "tertiary", "surface": "asphalt"}}, {"type": "way", "id": 2, "tags": {"highway": "footway"}}, {"type": "way", "id": 3}, {"type": "node", "id": 4}]
+        self.assertEqual(with_usual_surface(kept, self.usual), kept)
+
+    def test_a_school_that_did_not_look_keeps_the_public_map(self):
+        roads = [{"type": "way", "id": 1, "tags": {"highway": "service"}}]
+        self.assertEqual(with_usual_surface(roads, None), roads)
 
 
 class PaintedStalls(unittest.TestCase):

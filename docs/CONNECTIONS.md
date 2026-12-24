@@ -35,6 +35,7 @@
 6. 列出从 A 的门走到 B 的门依次踩到什么：门槛、台阶、平台、人行道、路缘、车行道、对面人行道。逐项写依据
 7. 按清单改，能写进资料的不写进代码：
    - 路的类别、路面、宽度：`school.json` 的 `streetFixes`
+   - 整所学校没标路面的路：`school.json` 的 `usualRoadSurface`，先用街景看五条以上的街再写，附依据；没写就按沥青画。航拍分不出沥青和混凝土，别用它判断
    - 照片里看到的停车线：`paintedStalls`
    - 门前铺地、草坡：`pavedAreas`、`plantedAreas`
    - 精细楼的门：`schools/<学校>/landmarks/entranceDoors.ts`

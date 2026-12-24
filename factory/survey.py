@@ -224,6 +224,14 @@ def with_measured_streets(elements, fixes):
             for element in elements]
 
 
+def with_usual_surface(elements, usual):
+    if usual is None:
+        return elements
+    is_unknown = lambda tags: tags.get("highway") in ROAD_KINDS and "surface" not in tags
+    return [{**element, "tags": {**element["tags"], "surface": usual["surface"]}} if element["type"] == "way" and is_unknown(element.get("tags", {})) else element
+            for element in elements]
+
+
 def placed_by_hand(school, crafted, elements):
     named = school.get("outlines", {}).keys()
     split = {part["of"] for part in school.get("splitFootprints", [])}
@@ -388,7 +396,7 @@ def main(school_id):
     cloud = np.c_[cloud[:, :3], plain_kinds(cloud[:, 3])]
     kind = cloud[:, 3]
     osm = json.loads((raw / "osm.json").read_text())
-    osm = {**osm, "elements": with_measured_streets(osm["elements"], school.get("streetFixes", []))}
+    osm = {**osm, "elements": with_usual_surface(with_measured_streets(osm["elements"], school.get("streetFixes", [])), school.get("usualRoadSurface"))}
     shifts = shifts_of(osm["elements"], site, scan, fixed=placed_by_hand(school, crafted, osm["elements"]))
     osm = {**osm, "elements": moved_elements(osm["elements"], shifts, site)}
     print("outlines moved onto their roofs", len(shifts), Counter(shifts.values()).most_common(6))
