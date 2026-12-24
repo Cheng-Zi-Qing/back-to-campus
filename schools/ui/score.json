@@ -12,6 +12,31 @@
     }
    ]
   },
+  "van-allen": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": 280.5,
+     "z": -51.5,
+     "area": 193,
+     "scanned": 2.2,
+     "modelled": 4,
+     "is_thin": false,
+     "points": 104
+    },
+    {
+     "kind": "missing",
+     "x": 323.5,
+     "z": -86.5,
+     "area": 14,
+     "scanned": -2.8,
+     "modelled": -3.9,
+     "is_thin": true,
+     "points": 2
+    }
+   ],
+   "placement": []
+  },
   "seamans": {
    "faults": [
     {
