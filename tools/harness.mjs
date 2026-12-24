@@ -1,7 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { launch } from "./openMap.mjs";
-import { nextTask, stepsOf, unchecked } from "./nextTask.mjs";
+import { nextTask, stepsOf, unchecked, waiting } from "./nextTask.mjs";
+import { dueAfter } from "./rounds.mjs";
 
 const [schoolId] = process.argv.slice(2);
 if (!/^[a-z][a-z0-9-]*$/.test(schoolId ?? "")) throw new Error("usage: pnpm harness <school>");
@@ -16,14 +17,20 @@ const missingTools = [
 ];
 const { sourceOffsets = {} } = readJson(`${folder}/school.json`);
 const { places = [] } = readJson(`${folder}/places.json`);
+const progress = readText(`${folder}/PROGRESS.md`);
+const waitingItems = waiting(progress);
+const rounds = JSON.parse(readText(`${folder}/rounds.json`) || "[]");
 const steps = stepsOf({
   schoolId, missingTools,
   hasSchool: existsSync(`${folder}/school.json`),
   hasMap: existsSync(`public/${folder}/map.json`),
   isAligned: Object.values(sourceOffsets).flat().some((offset) => offset !== 0),
   places: places.map(({ id, name, detail, madeBeforeChecklists = false }) => ({ id, name, detail, hasChecklist: madeBeforeChecklists || existsSync(`${folder}/references/${id}.md`) })),
-  openItems: unchecked(readText(`${folder}/PROGRESS.md`)),
+  openItems: unchecked(progress),
+  waitingItems,
 });
 const next = nextTask(steps);
-for (const { name, label, isDone, state } of steps) process.stdout.write(`${isDone ? "[x]" : name === next.name ? "[>]" : "[ ]"} ${label.padEnd(24)}${state}\n`);
+for (const { name, label, isDone, state } of steps) process.stdout.write(`${isDone ? "[x]" : name === next.name ? "[>]" : "[ ]"} ${label.padEnd(28)}${state}\n`);
+process.stdout.write(`    ${"Waiting for you, or stuck".padEnd(28)}${waitingItems.length}\n    ${"Loop rounds done".padEnd(28)}${rounds.length}\n`);
+for (const { name, todo } of dueAfter(rounds.length)) process.stdout.write(`\nDue since the last round, skip if done, ${name}: ${todo}\n`);
 process.stdout.write(`\nNext task:    ${next.todo}\nInstructions: .claude/skills/${next.skill}/SKILL.md\n`);

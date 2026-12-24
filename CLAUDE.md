@@ -1,7 +1,7 @@
 # 重返校园
 
 - 做或改任何一栋单独的楼之前，先读 `docs/BUILDING.md` 并按顺序做：问记忆、每一面找照片、列部件清单，然后才写模型
-- 这个项目是一套 harness：流程入口在 `.claude/skills/`（`new-school` 加学校、`make-building` 做楼、`polish-campus` 打磨），细节在 `docs/`，同一条规则只写一处
+- 这个项目是一套 harness：流程入口在 `.claude/skills/`（`new-school` 加学校、`make-building` 做楼、`polish-campus` 打磨一轮、`campus-loop` 自动一轮接一轮），细节在 `docs/`，同一条规则只写一处
 - 开工先跑 `pnpm harness <学校>`：它查环境和进度，给出下一步和要照做的 skill；做完一步再跑一次
 - 改了命令或文件名，README、`AGENTS.md` 和 skill 一起改；`tools/harness.test.mjs` 会查
 - 开工命令：`pnpm building <学校> <地标编号>`；公共零件在 `src/architecture/facade.ts`，先找再写；有照片先用 `pnpm photo:measure` 量，做完跑 `pnpm building:check <学校> <地标编号>`

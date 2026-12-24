@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { nextTask, stepsOf, unchecked } from "./nextTask.mjs";
+import { nextTask, stepsOf, unchecked, waiting } from "./nextTask.mjs";
 
 const READY = {
   schoolId: "xx", missingTools: [], hasSchool: true, hasMap: true, isAligned: true,
+  waitingItems: [],
   places: [{ id: "campus-center", name: "Campus center", detail: "measured" }, { id: "hall", name: "Old Hall", detail: "crafted", hasChecklist: true }],
   openItems: [],
 };
@@ -31,6 +32,17 @@ describe("what the agent should do next", () => {
   it("asks which building matters when none has been chosen", () => {
     const spot = { id: "lawn", name: "Lawn", detail: "measured", hasChecklist: false };
     expect(nextOf({ places: [READY.places[0], spot] })).toMatchObject({ name: "remembered buildings", todo: expect.stringContaining("ask the user") });
+  });
+
+  it("passes over a building that waits for the user or is stuck, and says so when nothing else is left", () => {
+    const planned = ["Bell Tower", "Boathouse"].map((name) => ({ id: name.toLowerCase().replace(" ", "-"), name, detail: "planned", hasChecklist: false }));
+    const places = [...READY.places, ...planned];
+    expect(nextOf({ places, waitingItems: ["`Bell Tower`: waiting for the user"] }).todo).toContain("Boathouse");
+    expect(nextOf({ places, waitingItems: ["`Bell Tower` 等用户", "Boathouse (stuck)"] }).name).toBe("open faults");
+  });
+
+  it("lists what waits for the user or is stuck", () => {
+    expect(waiting("- [ ] a (stuck)\n- [ ] b 卡住\n- [ ] c\n- [x] d 等用户\n- [ ] e 等用户\n")).toEqual(["a (stuck)", "b 卡住", "e 等用户"]);
   });
 
   it("does not accept a building made without a parts list", () => {
