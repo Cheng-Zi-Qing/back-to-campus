@@ -81,10 +81,6 @@ Open `http://localhost:5199/`. `pnpm school ui` downloads the finished map once,
 
 The school has to be in the United States, because the heights come from a public US laser survey. The first download is large; if it stops, tell the agent to continue.
 
-## What stays private
-
-Photos, conversations, downloaded data and personal memories are never committed. The repository keeps only web addresses, measurements and methods. Your memories live in `private/`, which Git ignores.
-
 ## Status
 
 This is a beta. You can walk, fly, switch between a realistic and a drawn look, and change between day and sunset.
