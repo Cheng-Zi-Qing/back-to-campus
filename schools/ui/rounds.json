@@ -110,5 +110,54 @@
       "is": 3366
     },
     "minutes": 71
+  },
+  {
+    "round": 10,
+    "date": "2026-12-24",
+    "did": "Seamans Center 照激光和街景改：山墙归位、四坡屋顶、北面正门、蓝灰实验楼、旧翼楼石色；石墙去掉云斑，窗台下加流痕",
+    "learned": "山墙位置用激光沿屋檐走一遍；石墙的脏只在线脚下面",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 3366,
+      "is": 2580
+    },
+    "minutes": 11
+  },
+  {
+    "round": 11,
+    "date": "2026-12-24",
+    "did": "广场四栋石头教学楼按激光加坡屋顶和铜绿天窗，Jessup Hall 端面补齐三扇窗和四根柱子",
+    "learned": "手工做墙的楼默认是平顶，屋顶坡度要沿激光剖面量",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 2580,
+      "is": 2093
+    },
+    "minutes": 6
+  },
+  {
+    "round": 12,
+    "date": "2026-12-24",
+    "did": "没标路面的路按街景画成混凝土，两条标错的街改正，旧沥青调浅，University Capitol Center 屋顶改深灰并加天窗",
+    "learned": "航拍分不出沥青和混凝土；路面颜色量阴天街景里和人行道的比值",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 2093,
+      "is": 2093
+    },
+    "minutes": 6,
+    "unmeasured": "路面材质和颜色，分数不量颜色"
+  },
+  {
+    "round": 13,
+    "date": "2026-12-24",
+    "did": "屋顶看得清的普通楼按激光高度画，210 栋偏矮的改正 100 栋",
+    "learned": "限高只该用在激光被树挡住的楼；量法先用已知的树和屋顶检验",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 2093,
+      "is": 1819
+    },
+    "minutes": 7
   }
 ]

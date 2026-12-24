@@ -23,6 +23,7 @@
     "outlines": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/footprints.py",
     "building": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/start_building.py",
     "building:scan": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/building_scan.py",
+    "photo:surface": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/surface_match.py",
     "photo:measure": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/photo_points.py",
     "building:check": "node tools/buildingCheck.mjs",
     "inspect": "node tools/inspect.mjs",

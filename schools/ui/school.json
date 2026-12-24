@@ -301,7 +301,25 @@
     "Old Carnegie Public Libary": "Old Carnegie Public Library",
     "Bedell Entrepreneurship Learning Labratory": "Bedell Entrepreneurship Learning Laboratory"
   },
+  "usualRoadSurface": {
+    "surface": "concrete",
+    "evidence": "谷歌街景 2015 到 2025 年：Melrose Ave、Hawkins Dr、Evashevski Dr、S Capitol St、W Washington St、Madison St、Jefferson St 都是浅色混凝土，裂缝用黑色沥青补过；公开地图没写路面的路按这个画，单条不一样的写进 streetFixes"
+  },
   "streetFixes": [
+    {
+      "way": 15934038,
+      "tags": {
+        "surface": "concrete"
+      },
+      "evidence": "West Washington Street，公开地图标成沥青。谷歌街景 2024-06（128 W Washington St）：旧混凝土板，裂缝用黑沥青补过"
+    },
+    {
+      "way": 910016629,
+      "tags": {
+        "surface": "concrete"
+      },
+      "evidence": "South Madison Street 北段，公开地图标成沥青。谷歌街景 2016-09（49 S Madison St）：浅灰混凝土大板，板缝清楚"
+    },
     { "way": 779361982, "tags": { "highway": "residential", "surface": "concrete", "width": "9" }, "evidence": "Stanley 和 Burge 之间的 Davenport Street 西端，公开地图标成 5 米宽的私人车道、没写路面。facades/0277：旧混凝土路面，北侧有路缘石；航拍：浅灰色车行道约从 z -505.5 到 z -496" },
     { "way": 728174593, "tags": { "surface": "concrete" }, "evidence": "Pappajohn Business Building 车库出入车道：设施处照片 0430.jpg（2022-05）里车道口和人行道是连着的浅色混凝土" },
     { "way": 728174594, "tags": { "surface": "concrete" }, "evidence": "同上，另一条单行车道" }

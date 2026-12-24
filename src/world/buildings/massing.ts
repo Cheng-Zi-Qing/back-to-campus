@@ -100,7 +100,7 @@ function planMass({ building, recipe, roof, groundAt, outline, lift }: MassInput
   const highestRise = Math.max(1, 2 * (building.roof - lowest));
   const mainRise = roof[0] === undefined ? 0 : Math.min(building.look?.roofShape === undefined ? highestRise : Number.POSITIVE_INFINITY, riseOf(roof[0], recipe));
   const seen = building.look?.roofShape;
-  const top = roof.length === 0 ? building.eaves : seen !== undefined ? building.ground + seen.wallMeters : Math.max(lowest, Math.min(building.roof - mainRise / 2, building.eaves, building.ground + recipe.tallest));
+  const top = roof.length === 0 ? building.eaves : seen !== undefined ? building.ground + seen.wallMeters : Math.max(lowest, Math.min(building.roof - mainRise / 2, building.eaves, building.isRoofClear === true ? building.eaves : building.ground + recipe.tallest));
   const corners = longEdges(building.ring);
   const facings = corners.map((to, index) => facingOf(requirePresent(corners.at(index - 1), "previous corner"), to, building.street));
   const longEnough = facings.filter(({ length }) => length >= SHORTEST_FRONT);

@@ -27,6 +27,13 @@ describe("building massing", () => {
     }
   });
 
+  it("stands as tall as the laser says when no tree hides the roof, and as a plain house when one does", () => {
+    const tall = { ...house, eaves: 12, roof: 13 };
+    const topOf = (building: Building): number => planBuilding(building, () => 0).masses[0]?.top ?? 0;
+    expect(topOf({ ...tall, isRoofClear: true })).toBeGreaterThan(10);
+    expect(topOf({ ...tall, isRoofClear: false })).toBeLessThan(7);
+  });
+
   it("keeps shop glass off a tower that stands on the roof", () => {
     const tower = { ring: [[1, 1], [11, 1], [11, 8], [1, 8]] as Building["ring"], base: 8, top: 16 };
     const [ground, upper] = planBuilding({ ...house, type: "shop", isPitched: false, eaves: 8, roof: 8, tiers: [tower] }, () => 0).masses;

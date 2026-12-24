@@ -155,6 +155,17 @@
 - [ ] 连廊：层高 4.2 米、玻璃分格、柱子大小是推测；柱子不挡人；`770687655` 当成实心连接楼，等街景
 - [x] `Kinnick Stadium`：看台出入口、球员通道、媒体楼、栅栏和灯柱、北面两角的闸门
 - [ ] `Kinnick Stadium` 小件：花池里的小树和灌木、西北角售票亭；北面 (-1190,165) 一带的候车棚顶像悬空的灰条
+- [ ] `Seamans Center`：旧翼楼消防梯、刻字、庭院大台阶、门前花池和坡道
+- [ ] 地图最外圈的地面是没有质感的纯绿色，`Johnson Co. Health & Human Services Bldg.` 门前看得到
+- [ ] 广场四栋（`Jessup Hall`、`MacLean Hall`、`Macbride Hall`、`Schaeffer Hall`）还没有清单；`Schaeffer Hall` 南面中段应凸出并有三个拱窗，东面山墙上有雕花；四栋在公开地图上比激光偏 0.9 到 2.1 米；`MacLean Hall` 北面 (-29,18) 地面冒出路面 0.2 米
+- [x] `MacLean Hall` 和 `Jessup Hall` 西边的路是浅色混凝土，原来画成黑沥青（街景 2024 年 6 月）
+- [ ] `Washington Street` 南侧路缘在 `Seamans Center` 北门口 (-53,140) 往里鼓了一块，街景里是直的
+- [ ] `University Capitol Center` 南边停车楼的楼顶是放大的航拍，走近很糊
+- [ ] 巡查 131：`Madison Street Services Building` 的砖墙偏绿、花纹重复明显；`Roy J. Carver Pavilion` 西南的红砖小房子（约 -1100,240）要对街景核实
+- [ ] 约 110 栋普通房子的屋顶被树挡住，激光读不准，墙高仍按 6.4 米封顶，可能偏矮
+- [ ] `Carver-Hawkeye Arena` 东边的公寓小区（-1500,-390 一带）样子是推测：红砖和木板墙混着，街景核对后统一
+- [ ] `Carver-Hawkeye Arena` 主馆东北角、北角和西北加建处的轮廓和激光差 2 到 3 米（`pnpm proportions ui carver`）
+- [ ] 停车场仍一律按沥青画；`Kinnick Stadium` 南边的停车场是混凝土。激光的回波强度能分两种路面，但下载时没存（等用户决定要不要重下，约 1 GB）
 - [ ] 其余 30 栋精做楼的清单还没做完，逐栋清掉，名单看 `pnpm building:check ui`
 
 ### 4. 拼接

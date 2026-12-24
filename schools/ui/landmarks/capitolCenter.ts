@@ -145,16 +145,26 @@ const ROOF_BLOCKS: readonly RoofBlock[] = [
   { x: [12, 38.5], z: [210.6, 239.6], top: 9.9, material: "precast" },
   { x: [29, 89], z: [250, 266.8], top: 9, material: "precast" },
   { x: [38.6, 79], z: [254.5, 261], top: 10.4, material: "curtainGlass" },
+  { x: [71.5, 74.8], z: [182, 206.6], top: 9.4, material: "curtainGlass" },
+  { x: [71.5, 74.8], z: [221, 246], top: 9.4, material: "curtainGlass" },
+  { x: [65.5, 76], z: [167, 172], top: 9.4, material: "curtainGlass" },
   { x: [66, 84], z: [292, 308.9], top: 12.74, material: "brick" },
   ...([[28, 148], [21, 161], [28, 181], [28, 196], [63, 187], [82, 186], [62, 234], [82, 235], [92, 215]] as const).map(([x, z]): RoofBlock => ({ x: [x - 2.2, x + 2.2], z: [z - 1.8, z + 1.8], top: 10, material: "steel" })),
 ];
+
+const COVERED_BLOCKS: ReadonlySet<FacadeMaterial> = new Set(["brick", "precast"]);
+const MEMBRANE_INSET = 0.35;
+const MEMBRANE = 0.03;
 
 function addRoofs(kit: Kit): void {
   const shape = new Shape();
   roofOutline.forEach(({ x, z }, index) => (index === 0 ? shape.moveTo(x, -z) : shape.lineTo(x, -z)));
   shape.closePath();
-  kit.add("bronze", new ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, TOP - 0.02, 0));
-  for (const { x, z, top, material } of ROOF_BLOCKS) kit.add(material, boxBetween([x[0], TOP - 0.1, z[0]], [x[1], top, z[1]]));
+  kit.add("darkRoof", new ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, TOP - 0.02, 0));
+  for (const { x, z, top, material } of ROOF_BLOCKS) {
+    kit.add(material, boxBetween([x[0], TOP - 0.1, z[0]], [x[1], top, z[1]]));
+    if (COVERED_BLOCKS.has(material)) kit.add("darkRoof", boxBetween([x[0] + MEMBRANE_INSET, top, z[0] + MEMBRANE_INSET], [x[1] - MEMBRANE_INSET, top + MEMBRANE, z[1] - MEMBRANE_INSET]));
+  }
 }
 
 const signFrame = facadeFrame({ x: 107.9, z: 239.1 }, CLINTON_STREET.front.start);
