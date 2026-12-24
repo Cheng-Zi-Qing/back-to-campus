@@ -1,10 +1,10 @@
 import { addQuoins } from "../../../src/architecture/classicalParts";
 import { addBox, frameOf } from "../../../src/architecture/facade";
 import type { Kit, Plot } from "../../../src/architecture/facade";
+import { addFireEscape } from "../../../src/architecture/fireEscape";
 import { addLowArchWall } from "../../../src/architecture/lowArch";
 import type { FacadeFrame } from "../../../src/architecture/parts";
 import { addParapetBlock } from "../../../src/architecture/parapetBlock";
-import { addStrut } from "../../../src/architecture/strut";
 import { addWindowedWall } from "../../../src/architecture/windowedBlock";
 import type { WindowSpot } from "../../../src/architecture/windowedBlock";
 import { FOOT, LEVEL, MATERIAL, NORTH_WING, REAR_STOREY, SOUTH_WING, STAIR, UPPER_ROWS, WALL_TOP } from "./currierPlan";
@@ -27,7 +27,7 @@ export const WEST_ENDS: Readonly<Record<"north" | "south", WestEnd>> = {
 export function addWestEnds(kit: Kit): void {
   for (const end of Object.values(WEST_ENDS)) addWestEnd(kit, end);
   addGlassStair(kit);
-  addFireEscape(kit, frameOf(SOUTH_WING, "west"));
+  addFireEscape(kit, frameOf(SOUTH_WING, "west"), ESCAPE);
 }
 
 function addWestEnd(kit: Kit, { plot, columns, isCourtAtStart }: WestEnd): void {
@@ -71,22 +71,4 @@ function addGlassStair(kit: Kit): void {
   for (let level: number = bottom; level <= top; level += 3.3) addBox(kit, frame, stone, { x, bottom: level - 0.06, top: level + 0.06, width, back: 0, front: 0.07 });
 }
 
-const ESCAPE = { from: 4.4, to: 10.6, deep: 1.5, floors: [8.75, 11.85, 15.1], thick: 0.1, rail: 1.05, post: 0.07 } as const;
-
-function addFireEscape(kit: Kit, frame: FacadeFrame): void {
-  const { from, to, deep, floors, thick, rail, post } = ESCAPE;
-  const middle = (from + to) / 2;
-  for (const [index, floor] of floors.entries()) {
-    addBox(kit, frame, "maroonSteel", { x: middle, bottom: floor - thick, top: floor, width: to - from, back: 0.05, front: deep });
-    for (const share of [0.5, 1]) {
-      addBox(kit, frame, "maroonSteel", { x: middle, bottom: floor + rail * share - 0.05, top: floor + rail * share, width: to - from, back: deep - 0.05, front: deep });
-      for (const x of [from, to]) addBox(kit, frame, "maroonSteel", { x, bottom: floor + rail * share - 0.05, top: floor + rail * share, width: 0.05, back: 0.05, front: deep });
-    }
-    addBox(kit, frame, "maroonSteel", { x: middle, bottom: floor, top: floor + 2.05, width: 0.95, back: 0, front: 0.05 });
-    const above = floors[index + 1];
-    if (above === undefined) continue;
-    const run = index % 2 === 0 ? [from + 0.6, to - 1.2] as const : [to - 0.6, from + 1.2] as const;
-    for (const back of [0.75, deep - 0.15]) addStrut(kit, frame, "maroonSteel", { from: [run[0], floor], to: [run[1], above], thick: 0.18, back, front: back + 0.05 });
-  }
-  for (const x of [from, to]) addBox(kit, frame, "maroonSteel", { x, bottom: 6, top: 15.1 + rail, width: post, back: deep - post, front: deep });
-}
+const ESCAPE = { from: 4.4, to: 10.6, deep: 1.5, foot: 6, floors: [8.75, 11.85, 15.1], steel: "maroonSteel", door: "maroonSteel" } as const;

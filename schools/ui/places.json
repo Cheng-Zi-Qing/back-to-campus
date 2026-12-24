@@ -446,7 +446,7 @@
     {
       "id": "hillcrest",
       "name": "Hillcrest Residence Hall",
-      "detail": "measured",
+      "detail": "crafted",
       "note": "西岸宿舍",
       "osm": {
         "kind": "way",

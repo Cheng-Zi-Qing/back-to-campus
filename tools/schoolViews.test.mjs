@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { schoolViews } from "./schoolViews.mjs";
+import { halvesOf, schoolViews, viewOf } from "./schoolViews.mjs";
 
 const place = { id: "hall", x: 10, z: 20, heading: 1.5, pitch: 0.05 };
 
@@ -20,5 +20,24 @@ describe("the views every school is checked from", () => {
 
   it("ask for views when the school has no place yet", () => {
     expect(() => schoolViews([])).toThrow("name=x,z,heading,pitch");
+  });
+});
+
+describe("a view given by hand", () => {
+  it("is a name, a pose and how long to fly up first", () => {
+    expect(viewOf("roof=10,20,1.5,-0.2=2500")).toEqual({ name: "roof", pose: "10,20,1.5,-0.2", flyMs: 2500 });
+    expect(viewOf("door=10,20,1.5,0")).toEqual({ name: "door", pose: "10,20,1.5,0", flyMs: 0 });
+  });
+
+  it("is refused when the pose is not four numbers", () => {
+    expect(() => viewOf("door=10,20")).toThrow("name=x,z,heading,pitch");
+    expect(() => viewOf("door=10,20,west,0")).toThrow("name=x,z,heading,pitch");
+  });
+
+  it("is photographed once, whichever page takes it", async () => {
+    await fc.assert(fc.asyncProperty(fc.uniqueArray(fc.integer(), { minLength: 1 }), async (views) => {
+      expect(halvesOf(views).flat()).toEqual(views);
+      expect(halvesOf(views).every((half) => half.length > 0)).toBe(true);
+    }));
   });
 });

@@ -11,3 +11,15 @@ export function schoolViews([first, second]) {
     ...(second === undefined ? [] : [{ name: second.id, pose: poseOf(second) }]),
   ];
 }
+
+export function viewOf(spot) {
+  const [name, pose = "", flyMs = "0"] = spot.split("=");
+  const numbers = pose.split(",").map((part) => Number(part || "none"));
+  if (numbers.length !== 4 || !numbers.every(Number.isFinite) || !Number.isFinite(Number(flyMs))) throw new Error(`cannot read the view ${spot}: write name=x,z,heading,pitch or name=x,z,heading,pitch=<milliseconds to fly up>`);
+  return { name, pose, flyMs: Number(flyMs) };
+}
+
+export function halvesOf(views) {
+  const middle = Math.ceil(views.length / 2);
+  return [views.slice(0, middle), views.slice(middle)].filter((half) => half.length > 0);
+}

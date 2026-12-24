@@ -5,6 +5,7 @@ import { addLowArchWall } from "../../../src/architecture/lowArch";
 import type { LowArch } from "../../../src/architecture/lowArch";
 import type { FacadeFrame } from "../../../src/architecture/parts";
 import { addDormer } from "../../../src/architecture/pitchedRoof";
+import { addWindowCooler } from "../../../src/architecture/windowCooler";
 import { addWindowedWall } from "../../../src/architecture/windowedBlock";
 import type { WindowSpot } from "../../../src/architecture/windowedBlock";
 import { FOOT, GROUND_ROW, LEVEL, MATERIAL, UPPER_ROWS, WALL_TOP } from "./currierPlan";
@@ -17,7 +18,6 @@ const WINDOW = { width: 1.3, pitch: 2.95, margin: 1.6 } as const;
 export const QUOINS = { bottom: 4.9, top: 17.2, pitch: 0.62, high: 0.36, width: 0.85, out: 0.05, stone } as const;
 const ARCH = { width: 1.3, sill: GROUND_ROW.sill, springing: 7.15, rise: 0.65, panes: [1, 2], crown: "round" } as const;
 const BELT = { bottom: 4.75, top: 5.4 } as const;
-const COOLER = { panel: 0.62, wide: 0.72, high: 0.36, out: 0.3 } as const;
 
 export const evenBays = (length: number): readonly Bay[] => spreadBays({ from: 0, to: length, count: Math.max(1, Math.floor((length - 2 * WINDOW.margin) / WINDOW.pitch) + 1), pitch: WINDOW.pitch, widths: [WINDOW.width] });
 
@@ -61,10 +61,7 @@ function addCoolers(kit: Kit, frame: FacadeFrame, { x: middle, width }: Bay): vo
   const isWide = width > WINDOW.width;
   const x = isWide ? middle + width / 4 : middle;
   const panel = (isWide ? width / 2 : width) - 0.1;
-  for (const { sill } of UPPER_ROWS) {
-    addBox(kit, frame, white, { x, bottom: sill, top: sill + COOLER.panel, width: panel, back: -0.24, front: -0.16 });
-    addBox(kit, frame, "lightMetal", { x, bottom: sill + 0.14, top: sill + 0.14 + COOLER.high, width: COOLER.wide, back: -0.2, front: COOLER.out });
-  }
+  for (const { sill } of UPPER_ROWS) addWindowCooler(kit, frame, { x, sill, panel, frameMaterial: white });
 }
 
 const DORMER = { half: 0.85, face: 1, back: 5.6, foot: 18.4, top: 20.3, peak: 21.2 } as const;

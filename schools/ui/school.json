@@ -213,7 +213,13 @@
       "evidence": "Pappajohn Business Building 车库的室内地面，和门外车道齐平；室内深度是推测"
     }
   ],
+  "unseenDoors": [
+    { "x": -516.8, "z": 187.3, "reason": "Hillcrest Residence Hall 餐厅北翼的北面：地图标了入口，街景 2025-08 和 2015-10 都被树挡住，没看到门就不画" },
+    { "x": -529.8, "z": 284, "reason": "Hillcrest Residence Hall 南翼北墙：步道画到墙边，街景 2025-08 那一段只有窗，没看到门" }
+  ],
   "scanExceptions": [
+    { "west": -582, "east": -564, "north": 289, "south": 304, "reason": "Hillcrest Residence Hall 南门西边的大树：激光打到的是树冠，街景 2015-10、2025-08" },
+    { "west": -594, "east": -567, "north": 231, "south": 256, "reason": "Hillcrest Residence Hall 西院的树：激光打到的是树冠，街景 2015-10、2024-09" },
     { "west": 401, "east": 413, "north": -1764, "south": -1753, "reason": "Mayflower Residence Hall 东翼北端：树冠盖住了外墙的缺口，激光打到的是树，西北角街景 2025-08 看到的是缺口" },
     { "west": -1345, "east": -1340, "north": 266, "south": 270, "reason": "Kinnick Stadium 媒体楼塔楼和挑檐的接缝：激光在 47 到 49 米高的屋檐边上打到几个落在墙面的碎点，不是出入口" },
     { "west": -1259, "east": -1254, "north": 390, "south": 394, "reason": "Kinnick Stadium 南看台上段最前沿：激光一半打在矮墙上、一半打在下面的走道上，场内街景 2015-10 看到这里没有出入口" },
@@ -221,6 +227,7 @@
     { "west": -115, "east": -80, "north": 195, "south": 245, "reason": "Seamans Center 西边的楼：激光里有，航拍里已经拆掉，改成了种树的小广场" }
   ],
   "terrainGrades": [
+    { "ring": [[-512, 241.5], [-499, 241.5], [-499, 262], [-512, 262]], "from": [-511.4, 0, -12.65], "to": [-499, 0, -13.3], "evidence": "Hillcrest Residence Hall 餐厅南翼卸货门前的平地，激光 -12.7 到 -13.3，街景 2025-08" },
     { "ring": [[-155, -290], [-138.7, -290], [-138.7, -269.4], [-155, -269.4]], "height": -14.5, "evidence": "Iowa Advanced Technology Laboratories 弧顶南端的下沉院子，激光 -14.4 到 -14.6，比人行道低 1.3 米；街景 2015-10" },
     { "ring": [[-158.5, -269.4], [-138, -269.4], [-138, -264.4], [-158.5, -264.4]], "from": [-158, 0, -14.4], "to": [-138.5, 0, -13.25], "evidence": "Iowa Advanced Technology Laboratories 南面两道水泥墙夹着的坡道，激光和街景 2024-09" },
     { "ring": [[114.2, -573], [124, -573], [124, -559.6], [114.2, -559.6]], "from": [117.5, 0, 2.15], "to": [124, 0, 3.2], "evidence": "Currier Residence Hall 东面装卸口：街景 2024-06 是两道砖墙夹着的水泥坡道，激光量到门前 2.2 米、人行道边 3.2 米" },
@@ -249,6 +256,7 @@
     { "ring": [[-207, 288], [-199.3, 288], [-199.3, 336], [-207, 336]], "evidence": "Stanley Museum of Art 东墙外的花坡，照片 facades/0079；航拍拍到的是刚完工的裸地" }
   ],
   "pavedAreas": [
+    { "ring": [[-511.4, 240.5], [-498.5, 240.5], [-498.5, 263], [-511.4, 263]], "evidence": "Hillcrest Residence Hall 餐厅南翼卸货门前的水泥地，街景 2025-08、2024-09" },
     { "ring": [[-170, -273.3], [-154.6, -273.3], [-154.6, -288.7], [-138.7, -288.7], [-138.7, -264.4], [-170, -264.4]], "evidence": "Iowa Advanced Technology Laboratories 南面的坡道和下沉院子是水泥地，街景 2015-10、2024-09" },
     { "ring": [[-255, 312.4], [-243, 312.4], [-243, 321.3], [-255, 321.3]], "evidence": "Stanley Museum of Art 西面停车场的水泥车道，卫星图 2026" },
     { "ring": [[-254, 291], [-243, 291], [-243, 306], [-254, 306]], "evidence": "Stanley Museum of Art 西北角两扇卸货门前的水泥地，谷歌街景 2025-08、卫星图 2026" },
