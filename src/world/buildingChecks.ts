@@ -1,5 +1,5 @@
 import type { Probe } from "../architecture/openingProbe";
-import { requirePresent } from "../invariant";
+import { InvariantError, requirePresent } from "../invariant";
 import type { LinkLine, LinkSpot } from "./links";
 import { isInsideRing, reachOf, touches } from "./rings";
 import type { Ring } from "./rings";
@@ -67,6 +67,16 @@ export const laneFault = (probes: readonly Probe[]): string | null => {
 export function doorFault(probes: readonly Probe[]): string | null {
   if (probes.some(({ depth, headroom, material }) => DOOR_MATERIAL.test(material ?? "") || (depth > WAY_IN && Number.isFinite(headroom)))) return null;
   return `no door: ${[...new Set(probes.map(({ material }) => material ?? "nothing built"))].join(", ")}`;
+}
+
+export type UnseenDoor = Readonly<{ x: number; z: number; reason: string }>;
+const SAME_SPOT = 1.5;
+
+export function excuseFor(unseen: readonly UnseenDoor[], spot: Readonly<{ x: number; z: number }>): string | null {
+  const excuse = unseen.find(({ x, z }) => Math.hypot(x - spot.x, z - spot.z) < SAME_SPOT);
+  if (excuse === undefined) return null;
+  if (excuse.reason.trim() === "") throw new InvariantError(`the unseen door at ${excuse.x},${excuse.z} has no reason`);
+  return excuse.reason;
 }
 
 export function openStates(checklist: string): OpenPart[] {

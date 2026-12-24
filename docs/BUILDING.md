@@ -72,6 +72,8 @@ pnpm building:check ui pappajohn --shots <项目外的文件夹>   # 再拍四�
 
 ### 做完必须过的检查：`pnpm inspect`
 
+地图标了入口、但街景每个角度都看不到门：不画，在 `school.json` 的 `unseenDoors` 写位置和 `reason`（哪一年的街景、被什么挡住）。检查会把它单独列成 not seen，不算做好。只要有一张照片看得到，就不许这样写。
+
 `building:check` 只查地图上标了的门。漏做的平台、悬空的坡道、和照片对不上的地方，用这一条：
 
 ```

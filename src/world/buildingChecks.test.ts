@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Probe } from "../architecture/openingProbe";
-import { doorFault, inwardAt, laneFault, lanesIntoWall, leadsIndoors, openStates, unfinishedParts, vehicleFault, walksIntoWall } from "./buildingChecks";
+import { doorFault, excuseFor, inwardAt, laneFault, lanesIntoWall, leadsIndoors, openStates, unfinishedParts, vehicleFault, walksIntoWall } from "./buildingChecks";
 import type { LinkLine } from "./links";
 
 const ring = [[0, 0], [20, 0], [20, 10], [0, 10]] as const;
@@ -59,6 +59,19 @@ describe("judging an entrance", () => {
     expect(doorFault([probe({ depth: 0, material: "smoothStone" }), probe({ depth: 0.1, material: "curtainGlass" })])).toBeNull();
     expect(doorFault([probe({ depth: 3, material: "smoothStone" })])).toBeNull();
     expect(doorFault([probe({ depth: 0, material: "smoothStone" })])).toContain("smoothStone");
+  });
+});
+
+describe("a way in that nobody can see", () => {
+  const unseen = [{ x: -516.8, z: 187.3, reason: "the trees hide this wall" }];
+
+  it("is excused with the written reason, at that spot only", () => {
+    expect(excuseFor(unseen, { x: -516.2, z: 187.3 })).toBe("the trees hide this wall");
+    expect(excuseFor(unseen, { x: -512, z: 187.3 })).toBeNull();
+  });
+
+  it("needs a reason", () => {
+    expect(() => excuseFor([{ x: 0, z: 0, reason: " " }], { x: 0, z: 0 })).toThrow("reason");
   });
 });
 

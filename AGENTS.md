@@ -75,5 +75,6 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm bridges <school>` | Check that both ends of every bridge meet the ground, across the whole width (1 second) |
 | `pnpm outlines <school>`, `pnpm links <school>` | Check outlines, and the paths between buildings |
 | `LOOK=both pnpm shots <folder> both` | Same views in both looks, by day and at sunset, on one sheet |
+| `CLEAN=1 pnpm shots <folder> day "name=x,z,heading,pitch=2500" …` | Photograph the spots you name without the buttons; the last number, if given, is how many milliseconds to fly up first |
 | `pnpm patrol <school> <seed> <folder>` | Photograph ten random buildings to look for faults |
 | `pnpm check` | Types, tests, bundle and data tests in one run (needs the `ui` map) |

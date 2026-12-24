@@ -39,6 +39,8 @@ export function facadeMaterials({ coursedLimestone, steelSheet, mirrorSteel, cop
     tanPrecast: new MeshStandardMaterial({ color: 0x9f907b, roughness: 0.92, side: DoubleSide }),
     sageSteel: new MeshStandardMaterial({ color: 0x8b8f78, roughness: 0.6, metalness: 0.1, side: DoubleSide }),
     sageSheet: new MeshStandardMaterial({ color: 0x8e9679, roughness: 0.6, metalness: 0.1, side: DoubleSide }),
+    redDoor: new MeshStandardMaterial({ color: 0x7d2a33, roughness: 0.5, metalness: 0.1 }),
+    verdigrisSteel: new MeshStandardMaterial({ color: 0x7d988c, roughness: 0.55, metalness: 0.15, side: DoubleSide }),
     spruceSheet: new MeshStandardMaterial({ color: 0x55695a, roughness: 0.6, metalness: 0.1, side: DoubleSide }),
     skyBlueGlass: new MeshStandardMaterial({ name: ROOM_SURFACE, color: 0x3a6f9c, roughness: 0.1, metalness: 0.3, emissive: 0x3f86c4, emissiveIntensity: 0.07 }),
     amberGlass: new MeshStandardMaterial({ name: ROOM_SURFACE, color: 0x8a5a20, roughness: 0.1, metalness: 0.3, emissive: 0xd08a2c, emissiveIntensity: 0.07 }),

@@ -16,6 +16,7 @@ const VIEW = { near: 11, least: 16, share: 0.62 };
 
 const { map, terrain } = readSchool(schoolId);
 const { places } = JSON.parse(readFileSync(`schools/${schoolId}/places.json`, "utf8"));
+const { unseenDoors = [] } = JSON.parse(readFileSync(`schools/${schoolId}/school.json`, "utf8"));
 const placeOf = ({ id }) => places.find((place) => partIds(place).includes(id));
 const isWanted = (building) => building.isLandmark && (building.name !== null || placeOf(building) !== undefined) && (wanted === undefined || [String(building.id), building.name, placeOf(building)?.id].includes(wanted));
 const chosen = map.buildings.filter(isWanted);
@@ -61,7 +62,7 @@ function inspect(building) {
   const lanes = checks.lanesIntoWall(map.lines, ring);
   const entries = [
     ...lanes.map((spot) => ({ spot, kind: "driveway", fault: checks.laneFault(BESIDE_DOOR.map((along) => probeAt(spot, along))) })),
-    ...doors.map((spot) => ({ spot, kind: "door", fault: checks.doorFault(BESIDE_DOOR.map((along) => probeAt(spot, along))) })),
+    ...doors.map((spot) => { const fault = checks.doorFault(BESIDE_DOOR.map((along) => probeAt(spot, along))); const excuse = fault === null ? null : checks.excuseFor(unseenDoors, spot); return { spot, kind: "door", fault: excuse === null ? fault : null, excuse }; }),
   ];
   const checklist = `schools/${schoolId}/references/${placeOf(building)?.id}.md`;
   return { building, isBuilt: parts.size > 0, entries, sign: signNote(building), open: existsSync(checklist) ? checks.openStates(readFileSync(checklist, "utf8")) : null };
@@ -71,9 +72,11 @@ const say = (text) => process.stdout.write(`${text}\n`);
 const reports = chosen.map(inspect);
 for (const { building, isBuilt, entries, sign, open } of reports) {
   const faults = entries.filter(({ fault }) => fault !== null);
+  const unseen = entries.filter(({ excuse }) => (excuse ?? null) !== null);
   const count = (state) => open?.filter((part) => part.state === state).length ?? 0;
-  say(`${building.name ?? `${placeOf(building)?.name}, part ${building.id}`}: ${isBuilt ? `${entries.length - faults.length} of ${entries.length} mapped ways in are open` : "NOT CHECKED, no build function"}${sign}, ${open === null ? "no checklist" : `简化 ${count("简化")} 推测 ${count("推测")} 没做 ${count("没做")}`}`);
+  say(`${building.name ?? `${placeOf(building)?.name}, part ${building.id}`}: ${isBuilt ? `${entries.length - faults.length - unseen.length} of ${entries.length} mapped ways in are open${unseen.length === 0 ? "" : `, ${unseen.length} not seen on any picture`}` : "NOT CHECKED, no build function"}${sign}, ${open === null ? "no checklist" : `简化 ${count("简化")} 推测 ${count("推测")} 没做 ${count("没做")}`}`);
   if (isBuilt) for (const { spot, kind, fault } of faults) say(`  ${kind} ${at(spot)}  ${fault}`);
+  if (wanted !== undefined) for (const { spot, excuse } of unseen) say(`  not seen ${at(spot)}  ${excuse}`);
   if (wanted !== undefined) for (const { side, part, state, missing } of open ?? []) say(`  ${state}  ${side} ${part}  ${missing}`);
 }
 const todo = reports.map(({ building, open }) => ({ place: placeOf(building), parts: checks.unfinishedParts(open ?? []) })).filter(({ place, parts }) => place !== undefined && parts.length > 0);
