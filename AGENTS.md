@@ -65,7 +65,8 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm photos <school> [count]` | Google Street View links for the sides where a photo from the user helps most |
 | `pnpm building <school> <place>` | Measure a building and start its parts list |
 | `pnpm photo:measure <json>` | Work out real sizes from one photo |
-| `pnpm building:check <school> [place]` | Find doors, driveways and signs that are missing or blocked |
+| `pnpm building:scan <school> <place> <folder>` | Draw the laser scan as shaded relief, heights and aerial at one scale: openings, walkways and parapets are visible at a glance (2 seconds) |
+| `pnpm building:check <school> [place]` | Find doors, driveways and signs that are missing or blocked. For one place it fails while its parts list still has parts to do; without a place it lists every unfinished building |
 | `pnpm inspect <school> <place or x,z,meters> <folder>` | Compare what is drawn with the laser scan and with photos: missing or misplaced parts, floating ends, things inside walls. Gives Google Street View links for sides without a photo |
 | `pnpm outlines <school>`, `pnpm links <school>` | Check outlines, and the paths between buildings |
 | `LOOK=both pnpm shots <folder> both` | Same views in both looks, by day and at sunset, on one sheet |
