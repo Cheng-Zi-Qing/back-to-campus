@@ -5,6 +5,8 @@ import type { Ring } from "../world/rings";
 import type { WalkWorld } from "../walk/walker";
 import { buried, deckFaults, swallowed } from "./placement";
 import type { Fault } from "./placement";
+import { crownsDrawn } from "./crowns";
+import type { Crown } from "./crowns";
 import { heightsFromAbove } from "./topView";
 import type { Patch } from "./topView";
 
@@ -13,10 +15,11 @@ type Campus = Readonly<{
   renderer: WebGLRenderer; scene: Scene; terrain: HeightGrid; world: WalkWorld; growAround: (spot: Spot, meters: number) => void;
   solids: ReadonlySet<Object3D>; decks: readonly Deck[]; walls: readonly Ring[]; trees: readonly Spot[]; lamps: readonly Spot[]; signs: readonly Spot[];
 }>;
-export type Inspector = Readonly<{ heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[] }>;
+export type Inspector = Readonly<{ heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; crowns: () => Crown[] }>;
 
 export function createInspector({ renderer, scene, terrain, world, growAround, solids, decks, walls, trees, lamps, signs }: Campus): Inspector {
   return {
+    crowns: () => crownsDrawn(scene, terrain),
     heights: (patch, cellsPerMeter) => {
       const middle = { x: (patch.west + patch.east) / 2, z: (patch.north + patch.south) / 2 };
       growAround(middle, Math.hypot(patch.east - patch.west, patch.south - patch.north) / 2);

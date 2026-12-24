@@ -20,6 +20,7 @@ type Tree = MapSummary["trees"][number];
 export type LeafLight = Readonly<{ direction: Vector3; color: Color; wind: { value: number }; breeze: { value: number } }>;
 type Planting = Readonly<{ look: Look; terrain: HeightGrid; streamOf: RandomStreams; leafLight: LeafLight }>;
 
+export const CROWN_NAME = "crown";
 const VARIANTS = 3;
 const CHUNK_METERS = 120;
 const FAR_METERS = 170;
@@ -136,6 +137,7 @@ function stand(trees: readonly Planted[], { wood, crown, bark, leaves }: Form, c
     crowns.setMatrixAt(index, placed);
     crowns.setColorAt(index, color);
   });
+  crowns.name = CROWN_NAME;
   for (const mesh of [trunks, crowns]) mesh.receiveShadow = true;
   return [trunks, crowns];
 }
