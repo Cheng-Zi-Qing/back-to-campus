@@ -1,9 +1,10 @@
 import tempfile
 import unittest
 import unittest.mock
+import urllib.error
 from pathlib import Path
 
-from downloads import download, kept
+from downloads import Refused, download, kept
 
 
 def refused():
@@ -15,6 +16,12 @@ class Download(unittest.TestCase):
         answers = iter([b"half", b"whole"])
         with unittest.mock.patch("downloads.urllib.request.urlopen", lambda *_, **__: unittest.mock.Mock(read=lambda: next(answers))), unittest.mock.patch("downloads.time.sleep"):
             self.assertEqual(download("https://example.org", is_whole=lambda content: content == b"whole"), b"whole")
+
+    def test_a_request_the_server_will_never_accept_is_not_repeated(self):
+        refusal = urllib.error.HTTPError("https://example.org", 400, "too many nodes", {}, None)
+        with unittest.mock.patch("downloads.urllib.request.urlopen", side_effect=refusal) as asked, self.assertRaises(Refused):
+            download("https://example.org")
+        self.assertEqual(asked.call_count, 1)
 
 
 class Kept(unittest.TestCase):

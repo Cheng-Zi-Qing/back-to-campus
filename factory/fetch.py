@@ -5,6 +5,7 @@ import math
 import sys
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from pathlib import Path
 
 import laspy
@@ -13,7 +14,8 @@ from PIL import Image
 
 from downloads import download, kept
 from geo import mercator
-from map_query import is_whole, map_queries, merged
+from map_query import is_whole, map_queries, merged, snapshot_needed
+from osm_api import drawn_elements
 
 LIDAR = "https://s3-us-west-2.amazonaws.com/usgs-lidar-public"
 IMAGERY = "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox"
@@ -25,16 +27,30 @@ TILES_AT_ONCE = 3
 POINT_FILES_AT_ONCE = 8
 
 
-def fetch_osm(bounds, date, target):
+def snapshot(bounds, date, target):
     def answer(kind, query):
         def ask():
             return download(OVERPASS, urllib.parse.urlencode({"data": query}).encode(), is_whole)
 
-        content = kept(target.parent / "osm", f"{hashlib.sha256(query.encode()).hexdigest()[:12]}_{kind}.json", ask) if date else ask()
+        content = kept(target.parent / "osm", f"{hashlib.sha256(query.encode()).hexdigest()[:12]}_{kind}.json", ask)
         print(f"osm {kind}", flush=True)
         return json.loads(content)
 
-    found = merged([answer(kind, query) for kind, query in map_queries(bounds, date).items()])
+    return merged([answer(kind, query) for kind, query in map_queries(bounds, date).items()])
+
+
+def current_map(bounds):
+    return {"osm3s": {"timestamp_osm_base": f"current map of {datetime.now(UTC):%Y-%m-%d}"}, "elements": drawn_elements(bounds)}
+
+
+def fetch_osm(bounds, date, target):
+    try:
+        found = snapshot(bounds, date, target) if date else current_map(bounds)
+    except RuntimeError as failure:
+        if not date:
+            raise
+        print(f"the map of {date} is not available ({failure}); using the current map", flush=True)
+        found = current_map(bounds)
     if not found["elements"]:
         raise RuntimeError("no map elements returned")
     target.write_text(json.dumps(found))
@@ -113,7 +129,7 @@ def main(school_id, wanted):
     raw.mkdir(parents=True, exist_ok=True)
     scope = json.loads((root / "schools" / school_id / "scope.json").read_text())
     bounds, sources = scope["dataBounds"], school["sources"]
-    jobs = {"osm": lambda: fetch_osm(bounds, sources.get("mapDate"), raw / "osm.json"),
+    jobs = {"osm": lambda: fetch_osm(bounds, snapshot_needed(sources.get("mapDate"), datetime.now(UTC)), raw / "osm.json"),
             "aerial": lambda: fetch_aerial(bounds, sources["aerialItem"], raw / "aerial.jpg"),
             "lidar": lambda: fetch_lidar(bounds, sources["lidarSurvey"], raw / "lidar.npy")}
     for name in wanted or jobs:

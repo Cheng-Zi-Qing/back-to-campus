@@ -1,17 +1,15 @@
 import json
 import math
+import re
 import sys
-import urllib.parse
 from pathlib import Path
 
-from downloads import download
 from geo import LocalFrame
-from map_query import is_whole
+from osm_api import area_elements, read_api, with_shapes
 
-OVERPASS = "https://overpass-api.de/api/interpreter"
 GRID_STEP = 20
 DATA_MARGIN_METERS = 40
-CAMPUS_BUILDINGS = "university|dormitory|college|stadium"
+CAMPUS_BUILDINGS = ("university", "dormitory", "college", "stadium")
 
 
 def gap_between(a, b):
@@ -43,14 +41,20 @@ def choose_scope(sites, places, rules):
     return {"areaMeters": rounded, "included": sorted(included, key=lambda s: s["name"]), "excluded": sorted(excluded, key=lambda s: s["gapMeters"])}
 
 
+def is_campus(element, operator, remembered):
+    tags = element.get("tags", {})
+    is_run_by_school = element["type"] == "way" and "building" in tags and re.search(operator, tags.get("operator", "")) is not None
+    return element["type"] != "node" and (tags.get("building") in CAMPUS_BUILDINGS or is_run_by_school or element["id"] in remembered[element["type"]])
+
+
 def find_campus(school, frame):
     reach = school["scope"]["searchMeters"]
     (west, north), (east, south) = frame.geographic(-reach, -reach), frame.geographic(reach, reach)
-    box = f"({south},{west},{north},{east})"
-    remembered = "".join(f"{kind}({identity});" for kind in ("way", "relation") for identity in school["placeIds"][kind])
-    query = (f'[out:json][timeout:50];(way["building"~"{CAMPUS_BUILDINGS}"]{box};relation["building"~"{CAMPUS_BUILDINGS}"]{box};'
-             f'way["building"]["operator"~"{school["scope"]["operator"]}"]{box};{remembered});out tags bb;')
-    return json.loads(download(OVERPASS, urllib.parse.urlencode({"data": query}).encode(), is_whole))["elements"]
+    elements = area_elements({"west": west, "south": south, "east": east, "north": north})
+    here = {(element["type"], element["id"]) for element in elements}
+    far = [element for kind, identities in school["placeIds"].items() for identity in identities if (kind, identity) not in here
+           for element in read_api(f"{kind}/{identity}/full.json")["elements"]]
+    return with_shapes([*elements, *far], lambda element: is_campus(element, school["scope"]["operator"], school["placeIds"]))
 
 
 def as_site(element, frame):
