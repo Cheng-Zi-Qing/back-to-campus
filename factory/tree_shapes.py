@@ -12,6 +12,8 @@ LOWEST = 1.0
 FEWEST = 20
 EDGES = (5, 98)
 SMALLEST_SHOWN = 2.0
+CROWN_CORE = 0.8
+HIGHEST_BASE = 0.7
 
 
 def crown_edges(heights):
@@ -33,6 +35,12 @@ def compare(crowns, cloud, radii):
     return found
 
 
+def with_crown_bases(trees, cloud):
+    standing = [{"x": tree["x"], "z": tree["z"]} for tree in trees]
+    measured = {(tree["x"], tree["z"]): tree["scanBottom"] for tree in compare(standing, cloud, [tree["crownRadius"] * CROWN_CORE for tree in trees])}
+    return [{**tree, "crownBase": round(min(measured[spot], tree["height"] * HIGHEST_BASE), 1)} if (spot := (tree["x"], tree["z"])) in measured else tree for tree in trees]
+
+
 def main(school_id, crowns_path):
     import survey
 
@@ -44,7 +52,7 @@ def main(school_id, crowns_path):
     trees = json.loads((ROOT / "public/schools" / school_id / "map.json").read_text())["trees"]
     crowns = json.loads(Path(crowns_path).read_text())
     nearest = cKDTree([(tree["x"], tree["z"]) for tree in trees]).query([(crown["x"], crown["z"]) for crown in crowns])[1]
-    radii = np.array([trees[index]["crownRadius"] for index in nearest]) * 0.8
+    radii = np.array([trees[index]["crownRadius"] for index in nearest]) * CROWN_CORE
     cloud = survey.read_cloud(survey.Site(school, scope), scope, raw, survey.source_offset(school, "lidar"))
     found = compare(crowns, cloud, radii)
     failed = False

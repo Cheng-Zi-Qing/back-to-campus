@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from tree_shapes import compare, crown_edges
+from tree_shapes import compare, crown_edges, with_crown_bases
 
 
 class TreeShapes(unittest.TestCase):
@@ -14,6 +14,13 @@ class TreeShapes(unittest.TestCase):
 
     def test_a_tree_the_laser_hardly_met_is_left_out(self):
         self.assertIsNone(crown_edges(np.linspace(3, 7, 10)))
+
+    def test_a_tree_keeps_the_crown_base_the_laser_measured(self):
+        leaves = np.c_[np.zeros(100), np.linspace(3.5, 7, 100), np.zeros(100), np.ones(100)]
+        trees = [{"x": 0, "z": 0, "height": 7, "crownRadius": 3}, {"x": 40, "z": 0, "height": 5, "crownRadius": 2}]
+        street, unseen = with_crown_bases(trees, np.r_[leaves, [[0.2, 0, 0, 2]]])
+        self.assertAlmostEqual(street["crownBase"], 3.7, delta=0.2)
+        self.assertNotIn("crownBase", unseen)
 
     def test_heights_are_counted_from_the_ground_under_the_tree(self):
         leaves = np.c_[np.zeros(100), np.linspace(-7, -3, 100), np.zeros(100), np.ones(100)]

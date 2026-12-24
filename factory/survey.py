@@ -24,6 +24,7 @@ from islands import island_field, without_islands
 from roof_alignment import moved_elements, shifts_of
 from footprints import roof_cells
 from stalls import find_rows
+from tree_shapes import with_crown_bases
 from trunks import off_the_road, planting_field
 from ring_fit import kept_inside
 from roof_boxes import boxes_on_tiers, find_roof_boxes, without_next_door
@@ -416,7 +417,7 @@ def main(school_id):
     walls = ndimage.binary_dilation(built, iterations=2)
     covers = {"blocked": ndimage.binary_dilation(built, iterations=4) | river, "walls": walls, "green": ndimage.binary_dilation(greenery[::MASK_PER_METER, ::MASK_PER_METER], iterations=2)}
     mapped = [site.local(e["lon"], e["lat"]) for e in osm["elements"] if e["type"] == "node" and e.get("tags", {}).get("natural") == "tree"]
-    trees = find_trees(site, np.clip(canopy, 0, 34), covers, {"mapped": mapped, "known": school["knownTrees"], "cloud": cloud, "ground": ground, "isLeafy": school["sources"].get("isLeafy", False)})
+    trees = with_crown_bases(find_trees(site, np.clip(canopy, 0, 34), covers, {"mapped": mapped, "known": school["knownTrees"], "cloud": cloud, "ground": ground, "isLeafy": school["sources"].get("isLeafy", False)}), cloud)
 
     lowest, bare = lowest_standing(site, cloud[(kind == STANDING) | (kind == GROUND)], {"ground": ground, "built": built}), top.copy()
     buildings, flattened, settled = [], np.zeros(built.shape, bool), np.full(built.shape, np.nan)

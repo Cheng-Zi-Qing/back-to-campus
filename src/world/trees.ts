@@ -1,16 +1,17 @@
 import { Color, DoubleSide, Euler, Group, InstancedMesh, LOD, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from "three";
 import type { BufferGeometry, Material } from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { chooseSpecies, pick } from "../assets/trees/chooseSpecies";
 import { createLeafTexture, LEAF_TEXTURE_SIZE, loadLeafPhotos } from "../assets/trees/leafTextures";
 import type { LeafPhotos } from "../assets/trees/leafTextures";
 import { TREE_RECIPES } from "../assets/trees/recipes";
 import type { TreeRecipe, TreeSpecies } from "../assets/trees/recipes";
 import { loadSurface } from "../assets/materials/loadSurface";
-import { createCrownGeometry, createWoodGeometry, TRUNK_FOOT } from "../assets/trees/treeGeometry";
+import { createBuriedTrunk, createCrownGeometry, createWoodGeometry, crownEdges, TRUNK_FOOT } from "../assets/trees/treeGeometry";
 import { createDrawnLeafTexture, inSmallerSprays } from "../look/drawnLeaves";
 import type { Look } from "../look/look";
 import { requirePresent } from "../invariant";
-import { randomBetween } from "../random";
+import { createSeededRandom, randomBetween } from "../random";
 import type { Random, RandomStreams } from "../random";
 import { groupIntoChunks } from "./chunks";
 import type { HeightGrid } from "./heightGrid";
@@ -32,6 +33,7 @@ const FAR_SPRAY_GROWTH = 1.7;
 const MAX_LEAN = 0.035;
 const ROOT_DEPTH = 0.1;
 const FOOT_SPOTS = 12;
+const CROWN_FEET = new Map((Object.keys(TREE_RECIPES) as TreeSpecies[]).map((species) => [species, crownEdges(createCrownGeometry(TREE_RECIPES[species], createSeededRandom(1))).foot]));
 const LEAF_LIGHT_GLSL = /* glsl */ `
   #ifdef DRAWN
     diffuseColor.rgb = max(vec3(0.0), mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 1.02)) * vec3(1.55, 1.3, 1.25) + vec3(0.03, 0.02, 0.01);
@@ -101,23 +103,31 @@ function lowestAround({ x, z, reach }: Readonly<{ x: number; z: number; reach: n
   return Math.min(terrain.heightAt(x, z), ...rim);
 }
 
-export function plantTree({ x, z, height, crownRadius, species: observed }: Tree, terrain: HeightGrid, streamOf: RandomStreams): Planted {
+function crownFit({ height, crownBase }: Pick<Tree, "height" | "crownBase">, species: TreeSpecies): Readonly<{ stretch: number; lift: number }> {
+  const foot = requirePresent(CROWN_FEET.get(species), "crown foot");
+  if (crownBase === undefined) return { stretch: height, lift: 0 };
+  const stretch = (height - crownBase) / (1 - foot);
+  return { stretch, lift: height - stretch };
+}
+
+export function plantTree({ x, z, height, crownRadius, crownBase, species: observed }: Tree, terrain: HeightGrid, streamOf: RandomStreams): Planted {
   const random = streamOf(`tree ${x},${z}`);
   const species = chooseSpecies(observed, random);
   const turn = new Euler(randomBetween(random, -MAX_LEAN, MAX_LEAN), randomBetween(random, 0, Math.PI * 2), randomBetween(random, -MAX_LEAN, MAX_LEAN));
-  const spread = new Vector3(crownRadius * randomBetween(random, 0.92, 1.08), height, crownRadius * randomBetween(random, 0.92, 1.08));
+  const { stretch, lift } = crownFit({ height, crownBase }, species);
+  const spread = new Vector3(crownRadius * randomBetween(random, 0.92, 1.08), stretch, crownRadius * randomBetween(random, 0.92, 1.08));
   return {
     x,
     z,
     species,
     variant: Math.floor(random() * VARIANTS),
-    matrix: new Matrix4().compose(new Vector3(x, lowestAround({ x, z, reach: Math.max(spread.x, spread.z) * TRUNK_FOOT }, terrain) - ROOT_DEPTH, z), new Quaternion().setFromEuler(turn), spread),
+    matrix: new Matrix4().compose(new Vector3(x, lowestAround({ x, z, reach: Math.max(spread.x, spread.z) * TRUNK_FOOT }, terrain) - ROOT_DEPTH + lift, z), new Quaternion().setFromEuler(turn), spread),
     color: new Color(pick(TREE_RECIPES[species].colors, random)).offsetHSL(randomBetween(random, -0.012, 0.012), 0, randomBetween(random, -0.035, 0.035)),
   };
 }
 
 function createAsset(recipe: TreeRecipe, { look, bark, leaves, random }: Readonly<{ look: Look; bark: Material; leaves: Material; random: Random }>): Asset {
-  const formOf = (shape: TreeRecipe): Form => ({ wood: createWoodGeometry(shape, random), crown: createCrownGeometry(shape, random), bark, leaves });
+  const formOf = (shape: TreeRecipe): Form => ({ wood: requirePresent(mergeGeometries([createWoodGeometry(shape, random), createBuriedTrunk()]), "rooted wood"), crown: createCrownGeometry(shape, random), bark, leaves });
   return { near: Array.from({ length: VARIANTS }, () => formOf(look === "drawn" ? inSmallerSprays(recipe) : recipe)), far: formOf(simplified(recipe)) };
 }
 

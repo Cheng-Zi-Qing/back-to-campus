@@ -357,6 +357,7 @@ renderer.setAnimationLoop((now) => {
   sound.follow(breeze);
   atmosphere.blow(elapsedSeconds);
   drawnSky?.blow(elapsedSeconds);
+  drawnSky?.seeFrom(camera.position.y - terrain.heightAt(camera.position.x, camera.position.z));
   atmosphere.update(isOverhead ? orbit.target : new Vector3(position.x, position.y, position.z));
   shafts.aim(camera, atmosphere.visibleSun, WEATHER[time].glow.shafts);
   ground.blades.follow(camera.position, { seconds: elapsedSeconds, breeze });
