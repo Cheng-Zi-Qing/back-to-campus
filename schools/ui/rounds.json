@@ -247,5 +247,18 @@
       "is": 1282
     },
     "minutes": 13
+  },
+  {
+    "round": 21,
+    "date": "2026-12-24",
+    "did": "the truss skywalk over Dubuque Street made from Street View and the scan",
+    "learned": "a script used three rounds in a row became pnpm scan:slice",
+    "filedIn": "AGENTS.md",
+    "score": {
+      "was": 1282,
+      "is": 1282
+    },
+    "minutes": 9,
+    "unmeasured": "the old skywalk already had the measured height; shape, trusses and colors were compared with Street View side by side"
   }
 ]

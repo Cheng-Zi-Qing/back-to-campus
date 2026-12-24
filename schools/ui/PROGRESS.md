@@ -46,7 +46,7 @@
 - [ ] `Hawkeye Indoor Track Facility`：东、西、北三面的砖墙和玻璃是推测，等街景；门前台阶、坡道、栏杆、圆花盆没做
 - [x] `Van Allen Hall`：照街景和激光从粗模做成精做（2026-12-24）
 - [x] `Van Allen Hall` 西南角的邻楼 `Biology Building East`（275,-52）：街景里西头是白色金属板墙加红砂岩横带，我们是灰墙长条窗，并且比激光高 2.6 米
-- [ ] `Dubuque` 街上连着 `Biology Building` 和 `Biology Building East` 的过街连廊：实物是浅绿波纹钢板、斜撑桁架，三角之间嵌蓝色和橙色玻璃，中间一段加高带斜屋顶；我们是通用的灰白玻璃连廊（街景 2025-08）
+- [x] `Dubuque` 街上连着 `Biology Building` 和 `Biology Building East` 的过街连廊：实物是浅绿波纹钢板、斜撑桁架，三角之间嵌蓝色和橙色玻璃，中间一段加高带斜屋顶；我们是通用的灰白玻璃连廊（街景 2025-08）
 - [ ] `Biology Building East` 门前人行道：实物是灰砖和水泥相间，靠路口有砖铺路口；我们全是大水泥板
 - [ ] 楼牌只看过一面、答案改成「不确定」的楼，要再看另一面：`Gilmore Hall`、`Phillips Hall`、`Trowbridge Hall`、`Pomerantz Center`、`Iowa Advanced Technology Laboratories`、`English-Philosophy Building`、`Stuit Hall`、`Daum Residence Hall`
 - [x] `Hansen Football Performance Center`：四面照街景重做（2026-12-24）
@@ -334,3 +334,4 @@
 | 2026-12-24 | 核心建筑 | `Hansen Football Performance Center`：砖楼照激光加长 4 米，东墙的窗、门、百叶照街景重排；西翼和训练馆改成灰色金属墙、透光带和外露钢柱；大厅改成深色玻璃；南面石框窗和灌木；新命令 `pnpm photo:wall` | 石牌上的字、砖里的近黑色砖没做；北端的门是推测 |
 | 2026-12-24 | 核心建筑 | `Van Allen Hall` 第一次精做：板墙、砖楼梯塔、弧拱雨篷、阶梯教室和南门廊、东门厅、低层和连廊、屋顶圆顶；补上 `Dubuque` 街的楼牌；巡逻十栋（种子 163）没有新的破面 | 机房外墙材料是推测；东门厅扶手、木栅栏没做 |
 | 2026-12-24 | 核心建筑 | `Biology Building East` 第一次精做：绿玻璃格子墙、白色金属板转角、红砂岩墙、灰褐砖塔、屋顶温室、入口雨篷和楼牌；牌子检查不再接受只看一面就说没有 | 北面东段窗位误差约 1 米；过街连廊还是通用样子 |
+| 2026-12-24 | 核心建筑 | `Dubuque` 街的绿色桁架过街连廊：微拱的矮段、斜屋顶的高段、蓝橙红三色格子窗、两根格构柱和弧形托架；新命令 `pnpm scan:slice`、新零件「斜撑」 | 弧形托架的格条数是约数 |

@@ -8,7 +8,7 @@ description: Model or correct one campus building against photographs, with meas
 Read `docs/BUILDING.md` first and follow its order. Do not start the model before the parts list exists.
 
 1. Ask the user what they remember, then find a photo of every side by `docs/PHOTOS.md`
-2. Look before modelling. `pnpm building:scan <school> <place id> <folder outside the project>`, open `relief.png`, then the Google satellite picture, then Street View on every side, and inside when there is a court or a field. Count what repeats: ways in, masts, flags, window groups. Note the month of every picture; one taken before a rebuild is no evidence
+2. Look before modelling. `pnpm building:scan <school> <place id> <folder outside the project>`, open `relief.png`, read exact edges and heights with `pnpm scan:slice`, then the Google satellite picture, then Street View on every side, and inside when there is a court or a field. Count what repeats: ways in, masts, flags, window groups. Note the month of every picture; one taken before a rebuild is no evidence
 3. `pnpm building <school> <place id>` writes the measured checklist to `schools/<school>/references/<place id>.md`; list every part of every side in it
 4. `pnpm photo:measure <references json>` when a photo shows two walls. Measure, do not estimate. For a Street View picture of one wall use `pnpm photo:wall`: it gives metres along the wall and height for every pixel you name
    For an entrance, a porch, piers or signs seen straight on in Street View, write their edges into `golden/sightlines.json` as `docs/BUILDING.md` says and run `pnpm sightlines <school> <place id>` before and after modelling

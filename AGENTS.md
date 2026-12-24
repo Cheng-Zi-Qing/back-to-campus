@@ -66,6 +66,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm building <school> <place>` | Measure a building and start its parts list |
 | `pnpm photo:measure <json>` | Work out real sizes from one photo |
 | `pnpm photo:wall "<heading,pitch,fov>" "<x,z>" "<x,z>" …` | Measure windows and doors along one wall in a Street View picture; run it without arguments for the two ways to call it |
+| `pnpm scan:slice <school> <west,north,east,south> <low,high> [step]` | Print the scan between two heights: a grid of heights, and where the roof begins and ends in each strip (1 second) |
 | `pnpm building:scan <school> <place> <folder>` | Draw the laser scan as shaded relief, heights and aerial at one scale: openings, walkways and parapets are visible at a glance (2 seconds) |
 | `pnpm photo:surface <photo> <box> <picture> <box>` | Compare one piece of wall in a photo with the same piece in ours: warmth and how patchy it is. Boxes are `left,top,right,bottom` in pixels, the same real size, with no window, leaf or sky inside |
 | `pnpm building:check <school> [place]` | Find doors, driveways and signs that are missing or blocked. For one place it fails while its parts list still has parts to do; without a place it lists every unfinished building |
