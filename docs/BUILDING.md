@@ -93,6 +93,8 @@ pnpm inspect ui -220,-262,45 <项目外的文件夹>    # 任意一处：x,z,半
 | 露在外面的空间钢架（方格上弦加斜腿） | `spaceFrame.ts`：`addSpaceFrame`、`turnedGrid`；材质 `rustSteel` |
 | 玻璃砖、槽形玻璃 | 材质 `glassBlock`、`channelGlass` |
 | 量一栋楼：激光阴影图、高度图和航拍图，同比例带坐标 | `pnpm building:scan <学校> <地标> <文件夹>`，约 2 秒 |
+| 读一块激光的数：每格高度、屋顶边界在哪 | `pnpm scan:slice <学校> <西,北,东,南> <低,高> [格子米数]`，约 1 秒；只看落在两个高度之间的点 |
+| 墙面上的斜撑、桁架腹杆 | `strut.ts`：`addStrut`，给两个端点 |
 | 看台：台阶、过道、出入口缺口、场边软垫 | `grandstand.ts`：`addSeating` 的 `openings`、`aisles`、`face` |
 | 窗台和线脚下面的黑色流痕 | `sillStain.ts` `addSillStain`，只用在石墙材质上 |
 | 核对墙面颜色和斑块 | `pnpm photo:surface <照片> <框> <我们的图> <框>` |
