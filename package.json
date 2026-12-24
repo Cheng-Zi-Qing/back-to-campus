@@ -35,6 +35,7 @@
     "names": "node tools/names.mjs",
     "signs": "node tools/signs.mjs",
     "proportions": "node tools/proportions.mjs",
+    "photo:wall": "node tools/photoWall.mjs",
     "sightlines": "node tools/sightlines.mjs",
     "site": "node tools/site.mjs",
     "wind": "node tools/wind.mjs",
