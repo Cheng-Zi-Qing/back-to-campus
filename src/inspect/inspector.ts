@@ -10,19 +10,28 @@ import { crownsDrawn } from "./crowns";
 import type { Crown } from "./crowns";
 import { hazeOf, skyAt } from "./sky";
 import type { Haze, SkyMoment } from "./sky";
+import { edgesSeen } from "./sightlines";
+import type { SeenEdge, Sight, SightLine } from "./sightlines";
 import { heightsFromAbove } from "./topView";
 import type { Patch } from "./topView";
 
+const SIGHT_METERS = 60;
 type Spot = Readonly<{ x: number; z: number }>;
 type Campus = Readonly<{
   renderer: WebGLRenderer; scene: Scene; terrain: HeightGrid; world: WalkWorld; growAround: (spot: Spot, meters: number) => void;
   solids: ReadonlySet<Object3D>; decks: readonly Deck[]; walls: readonly Ring[]; trees: readonly Spot[]; lamps: readonly Spot[]; signs: readonly Spot[];
   camera: Camera; sun: Vector3; light: Vector3; blow: (seconds: number) => void;
 }>;
-export type Inspector = Readonly<{ heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
+export type Inspector = Readonly<{ edges: (view: Readonly<{ sight: Sight; lines: readonly SightLine[] }>) => SeenEdge[][]; heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
 
 export function createInspector({ renderer, scene, terrain, world, growAround, solids, decks, walls, trees, lamps, signs, camera, sun, light, blow }: Campus): Inspector {
   return {
+    edges: (view) => {
+      const [x, , z] = view.sight.eye;
+      growAround({ x, z }, SIGHT_METERS);
+      scene.updateMatrixWorld();
+      return edgesSeen(renderer, { scene, solids }, view);
+    },
     crowns: () => crownsDrawn(scene, terrain),
     sky: (seconds) => skyAt(renderer, { scene, sun, blow }, seconds),
     sunAngles: () => ({ heading: Math.atan2(-sun.x, -sun.z), elevation: MathUtils.radToDeg(Math.asin(sun.y)) }),

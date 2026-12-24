@@ -1,0 +1,186 @@
+{
+  "views": [
+    {
+      "place": "pappajohn",
+      "name": "garage entrance from North Clinton Street",
+      "month": "2024-06",
+      "streetView": "41.663069,-91.5345711 heading 270 pitch 0 fov 30",
+      "solvedFrom": "两座中间塔楼的窗中线（激光塔心 z -205 和 -185.5）和女儿墙顶 17.14 米；谷歌给的位置偏西 1.8 米",
+      "sight": {
+        "eye": [
+          133.96,
+          3.15,
+          -195.0
+        ],
+        "compass": 270,
+        "pitch": 0,
+        "fov": 30,
+        "size": [
+          1512,
+          781
+        ]
+      },
+      "lines": [
+        {
+          "row": 470,
+          "edges": [
+            {
+              "pixel": 354,
+              "what": "south lamp pier, south side"
+            },
+            {
+              "pixel": 434,
+              "what": "south lamp pier, north side"
+            },
+            {
+              "pixel": 521,
+              "what": "garage mouth, south side"
+            },
+            {
+              "pixel": 562,
+              "what": "inner frame, south side"
+            },
+            {
+              "pixel": 998,
+              "what": "inner frame, north side"
+            },
+            {
+              "pixel": 1034,
+              "what": "garage mouth, north side"
+            },
+            {
+              "pixel": 1140,
+              "what": "north lamp pier, south side"
+            },
+            {
+              "pixel": 1221,
+              "what": "north lamp pier, north side"
+            }
+          ]
+        },
+        {
+          "row": 520,
+          "edges": [
+            {
+              "pixel": 447,
+              "what": "south guard post, south side"
+            },
+            {
+              "pixel": 459,
+              "what": "south guard post, north side"
+            },
+            {
+              "pixel": 768,
+              "what": "island post, north side"
+            },
+            {
+              "pixel": 805,
+              "what": "street end post, south side"
+            },
+            {
+              "pixel": 816,
+              "what": "street end post, north side"
+            }
+          ]
+        },
+        {
+          "row": 395,
+          "edges": [
+            {
+              "pixel": 713,
+              "what": "clearance sign, south side"
+            },
+            {
+              "pixel": 777,
+              "what": "permit sign, south side"
+            },
+            {
+              "pixel": 829,
+              "what": "permit sign, north side"
+            },
+            {
+              "pixel": 869,
+              "what": "clearance sign, north side"
+            }
+          ]
+        },
+        {
+          "row": 300,
+          "edges": [
+            {
+              "pixel": 378,
+              "what": "south narrow window, south side"
+            },
+            {
+              "pixel": 441,
+              "what": "south narrow window, north side"
+            },
+            {
+              "pixel": 567,
+              "what": "wide window, south side"
+            },
+            {
+              "pixel": 998,
+              "what": "wide window, north side"
+            },
+            {
+              "pixel": 1126,
+              "what": "north narrow window, south side"
+            },
+            {
+              "pixel": 1187,
+              "what": "north narrow window, north side"
+            }
+          ]
+        },
+        {
+          "column": 640,
+          "edges": [
+            {
+              "pixel": 420,
+              "what": "top of the garage mouth"
+            },
+            {
+              "pixel": 493,
+              "what": "south barrier arm, top"
+            },
+            {
+              "pixel": 500,
+              "what": "south barrier arm, bottom"
+            }
+          ]
+        },
+        {
+          "column": 900,
+          "edges": [
+            {
+              "pixel": 495,
+              "what": "north barrier arm, top"
+            },
+            {
+              "pixel": 501,
+              "what": "north barrier arm, bottom"
+            }
+          ]
+        },
+        {
+          "column": 380,
+          "edges": [
+            {
+              "pixel": 232,
+              "what": "south lamp, top"
+            },
+            {
+              "pixel": 350,
+              "what": "south pier, top"
+            },
+            {
+              "pixel": 604,
+              "what": "south pier, foot"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
