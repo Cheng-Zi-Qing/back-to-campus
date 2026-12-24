@@ -235,5 +235,17 @@
     },
     "minutes": 23,
     "unmeasured": "the building is scored for the first time, which brings in old faults next to it: Biology Building East too high and one missing tree"
+  },
+  {
+    "round": 20,
+    "date": "2026-12-24",
+    "did": "Biology Building East made from Street View and the scan; signs check refuses a one-sided no",
+    "learned": "looking at one side does not prove there is no sign, the signs check now refuses such an answer",
+    "filedIn": "docs/FEATURE.md",
+    "score": {
+      "was": 1384,
+      "is": 1282
+    },
+    "minutes": 13
   }
 ]

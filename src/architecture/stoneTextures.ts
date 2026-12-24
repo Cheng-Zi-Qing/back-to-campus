@@ -99,6 +99,11 @@ export const SAND_PANEL: MetalPanel = { hue: 38, saturation: 31, light: [65, 70]
 export const SLATE_PANEL: MetalPanel = { hue: 215, saturation: 7, light: [27, 33], joint: "#1f2327", perforated: false, rowMeters: 0.4, relief: [120, 190] };
 export const CHARCOAL_TILE: MetalPanel = { hue: 24, saturation: 2, light: [31, 34], joint: "#262322", perforated: false, rowMeters: 0.4, lengths: [1.2, 1.4], relief: [145, 160] };
 export const BUFF_BRICK: MetalPanel = { hue: 30, saturation: 19, light: [50, 57], joint: "#94887a", perforated: false, rowMeters: 0.1, lengths: [0.28, 0.32], relief: [135, 165] };
+export const TAUPE_BRICK: MetalPanel = { hue: 16, saturation: 12, light: [35, 41], joint: "#6b605a", perforated: false, rowMeters: 0.1, lengths: [0.28, 0.32], relief: [135, 165] };
+export const RED_SANDSTONE: MetalPanel = {
+  hue: 12, saturation: 22, light: [36, 42], joint: "#6b4a40", perforated: false, rowMeters: 0.4, lengths: [0.6, 0.95], relief: [143, 157],
+  palette: [{ hue: 12, saturation: 22, light: 41 }, { hue: 10, saturation: 22, light: 37 }, { hue: 14, saturation: 24, light: 45 }, { hue: 11, saturation: 20, light: 39 }],
+};
 export const FORMED_CONCRETE: MetalPanel = { hue: 45, saturation: 4, light: [57, 61], joint: "#85847f", perforated: false, rowMeters: 1.6, relief: [146, 154] };
 export const LIMESTONE_PANEL: MetalPanel = { hue: 40, saturation: 22, light: [69, 74], joint: "#a39a86", perforated: false, rowMeters: 0.8, lengths: [1.8, 3.2], relief: [146, 158] };
 export const CAST_PANEL: MetalPanel = { hue: 35, saturation: 19, light: [58, 61], joint: "#847a69", perforated: false, rowMeters: 1.14, lengths: [1.6, 2.4], relief: [147, 153] };

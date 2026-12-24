@@ -12,18 +12,23 @@
     }
    ]
   },
-  "van-allen": {
+  "biology-east": {
    "faults": [
     {
      "kind": "extra",
-     "x": 280.5,
-     "z": -51.5,
-     "area": 193,
-     "scanned": 2.2,
-     "modelled": 4,
-     "is_thin": false,
-     "points": 104
-    },
+     "x": 276.5,
+     "z": -46.5,
+     "area": 12,
+     "scanned": 1.1,
+     "modelled": 2,
+     "is_thin": true,
+     "points": 2
+    }
+   ],
+   "placement": []
+  },
+  "van-allen": {
+   "faults": [
     {
      "kind": "missing",
      "x": 323.5,

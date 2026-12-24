@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { readSchool, startLoader } from "./craftedParts.mjs";
-import { brokenCases, goldenFaults, unprovenSigns } from "./signFaults.mjs";
+import { brokenCases, goldenFaults, repeatedCases, unprovenSigns } from "./signFaults.mjs";
 
 const [schoolId] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm signs <school>");
@@ -16,7 +16,7 @@ const shown = placeSigns(map);
 await server.close();
 
 const unproven = unprovenSigns(shown, records).map(({ title, x, z }) => `${title}: the sign at ${Math.round(x)},${Math.round(z)} has no photograph or street view behind it`);
-const faults = [...brokenCases(cases), ...goldenFaults(cases, shown), ...unproven];
+const faults = [...repeatedCases(cases), ...brokenCases(cases), ...goldenFaults(cases, shown), ...unproven];
 process.stdout.write(`${shown.length} signs shown, ${cases.length} golden cases compared, ${unproven.length} signs without evidence\n`);
 for (const fault of faults) process.stdout.write(`  FAULT ${fault}\n`);
 process.stdout.write(faults.length > 0 ? "NOT PASSED\n" : "PASSED\n");

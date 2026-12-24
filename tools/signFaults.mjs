@@ -1,5 +1,6 @@
 export const GUESS_WORD = "推测";
 export const SAME_SPOT_METERS = 4;
+export const OTHER_SIDE_DEGREES = 60;
 const ANSWERS = ["standing", "none", "unclear"];
 const MONTH = /^\d{4}-\d{2}$/;
 
@@ -19,11 +20,21 @@ export function goldenFaults(cases, shown) {
   });
 }
 
+function hasSeenTwoSides(seen) {
+  return seen.some(({ heading: one }) => seen.some(({ heading: other }) => Math.abs(((one - other + 540) % 360) - 180) >= OTHER_SIDE_DEGREES));
+}
+
+export function repeatedCases(cases) {
+  const repeated = cases.filter(({ building }, index) => cases.findIndex((other) => other.building === building) < index);
+  return repeated.map(({ name }) => `${name}: answered twice, keep one case per building`);
+}
+
 export function brokenCases(cases) {
-  return cases.flatMap(({ name, answer, at, seen = [] }) => {
+  return cases.flatMap(({ name, answer, at, seen = [], oneLookIsEnough }) => {
     const isDated = seen.length > 0 && seen.every(({ from, month }) => Boolean(from) && MONTH.test(month));
     if (!ANSWERS.includes(answer)) return [`${name}: the answer must be one of ${ANSWERS.join(", ")}`];
     if (!isDated) return [`${name}: write where it was looked at from and the month of the picture`];
+    if (answer === "none" && !oneLookIsEnough && !hasSeenTwoSides(seen)) return [`${name}: one side was looked at, that does not prove there is no sign; look at the other entrances or answer unclear`];
     return answer === "standing" && at === undefined ? [`${name}: write where the sign stands`] : [];
   });
 }
