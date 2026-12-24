@@ -54,7 +54,10 @@ def solid_tops(cloud, window):
     spread = np.sqrt(np.maximum(around[2] / number - mean**2, 0))
     is_flat = (around[0] >= FEWEST_POINTS) & (spread < FLATTEST) & (count > 0)
     top = np.where(is_flat, np.maximum(top, total / np.maximum(count, 1)), top)
-    return np.where(np.isinf(top), np.nan, top)
+    highest_loose = np.full(shape, -np.inf)
+    np.maximum.at(highest_loose, loose_cells, heights)
+    is_unclear = highest_loose > top + TOLERANCE
+    return np.where(np.isinf(top) | is_unclear, np.nan, top)
 
 
 def model_range(model, per_meter):

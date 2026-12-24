@@ -43,6 +43,13 @@ class CompareScan(unittest.TestCase):
         block = np.r_[self.ground, points(5, 15, 5, 15, 3, 2)]
         self.assertEqual([self.found(cloud, flat_model())[0].is_thin for cloud in (strip, knotted, block)], [True, True, False])
 
+    def test_the_edge_of_a_roof_where_the_ground_is_also_seen_is_not_called_ground(self):
+        wall = np.vstack([points(5, 10, 5, 25, height, 1) for height in (3, 6, 9)])
+        model = flat_model()
+        model[10:50, 10:20] = 9
+        self.assertEqual(self.found(np.r_[self.ground, wall], model), [])
+        self.assertEqual([one.kind for one in self.found(self.ground, model)], [EXTRA])
+
     def test_tree_crowns_and_single_poles_are_left_out(self):
         cloud = np.r_[self.ground, points(5, 15, 5, 15, 6, 1, roughness=1.5), points(20, 21, 20, 21, 5, 1)]
         self.assertEqual(self.found(cloud, flat_model()), [])
