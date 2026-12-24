@@ -73,6 +73,16 @@
       }
     },
     {
+      "id": "iatl",
+      "name": "Iowa Advanced Technology Laboratories",
+      "detail": "crafted",
+      "note": "Frank Gehry 设计，不锈钢和石灰岩的体块",
+      "osm": {
+        "kind": "way",
+        "id": 119103721
+      }
+    },
+    {
       "id": "mayflower",
       "name": "Mayflower Residence Hall",
       "detail": "crafted",
