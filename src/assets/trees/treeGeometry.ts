@@ -7,13 +7,16 @@ import type { ProfilePoint, TreeRecipe } from "./recipes";
 
 export const TRUNK_FOOT = 0.05;
 const TYPICAL_RADIUS_TO_HEIGHT = 0.42;
+const TRUNK_TOP = 0.9;
+export const TRUNK_BOTTOM = -2.4;
 const LIMB_COUNT = 11;
+const CROWN_EDGES = { foot: 0.05, top: 0.98 } as const;
 const GOLDEN_ANGLE = 2.4;
 const CARD_CORNERS = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] as const;
 
 export function createWoodGeometry({ limbLean, profile }: TreeRecipe, random: Random): BufferGeometry {
   const crownBase = requirePresent(profile[0], "crown base")[0];
-  const trunk = new CylinderGeometry(0.008, TRUNK_FOOT, 0.9, 9).translate(0, 0.45, 0);
+  const trunk = new CylinderGeometry(0.008, TRUNK_FOOT, TRUNK_TOP, 9).translate(0, TRUNK_TOP / 2, 0);
   const limbs = Array.from({ length: LIMB_COUNT }, (_, index) => {
     const start = crownBase + ((0.78 - crownBase) * index) / LIMB_COUNT;
     const length = spreadAt(profile, start + 0.1) * 0.75;
@@ -24,6 +27,17 @@ export function createWoodGeometry({ limbLean, profile }: TreeRecipe, random: Ra
     return limb.translate(0, start, 0);
   });
   return requirePresent(mergeGeometries([trunk, ...limbs]), "tree wood");
+}
+
+export function createBuriedTrunk(): BufferGeometry {
+  return new CylinderGeometry(TRUNK_FOOT, TRUNK_FOOT, -TRUNK_BOTTOM, 9, 1, true).translate(0, TRUNK_BOTTOM / 2, 0);
+}
+
+export function crownEdges(crown: BufferGeometry): Readonly<{ foot: number; top: number }> {
+  const position = crown.getAttribute("position");
+  const heights = Array.from({ length: position.count }, (_, vertex) => position.getY(vertex)).sort((a, b) => a - b);
+  const at = (share: number): number => heights[Math.floor(share * (heights.length - 1))] ?? 0;
+  return { foot: at(CROWN_EDGES.foot), top: at(CROWN_EDGES.top) };
 }
 
 export function createCrownGeometry(recipe: TreeRecipe, random: Random): BufferGeometry {

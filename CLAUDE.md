@@ -6,6 +6,7 @@
 - 改了命令或文件名，README、`AGENTS.md` 和 skill 一起改；`tools/harness.test.mjs` 会查
 - 开工命令：`pnpm building <学校> <地标编号>`；公共零件在 `src/architecture/facade.ts`，先找再写；有照片先用 `pnpm photo:measure` 量，做完跑 `pnpm building:check <学校> <地标编号>`
 - 做或改地面、道路、人行道之前，先读 `docs/GROUND.md`
+- 做或改天空、云、太阳、阴影、雾之前，先读 `docs/SKY.md`：一切从太阳出发，要符合物理规律；改完跑 `pnpm sky <学校>`
 - 做或改两栋楼之间的路、门和相对位置之前，先读 `docs/CONNECTIONS.md`；先跑 `pnpm outlines <学校>` 和 `pnpm links <学校> "<楼A>" "<楼B>"`
 - 自动打磨按 `docs/LOOP.md`；问题清单和进度在 `schools/<学校>/PROGRESS.md`，每轮做完就更新
 - 发现毛病先做工具再修复：先让某条检查在没修的版本上报出它，再动手修，见 `docs/FEATURE.md`

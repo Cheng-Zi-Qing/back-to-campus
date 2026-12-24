@@ -4,7 +4,7 @@ from typing import Any
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import binary_fill_holes, distance_transform_edt, find_objects, gaussian_filter, label
 
 SOURCES = "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/"
 EVENING = "wasteland_clouds_puresky"
@@ -12,6 +12,9 @@ CUMULUS = "kloofendal_48d_partly_cloudy_puresky"
 PHOTO_SIZE = (8192, 2048)
 PAINTED_SIZE = (4096, 1024)
 BRUSH_PIXELS = (4, 7)
+GAP_PIXELS = 32
+SMALLEST_CLOUD = 400
+BROAD_CLOUD = 60_000
 WRAP = ("nearest", "wrap")
 Image.MAX_IMAGE_PIXELS = None
 
@@ -38,11 +41,27 @@ def ramp(values: Any, low: float, high: float) -> Any:
     return share * share * (3 - 2 * share)
 
 
+def closed(cloud: Any, reach: int) -> Any:
+    roomy = np.pad(cloud, reach + 1)
+    grown = distance_transform_edt(~roomy) <= reach
+    return binary_fill_holes(distance_transform_edt(grown) > reach)[reach + 1 : -reach - 1, reach + 1 : -reach - 1]
+
+
+def without_holes(cover: Any) -> Any:
+    clouds, _ = label(cover > 0.5)
+    whole = np.zeros(cover.shape)
+    for number, place in enumerate(find_objects(clouds), start=1):
+        cloud = clouds[place] == number
+        if cloud.sum() > SMALLEST_CLOUD:
+            whole[place] = np.maximum(whole[place], closed(cloud, GAP_PIXELS if cloud.sum() < BROAD_CLOUD else GAP_PIXELS // 4))
+    return np.maximum(cover, gaussian_filter(whole, 1.5, mode=WRAP))
+
+
 def painted_clouds(picture: Any) -> Any:
     for radius in BRUSH_PIXELS:
         picture = brush(picture, radius)
     whiteness = picture[..., 0] / np.maximum(picture[..., 2], 1e-3)
-    cover = ramp(whiteness, 0.7, 0.9)
+    cover = without_holes(ramp(whiteness, 0.7, 0.9))
     light = ramp(picture.mean(axis=2), 0.38, 0.97)
     soft = gaussian_filter(cover, 0.8, mode=WRAP)
     return np.stack([light, soft, np.zeros_like(light)], axis=2)

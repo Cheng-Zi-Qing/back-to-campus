@@ -27,6 +27,8 @@
     "inspect": "node tools/inspect.mjs",
     "score": "node tools/score.mjs",
     "photos": "node tools/photos.mjs",
+    "trees": "node tools/trees.mjs",
+    "sky": "node tools/sky.mjs",
     "replica": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/replica.py"
   },
   "dependencies": {

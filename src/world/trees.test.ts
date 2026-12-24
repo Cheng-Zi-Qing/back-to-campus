@@ -1,9 +1,10 @@
 import * as fc from "fast-check";
 import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { createRandomStreams } from "../random";
+import { createRandomStreams, createSeededRandom } from "../random";
 import { createHeightGrid } from "./heightGrid";
-import { TRUNK_FOOT } from "../assets/trees/treeGeometry";
+import { TREE_RECIPES } from "../assets/trees/recipes";
+import { createCrownGeometry, crownEdges, TRUNK_BOTTOM, TRUNK_FOOT } from "../assets/trees/treeGeometry";
 import { plantTree } from "./trees";
 
 const terrain = createHeightGrid({ west: -10, east: 10, north: -10, south: 10 }, new Int16Array(400));
@@ -15,6 +16,18 @@ describe("planting", () => {
     const streams = createRandomStreams(1847);
     plantTree({ ...oak, x: 5 }, terrain, streams);
     expect(plantTree(oak, terrain, streams)).toEqual(alone);
+  });
+
+  it("lifts the crown to where the laser saw it start, and keeps the trunk in the ground", async () => {
+    const measured = fc.record({ height: fc.double({ min: 4, max: 30, noNaN: true }), share: fc.double({ min: 0.2, max: 0.7, noNaN: true }) });
+    await fc.assert(fc.property(measured, ({ height, share }) => {
+      const { matrix, species } = plantTree({ ...oak, height, crownBase: height * share }, terrain, createRandomStreams(1847));
+      const at = (y: number): number => new Vector3(0, y, 0).applyMatrix4(matrix).y;
+      const { foot } = crownEdges(createCrownGeometry(TREE_RECIPES[species], createSeededRandom(8)));
+      expect(Math.abs(at(foot) - height * share)).toBeLessThan(0.12 * height + 0.2);
+      expect(Math.abs(at(1) - height)).toBeLessThan(0.3);
+      expect(at(TRUNK_BOTTOM)).toBeLessThan(0);
+    }));
   });
 
   it("varies trees from place to place", () => {

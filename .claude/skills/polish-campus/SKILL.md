@@ -15,6 +15,7 @@ Start with `pnpm harness <school>` and do the task it names; it wins over notes 
 4. Find the rule that is wrong before changing how anything looks. School facts go in `schools/<school>/`, rules in `src/`
 5. Write the failing test, fix, take the same pictures again and compare them side by side
 6. `pnpm inspect <school> <place id, or x,z,meters> <folder>` on the spot you changed: no missing parts, nothing floating, photos compared. Send the user the Street View links it prints for sides without a photo
+   After changing trees or rebuilding the map, `pnpm trees <school>`; after changing sky, sun, shadows or haze, read `docs/SKY.md` and run `pnpm sky <school>`
 7. `pnpm check`; read its exit code, not filtered output
 8. File what was learned where the table in `docs/FEATURE.md` says, tick the item in `PROGRESS.md`, add any new fault you saw, and record the round with `pnpm round`
 
