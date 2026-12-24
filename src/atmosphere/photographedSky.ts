@@ -30,10 +30,17 @@ const SUNNY_FRAGMENT = /* glsl */ `
 `;
 
 const DUSK_FRAGMENT = /* glsl */ `
+  vec3 smoothClouds(vec3 ray) {
+    vec3 across = normalize(vec3(-ray.z, 0.0, ray.x)) * 0.0045;
+    vec3 up = vec3(0.0, 0.0045, 0.0);
+    vec3 blurred = 0.25 * (cloudsPassing(normalize(ray + across + up)) + cloudsPassing(normalize(ray + across - up)) + cloudsPassing(normalize(ray - across + up)) + cloudsPassing(normalize(ray - across - up)));
+    return mix(cloudsPassing(ray), blurred, 0.85 * awayFromSun(ray));
+  }
+
   void main() {
     vec3 ray = normalize(vRay);
     float rise = max(ray.y, 0.0);
-    vec3 photo = cloudsPassing(ray);
+    vec3 photo = smoothClouds(ray);
     float brightness = dot(photo, vec3(0.2126, 0.7152, 0.0722));
     float glare = smoothstep(1.25, 0.15, acos(clamp(dot(ray, normalize(uSun)), -1.0, 1.0)));
     float cloud = smoothstep(mix(0.5, 1.15, glare), mix(0.95, 2.3, glare), photo.r / max(photo.b, 0.001)) * mix(1.0, 0.6, glare);

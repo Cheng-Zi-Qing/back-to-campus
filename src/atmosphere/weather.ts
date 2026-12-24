@@ -47,7 +47,7 @@ export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
     skyIntensity: 0.3,
     exposure: 1,
     haze: { color: 0x4d5680, density: 0.0007 },
-    water: { sunStrength: 9, bodyLight: [0.42, 0.3, 0.36] },
+    water: { sunStrength: 9, bodyLight: [0.13, 0.11, 0.15] },
     glow: { leaves: 0.8, lamps: 1.7, windows: 0.62, bloom: 0.14, shafts: 0.35 },
   },
 };
