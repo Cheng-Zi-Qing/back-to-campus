@@ -222,5 +222,18 @@
       "is": 1278
     },
     "minutes": 16
+  },
+  {
+    "round": 19,
+    "date": "2026-12-24",
+    "did": "Van Allen Hall made from Street View and the scan",
+    "learned": "count scan points across the edge to place the walls, and list a building with its own roof so the aerial sheet does not float",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1278,
+      "is": 1384
+    },
+    "minutes": 23,
+    "unmeasured": "the building is scored for the first time, which brings in old faults next to it: Biology Building East too high and one missing tree"
   }
 ]

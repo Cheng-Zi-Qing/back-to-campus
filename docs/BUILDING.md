@@ -179,6 +179,7 @@ pnpm inspect ui -220,-262,45 <项目外的文件夹>    # 任意一处：x,z,半
 | 斜的扶手、斜杆 | `balustrade.ts` `addSlopedBar`，给两头的点 |
 | 深浅拼色的红板 | 材质 `redPanel` |
 | 屋顶一端翘起、玻璃顶到斜屋顶下、斜切出露台 | `tiltedRoof.ts`，例子 `beckwithBoathouse.ts` |
+| 模型自己画了屋顶 | 编号加进 `landmarks/index.ts` 的 `LANDMARKS_WITH_OWN_ROOF`，不然地图里那张航拍屋顶会飘在低层上方；`pnpm proportions` 报「ours stands where there is nothing」时先查这个 |
 | 能走上去的码头、坡道 | 模型文件导出 `Deck` 列表，加进 `landmarks/index.ts` 的 `landmarkDecks` |
 | 哥特塔：带山尖的退阶扶壁、假窗格、卷叶角塔 | `src/architecture/gothicTower.ts` |
 | 零件变成网格并决定投影 | `src/architecture/partMeshes.ts` 的 `createParts` |

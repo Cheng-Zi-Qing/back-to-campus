@@ -32,7 +32,7 @@
     {
       "id": "van-allen",
       "name": "Van Allen Hall",
-      "detail": "planned",
+      "detail": "crafted",
       "note": "物理与天文系",
       "osm": {
         "kind": "way",

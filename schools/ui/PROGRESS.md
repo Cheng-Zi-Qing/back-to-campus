@@ -21,7 +21,7 @@
 - [ ] `Old Capitol` 前的灌木和花带对不上照片 `photos/03`
 - [ ] 五栋旧的精做楼没有部件清单
 - [ ] `Stanley Residence Hall`：等用户给四面街景
-- [ ] `Van Allen Hall`、`Mayflower Residence Hall`：正面照已有（`data/raw/facades/ui/0203.jpg`、`0391.jpg`）；其余几面还缺街景
+- [ ] `Mayflower Residence Hall`：正面照已有（`data/raw/facades/ui/0391.jpg`）；其余几面还缺街景
 - [ ] `University Capitol Center` 南面和北面：等用户给街景
 - [x] `Main Library` 屋面按激光降到女儿墙里（7.4 改 6.55 米）
 - [ ] `Main Library` 顶层北沿比激光多伸出约 1 到 2 米（`-206.5,173.5`、`-166.5,173.5`）
@@ -34,7 +34,7 @@
 - [x] `Jacobson Athletic Building` 西边的露天院子被盖成 1.2 米高的实心台子：轮廓去掉院子，恢复成能走的铺地
 - [ ] `Jacobson Athletic Building` 朝院子一面的门和开窗是推测，要照片
 - [ ] **全校园**：还有 24 栋校舍没对上名录照片（多半是改过名，如 `Westlawn`、`Spence Laboratories of Psychology`、`Pappajohn Biological Discovery Building`）。在学校配置里写明名录编号再取。最大的 `University of Iowa Health Care` 是一整片医院，要按分楼拆开
-- [ ] `Van Allen Hall` 还缺：南面入口上方的大混凝土雨棚和柱子、屋顶的天文圆顶和碟形天线、顶上一圈竖条
+- [x] `Van Allen Hall` 还缺：南面入口上方的大混凝土雨棚和柱子、屋顶的天文圆顶和碟形天线、顶上一圈竖条
 - [ ] `Daum Residence Hall` 转角的白色阳台板和底层折板雨棚
 - [ ] 玻璃幕墙的细窗框在远处成锯齿状断线（`Catlett Residence Hall`）
 - [ ] 没有年份也没有照片的校舍都按老楼给石头门框（95 栋里的大部分）；查到年份就补进 `school.json`
@@ -44,6 +44,8 @@
 - [ ] `Hancher Auditorium` 还缺：门前台阶、弯曲花池和坐墙，二层露台栏杆，沿车道的西门；东北角和卸货口没有照片，是推测
 - [ ] `Law Faculty Research` 朝大草坡的一面没有门，像一个孤零零的盒子（巡查 31 第 3 张）；没有年份、地址和照片
 - [ ] `Hawkeye Indoor Track Facility`：东、西、北三面的砖墙和玻璃是推测，等街景；门前台阶、坡道、栏杆、圆花盆没做
+- [x] `Van Allen Hall`：照街景和激光从粗模做成精做（2026-12-24）
+- [ ] `Van Allen Hall` 西南角的邻楼 `Biology Building East`（275,-52）：街景里西头是白色金属板墙加红砂岩横带，我们是灰墙长条窗，并且比激光高 2.6 米
 - [x] `Hansen Football Performance Center`：四面照街景重做（2026-12-24）
 - [ ] `Hansen Football Performance Center` 北边的邻楼（-1460,97）：激光是两段屋顶，14.5 米和 11.8 米，我们只有一段 9.2 米
 - [ ] `Indoor Track` 东南面入口上方的格子墙：街景里是木色偏暗的金色，我们的太黄
@@ -327,3 +329,4 @@
 | 2026-12-24 | 天空和操作 | 写实日落的云保留照片里的亮顶和暗底，去掉地平线的竖条；冒险画风的云重画，有薄边、有大小，日落提亮到看得清建筑；空格上升、`C` 下降、`T` 换时间、`F` 拍照，按键集中在 `src/app/keys.ts` | 写实晴天的云没有动 |
 | 2026-12-24 | 车库和白天的光 | 新命令 `pnpm sightlines`，照街景逐条比边线；`Pappajohn Business Building` 车库入口重做：门洞对正大窗、灯墩、挡墙、收费岛、起落杆、告示牌、花坛、旁边的绿门，石材改成浅灰米色石板；白天的窗和背阴面改用头顶的天空照亮，不再映出晚霞 | 车库里面、绿门下半截、机器样式是推测；牌子上的字没做 |
 | 2026-12-24 | 核心建筑 | `Hansen Football Performance Center`：砖楼照激光加长 4 米，东墙的窗、门、百叶照街景重排；西翼和训练馆改成灰色金属墙、透光带和外露钢柱；大厅改成深色玻璃；南面石框窗和灌木；新命令 `pnpm photo:wall` | 石牌上的字、砖里的近黑色砖没做；北端的门是推测 |
+| 2026-12-24 | 核心建筑 | `Van Allen Hall` 第一次精做：板墙、砖楼梯塔、弧拱雨篷、阶梯教室和南门廊、东门厅、低层和连廊、屋顶圆顶；补上 `Dubuque` 街的楼牌；巡逻十栋（种子 163）没有新的破面 | 机房外墙材料是推测；东门厅扶手、木栅栏没做 |
