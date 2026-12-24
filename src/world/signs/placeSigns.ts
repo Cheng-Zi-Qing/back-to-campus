@@ -4,7 +4,8 @@ import type { GroundHeight, WallSide } from "../buildings/massing";
 import { wallFrame } from "../buildings/meshWriter";
 import type { Building, MapSummary } from "../mapPackage";
 import { isInsideRing, reachOf, touches } from "../rings";
-import type { Reach } from "../rings";
+import type { Reach, Ring } from "../rings";
+import { distanceToSegment } from "../segments";
 
 export type Sign = Readonly<{ building: number; x: number; z: number; facing: readonly [number, number]; title: string; address: string | null; scale: number }>;
 type SignMap = Pick<MapSummary, "buildings" | "lines" | "lots" | "signs">;
@@ -81,7 +82,7 @@ function outsideLots<Spot extends readonly [number, number, number]>(spots: read
   return spots.filter(([x, , z]) => !near.some(({ ring }) => isInsideRing(ring, x, z)));
 }
 
-type Path = Readonly<{ from: Plan; to: Plan; halfWidth: number; reach: Reach }>;
+type Path = Readonly<{ from: Ring[number]; to: Ring[number]; halfWidth: number; reach: Reach }>;
 type Outline = Readonly<{ ring: Building["ring"]; reach: Reach }>;
 type SignSite = SignMap & Readonly<{ paths: readonly Path[]; outlines: readonly Outline[]; parking: readonly Outline[] }>;
 
@@ -95,16 +96,8 @@ function freeSpotTest({ outlines, paths }: SignSite, { x: originX, z: originZ, m
   const isNear = ([x, z]: readonly [number, number]): boolean => Math.hypot(x - originX, z - originZ) < NEARBY;
   const around = reachOf([[originX, originZ]], NEARBY);
   const walls = outlines.filter(({ reach }) => touches(reach, around)).filter(({ ring }) => ring.some(isNear) || isInsideRing(ring, originX, originZ));
-  const close = paths.filter(({ reach }) => touches(reach, around)).filter(({ from, to }) => distanceTo(from, to, [originX, originZ]) < NEARBY);
+  const close = paths.filter(({ reach }) => touches(reach, around)).filter(({ from, to }) => distanceToSegment(from, to, [originX, originZ]) < NEARBY);
   return (x, z) =>
-    close.every(({ from, to, halfWidth }) => distanceTo(from, to, [x, z]) > halfWidth + margin) &&
+    close.every(({ from, to, halfWidth }) => distanceToSegment(from, to, [x, z]) > halfWidth + margin) &&
     !walls.some(({ ring }) => [[0, 0], [WALL_MARGIN, 0], [-WALL_MARGIN, 0], [0, WALL_MARGIN], [0, -WALL_MARGIN]].some(([dx = 0, dz = 0]) => isInsideRing(ring, x + dx, z + dz)));
-}
-
-type Plan = readonly [number, number];
-
-export function distanceTo([x0, z0]: Plan, [x1, z1]: Plan, [x, z]: Plan): number {
-  const [alongX, alongZ] = [x1 - x0, z1 - z0];
-  const share = Math.min(1, Math.max(0, ((x - x0) * alongX + (z - z0) * alongZ) / (alongX ** 2 + alongZ ** 2 || 1)));
-  return Math.hypot(x - x0 - alongX * share, z - z0 - alongZ * share);
 }

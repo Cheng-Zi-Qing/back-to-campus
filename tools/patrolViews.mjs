@@ -8,7 +8,7 @@ export const seededRandom = (seed) => () => {
   return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
 };
 
-const isInside = ([x, z], ring) =>
+export const isInside = ([x, z], ring) =>
   ring.reduce((inside, [ax, az], index) => {
     const [bx, bz] = ring[(index + 1) % ring.length];
     return az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !inside : inside;

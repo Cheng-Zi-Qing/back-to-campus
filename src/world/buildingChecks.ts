@@ -3,6 +3,7 @@ import { requirePresent } from "../invariant";
 import type { LinkLine, LinkSpot } from "./links";
 import { isInsideRing, reachOf, touches } from "./rings";
 import type { Ring } from "./rings";
+import { nearestOnSegment } from "./segments";
 
 export type WallPoint = LinkSpot & Readonly<{ inward: readonly [number, number] }>;
 export type OpenPart = Readonly<{ side: string; part: string; state: string; missing: string }>;
@@ -23,9 +24,8 @@ export function inwardAt(ring: Ring, { x, z }: LinkSpot): WallPoint {
     const [fromX, fromZ] = ring.at(index - 1) ?? [toX, toZ];
     const [alongX, alongZ] = [toX - fromX, toZ - fromZ];
     const length = Math.hypot(alongX, alongZ) || 1;
-    const share = Math.min(1, Math.max(0, ((x - fromX) * alongX + (z - fromZ) * alongZ) / length ** 2));
-    const foot = { x: fromX + alongX * share, z: fromZ + alongZ * share };
-    return { foot, middle: { x: fromX + alongX / 2, z: fromZ + alongZ / 2 }, normal: [alongZ / length, -alongX / length] as const, distance: Math.hypot(foot.x - x, foot.z - z) };
+    const { distance, ...foot } = nearestOnSegment([fromX, fromZ], [toX, toZ], [x, z]);
+    return { foot, middle: { x: fromX + alongX / 2, z: fromZ + alongZ / 2 }, normal: [alongZ / length, -alongX / length] as const, distance };
   });
   const { foot, middle, normal: [outX, outZ] } = requirePresent(feet.sort((a, b) => a.distance - b.distance)[0], "nearest wall");
   const sign = isInsideRing(ring, middle.x + outX * PEEK, middle.z + outZ * PEEK) ? 1 : -1;

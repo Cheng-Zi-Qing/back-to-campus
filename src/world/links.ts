@@ -1,6 +1,7 @@
 import type { Building, MapSummary } from "./mapPackage";
 import { isInsideRing, reachOf, touches } from "./rings";
 import type { Ring } from "./rings";
+import { distanceToPath, distanceToRing } from "./segments";
 
 export type LinkSpot = Readonly<{ x: number; z: number }>;
 export type LinkBuilding = Pick<Building, "id" | "name"> & Readonly<{ ring: Ring }>;
@@ -23,14 +24,8 @@ const isGrounded = ({ bridge, tunnel }: LinkLine): boolean => !bridge && !tunnel
 const apart = (a: LinkSpot, b: LinkSpot): number => Math.hypot(a.x - b.x, a.z - b.z);
 const spotOf = ([x, z]: Vertex): LinkSpot => ({ x, z });
 
-function distanceTo([ax, az]: Vertex, [bx, bz]: Vertex, { x, z }: LinkSpot): number {
-  const [alongX, alongZ] = [bx - ax, bz - az];
-  const share = Math.min(1, Math.max(0, ((x - ax) * alongX + (z - az) * alongZ) / (alongX ** 2 + alongZ ** 2 || 1)));
-  return Math.hypot(x - ax - alongX * share, z - az - alongZ * share);
-}
-
-const toWall = (ring: Ring, spot: LinkSpot): number => Math.min(...ring.map((to, index) => distanceTo(ring.at(index - 1) ?? to, to, spot)));
-const toLine = ({ points }: LinkLine, spot: LinkSpot): number => Math.min(...points.map((to, index) => distanceTo(points[index - 1] ?? to, to, spot)));
+const toWall = (ring: Ring, { x, z }: LinkSpot): number => distanceToRing(ring, [x, z]);
+const toLine = ({ points }: LinkLine, { x, z }: LinkSpot): number => distanceToPath(points, [x, z]);
 
 export function pathsIntoWalls(lines: readonly LinkLine[], buildings: readonly LinkBuilding[], doors: readonly LinkSpot[]): WallEnd[] {
   const walked = lines.filter((line) => isGrounded(line) && WALKED.has(line.kind));

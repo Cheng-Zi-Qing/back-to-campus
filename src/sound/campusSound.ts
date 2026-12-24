@@ -11,8 +11,8 @@ const WIND_SECONDS = 20;
 const NO_RUMBLE_BELOW_HERTZ = 210;
 const NO_HISS_ABOVE_HERTZ = 900;
 const BREEZES = [
-  { pan: -0.55, pace: 0.94, startSeconds: 0, volume: 0.0085, gusts: [{ hertz: 0.053, strength: 0.0048 }, { hertz: 0.031, strength: 0.0035 }] },
-  { pan: 0.55, pace: 1.05, startSeconds: 9, volume: 0.0085, gusts: [{ hertz: 0.043, strength: 0.0048 }, { hertz: 0.027, strength: 0.0035 }] },
+  { pan: -0.55, pace: 0.94, startSeconds: 0, volume: 0.034, gusts: [{ hertz: 0.053, strength: 0.019 }, { hertz: 0.031, strength: 0.014 }] },
+  { pan: 0.55, pace: 1.05, startSeconds: 9, volume: 0.034, gusts: [{ hertz: 0.043, strength: 0.019 }, { hertz: 0.027, strength: 0.014 }] },
 ] as const;
 const FADE_SECONDS = 0.6;
 const FIRST_BREEZE_SECONDS = 2.5;
