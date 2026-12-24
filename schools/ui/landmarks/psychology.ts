@@ -7,6 +7,7 @@ import type { GlazedOpening } from "../../../src/architecture/glazedWall";
 import { createMeshKit } from "../../../src/architecture/meshKit";
 import { addParapetBlock, addPlainWall, cornersOf } from "../../../src/architecture/parapetBlock";
 import type { FacadeFrame } from "../../../src/architecture/parts";
+import { addStepRail } from "../../../src/architecture/stepRail";
 import { addSunScreen } from "../../../src/architecture/sunScreens";
 import type { ScreenedWindow } from "../../../src/architecture/sunScreens";
 import type { Deck } from "../../../src/world/bridges";
@@ -31,13 +32,18 @@ const LINK_ROOF = 8.6;
 const PENTHOUSE: Plot = { x: [457.8, 464.8], z: [-35.8, -26.9] };
 const GLAZING = { frameMaterial: WHITE, depth: 0.25 } as const;
 
-const ENTRANCE = { floor: -6.95, z: -14.6, x: [421, 441], steps: 4, tread: 0.4, foot: -7.6 } as const;
+const ENTRANCE = { floor: -6, south: -14, x: [420.3, 442.4], steps: 7, tread: 0.34, foot: -7.75 } as const;
 const STEPS_END = ENTRANCE.x[1] + ENTRANCE.steps * ENTRANCE.tread;
-export const psychologyDecks: readonly Deck[] = [{
-  points: [{ x: 419, y: -6.85, z: -16.6 }, { x: ENTRANCE.x[0], y: ENTRANCE.floor, z: -16.6 }, { x: ENTRANCE.x[1], y: ENTRANCE.floor, z: -16.6 }, { x: STEPS_END, y: ENTRANCE.foot, z: -16.6 }],
-  width: 4, kind: "path",
-}];
-const GUARD: Plot = { x: [421, 436.5], z: [-14.7, -14.6] };
+const RAMP = { x: [399, ENTRANCE.x[0]], z: [-16.4, ENTRANCE.south], foot: -6.3 } as const;
+const RAMP_MIDDLE = (RAMP.z[0] + RAMP.z[1]) / 2;
+const LANDING_MIDDLE = -16.2;
+const SCREEN_FROM = 414;
+const DOORS = { x: [435.85, 437.35, 438.85], width: 1.05, frame: 5.2, top: -3.55 } as const;
+export const psychologyDecks: readonly Deck[] = [
+  { points: [{ x: RAMP.x[0], y: RAMP.foot, z: RAMP_MIDDLE }, { x: RAMP.x[1] + 0.5, y: ENTRANCE.floor, z: RAMP_MIDDLE }], width: RAMP.z[1] - RAMP.z[0], kind: "path" },
+  { points: [{ x: ENTRANCE.x[0], y: ENTRANCE.floor, z: LANDING_MIDDLE }, { x: ENTRANCE.x[1], y: ENTRANCE.floor, z: LANDING_MIDDLE }, { x: STEPS_END, y: ENTRANCE.foot, z: LANDING_MIDDLE }], width: 4.4, kind: "path" },
+];
+const GUARD: Plot = { x: [RAMP.x[0], STEPS_END], z: [ENTRANCE.south - 0.1, ENTRANCE.south] };
 const COLUMNS = evenly({ count: 7, start: 427.9, pitch: 6.28 });
 const COLUMN = { width: 0.8, z: [-17.5, -16.9] } as const;
 
@@ -93,10 +99,10 @@ function addLowerFloors(kit: Kit): void {
   const south = frameOf(WEST_BASE, "south");
   const inside = (x: number): number => x - WEST_BASE.x[0];
   addGlazedWall(kit, south, { foot: FOOT, top: SOFFIT, wall: CONCRETE, frameMaterial: "steel", depth: 0.2, glazing: [
-    { opening: { x: inside(432.6), bottom: ENTRANCE.floor, width: 10, height: 3.4 }, columns: 7, rows: 1 },
-    { opening: { x: inside(453.1), bottom: -5.8, width: 30, height: 2.25 }, columns: 18, rows: 1 },
+    { opening: { x: inside(433.95), bottom: ENTRANCE.floor, width: 13, height: 2.55 }, columns: 9, rows: 1 },
+    { opening: { x: inside(454.5), bottom: ENTRANCE.floor, width: 27.2, height: 2.45 }, columns: 17, rows: 1 },
   ] });
-  for (const x of [431.5, 434]) addGlassDoors(kit, south, { x: inside(x), floor: ENTRANCE.floor });
+  addWestDoors(kit, south);
   for (const [side, width, columns] of [["south", 3.8, 3], ["east", 6.5, 5]] as const) {
     addGlazedWall(kit, frameOf(STAIR_BASE, side), { foot: FOOT, top: SOFFIT, wall: CONCRETE, ...GLAZING, glazing: [{ opening: { x: width / 2 + 0.05, bottom: -7.9, width, height: 4.4 }, columns, rows: 3 }] });
   }
@@ -125,10 +131,32 @@ function addLink(kit: Kit): void {
   addPlane(kit, { outline: cornersOf({ x: LINK.x, z: [LINK.z[1] - 0.3, LINK_SOUTH.z[1] + 0.1] }), height: ROOF - 0.45, material: "roof", facing: "up" });
 }
 
+function addWestDoors(kit: Kit, frame: FacadeFrame): void {
+  const middle = DOORS.x[1] - WEST_BASE.x[0];
+  addBox(kit, frame, WHITE, { x: middle, bottom: DOORS.top - 0.3, top: DOORS.top, width: DOORS.frame, back: 0, front: 0.12 });
+  for (const side of [-1, 1]) addBox(kit, frame, WHITE, { x: middle + side * (DOORS.frame / 2 - 0.07), bottom: ENTRANCE.floor, top: DOORS.top, width: 0.14, back: 0, front: 0.12 });
+  for (const x of DOORS.x) addGlassDoor(kit, frame, x - WEST_BASE.x[0]);
+}
+
+function addGlassDoor(kit: Kit, frame: FacadeFrame, x: number): void {
+  const [bottom, top] = [ENTRANCE.floor + 0.02, ENTRANCE.floor + 2.15];
+  addBox(kit, frame, "glass", { x, bottom, top, width: DOORS.width, back: 0, front: 0.06 });
+  for (const side of [-1, 1]) addBox(kit, frame, WHITE, { x: x + side * (DOORS.width / 2 - 0.06), bottom, top, width: 0.12, back: 0, front: 0.1 });
+  for (const [from, to] of [[bottom, bottom + 0.25], [bottom + 0.95, bottom + 1.05], [top - 0.12, top]] as const) addBox(kit, frame, WHITE, { x, bottom: from, top: to, width: DOORS.width, back: 0, front: 0.1 });
+}
+
 function addEntrance(kit: Kit): void {
-  const landing: Plot = { x: ENTRANCE.x, z: [WEST_BASE.z[1], ENTRANCE.z] };
+  const landing: Plot = { x: ENTRANCE.x, z: [WEST_BASE.z[1], ENTRANCE.south] };
   addParapetBlock(kit, { plot: landing, foot: FOOT, top: ENTRANCE.floor - 0.02, drop: 0.01, wall: CONCRETE, coping: CONCRETE });
   addPlane(kit, { outline: cornersOf(landing), height: ENTRANCE.floor, material: CONCRETE, facing: "up" });
+  addSteps(kit, landing);
+  addRamp(kit);
+  addScreen(kit);
+  const face = frameOf(WEST_WING, "south");
+  for (const x of COLUMNS) addBox(kit, face, CONCRETE, { x: x - WEST_WING.x[0], bottom: FOOT, top: SOFFIT, width: COLUMN.width, back: COLUMN.z[0] - WEST_WING.z[1], front: COLUMN.z[1] - WEST_WING.z[1] });
+}
+
+function addSteps(kit: Kit, landing: Plot): void {
   const drop = (ENTRANCE.floor - ENTRANCE.foot) / ENTRANCE.steps;
   for (let step = 0; step < ENTRANCE.steps - 1; step++) {
     const plot: Plot = { x: [ENTRANCE.x[1] + step * ENTRANCE.tread, ENTRANCE.x[1] + (step + 1) * ENTRANCE.tread], z: landing.z };
@@ -136,8 +164,36 @@ function addEntrance(kit: Kit): void {
     for (const side of ["south", "east"] as const) addPlainWall(kit, frameOf(plot, side), { bottom: FOOT, top, material: CONCRETE });
     addPlane(kit, { outline: cornersOf(plot), height: top, material: CONCRETE, facing: "up" });
   }
+  const east = frameOf(landing, "east");
+  for (const x of [1.4, east.width - 0.3]) addStepRail(kit, east, { x, floor: ENTRANCE.floor, run: [0, ENTRANCE.steps * ENTRANCE.tread], drop: ENTRANCE.floor - ENTRANCE.foot, high: 0.95, material: "steel" });
+}
+
+const rampHeight = (x: number): number => RAMP.foot + (ENTRANCE.floor - RAMP.foot) * Math.min((x - RAMP.x[0]) / (RAMP.x[1] - RAMP.x[0]), 1);
+
+function addRamp(kit: Kit): void {
+  const slabs = 24;
+  const long = (RAMP.x[1] - RAMP.x[0]) / slabs;
+  for (let slab = 0; slab < slabs; slab++) {
+    const from = RAMP.x[0] + slab * long;
+    const plot: Plot = { x: [from, from + long], z: RAMP.z };
+    const top = rampHeight(from + long / 2);
+    addPlane(kit, { outline: cornersOf(plot), height: top, material: CONCRETE, facing: "up" });
+    for (const side of ["south", "west"] as const) addPlainWall(kit, frameOf(plot, side), { bottom: FOOT, top, material: CONCRETE });
+  }
+}
+
+function addScreen(kit: Kit): void {
   const guard = frameOf(GUARD, "south");
-  addBox(kit, guard, "perforatedSteel", { x: guard.width / 2, bottom: ENTRANCE.floor - 0.3, top: ENTRANCE.floor + 1.1, width: guard.width, back: -0.05, front: 0 });
-  const face = frameOf(WEST_WING, "south");
-  for (const x of COLUMNS) addBox(kit, face, CONCRETE, { x: x - WEST_WING.x[0], bottom: FOOT, top: SOFFIT, width: COLUMN.width, back: COLUMN.z[0] - WEST_WING.z[1], front: COLUMN.z[1] - WEST_WING.z[1] });
+  const local = (x: number): number => x - GUARD.x[0];
+  for (const x of evenly({ count: 11, start: RAMP.x[0] + 0.65, pitch: 1.3 })) {
+    const floor = rampHeight(x);
+    addBox(kit, guard, "perforatedSteel", { x: local(x), bottom: floor + 0.1, top: floor + 0.95, width: 1.26, back: -0.05, front: 0 });
+    addBox(kit, guard, "steel", { x: local(x), bottom: floor + 0.95, top: floor + 1, width: 1.3, back: -0.07, front: 0.02 });
+  }
+  const panels = 31;
+  const wide = (GUARD.x[1] - SCREEN_FROM) / panels;
+  for (const x of evenly({ count: panels, start: SCREEN_FROM + wide / 2, pitch: wide })) {
+    addBox(kit, guard, "perforatedSteel", { x: local(x), bottom: ENTRANCE.foot - 0.1, top: ENTRANCE.floor + 1, width: wide - 0.04, back: 0.04, front: 0.08 });
+    addBox(kit, guard, "steel", { x: local(x), bottom: ENTRANCE.floor - 0.06, top: ENTRANCE.floor, width: wide, back: 0.02, front: 0.1 });
+  }
 }

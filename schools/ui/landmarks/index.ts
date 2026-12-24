@@ -27,6 +27,8 @@ import { buildCourthouse, COURTHOUSE_ID, courthouseDecks, courthouseWalls } from
 import { ENTRANCE_DOORS, SEAMANS_CENTER_ID } from "./entranceDoors";
 import { buildGraduateCollege, GRADUATE_COLLEGE_ID, GRADUATE_COLLEGE_MOTTO, graduateCollegeDecks, graduateCollegeWalls } from "./graduateCollege";
 import { buildHancher, HANCHER_ID, hancherWalls } from "./hancher";
+import { buildMayflower } from "./mayflower";
+import { MAYFLOWER_ID, mayflowerWalls } from "./mayflowerPlan";
 import { BIOLOGY_EAST_ID, biologyEastWalls, buildBiologyEast } from "./biologyEast";
 import { BIOLOGY_SKYWALK_ID, biologySkywalkWalls, buildBiologySkywalk } from "./biologySkywalk";
 import { BIOLOGY_BUILDING_ID, biologyBuildingPlants, biologyBuildingWalls, buildBiologyBuilding } from "./biologyBuilding";
@@ -87,7 +89,7 @@ import { middleOf } from "../../../src/world/rings";
 import type { Ring } from "../../../src/world/rings";
 
 const OLD_CAPITOL_ID = 102239320;
-const LANDMARKS_WITH_OWN_ROOF: ReadonlySet<number> = new Set([VAN_ALLEN_ID, BIOLOGY_BUILDING_ID, BIOLOGY_EAST_ID, BIOLOGY_SKYWALK_ID, OLD_CAPITOL_ID, ...HALL_ROOFS.keys(), SEAMANS_CENTER_ID, CAPITOL_CENTER_ID, HANCHER_ID, INDOOR_TRACK_ID, HANSEN_ID, HARDIN_ID, GRADUATE_COLLEGE_ID, PAPPAJOHN_ID, CARVER_ID, COURTHOUSE_ID, MEMORIAL_UNION_ID, MAIN_LIBRARY_ID, STANLEY_MUSEUM_ID, CHEMISTRY_ID, HALSEY_ID, VOXMAN_ID, VISUAL_ARTS_ID, PHARMACY_ID, PSYCHOLOGY_ID, BIOMEDICAL_ID, CARVER_RESEARCH_ID, MEDICAL_EDUCATION_ID, ARCADE_ID, COPPER_BRIDGE_ID, ...ECKSTEIN_IDS, ...MEDICINE_ADMINISTRATION_IDS, OLD_MEDICAL_EDUCATION_ID, OBERMANN_ID, CURRIER_ID, BEDELL_ID, DANFORTH_ID, HYDRAULICS_ID, PRESIDENTS_RESIDENCE_ID, BECKWITH_ID, ...KINNICK_IDS]);
+const LANDMARKS_WITH_OWN_ROOF: ReadonlySet<number> = new Set([MAYFLOWER_ID, VAN_ALLEN_ID, BIOLOGY_BUILDING_ID, BIOLOGY_EAST_ID, BIOLOGY_SKYWALK_ID, OLD_CAPITOL_ID, ...HALL_ROOFS.keys(), SEAMANS_CENTER_ID, CAPITOL_CENTER_ID, HANCHER_ID, INDOOR_TRACK_ID, HANSEN_ID, HARDIN_ID, GRADUATE_COLLEGE_ID, PAPPAJOHN_ID, CARVER_ID, COURTHOUSE_ID, MEMORIAL_UNION_ID, MAIN_LIBRARY_ID, STANLEY_MUSEUM_ID, CHEMISTRY_ID, HALSEY_ID, VOXMAN_ID, VISUAL_ARTS_ID, PHARMACY_ID, PSYCHOLOGY_ID, BIOMEDICAL_ID, CARVER_RESEARCH_ID, MEDICAL_EDUCATION_ID, ARCADE_ID, COPPER_BRIDGE_ID, ...ECKSTEIN_IDS, ...MEDICINE_ADMINISTRATION_IDS, OLD_MEDICAL_EDUCATION_ID, OBERMANN_ID, CURRIER_ID, BEDELL_ID, DANFORTH_ID, HYDRAULICS_ID, PRESIDENTS_RESIDENCE_ID, BECKWITH_ID, ...KINNICK_IDS]);
 const OLD_CAPITOL_CENTER = { x: -0.35, z: 0.08 } as const;
 
 type Hall = Readonly<{ outline?: Ring; style: HallStyle; portico: Portico | null; bumpWestEdge: number; entrances: readonly Entrance[] }>;
@@ -105,7 +107,7 @@ const HALLS: ReadonlyMap<number, Hall> = new Map<number, Hall>([
 
 const WEST_STEPS: Deck = { points: [{ x: -16.9, y: -0.62, z: 0.08 }, { x: -14, y: 1.9, z: 0.08 }], width: 10.8, kind: "path" };
 const landmarkDecks: readonly Deck[] = [...westTerraceDecks(), WEST_STEPS, ...stanleyDecks, ...courthouseDecks, ...graduateCollegeDecks, ...pappajohnDecks, ...memorialUnionDecks, ...footbridgeDecks, ...unionWalkwayDecks, ...unionTerraceDecks, ...stanleyMuseumDecks, ...halseyDecks, ...psychologyDecks, ...beckwithDecks];
-const landmarkWalls: readonly Ring[] = [...footbridgeWalls, ...westTerraceWalls(), ...seamansWalls, ...capitolCenterWalls, ...stanleyWalls, ...hancherWalls, ...indoorTrackWalls, ...hansenWalls, ...vanAllenWalls, ...biologyEastWalls, ...biologyBuildingWalls, ...biologySkywalkWalls, ...hardinWalls, ...graduateCollegeWalls, ...pappajohnWalls, ...carverWalls, ...courthouseWalls, ...memorialUnionWalls, ...mainLibraryWalls, ...stanleyMuseumWalls, ...chemistryWalls, ...halseyWalls, ...voxmanWalls, ...visualArtsWalls, ...pharmacyWalls, ...psychologyWalls, ...biomedicalWalls, ...carverResearchWalls, ...medicalEducationWalls, ...medicalWalkWalls, ...ecksteinWalls, ...medicineAdministrationWalls, ...oldMedicalEducationWalls, ...obermannWalls, ...currierWalls, ...bedellWalls, ...danforthWalls, ...beckwithWalls, ...presidentsResidenceWalls, ...hydraulicsWalls, ...medicalLaboratoriesWalls, ...kinnickWalls];
+const landmarkWalls: readonly Ring[] = [...footbridgeWalls, ...westTerraceWalls(), ...seamansWalls, ...capitolCenterWalls, ...stanleyWalls, ...hancherWalls, ...indoorTrackWalls, ...hansenWalls, ...vanAllenWalls, ...biologyEastWalls, ...biologyBuildingWalls, ...biologySkywalkWalls, ...hardinWalls, ...graduateCollegeWalls, ...pappajohnWalls, ...carverWalls, ...courthouseWalls, ...memorialUnionWalls, ...mainLibraryWalls, ...stanleyMuseumWalls, ...chemistryWalls, ...halseyWalls, ...voxmanWalls, ...visualArtsWalls, ...pharmacyWalls, ...psychologyWalls, ...biomedicalWalls, ...carverResearchWalls, ...medicalEducationWalls, ...medicalWalkWalls, ...ecksteinWalls, ...medicineAdministrationWalls, ...oldMedicalEducationWalls, ...obermannWalls, ...currierWalls, ...mayflowerWalls, ...bedellWalls, ...danforthWalls, ...beckwithWalls, ...presidentsResidenceWalls, ...hydraulicsWalls, ...medicalLaboratoriesWalls, ...kinnickWalls];
 const LANDMARKS_WITH_OWN_WALLS: ReadonlySet<number> = new Set([SEAMANS_CENTER_ID, CAPITOL_CENTER_ID, HANCHER_ID, INDOOR_TRACK_ID, HANSEN_ID, HARDIN_ID, GRADUATE_COLLEGE_ID, PAPPAJOHN_ID, CARVER_ID, COURTHOUSE_ID, MEMORIAL_UNION_ID, MAIN_LIBRARY_ID, STANLEY_MUSEUM_ID, CHEMISTRY_ID, HALSEY_ID, VOXMAN_ID, VISUAL_ARTS_ID, PHARMACY_ID, PSYCHOLOGY_ID, BIOMEDICAL_ID, CARVER_RESEARCH_ID, MEDICAL_EDUCATION_ID, ARCADE_ID, COPPER_BRIDGE_ID, ...ECKSTEIN_IDS, ...MEDICINE_ADMINISTRATION_IDS, OLD_MEDICAL_EDUCATION_ID, OBERMANN_ID, CURRIER_ID, BEDELL_ID, DANFORTH_ID, HYDRAULICS_ID, PRESIDENTS_RESIDENCE_ID, BECKWITH_ID, ...KINNICK_IDS]);
 const landmarkPlants = [...pappajohnPlants, ...footbridgePlants, ...terracePlants, ...stanleyPlants, ...stanleyMuseumPlants, ...medicalLaboratoriesPlants, ...danforthPlants, ...hansenPlants, ...vanAllenPlants, ...biologyBuildingPlants, ...presidentsResidencePlants];
 
@@ -124,7 +126,7 @@ async function createLandmarks(buildings: readonly Building[], terrain: HeightGr
     oldCapitol.position.set(OLD_CAPITOL_CENTER.x, 0, OLD_CAPITOL_CENTER.z);
     return [oldCapitol, createWestTerrace({ ...materials, paving, wholeStone: wholeStone(streamOf("whole stone")) })];
   });
-  const facade = facadeMaterials({ ...materials, brick, brownBrick: tinted(brick, 0xa9b0ae), boardConcrete: tinted(paving, BOARD_CONCRETE_TINT), castStone: tinted(paving, CAST_STONE_TINT), agedStone: paleStone(streamOf("aged stone"), 0xcfc4b0), buffStone: stoneMaterial(createAshlarTextures(streamOf("buff stone")), { bumpScale: 3, tint: 0xe6cda6, tileMeters: ASHLAR_TILE_METERS }), ...curvedBandMaterials(streamOf), ...ironspotMaterials(streamOf), ...panelMaterials(streamOf), terracottaPanel: stoneMaterial(createRibbedPanelTextures(streamOf("ribbed panel")), { bumpScale: 2, tint: 0xffffff, tileMeters: RIBBED_PANEL_TILE_METERS }) });
+  const facade = facadeMaterials({ ...materials, brick, brownBrick: tinted(brick, 0xa9b0ae), umberBrick: tinted(brick, 0xc9ede6), boardConcrete: tinted(paving, BOARD_CONCRETE_TINT), castStone: tinted(paving, CAST_STONE_TINT), agedStone: paleStone(streamOf("aged stone"), 0xcfc4b0), buffStone: stoneMaterial(createAshlarTextures(streamOf("buff stone")), { bumpScale: 3, tint: 0xe6cda6, tileMeters: ASHLAR_TILE_METERS }), ...curvedBandMaterials(streamOf), ...ironspotMaterials(streamOf), ...panelMaterials(streamOf), terracottaPanel: stoneMaterial(createRibbedPanelTextures(streamOf("ribbed panel")), { bumpScale: 2, tint: 0xffffff, tileMeters: RIBBED_PANEL_TILE_METERS }) });
   const hallRoofs = [...HALL_ROOFS.keys()].flatMap((id) => pieceAt(id, () => [createParts(buildHallRoofs(id), facade)]));
   return [
     ...halls,
@@ -147,6 +149,7 @@ async function createLandmarks(buildings: readonly Building[], terrain: HeightGr
     ...pieceAt(VOXMAN_ID, () => [createParts(buildVoxman(), facade)]),
     ...pieceAt(MEDICINE_ADMINISTRATION_IDS[0], () => [...buildMedicineAdministration().map((parts) => createParts(parts, facade)), ...MEDICINE_ADMINISTRATION_LETTERS.map(createSign)]),
     ...pieceAt(OLD_MEDICAL_EDUCATION_ID, () => [createParts(buildOldMedicalEducation(), facade)]),
+    ...pieceAt(MAYFLOWER_ID, () => [createParts(buildMayflower(), facade)]),
     ...pieceAt(CURRIER_ID, () => [...buildCurrier().map((parts) => createParts(parts, facade))]),
     ...pieceAt(MEDICAL_LABORATORIES_ID, () => [createParts(buildMedicalLaboratoriesGate(), facade), createSign(MEDICAL_LABORATORIES_LETTERS)]),
     ...pieceAt(TROWBRIDGE_ID, () => [createParts(buildTrowbridgeFront(), facade), ...TROWBRIDGE_LETTERS.map(createSign)]),

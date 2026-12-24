@@ -38,6 +38,15 @@ describe("Psychological and Brain Sciences Building", () => {
     expect(blocked.length / inside.length).toBeGreaterThan(0.9);
   });
 
+  it("keeps the landing level at the height the laser measured, with a ramp from the west and steps to the east", () => {
+    const heights = psychologyDecks.flatMap(({ points }) => points.map(({ x, y }) => ({ x, y })));
+    const level = heights.filter(({ x }) => x > 422 && x < 443);
+    expect(level.length).toBeGreaterThan(0);
+    for (const { y } of level) expect(y).toBeCloseTo(-6, 1);
+    expect(Math.min(...heights.map(({ x }) => x))).toBeLessThan(402);
+    expect(Math.max(...heights.map(({ x }) => x))).toBeCloseTo(444.8, 0);
+  });
+
   it("leaves the way to the west doors open", () => {
     const { points } = requirePresent(psychologyDecks[0], "entrance landing");
     expect(points.some(({ x, z }) => psychologyWalls.some((wall) => isInsideRing(wall, x, z)))).toBe(false);

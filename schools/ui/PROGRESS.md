@@ -21,7 +21,7 @@
 - [ ] `Old Capitol` 前的灌木和花带对不上照片 `photos/03`
 - [ ] 五栋旧的精做楼没有部件清单
 - [ ] `Stanley Residence Hall`：等用户给四面街景
-- [ ] `Mayflower Residence Hall`：正面照已有（`data/raw/facades/ui/0391.jpg`）；其余几面还缺街景
+- [x] `Mayflower Residence Hall`：第 23 轮精做；东面和院子没有照片，是推测
 - [ ] `University Capitol Center` 南面和北面：等用户给街景
 - [x] `Main Library` 屋面按激光降到女儿墙里（7.4 改 6.55 米）
 - [ ] `Main Library` 顶层北沿比激光多伸出约 1 到 2 米（`-206.5,173.5`、`-166.5,173.5`）
@@ -48,6 +48,8 @@
 - [x] `Van Allen Hall` 西南角的邻楼 `Biology Building East`（275,-52）：街景里西头是白色金属板墙加红砂岩横带，我们是灰墙长条窗，并且比激光高 2.6 米
 - [x] `Dubuque` 街上连着 `Biology Building` 和 `Biology Building East` 的过街连廊：实物是浅绿波纹钢板、斜撑桁架，三角之间嵌蓝色和橙色玻璃，中间一段加高带斜屋顶；我们是通用的灰白玻璃连廊（街景 2025-08）
 - [ ] `Biology Building East` 门前人行道：实物是灰砖和水泥相间，靠路口有砖铺路口；我们全是大水泥板
+- [ ] `Water Treatment Plant` 东南角是红砖底层加黄色竖板，西南是铁皮库房，东墙有百叶窗、门和台阶（街景 2025-08、2019-07）；我们整栋是灰铁皮
+- [ ] `Mayflower Residence Hall` 南端的坡道没做；停车场的栏杆和收费机没做
 - [ ] `Iowa Avenue` 从 Clinton 街到 Linn 街，两边停车位和路口是红砖路面，路口砖拼图案（卫星图和街景 2025-08）；我们是柏油
 - [ ] `Biology Building` 西墙脚下的矮灌木带和带白边的铁格栅还没做（院子街景 2015-10）
 - [ ] `Biology Building East` 南面和东面的窗高用照片量时相机偏低约 0.6 米，低处尺寸可能偏低 0.3 到 0.6 米；用 `road=` 重量一次
@@ -339,3 +341,5 @@
 | 2026-12-24 | 核心建筑 | `Biology Building East` 第一次精做：绿玻璃格子墙、白色金属板转角、红砂岩墙、灰褐砖塔、屋顶温室、入口雨篷和楼牌；牌子检查不再接受只看一面就说没有 | 北面东段窗位误差约 1 米；过街连廊还是通用样子 |
 | 2026-12-24 | 核心建筑 | `Dubuque` 街的绿色桁架过街连廊：微拱的矮段、斜屋顶的高段、蓝橙红三色格子窗、两根格构柱和弧形托架；新命令 `pnpm scan:slice`、新零件「斜撑」 | 弧形托架的格条数是约数 |
 | 2026-12-24 | 核心建筑 | `Biology Building` 第一次精做：带肋预制板南楼、石砌老楼、玻璃连接体、台阶和花坛；修了 `addWall` 把墙脚一起抬高的毛病；量墙工具会核对相机高度；连廊里的门不再算地面的门 | 老楼南面起先照远景猜成弧顶阁楼，看到院子街景后重做；机房外墙材料是推测 |
+| 2026-12-24 | 宿舍 | `Mayflower Residence Hall` 第一次精做：混凝土框架、窗带、底层玻璃和门窗、平台；`Currier Residence Hall` 两翼西端照院子街景重做；`Water Treatment Plant` 改回灰铁皮；巡查种子 211 十处 | `Mayflower` 东面是推测 |
+| 2026-12-24 | 教学楼 | `Psychological and Brain Sciences Building` 西门：平台抬高 0.95 米到激光的高度，补缓坡、七级台阶、扶手和穿孔栏板，门移到第二、三根柱子之间 | 老楼西墙和北墙是推测 |

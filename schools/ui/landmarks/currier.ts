@@ -6,20 +6,19 @@ import { addParapetBlock } from "../../../src/architecture/parapetBlock";
 import { facadeFrame } from "../../../src/architecture/parts";
 import type { FacadeFrame } from "../../../src/architecture/parts";
 import { addPitchedRoof } from "../../../src/architecture/pitchedRoof";
-import { addGablePeak } from "../../../src/architecture/romanesque";
 import { addWindowedBlock, addWindowedWall, gridOf } from "../../../src/architecture/windowedBlock";
 import type { Ring } from "../../../src/world/rings";
 import { addNorthCorner, addPavilion } from "./currierPavilion";
 import { BAY, CORE_EAST, CORE_WEST, DORMERS, EAST_WING, FOOT, GROUND_ROW, LIGHT_WELL, MATERIAL, NORTH_CORNER, NORTH_CORNER_SITE, NORTH_SEAM, NORTH_WING, PAVILION, PAVILION_SITE, PENTHOUSE, REAR_STAIR, RIDGE, SOUTH_WING, STAIR, UPPER_ROWS, WALL_TOP, WEST_AREAWAY } from "./currierPlan";
 import { addEastFront, addLoadingDock, addStreetEdge } from "./currierEast";
 import { addRaisedRears } from "./currierRear";
+import { addWestEnds } from "./currierWestEnds";
 import { addPicnicTables, addSouthDoorBay, addSouthTerrace } from "./currierSouthDoor";
 import { addDormerRow, addDressedWall, archAt, evenBays, spreadBays } from "./currierWall";
 import type { Bay, Corner } from "./currierWall";
 
 const { brick, stone, roof } = MATERIAL;
 const EAVES_OUT = 0.6;
-const BASEMENT_ROW = { sill: 1.6, height: 1.7 } as const;
 
 export const currierWalls: readonly Ring[] = [
   ...[SOUTH_WING, NORTH_WING, EAST_WING, BAY, STAIR, WEST_AREAWAY, LIGHT_WELL].map(ringOf),
@@ -71,7 +70,7 @@ function addNorthFront(kit: Kit): void {
 
 function addCourtWall(kit: Kit, plot: Plot, side: Side): void {
   const frame = frameOf(plot, side);
-  const rows = side === "west" && plot !== EAST_WING ? [...UPPER_ROWS, GROUND_ROW, BASEMENT_ROW] : [...UPPER_ROWS, GROUND_ROW];
+  const rows = [...UPPER_ROWS, GROUND_ROW];
   addWindowedWall(kit, frame, { foot: FOOT, top: WALL_TOP, wall: brick, trim: stone, windows: gridOf({ rows, bay: 3.1, width: 1.3, panes: [1, 2] }, frame.width) });
 }
 
@@ -83,13 +82,11 @@ function addWings(kit: Kit): void {
   addCourtWall(kit, NORTH_WING, "south");
   addCourtWall(kit, EAST_WING, "west");
   for (const plot of [SOUTH_WING, NORTH_WING]) {
-    addCourtWall(kit, plot, "west");
-    addGablePeak(kit, frameOf(plot, "west"), { base: WALL_TOP, peak: RIDGE, wall: brick, coping: stone });
     addPitchedRoof(kit, { plot, ridge: "x", eaves: WALL_TOP, peak: RIDGE, overhang: EAVES_OUT, material: roof });
   }
   addPitchedRoof(kit, { plot: EAST_WING, ridge: "z", eaves: WALL_TOP, peak: RIDGE, overhang: EAVES_OUT, material: roof });
   addRaisedRears(kit);
-  addParapetBlock(kit, { plot: STAIR, foot: FOOT, top: WALL_TOP + 0.4, drop: 0.3, wall: brick, coping: stone });
+  addWestEnds(kit);
   addDormerRow(kit, SOUTH_WING, { side: "south", spots: DORMERS.south });
   addDormerRow(kit, NORTH_WING, { side: "north", spots: DORMERS.north });
   addDormerRow(kit, EAST_WING, { side: "east", spots: DORMERS.east });
