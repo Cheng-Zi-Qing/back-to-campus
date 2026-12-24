@@ -11,14 +11,18 @@ import type { Ring } from "../rings";
 import { drapedHeight } from "./drape";
 import type { HeightAt } from "./drape";
 import { indexRamps, KERB, planKerb } from "./kerbs";
+import { planJoints } from "./planJoints";
+import type { Joint } from "./planJoints";
 import { planMarkings, planStalls } from "./planMarkings";
 import type { Stripe } from "./planMarkings";
 import { stationsAlong, subdivide } from "./ribbon";
-import { kerbMaterial, paintMaterial } from "./streetMaterials";
+import { jointMaterial, kerbMaterial, paintMaterial } from "./streetMaterials";
 
 const CHUNK_METERS = 400;
 const SEEN_METERS = 420;
 const PAINT_LIFT = 0.012;
+const JOINT_LIFT = 0.006;
+const JOINT = { sealed: [0.045, 0.045, 0.05], sawn: [0.13, 0.12, 0.11] } as const;
 const PAINT_STEP = 1;
 const EDGE_TUCK = 0.06;
 const KERB_BATTER = 0.02;
@@ -26,13 +30,13 @@ export const PAINT = { white: [0.62, 0.61, 0.57], yellow: [0.62, 0.4, 0.07] } as
 
 type Spot = readonly [number, number, number];
 type Sheet = { positions: number[]; normals: number[]; colors: number[] };
-type Chunk = { kerb: Sheet; verge: Sheet; paint: Sheet };
+type Chunk = { kerb: Sheet; verge: Sheet; paint: Sheet; joint: Sheet };
 type StreetGround = Readonly<{ terrain: HeightGrid; groundMaterial: Material; concrete: Surface }>;
 
 export function createStreets({ kerbs, ramps, lines, stalls }: MapSummary, { terrain, groundMaterial, concrete }: StreetGround): Piece[] {
   const heightAt = drapedHeight(terrain);
   const rampIndex = indexRamps(ramps);
-  const materials = { kerb: kerbMaterial(concrete), verge: groundMaterial, paint: paintMaterial() };
+  const materials = { kerb: kerbMaterial(concrete), verge: groundMaterial, paint: paintMaterial(), joint: jointMaterial() };
   const piecesOf = <Item>(items: readonly Item[], pointsOf: (item: Item) => Ring, add: (item: Item, chunkAt: ChunkAt) => void): Piece[] =>
     groupIntoChunks(items, CHUNK_METERS, (item) => middleOf(pointsOf(item))).map(({ x, z, items: members }) => ({ x, z, reach: reachOfChunk(CHUNK_METERS), build: () => {
       const chunks = new Map<string, Chunk>();
@@ -42,6 +46,7 @@ export function createStreets({ kerbs, ramps, lines, stalls }: MapSummary, { ter
   return [
     ...piecesOf(kerbs, (kerb) => kerb, (kerb, chunkAt) => addKerb(planKerb(kerb, rampIndex), heightAt, chunkAt)),
     ...piecesOf([...planMarkings(lines), ...planStalls(stalls)], ({ points }) => points, (stripe, chunkAt) => addStripe(stripe, heightAt, chunkAt)),
+    ...piecesOf(planJoints(lines), ({ points }) => points, (joint, chunkAt) => addJoint(joint, heightAt, chunkAt)),
   ];
 }
 
@@ -49,7 +54,7 @@ type ChunkAt = (x: number, z: number) => Chunk;
 
 const chunkFinder = (chunks: Map<string, Chunk>): ChunkAt => (x, z) => {
   const key = `${Math.floor(x / CHUNK_METERS)},${Math.floor(z / CHUNK_METERS)}`;
-  const chunk = chunks.get(key) ?? { kerb: emptySheet(), verge: emptySheet(), paint: emptySheet() };
+  const chunk = chunks.get(key) ?? { kerb: emptySheet(), verge: emptySheet(), paint: emptySheet(), joint: emptySheet() };
   chunks.set(key, chunk);
   return chunk;
 };
@@ -72,13 +77,23 @@ function addKerb(stations: ReturnType<typeof planKerb>, heightAt: HeightAt, chun
 }
 
 function addStripe({ points, width, color }: Stripe, heightAt: HeightAt, chunkAt: ChunkAt): void {
-  const edges = stationsAlong(subdivide(points as Ring, PAINT_STEP)).map(({ x, z, sideX, sideZ }) =>
-    [-width / 2, width / 2].map((out): Spot => [x + sideX * out, heightAt(x + sideX * out, z + sideZ * out) + PAINT_LIFT, z + sideZ * out]),
+  addBand({ points, width, lift: PAINT_LIFT, color: PAINT[color] }, heightAt, (x, z) => chunkAt(x, z).paint);
+}
+
+function addJoint({ points, width, isSealed }: Joint, heightAt: HeightAt, chunkAt: ChunkAt): void {
+  addBand({ points, width, lift: JOINT_LIFT, color: isSealed ? JOINT.sealed : JOINT.sawn }, heightAt, (x, z) => chunkAt(x, z).joint);
+}
+
+type Band = Readonly<{ points: Ring; width: number; lift: number; color: Spot }>;
+
+function addBand({ points, width, lift, color }: Band, heightAt: HeightAt, sheetAt: (x: number, z: number) => Sheet): void {
+  const edges = stationsAlong(subdivide(points, PAINT_STEP)).map(({ x, z, sideX, sideZ }) =>
+    [-width / 2, width / 2].map((out): Spot => [x + sideX * out, heightAt(x + sideX * out, z + sideZ * out) + lift, z + sideZ * out]),
   );
   edges.slice(1).forEach(([toLeft, toRight], index) => {
     const [fromLeft, fromRight] = requirePresent(edges[index], "stripe edge");
     if (fromLeft === undefined || fromRight === undefined || toLeft === undefined || toRight === undefined) return;
-    addQuad(chunkAt(fromLeft[0], fromLeft[2]).paint, [fromLeft, toLeft, toRight, fromRight], { color: PAINT[color] });
+    addQuad(sheetAt(fromLeft[0], fromLeft[2]), [fromLeft, toLeft, toRight, fromRight], { color });
   });
 }
 
@@ -96,7 +111,7 @@ function createChunk(key: string, chunk: Chunk, materials: Readonly<Record<keyof
   const [column = 0, row = 0] = key.split(",").map(Number);
   const [x, z] = [(column + 0.5) * CHUNK_METERS, (row + 0.5) * CHUNK_METERS];
   const near = new Group();
-  for (const part of ["kerb", "verge", "paint"] as const) {
+  for (const part of ["kerb", "verge", "joint", "paint"] as const) {
     const { positions, normals, colors } = chunk[part];
     if (positions.length === 0) continue;
     const geometry = new BufferGeometry()

@@ -40,3 +40,13 @@ export function paintMaterial(): MeshStandardMaterial {
   };
   return material;
 }
+
+const JOINT_FADE = { from: 25, to: 75 } as const;
+
+export function jointMaterial(): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({ roughness: 0.9, side: DoubleSide, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>\ndiffuseColor.a *= 0.8 * (1.0 - smoothstep(${JOINT_FADE.from}.0, ${JOINT_FADE.to}.0, length(vViewPosition)));`);
+  };
+  return material;
+}
