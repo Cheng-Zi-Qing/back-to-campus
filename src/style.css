@@ -91,6 +91,7 @@ body[data-view="sunset"] .overlay { opacity: 0; }
 .switch { position: relative; }
 .switch-text { width: auto; padding: 0 14px; border-radius: 19px; font-weight: 500; }
 .switch svg, .atlas-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#sound[data-muted="yes"] .sound-waves, #sound:not([data-muted="yes"]) .sound-cross { display: none; }
 .switch:hover, .switch:focus-visible, .atlas-close:hover, .atlas-close:focus-visible { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 4px var(--glow); outline: none; }
 .switch::after {
   content: attr(aria-label);

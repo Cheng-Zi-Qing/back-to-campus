@@ -1,8 +1,10 @@
-import { Color, Group, HalfFloatType, NeutralToneMapping, PerspectiveCamera, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from "three";
+import { Color, Group, HalfFloatType, NeutralToneMapping, PerspectiveCamera, Scene, NoColorSpace, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from "three";
 import type { Object3D } from "three";
 import { createDrawnGrade } from "./look/drawnGrade";
 import { installDrawnShading } from "./look/drawnShading";
-import { createDrawnSky } from "./look/drawnSky";
+import { SKY_PICTURES } from "./atmosphere/photographedSky";
+import { loadSkyPicture } from "./atmosphere/skyPanorama";
+import { createDrawnSky, PAINTED_CLOUDS } from "./look/drawnSky";
 import { addressInLook, lookFrom, otherLook } from "./look/look";
 import { createGrowth } from "./world/growth";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -15,10 +17,12 @@ import { blocksWalkers } from "./world/buildings/raised";
 import { createWindowLights } from "./architecture/windowLights";
 import { createAtmosphere } from "./atmosphere/atmosphere";
 import type { TimeOfDay } from "./atmosphere/atmosphere";
+import { createCampusSound } from "./sound/campusSound";
 import { createSunShafts } from "./atmosphere/sunShafts";
 import { requirePresent } from "./invariant";
 import { createRandomStreams } from "./random";
 import { createRenderer } from "./renderer";
+import { clampPitch, stepFlyer } from "./walk/flyer";
 import { stepWalker } from "./walk/walker";
 import type { WalkerPosition } from "./walk/walker";
 import { createBridges, readDecks } from "./world/bridges";
@@ -34,7 +38,7 @@ import { createSpeaker, translatePage } from "./app/language";
 import { createLoadingNote } from "./app/loadingNote";
 import { createAtlas } from "./app/atlas";
 import { createCampusDrawing } from "./app/campusDrawing";
-import { destinationsOf, facing, nearestFree, nearestNamed } from "./app/destinations";
+import { destinationsOf, facing, nearestFree, nearestNamed, spotBeforeSign } from "./app/destinations";
 import type { Destination, Spot } from "./app/destinations";
 import { MAP_STYLES } from "./app/mapStyle";
 import { createCamera } from "./app/photo";
@@ -106,9 +110,10 @@ const renderer = createRenderer(requirePresent(document.querySelector<HTMLElemen
 const scene = new Scene();
 const camera = new PerspectiveCamera(58, 1, 0.2, 4000);
 camera.rotation.order = "YXZ";
-const atmosphere = createAtmosphere(scene, renderer, streamOf("sky"));
+const [day, sunset, paintedClouds] = await Promise.all([loadSkyPicture(SKY_PICTURES.day, SRGBColorSpace), loadSkyPicture(SKY_PICTURES.sunset, SRGBColorSpace), look === "drawn" ? loadSkyPicture(PAINTED_CLOUDS.url, NoColorSpace) : undefined]);
+const atmosphere = createAtmosphere(scene, renderer, { day, sunset });
 if (look === "drawn") installDrawnShading();
-const drawnSky = look === "drawn" ? createDrawnSky(scene, atmosphere.visibleSun) : undefined;
+const drawnSky = paintedClouds === undefined ? undefined : createDrawnSky(scene, { sunDirection: atmosphere.visibleSun, clouds: paintedClouds });
 if (look === "drawn") renderer.toneMapping = NeutralToneMapping;
 const WATER_BODY_LIGHT = { day: new Color(1, 1, 1), sunset: new Color(0.42, 0.3, 0.36) } as const;
 const LEAF_GLOW = { day: 2.4, sunset: 0.8 } as const;
@@ -155,6 +160,7 @@ let position: WalkerPosition = { x: 0, y: 0, z: 0 };
 let gaze = { heading: 0, pitch: 0 };
 let time: TimeOfDay = "sunset";
 let isOverhead = false;
+let isFlying = false;
 const held = new Set<string>();
 const WALK_KEYS: ReadonlySet<string> = new Set(["KeyW", "KeyA", "KeyS", "KeyD"]);
 const orbit = new OrbitControls(camera, renderer.domElement);
@@ -170,6 +176,7 @@ function poseFromAddress(): Pose | undefined {
 }
 
 function goTo({ x, z, heading, pitch }: Pose): void {
+  isFlying = false;
   position = { x, y: walkWorld.surfaceAt(x, z, Number.POSITIVE_INFINITY), z };
   gaze = { heading, pitch };
 }
@@ -177,6 +184,7 @@ function goTo({ x, z, heading, pitch }: Pose): void {
 async function changeTime(next: TimeOfDay): Promise<void> {
   time = next;
   await atmosphere.setTime(next);
+  if (drawnSky !== undefined) atmosphere.hideSky();
   drawnSky?.setTime(next);
   const isSunset = next === "sunset";
   water.setSun({ direction: atmosphere.visibleSun, color: atmosphere.sun.color.clone().multiplyScalar(isSunset ? 3.4 : 1.2), bodyLight: WATER_BODY_LIGHT[next] });
@@ -220,14 +228,14 @@ window.addEventListener("keydown", (event) => {
   if (event.code === "KeyL") speaker.toggle();
   if (event.code === "KeyP") switchLook();
   if (event.code === "KeyC") void takePhoto();
+  if (event.code === "KeyV") toggleSound();
   if (event.code !== "Space") return;
   event.preventDefault();
   void changeTime(time === "day" ? "sunset" : "day");
 });
 renderer.domElement.addEventListener("pointermove", ({ buttons, movementX, movementY }) => {
   if (isOverhead || buttons === 0) return;
-  const pitch = Math.min(1.3, Math.max(-1.2, gaze.pitch + movementY * LOOK_SPEED));
-  gaze = { heading: gaze.heading + movementX * LOOK_SPEED, pitch };
+  gaze = { heading: gaze.heading + movementX * LOOK_SPEED, pitch: clampPitch(gaze.pitch + movementY * LOOK_SPEED) };
 });
 
 const axis = (positive: readonly string[], negative: readonly string[]): number =>
@@ -242,7 +250,9 @@ function walk(seconds: number): void {
     seconds,
   };
   gaze = { ...gaze, heading: gaze.heading + axis(["ArrowLeft"], ["ArrowRight"]) * seconds * 1.6 };
-  position = stepWalker(position, input, walkWorld);
+  const up = axis(["KeyE"], ["KeyQ"]);
+  if (isFlying || up > 0) ({ position, isFlying } = stepFlyer(position, { ...input, up, pitch: gaze.pitch }, walkWorld.surfaceAt));
+  else position = stepWalker(position, input, walkWorld);
   camera.position.set(position.x, position.y + EYE_HEIGHT, position.z);
   camera.rotation.set(gaze.pitch, gaze.heading, 0);
 }
@@ -261,7 +271,12 @@ function walkUpTo(wanted: Spot, target: Spot): void {
   visit({ ...free, heading: isSame ? gaze.heading : facing(free, target), pitch: 0 });
 }
 const atlas = createAtlas(requirePresent(document.querySelector<HTMLDialogElement>("#atlas"), "#atlas element"), { speaker, area: summary.areaMeters, drawing: drawCampus, destinations }, {
-  goToDestination: ({ place, street, middle }: Destination) => (place === undefined ? walkUpTo(street ?? middle, middle) : visit(place)),
+  goToDestination: (destination: Destination) => {
+    const { place, street, middle } = destination;
+    const arrival = spotBeforeSign(signSpots, destination, { trees: [...summary.trees, ...crafted.plants], isBlocked: isTaken });
+    if (arrival !== undefined) return walkUpTo(arrival.stand, arrival.sign);
+    return place === undefined ? walkUpTo(street ?? middle, middle) : visit(place);
+  },
   goToSpot: (spot) => walkUpTo(spot, spot),
 });
 const minimapButton = requirePresent(document.querySelector<HTMLElement>("#minimap"), "#minimap element");
@@ -274,6 +289,24 @@ const openAtlas = (): void => {
 minimapButton.addEventListener("click", openAtlas);
 const switchLook = (): void => window.location.assign(addressInLook(window.location.href, otherLook(look), { x: position.x, z: position.z, heading: gaze.heading, pitch: gaze.pitch }));
 lookButton.addEventListener("click", switchLook);
+const soundButton = requirePresent(document.querySelector<HTMLElement>("#sound"), "#sound element");
+const sound = createCampusSound({ random: streamOf("wind sound"), memory: window.localStorage });
+const showSound = (): void => {
+  soundButton.dataset["muted"] = sound.isMuted() ? "yes" : "no";
+  soundButton.dataset["sayLabel"] = sound.isMuted() ? "soundOn" : "soundOff";
+  translatePage(document, speaker);
+};
+function toggleSound(): void {
+  sound.toggle();
+  showSound();
+}
+showSound();
+soundButton.addEventListener("click", () => {
+  soundButton.blur();
+  toggleSound();
+});
+for (const gesture of ["pointerup", "keydown"] as const) window.addEventListener(gesture, ({ target }) => { if (!(target instanceof Node && soundButton.contains(target))) sound.wake(); });
+document.addEventListener("visibilitychange", () => (document.hidden ? sound.pause() : sound.wake()));
 const cameraButton = requirePresent(document.querySelector<HTMLElement>("#camera"), "#camera element");
 const takePhoto = createCamera({
   canvas: renderer.domElement,
@@ -310,7 +343,7 @@ renderer.setAnimationLoop((now) => {
   else walk(seconds);
   elapsedSeconds += seconds;
   leafLight.wind.value = elapsedSeconds;
-  atmosphere.update(isOverhead ? orbit.target : new Vector3(position.x, position.y, position.z), elapsedSeconds);
+  atmosphere.update(isOverhead ? orbit.target : new Vector3(position.x, position.y, position.z));
   shafts.aim(camera, atmosphere.visibleSun, time === "sunset" ? 0.35 : 0);
   ground.blades.follow(camera.position, elapsedSeconds);
   buildings.follow(isOverhead ? orbit.target : camera.position);
@@ -318,7 +351,6 @@ renderer.setAnimationLoop((now) => {
   shopNames.follow(camera.position);
   updateMinimap({ x: position.x, z: position.z, heading: gaze.heading });
   water.advance(seconds);
-  drawnSky?.drift(elapsedSeconds);
   for (const child of moving) child.updateMatrixWorld();
   growRest();
   composer.render();

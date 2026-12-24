@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { destinationsOf, facing, findDestinations, nearestFree, nearestNamed } from "./destinations";
+import { destinationsOf, facing, findDestinations, nearestFree, nearestNamed, spotBeforeSign } from "./destinations";
 
 const square = (x: number, z: number, half: number): [number, number][] => [[x - half, z - half], [x + half, z - half], [x + half, z + half], [x - half, z + half]];
 const place = { id: "old", name: "Old Capitol", note: "", detail: "crafted" as const, x: 40, z: 0, heading: 1.5, pitch: 0.1 };
@@ -44,5 +44,36 @@ describe("standing somewhere", () => {
   it("faces north as zero and west as a quarter turn", () => {
     expect(facing({ x: 0, z: 0 }, { x: 0, z: -5 })).toBeCloseTo(0);
     expect(facing({ x: 0, z: 0 }, { x: -5, z: 0 })).toBeCloseTo(Math.PI / 2);
+  });
+});
+
+describe("arriving at a building", () => {
+  const sign = { building: 100, x: 100, z: 14, facing: [0, 1], scale: 1 } as const;
+  const open = { trees: [], isBlocked: () => false };
+
+  it("lands in front of its sign, looking at it", () => {
+    const [hall] = destinationsOf([], [building("Art Hall", 100)]);
+    const { stand, sign: seen } = spotBeforeSign([sign], hall ?? {}, open) ?? { stand: { x: 0, z: 0 }, sign: { x: 0, z: 0 } };
+    expect(stand.x).toBeCloseTo(100);
+    expect(stand.z).toBeCloseTo(19);
+    expect(facing(stand, seen)).toBeCloseTo(0);
+  });
+
+  it("knows the building of a chosen place too", () => {
+    const [capitol] = destinationsOf([place], [building("Old Capitol", 100)]);
+    expect(spotBeforeSign([sign], capitol ?? {}, open)?.stand.z).toBeCloseTo(19);
+  });
+
+  it("has no spot when the building has no sign", () => {
+    expect(spotBeforeSign([sign], { buildingId: 7 }, open)).toBeUndefined();
+    expect(spotBeforeSign([sign], {}, open)).toBeUndefined();
+  });
+
+  it("steps aside when a tree or a wall is in front of the sign", () => {
+    const tree = { x: 100, z: 18, crownRadius: 1.5 };
+    const seen = spotBeforeSign([sign], { buildingId: 100 }, { trees: [tree], isBlocked: (x) => x < 100 })?.stand ?? { x: 0, z: 0 };
+    expect(Math.hypot(seen.x - tree.x, seen.z - tree.z)).toBeGreaterThan(tree.crownRadius);
+    expect(seen.x).toBeGreaterThanOrEqual(100);
+    expect(seen.z).toBeGreaterThan(sign.z);
   });
 });
