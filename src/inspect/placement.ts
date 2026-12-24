@@ -3,7 +3,7 @@ import { isInsideRing } from "../world/rings";
 import type { Ring } from "../world/rings";
 
 type Spot = Readonly<{ x: number; z: number }>;
-export type Fault = Spot & Readonly<{ kind: "ends in the air" | "ground pokes through" | "stands inside a wall"; detail: string }>;
+export type Fault = Spot & Readonly<{ kind: "ends in the air" | "ground pokes through" | "stands inside a wall" | "buried under a floor"; detail: string }>;
 type Surfaces = Readonly<{ groundAt: (x: number, z: number) => number; surfaceAt: (x: number, z: number, fromY: number) => number; isBlocked: (x: number, z: number, fromY: number) => boolean }>;
 
 const BEYOND_END = 0.6;
@@ -38,10 +38,18 @@ const between = (from: DeckPoint, to: DeckPoint): DeckPoint[] => {
 };
 
 function buriedPart({ points }: Deck, { groundAt }: Surfaces): Fault[] {
-  const buried = points.slice(1).flatMap((to, index) => between(points[index] ?? to, to)).map(({ x, y, z }) => ({ x, z, above: groundAt(x, z) - y })).filter(({ above }) => above > POKES);
-  const worst = buried.reduce<(typeof buried)[number] | null>((most, spot) => (most === null || spot.above > most.above ? spot : most), null);
-  return worst === null ? [] : [{ x: worst.x, z: worst.z, kind: "ground pokes through", detail: `${worst.above.toFixed(1)} m over the walking surface, along about ${buried.length} m` }];
+  const under = points.slice(1).flatMap((to, index) => between(points[index] ?? to, to)).map(({ x, y, z }) => ({ x, z, above: groundAt(x, z) - y })).filter(({ above }) => above > POKES);
+  const worst = under.reduce<(typeof under)[number] | null>((most, spot) => (most === null || spot.above > most.above ? spot : most), null);
+  return worst === null ? [] : [{ x: worst.x, z: worst.z, kind: "ground pokes through", detail: `${worst.above.toFixed(1)} m over the walking surface, along about ${under.length} m` }];
 }
+
+const TALLEST_BURIED = 4;
+const FLOOR_ABOVE = 0.3;
+
+export const isUnderFloor = ({ x, z }: Spot, { groundAt, surfaceAt }: Pick<Surfaces, "groundAt" | "surfaceAt">): boolean => surfaceAt(x, z, groundAt(x, z) + TALLEST_BURIED) > groundAt(x, z) + FLOOR_ABOVE;
+
+export const buried = (what: string, spots: readonly Spot[], surfaces: Pick<Surfaces, "groundAt" | "surfaceAt">): Fault[] =>
+  spots.filter((spot) => isUnderFloor(spot, surfaces)).map(({ x, z }) => ({ x, z, kind: "buried under a floor", detail: what }));
 
 export const swallowed = (what: string, spots: readonly Spot[], walls: readonly Ring[]): Fault[] =>
   spots.filter(({ x, z }) => walls.some((ring) => isInsideRing(ring, x, z))).map(({ x, z }) => ({ x, z, kind: "stands inside a wall", detail: what }));

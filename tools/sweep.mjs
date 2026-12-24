@@ -7,7 +7,7 @@ import { launch, openMap } from "./openMap.mjs";
 
 const MARGIN = 8;
 const CELLS_PER_METER = 2;
-const RULES = ["factory/compare_scan.py", "factory/score_scan.py", "src/inspect/placement.ts", "src/inspect/topView.ts", "tools/scores.mjs"];
+const RULES = ["factory/compare_scan.py", "factory/score_scan.py", "src/inspect/inspector.ts", "src/inspect/placement.ts", "src/inspect/topView.ts", "tools/scores.mjs"];
 const PYTHON = ["run", "-q", "--no-project", "--python", "3.12", "--with-requirements", "factory/requirements.txt", "python"];
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
 
