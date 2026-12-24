@@ -2,13 +2,13 @@ import json
 import math
 import sys
 import urllib.parse
-import urllib.request
 from pathlib import Path
 
+from downloads import download
 from geo import LocalFrame
+from map_query import is_whole
 
 OVERPASS = "https://overpass-api.de/api/interpreter"
-AGENT = {"User-Agent": "campus-map-fetch/1.0"}
 GRID_STEP = 20
 DATA_MARGIN_METERS = 40
 CAMPUS_BUILDINGS = "university|dormitory|college|stadium"
@@ -50,8 +50,7 @@ def find_campus(school, frame):
     remembered = "".join(f"{kind}({identity});" for kind in ("way", "relation") for identity in school["placeIds"][kind])
     query = (f'[out:json][timeout:50];(way["building"~"{CAMPUS_BUILDINGS}"]{box};relation["building"~"{CAMPUS_BUILDINGS}"]{box};'
              f'way["building"]["operator"~"{school["scope"]["operator"]}"]{box};{remembered});out tags bb;')
-    request = urllib.request.Request(OVERPASS, urllib.parse.urlencode({"data": query}).encode(), AGENT)
-    return json.loads(urllib.request.urlopen(request, timeout=60).read())["elements"]
+    return json.loads(download(OVERPASS, urllib.parse.urlencode({"data": query}).encode(), is_whole))["elements"]
 
 
 def as_site(element, frame):

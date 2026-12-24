@@ -7,7 +7,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter
 
 SOURCES = "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/"
-EVENING = "evening_road_01_puresky"
+EVENING = "wasteland_clouds_puresky"
 CUMULUS = "kloofendal_48d_partly_cloudy_puresky"
 PHOTO_SIZE = (8192, 2048)
 PAINTED_SIZE = (4096, 1024)
@@ -57,7 +57,7 @@ def sun_of(file: Path) -> tuple[float, float]:
 
 def main(sources: str, out: str) -> None:
     evening, cumulus = (Path(sources) / f"{name}.jpg" for name in (EVENING, CUMULUS))
-    upper_half(evening, PHOTO_SIZE).save(Path(out) / "evening_altocumulus.jpg", quality=86, optimize=True)
+    upper_half(evening, PHOTO_SIZE).save(Path(out) / "evening_scattered.jpg", quality=86, optimize=True)
     upper_half(cumulus, PHOTO_SIZE).save(Path(out) / "sunny_cumulus.jpg", quality=86, optimize=True)
     clouds = painted_clouds(np.asarray(upper_half(cumulus, PAINTED_SIZE), dtype=float) / 255)
     Image.fromarray((clouds * 255).astype(np.uint8)).save(Path(out) / "painted_cumulus.jpg", quality=90, subsampling=0, optimize=True)

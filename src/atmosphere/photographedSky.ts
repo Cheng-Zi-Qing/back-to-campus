@@ -26,7 +26,8 @@ const DUSK_FRAGMENT = /* glsl */ `
     float rise = max(ray.y, 0.0);
     vec3 photo = panoramaAlong(ray, awayFromSun(ray)).rgb;
     float brightness = dot(photo, vec3(0.2126, 0.7152, 0.0722));
-    float cloud = smoothstep(0.32, 0.8, photo.r / max(photo.b, 0.001));
+    float glare = smoothstep(1.25, 0.15, acos(clamp(dot(ray, normalize(uSun)), -1.0, 1.0)));
+    float cloud = smoothstep(mix(0.5, 1.0, glare), mix(0.95, 1.9, glare), photo.r / max(photo.b, 0.001)) * mix(1.0, 0.7, glare);
 
     vec3 air = mix(vec3(0.085, 0.29, 0.78), vec3(0.016, 0.105, 0.46), smoothstep(0.08, 0.65, rise));
     air = mix(vec3(0.24, 0.28, 0.58), air, smoothstep(0.0, 0.2, rise)) * clamp(brightness / 0.2, 0.75, 1.25);

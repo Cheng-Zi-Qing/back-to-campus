@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import math
@@ -12,7 +13,7 @@ from PIL import Image
 
 from downloads import download, kept
 from geo import mercator
-from map_query import map_query
+from map_query import is_whole, map_queries, merged
 
 LIDAR = "https://s3-us-west-2.amazonaws.com/usgs-lidar-public"
 IMAGERY = "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox"
@@ -25,11 +26,18 @@ POINT_FILES_AT_ONCE = 8
 
 
 def fetch_osm(bounds, date, target):
-    content = download(OVERPASS, urllib.parse.urlencode({"data": map_query(bounds, date)}).encode())
-    found = json.loads(content)
+    def answer(kind, query):
+        def ask():
+            return download(OVERPASS, urllib.parse.urlencode({"data": query}).encode(), is_whole)
+
+        content = kept(target.parent / "osm", f"{hashlib.sha256(query.encode()).hexdigest()[:12]}_{kind}.json", ask) if date else ask()
+        print(f"osm {kind}", flush=True)
+        return json.loads(content)
+
+    found = merged([answer(kind, query) for kind, query in map_queries(bounds, date).items()])
     if not found["elements"]:
-        raise RuntimeError(f"no map elements returned: {found.get('remark')}")
-    target.write_bytes(content)
+        raise RuntimeError("no map elements returned")
+    target.write_text(json.dumps(found))
     return f"osm {len(found['elements'])} elements, {found['osm3s']['timestamp_osm_base']}"
 
 

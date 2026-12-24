@@ -41,7 +41,7 @@ export function createDrawnSky(scene: Scene, { sunDirection, clouds }: Readonly<
   return {
     blow: (seconds) => { uniforms.uDrift.value = roamingDrift(seconds); },
     setTime: (time) => {
-      const { top, low, cloud, cloudShade, glow, glowReach, sun, haze, hazeDensity, brightness } = WEATHER[time].drawn;
+      const { top, low, cloud, cloudShade, glow, glowReach, sun, haze, hazeDensity, brightness, cloudsAcross } = WEATHER[time].drawn;
       uniforms.uTop.value.set(top);
       uniforms.uLow.value.set(low);
       uniforms.uCloud.value.set(cloud);
@@ -50,7 +50,7 @@ export function createDrawnSky(scene: Scene, { sunDirection, clouds }: Readonly<
       uniforms.uGlowReach.value = glowReach;
       uniforms.uSunColor.value.set(sun);
       uniforms.uBrightness.value = brightness;
-      uniforms.uTurn.value = sunTurn(WEATHER[time].sky.sunAcross, sunDirection);
+      uniforms.uTurn.value = sunTurn(cloudsAcross, sunDirection);
       scene.background = null;
       scene.fog = new FogExp2(new Color(haze).multiplyScalar(brightness), hazeDensity);
     },

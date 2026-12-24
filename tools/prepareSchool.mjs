@@ -16,6 +16,7 @@ const python = (script, ...args) =>
     child.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`factory/${script} stopped with code ${code}; run the same command again to continue`))));
   });
 
+if (!(await isThere(`schools/${schoolId}/scope.json`))) await python("scope.py");
 const found = await Promise.all(Object.entries(RAW_FILES).map(async ([name, file]) => ({ name, isKept: await isThere(`data/raw/${schoolId}/${file}`) })));
 const missing = found.filter(({ isKept }) => !isKept).map(({ name }) => name);
 process.stdout.write(missing.length === 0 ? "1/2 source data already here\n" : `1/2 downloading ${missing.join(", ")}\n`);

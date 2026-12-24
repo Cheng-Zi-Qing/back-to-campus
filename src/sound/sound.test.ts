@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { createSeededRandom } from "../random";
-import { windSamples } from "./samples";
+import { loopOf } from "./samples";
 
-const RATE = 48000;
-const loudness = (samples: Float32Array): number => Math.sqrt(samples.reduce((sum, sample) => sum + sample ** 2, 0) / samples.length);
+const SEAM = 4000;
 
 describe("the wind", () => {
-  const wind = windSamples({ rate: RATE, seconds: 6 }, createSeededRandom(5));
+  const random = createSeededRandom(5);
+  let level = 0;
+  const recording = Float32Array.from({ length: 48000 }, () => (level += (random() * 2 - 1 - level) * 0.05));
+  const wind = loopOf(recording, SEAM);
 
   it("loops without a click", () => {
     const steps = Array.from(wind.slice(1), (sample, index) => Math.abs(sample - (wind[index] ?? 0)));
@@ -14,8 +16,7 @@ describe("the wind", () => {
     expect(Math.abs((wind[0] ?? 0) - (wind.at(-1) ?? 0))).toBeLessThanOrEqual(largest * 1.5);
   });
 
-  it("is a low murmur without hiss", () => {
-    const hiss = Float32Array.from(wind.slice(1), (sample, index) => sample - (wind[index] ?? 0));
-    expect(loudness(hiss)).toBeLessThan(loudness(wind) * 0.1);
+  it("leaves the recording alone away from the seam", () => {
+    expect(wind.slice(SEAM)).toEqual(recording.slice(SEAM, wind.length));
   });
 });
