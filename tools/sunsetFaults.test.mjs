@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cloudLight, patchOf, sunsetFaults, warmHighShare } from "./sunsetFaults.mjs";
+import { blackShare, cloudLight, patchOf, sunsetFaults, uprightEdges, warmHighShare } from "./sunsetFaults.mjs";
 
 const real = { sky: { light: 0.2, saturation: 0.65 }, ground: { light: 0.02, saturation: 0.4 }, sunElevation: 3, warmHigh: 0, clouds: 0.8 };
 const blue = { red: 0.05, green: 0.2, blue: 0.6, degreesFromSun: 90, elevation: 40 };
@@ -29,6 +29,20 @@ describe("faults of a sunset", () => {
     const low = { red: 0.2, green: 0.3, blue: 0.6, degreesFromSun: 90, elevation: 10 };
     const passing = Array.from({ length: 6 }, (_, moment) => ({ samples: Array.from({ length: 200 }, () => (moment < 2 ? { ...low, red: 0.05 + moment * 0.01, green: 0.05, blue: 0.2 } : low)) }));
     expect(cloudLight(passing)).toBeLessThan(0.5);
+  });
+
+  it("asks a drawn sunset for light enough to make out the buildings", () => {
+    const drawn = { ...real, look: "drawn", ground: { light: 0.05 }, black: 0 };
+    expect(sunsetFaults(drawn)).toEqual([]);
+    expect(sunsetFaults({ ...drawn, black: 0.6 })[0]).toMatch("cannot be made out");
+    expect(blackShare([[18, 28, 50], [90, 100, 130]])).toBe(0.5);
+  });
+
+  it("finds upright streaks but not soft or level clouds", () => {
+    const pictureOf = (lightAt) => Array.from({ length: 200 * 64 }, (_, pixel) => Array(3).fill(lightAt(pixel % 200, Math.floor(pixel / 200))));
+    expect(uprightEdges(pictureOf((x) => (Math.floor(x / 20) % 2) * 8 + 90), 200)).toBeGreaterThan(0.2);
+    expect(uprightEdges(pictureOf((x, y) => (Math.floor(y / 20) % 2) * 8 + 90), 200)).toBe(0);
+    expect(uprightEdges(pictureOf((x) => 90 + x * 0.1), 200)).toBe(0);
   });
 
   it("reads light and saturation from a picture", () => {

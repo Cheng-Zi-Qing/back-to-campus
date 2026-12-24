@@ -1,6 +1,6 @@
 import { launch, moveTo, openMap } from "./openMap.mjs";
 import { cloudWarmth, colorFault, colorLeft, hazeFault, shadowFault, sunFault, sunShownShare } from "./skyFaults.mjs";
-import { cloudLight, patchOf, sunsetFaults, warmHighShare } from "./sunsetFaults.mjs";
+import { cloudLight, patchOf, blackShare, sunsetFaults, uprightEdges, warmHighShare } from "./sunsetFaults.mjs";
 
 const [schoolId] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm sky <school>");
@@ -14,7 +14,10 @@ const hazeSeen = (page) => page.evaluate(() => window.campusInspector.haze());
 
 const LOOK_AT_LOW_SKY = 0.2;
 const LOOK_DOWN = -0.8;
+const LOOK_AT_HORIZON = 0.07;
+const LOOK_AHEAD = 0;
 const PATCH = { x: 240, y: 60, width: 960, height: 360 };
+const UNDER_SKY = { x: 240, y: 330, width: 960, height: 360 };
 const SHRUNK = { width: 96, height: 36 };
 
 async function rise(page) {
@@ -23,20 +26,27 @@ async function rise(page) {
   await page.keyboard.up("KeyE");
 }
 
-async function patchSeen(page, pitch, { isHigh = false } = {}) {
+async function pixelsSeen(page, pitch, { isHigh = false, turned = 0, clip = PATCH, size = SHRUNK } = {}) {
   const { place, heading } = await page.evaluate(() => ({ place: window.location.hash.slice(1).split(",").slice(0, 2), heading: window.campusInspector.sunAngles().heading }));
-  await moveTo(page, [...place, heading, pitch].join(","));
+  await moveTo(page, [...place, heading + turned, pitch].join(","));
   if (isHigh) await rise(page);
   await page.waitForTimeout(1200);
-  const picture = (await page.screenshot({ clip: PATCH })).toString("base64");
-  const pixels = await page.evaluate(async ([data, { width, height }]) => {
+  const picture = (await page.screenshot({ clip })).toString("base64");
+  return page.evaluate(async ([data, { width, height }]) => {
     const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
     const context = new OffscreenCanvas(width, height).getContext("2d");
     context.drawImage(image, 0, 0, width, height);
     const { data: bytes } = context.getImageData(0, 0, width, height);
     return Array.from({ length: width * height }, (_, pixel) => [...bytes.slice(pixel * 4, pixel * 4 + 3)]);
-  }, [picture, SHRUNK]);
-  return patchOf(pixels);
+  }, [picture, size]);
+}
+
+const patchSeen = async (page, pitch, options) => patchOf(await pixelsSeen(page, pitch, options));
+
+async function streaksSeen(page) {
+  const { width, height } = page.viewportSize();
+  const clip = { x: 0, y: Math.round(height * 0.44), width, height: 96 };
+  return uprightEdges(await pixelsSeen(page, LOOK_AT_HORIZON, { isHigh: true, turned: Math.PI, clip, size: { width, height: 96 } }), width);
 }
 
 async function turnTo(page, time) {
@@ -47,7 +57,7 @@ async function turnTo(page, time) {
 
 async function sunsetSeen(page, moments, look) {
   const sunElevation = await page.evaluate(() => window.campusInspector.sunAngles().elevation);
-  return { ground: await patchSeen(page, LOOK_DOWN), sky: await patchSeen(page, LOOK_AT_LOW_SKY, { isHigh: true }), sunElevation, warmHigh: warmHighShare(moments), clouds: look === "drawn" ? cloudLight(moments) : undefined };
+  return { look, ground: await patchSeen(page, LOOK_DOWN), black: blackShare(await pixelsSeen(page, LOOK_AHEAD, { clip: UNDER_SKY })), sky: await patchSeen(page, LOOK_AT_LOW_SKY, { isHigh: true }), upright: await streaksSeen(page), sunElevation, warmHigh: warmHighShare(moments), clouds: look === "drawn" ? cloudLight(moments) : undefined };
 }
 
 async function lookUp(look) {
@@ -74,7 +84,7 @@ for (const { look, time, moments, hazes, shadowsOff, sunset } of seen) {
   const faults = [sunFault(moments), shadowFault(shadowsOff), look === "drawn" && time === "sunset" ? colorFault(moments) : undefined, ...hazes.map(hazeFault), ...(sunset ? sunsetFaults(sunset) : [])].filter(Boolean);
   const warmth = look === "real" ? "not judged, the clouds are a photograph" : cloudWarmth(moments).map(({ from, warmth: value }) => `${from}° ${value.toFixed(2)}`).join(", ");
   process.stdout.write(`${look} ${time}: sun shown ${percent(sunShownShare(moments))}, light ${shadowsOff.toFixed(1)}° from the sun, cloud warmth from the sun outward ${warmth || "not enough clouds"}, color left at 500 m ${hazes.map(({ density, height }) => `${percent(colorLeft(density))} from ${Math.round(height)} m up`).join(", ")}\n`);
-  if (sunset) process.stdout.write(`  ground is ${(sunset.ground.light / sunset.sky.light).toFixed(2)} of the sky, sky light ${sunset.sky.light.toFixed(2)} and saturation around the sun ${sunset.sky.saturation.toFixed(2)}, sun ${sunset.sunElevation.toFixed(1)}° up, warm sky high up ${percent(sunset.warmHigh)}, clouds ${sunset.clouds?.toFixed(2) ?? "not judged"} of the sky\n`);
+  if (sunset) process.stdout.write(`  ground is ${(sunset.ground.light / sunset.sky.light).toFixed(2)} of the sky, sky light ${sunset.sky.light.toFixed(2)} and saturation around the sun ${sunset.sky.saturation.toFixed(2)}, sun ${sunset.sunElevation.toFixed(1)}° up, warm sky high up ${percent(sunset.warmHigh)}, clouds ${sunset.clouds?.toFixed(2) ?? "not judged"} of the sky, nearly black ${percent(sunset.black)}, upright streaks ${percent(sunset.upright)}\n`);
   for (const fault of faults) process.stdout.write(`  FAULT ${fault}\n`);
   if (faults.length > 0) process.exitCode = 1;
 }
