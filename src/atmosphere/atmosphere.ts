@@ -1,8 +1,5 @@
-import { DirectionalLight, EquirectangularReflectionMapping, FogExp2, HemisphereLight, Vector3 } from "three";
+import { DirectionalLight, FogExp2, HemisphereLight, Vector3 } from "three";
 import type { Mesh, Scene, Texture, WebGLRenderer } from "three";
-import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
-import { requirePresent } from "../invariant";
-import { brightestDirection } from "../sunset/brightestDirection";
 import { sunDirection } from "../sunset/sunDirection";
 import { passingClouds } from "./cloudDrift";
 import { bakeLighting, createPhotographedDome } from "./photographedSky";
@@ -10,12 +7,11 @@ import { installRadialFog } from "./radialFog";
 import { WEATHER } from "./weather";
 import type { TimeOfDay, Weather } from "./weather";
 
-const DAY_LIGHTING_URL = "/sky/kloppenheim_06_puresky.hdr";
 const SHADOW_RADIUS = 95;
 const SUN_DISTANCE = 300;
 
 export type Atmosphere = Readonly<{
-  setTime: (time: TimeOfDay) => Promise<void>;
+  setTime: (time: TimeOfDay) => void;
   update: (target: Vector3) => void;
   hideSky: () => void;
   dimBy: (share: number) => void;
@@ -34,7 +30,7 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer, pictures
   const beforeShare = { value: 0 };
   const domeOf = (time: TimeOfDay): Mesh => createPhotographedDome(time, { picture: pictures[time], sun: sunDirection(WEATHER[time].visibleSun), sunAcross: WEATHER[time].sky.sunAcross, clouds: { uDrift: drift, uBefore: before, uBeforeShare: beforeShare } });
   const domes = { day: domeOf("day"), sunset: domeOf("sunset") };
-  const duskLighting = bakeLighting(renderer, domeOf("sunset"));
+  const lighting = { day: bakeLighting(renderer, domeOf("day")), sunset: bakeLighting(renderer, domeOf("sunset")) };
   const fillLight = new HemisphereLight();
   installRadialFog();
   scene.add(sun, sun.target, domes.day, domes.sunset, fillLight);
@@ -76,22 +72,12 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer, pictures
       sun.target.position.copy(target);
       sun.position.copy(target).addScaledVector(lightDirection, SUN_DISTANCE);
     },
-    setTime: async (time) => {
-      const { lighting, turn } = time === "day" ? await loadDayLighting() : { lighting: duskLighting, turn: 0 };
-      scene.environment = lighting;
-      scene.environmentRotation.set(0, turn, 0);
+    setTime: (time) => {
+      scene.environment = lighting[time];
       shine(WEATHER[time]);
       showDome(time);
     },
   };
-}
-
-async function loadDayLighting(): Promise<Readonly<{ lighting: Texture; turn: number }>> {
-  const lighting = await new HDRLoader().loadAsync(DAY_LIGHTING_URL);
-  lighting.mapping = EquirectangularReflectionMapping;
-  const { data, width, height } = lighting.image;
-  const found = brightestDirection({ data: requirePresent(data, "panorama pixels"), width, height });
-  return { lighting, turn: Math.atan2(found.x, -found.z) - (WEATHER.day.visibleSun.azimuthDegrees * Math.PI) / 180 };
 }
 
 function createShadowingSun(): DirectionalLight {
