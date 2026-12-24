@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from ground_plan import Canvas, contours, encode_distance, even_verge, kerb_lines, line_field, ramp_points, ring_field, round_corners, see_through_canopy, without_potholes
+from ground_plan import Canvas, contours, encode_distance, even_verge, kerb_lines, line_field, ramp_points, ring_field, round_corners, see_through_canopy, without_grass_scraps, without_potholes
 
 CANVAS = Canvas(west=-20.0, north=-20.0, width=40, depth=40)
 
@@ -98,6 +98,30 @@ class GroundPlanTest(unittest.TestCase):
     def test_encoding_keeps_the_edge_at_the_middle_value(self):
         encoded = encode_distance(np.array([-99.0, 0.0, 1.0, 99.0]))
         self.assertEqual([int(v) for v in encoded], [0, 128, 160, 255])
+
+
+class GrassScraps(unittest.TestCase):
+    canvas = Canvas(0, 0, 40, 40)
+
+    def paved_around(self, *patches):
+        paved = np.full(self.canvas.shape, 1.0)
+        for rows, columns in patches:
+            paved[rows, columns] = -1.0
+        return paved
+
+    def cleaned(self, paved, trees=()):
+        return without_grass_scraps(self.canvas, paved, np.full(self.canvas.shape, -4.0), list(trees))
+
+    def test_a_thin_scrap_of_grass_in_the_paving_goes(self):
+        paved = self.paved_around((slice(20, 22), slice(10, 24)))
+        self.assertTrue((self.cleaned(paved) > 0).all())
+
+    def test_a_lawn_a_long_verge_and_a_tree_pit_stay(self):
+        lawn, verge = (slice(4, 16), slice(4, 30)), (slice(30, 32), slice(2, 78))
+        paved = self.paved_around(lawn, verge)
+        np.testing.assert_array_equal(self.cleaned(paved), paved)
+        pit = self.paved_around((slice(20, 23), slice(20, 23)))
+        np.testing.assert_array_equal(self.cleaned(pit, [{"x": 10.6, "z": 10.6}]), pit)
 
 
 if __name__ == "__main__":

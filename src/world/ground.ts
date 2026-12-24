@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, DoubleSide, Float32BufferAttribute, Group, LOD, Mesh, MeshStandardMaterial, Vector4 } from "three";
+import { BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Float32BufferAttribute, Group, LOD, Mesh, MeshStandardMaterial, Vector4 } from "three";
 import type { Texture } from "three";
 import { createGrassBlades, GRASS_REACH_METERS } from "../assets/grass/grassBlades";
 import type { GrassBlades } from "../assets/grass/grassBlades";
@@ -13,6 +13,7 @@ import { DRAWN_GROUND_GLSL, FALLEN_LEAVES_GLSL } from "../look/drawnGround";
 import { splitArea } from "./chunks";
 import { LAWN_TONE_GLSL, NOISE_GLSL, PAVING_RELIEF_GLSL } from "./groundRelief";
 import type { Area, MapPackage } from "./mapPackage";
+import { planPavingLay } from "./pavingLay";
 
 const CHUNK_METERS = 220;
 const DETAIL_LEVELS = [{ cell: 2, from: 0 }, { cell: 5, from: 380 }, { cell: 10, from: 900 }] as const;
@@ -26,6 +27,7 @@ const GROUND_GLSL = /* glsl */ `
   const vec3 POURED_CONCRETE = vec3(0.42, 0.395, 0.355);
   const float SUN_BLEACHED_TAR = 1.9;
   vec2 areaUv = (vSpot - uArea.xy) / uArea.zw;
+  readLaying(uLayMap, areaUv);
   vec2 aerialUv = (vSpot - uAerial.xy) / uAerial.zw;
   vec3 aerial = texture2D(uAerialMap, vec2(aerialUv.x, 1.0 - aerialUv.y)).rgb;
   vec3 aerialSoft = texture2D(uAerialMap, vec2(aerialUv.x, 1.0 - aerialUv.y), 5.0).rgb;
@@ -50,7 +52,7 @@ const GROUND_GLSL = /* glsl */ `
   vec3 lawn = mix(turf, thatch, isCovered) * lawnTone(vSpot) * mowing(vSpot, cameraPosition.xz);
   float joint = slabEdge(vSpot);
   float seam = mix(1.0, smoothstep(0.003, 0.02, joint), isNearby);
-  float slabTone = 0.9 + 0.2 * spotHash(floor(vSpot / SLAB_METERS));
+  float slabTone = 0.9 + 0.2 * spotHash(slabOf(vSpot));
   vec3 pour = texture2D(uSidewalkMap, vSpot / uSidewalkTile).rgb;
   vec3 pourMean = texture2D(uSidewalkMap, vSpot / uSidewalkTile, 12.0).rgb;
   float sandGrain = octave(vSpot, 95.0, pixel) * 0.3 + octave(vSpot, 210.0, pixel) * 0.4 + octave(vSpot * vec2(1.0, 0.05), 130.0, pixel) * 0.16;
@@ -118,7 +120,7 @@ const FRAGMENT_HEADER = /* glsl */ `
   varying vec2 vSpot;
   varying float vHeight;
   uniform float uWaterLevel;
-  uniform sampler2D uAerialMap, uCoverMap, uRoadsMap, uLawnMap, uSidewalkMap, uAsphaltMap, uAsphaltNormal;
+  uniform sampler2D uLayMap, uAerialMap, uCoverMap, uRoadsMap, uLawnMap, uSidewalkMap, uAsphaltMap, uAsphaltNormal;
   uniform vec4 uArea, uAerial;
   uniform vec3 uSidewalkGain, uAsphaltGain, uLawnFar;
   uniform float uSidewalkTile, uAsphaltTile, uLawnTile;
@@ -142,6 +144,7 @@ export async function createGround(map: MapPackage, { terrain, aerial }: GroundS
       uAerialMap: { value: aerial },
       uCoverMap: { value: coverMap },
       uRoadsMap: { value: roadsMap },
+      uLayMap: { value: layTexture(map.summary) },
       uLawnFar: { value: linearColor(LAWN_COLORS.body) },
       uLawnMap: { value: createLawnTexture(random) },
       uLawnTile: { value: LAWN_TILE_METERS },
@@ -166,6 +169,13 @@ export async function createGround(map: MapPackage, { terrain, aerial }: GroundS
   };
   const blades = createGrassBlades({ area, coverMap, heightsCentimeters: map.terrain }, random);
   return { group: createTerrain(terrain, material).add(createSurroundings(terrain, material)), blades, material, concrete: sidewalk, surfaces: roadsMap };
+}
+
+function layTexture({ lines, areaMeters }: MapPackage["summary"]): DataTexture {
+  const { bytes, columns, rows } = planPavingLay(lines, areaMeters);
+  const texture = new DataTexture(bytes, columns, rows);
+  texture.needsUpdate = true;
+  return texture;
 }
 
 const asRectangle = ({ west, east, north, south }: Area): Vector4 => new Vector4(west, north, east - west, south - north);

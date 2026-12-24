@@ -1,3 +1,4 @@
+import { PAVING_LAY_GLSL, SLAB_METERS } from "./pavingLay";
 export const NOISE_GLSL = /* glsl */ `
   float spotHash(vec2 cell) {
     vec3 mixed = fract(vec3(cell.xyx) * 0.1031);
@@ -40,12 +41,17 @@ export const LAWN_TONE_GLSL = /* glsl */ `
 `;
 
 export const PAVING_RELIEF_GLSL = /* glsl */ `
-  const float SLAB_METERS = 1.8;
+  const float SLAB_METERS = ${SLAB_METERS.toFixed(1)};
+  ${PAVING_LAY_GLSL}
   const float PATCH_CELL_METERS = 17.0;
 
   float slabEdge(vec2 spot) {
-    vec2 fromMiddle = abs(fract(spot / SLAB_METERS) - 0.5) * SLAB_METERS;
+    vec2 fromMiddle = abs(fract(laidSpot(spot) / SLAB_METERS) - 0.5) * SLAB_METERS;
     return SLAB_METERS * 0.5 - max(fromMiddle.x, fromMiddle.y);
+  }
+
+  vec2 slabOf(vec2 spot) {
+    return floor(laidSpot(spot) / SLAB_METERS);
   }
 
   float lawnHeight(vec2 spot, float pixel) {
@@ -63,7 +69,7 @@ export const PAVING_RELIEF_GLSL = /* glsl */ `
   }
 
   vec2 slabTilt(vec2 spot) {
-    vec2 slab = floor(spot / SLAB_METERS);
+    vec2 slab = slabOf(spot);
     return (vec2(spotHash(slab), spotHash(slab + 71.0)) - 0.5) * 0.05;
   }
 

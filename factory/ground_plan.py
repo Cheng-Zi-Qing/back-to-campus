@@ -22,6 +22,7 @@ TURN_SINE = 0.42
 KERB_TOLERANCE = 0.6
 SHORTEST_KERB = 2.5
 SMALLEST_ISLAND = 5
+SMALLEST_GRASS = 8
 SIMPLIFY = 0.05
 RAMP_STEP = 0.25
 VERGE_BLUR = 4
@@ -217,16 +218,24 @@ def kerb_lines(canvas: Canvas, roads: Field, kerbed: Field, hidden: Field | None
 
 
 def without_potholes(canvas: Canvas, roads: Field, trees: list[dict[str, Any]]) -> Field:
-    scraps, _ = ndimage.label(roads <= 0)
+    return without_scraps(canvas, roads, trees, soft=roads <= 0, smallest=SMALLEST_ISLAND)
+
+
+def without_grass_scraps(canvas: Canvas, paved: Field, roads: Field, trees: list[dict[str, Any]]) -> Field:
+    return without_scraps(canvas, paved, trees, soft=(paved <= 0) & (roads <= 0), smallest=SMALLEST_GRASS)
+
+
+def without_scraps(canvas: Canvas, hard: Field, trees: list[dict[str, Any]], *, soft: Field, smallest: float) -> Field:
+    scraps, _ = ndimage.label(soft)
     sizes = np.bincount(scraps.ravel())
-    is_scrap = sizes < SMALLEST_ISLAND * PER_METER**2
+    is_scrap = sizes < smallest * PER_METER**2
     is_scrap[0] = False
-    rows, columns = roads.shape
+    rows, columns = hard.shape
     for tree in trees:
         row, column = canvas.row(tree["z"]), canvas.column(tree["x"])
         if 0 <= row < rows and 0 <= column < columns:
             is_scrap[scraps[row, column]] = False
-    return np.where(is_scrap[scraps], KERB_TOLERANCE, roads)
+    return np.where(is_scrap[scraps], KERB_TOLERANCE, hard)
 
 
 def ramp_points(canvas: Canvas, roads: Field, lines: list[Line]) -> list[tuple[float, float, float]]:
