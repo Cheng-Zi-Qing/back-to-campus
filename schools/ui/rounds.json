@@ -336,5 +336,18 @@
     },
     "minutes": 14,
     "unmeasured": "roof heights were already right; closed walls became open bays, proven with pictures against Street View"
+  },
+  {
+    "round": 28,
+    "date": "2026-12-24",
+    "did": "rebuild the east and west sides of the Hawkeye Indoor Track Facility from Street View",
+    "learned": "sides marked as a guess must be looked at again when Street View can show them",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1098,
+      "is": 1040
+    },
+    "minutes": 11,
+    "unmeasured": "the wall look is not in the score; pictures match Street View now"
   }
 ]

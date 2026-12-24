@@ -13,6 +13,8 @@ export type CrossGableHall = Readonly<{
   crossRidges: number;
   heights: Readonly<{ valley: number; gable: number; ridge: number }>;
   eaveOut: number;
+  prow?: number;
+  fascia?: FacadeMaterial;
   foot: number;
   sill: number;
   brick: FacadeMaterial;
@@ -27,6 +29,8 @@ const FASCIA = 0.06;
 const WALL_GAP = 0.02;
 const BRICK_FRONT = 0.22;
 const PIER_FRONT = 0.5;
+const FIN = { wide: 0.13, front: 0.45, drop: 0.4 } as const;
+const EAVE_BEAM = { wide: 0.3, tall: 0.55, below: 0.2, short: 0.6, spots: [0, 0.3, 0.6] } as const;
 const BUTTRESS = { width: 1.5, front: 0.7 } as const;
 const BAR = { wide: 0.09, front: 0.16, columns: 1.7, rows: 2.1 } as const;
 
@@ -51,14 +55,16 @@ export function hallCorners(hall: CrossGableHall): readonly PlanPoint[] {
   return [{ along: 0, across: 0 }, { along: 0, across: width }, { along: length, across: width }, { along: length, across: 0 }].map((spot) => planOf(hall, spot));
 }
 
-function roofTriangles({ length, width, crossRidges, eaveOut }: CrossGableHall): readonly Triangle[] {
+function roofTriangles({ length, width, crossRidges, eaveOut, prow = 0 }: CrossGableHall): readonly Triangle[] {
   const bay = length / crossRidges;
   return Array.from({ length: crossRidges }, (_, index) => {
     const middle = { along: (index + 0.5) * bay, across: width / 2 };
     const ends = [index === 0 ? -eaveOut : index * bay, index === crossRidges - 1 ? length + eaveOut : (index + 1) * bay];
     return ends.flatMap((along) => [-eaveOut, width + eaveOut].flatMap((across): Triangle[] => {
       const low = { along, across };
-      return [[low, { along: middle.along, across }, middle], [low, middle, { along, across: width / 2 }]];
+      const crossTip = { along: middle.along, across: across + Math.sign(across) * prow };
+      const longTip = { along: along < 0 ? along - prow : along > length ? along + prow : along, across: width / 2 };
+      return [[low, crossTip, middle], [low, middle, longTip]];
     }));
   }).flat();
 }
@@ -72,11 +78,10 @@ export function addCrossGableRoof(kit: Kit, hall: CrossGableHall): void {
   const layer = (lift: number, isUp: boolean) => triangles.map(([a, b, c]) => facing([at(a, lift), at(b, lift), at(c, lift)], isUp));
   kit.add("darkRoof", quadsGeometry(layer(0, true)));
   kit.add("bronze", quadsGeometry(layer(-SLAB, false)));
-  const { length, width, eaveOut } = hall;
-  const isEdge = (a: HallSpot, b: HallSpot): boolean =>
-    [-eaveOut, width + eaveOut].some((across) => a.across === across && b.across === across) || [-eaveOut, length + eaveOut].some((along) => a.along === along && b.along === along);
-  const edges = triangles.flatMap(([a, b, c]) => ([[a, b], [b, c], [c, a]] as const).filter(([from, to]) => isEdge(from, to)));
-  kit.add("precast", quadsGeometry(edges.map(([from, to]) => [at(from, -SLAB), at(to, -SLAB), at(to, FASCIA), at(from, FASCIA)] as const)));
+  const { length, width, fascia = "precast" } = hall;
+  const isRim = ({ along, across }: HallSpot): boolean => along < 0 || along > length || across < 0 || across > width;
+  const edges = triangles.flatMap(([a, b, c]) => ([[a, b], [b, c], [c, a]] as const).filter(([from, to]) => isRim(from) && isRim(to)));
+  kit.add(fascia, quadsGeometry(edges.map(([from, to]) => [at(from, -SLAB), at(to, -SLAB), at(to, FASCIA), at(from, FASCIA)] as const)));
 }
 
 function facing([a, b, c]: readonly [Corner, Corner, Corner], isUp: boolean): readonly [Corner, Corner, Corner, Corner] {
@@ -104,19 +109,20 @@ export function gableWallOf(hall: CrossGableHall, side: HallSide): GableWall {
   };
 }
 
-export type GableWallLook = Readonly<{ side: HallSide; pierHalf: number | null }>;
+export type GableWallLook = Readonly<{ side: HallSide; pierHalf: number | null; mullions?: "bars" | "fins" }>;
 
-export function addGableWall(kit: Kit, hall: CrossGableHall, { side, pierHalf }: GableWallLook): void {
+export function addGableWall(kit: Kit, hall: CrossGableHall, { side, pierHalf, mullions = "bars" }: GableWallLook): void {
   const wall = gableWallOf(hall, side);
   const { frame, topAt, bends, peaks } = wall;
   const { width } = frame;
   const { foot, sill, brick } = hall;
   addPlate(kit, frame, { material: "curtainGlass", outline: underRoof(wall, { left: 0, right: width, bottom: sill }), depth: 0.04 });
   addBox(kit, frame, brick, { x: width / 2, bottom: foot, top: sill, width, back: -0.2, front: BRICK_FRONT });
-  addBox(kit, frame, "precast", { x: width / 2, bottom: sill, top: sill + 0.12, width, back: 0, front: BRICK_FRONT + 0.06 });
-  addBars(kit, wall, sill);
+  if (mullions === "bars") addBox(kit, frame, "precast", { x: width / 2, bottom: sill, top: sill + 0.12, width, back: 0, front: BRICK_FRONT + 0.06 });
+  addBars(kit, wall, { sill, mullions });
+  addEaveBeams(kit, wall, hall);
   for (const peak of pierHalf === null ? [] : peaks) addPier(kit, wall, { left: peak - (pierHalf ?? 0), right: peak + (pierHalf ?? 0), bottom: foot, material: brick });
-  for (const valley of bends.filter((_, index) => index % 2 === 0)) {
+  for (const valley of mullions === "fins" ? [] : bends.filter((_, index) => index % 2 === 0)) {
     const [left, right] = [Math.max(0, valley - BUTTRESS.width / 2), Math.min(width, valley + BUTTRESS.width / 2)];
     addBox(kit, frame, "precast", { x: (left + right) / 2, bottom: foot, top: Math.min(topAt(left), topAt(right)), width: right - left, back: 0, front: BUTTRESS.front });
   }
@@ -133,13 +139,24 @@ function underRoof({ topAt, bends }: GableWall, { left, right, bottom }: PierSpa
   return [[left, bottom], [right, bottom], ...tops.map((x) => [x, topAt(x)] as const)];
 }
 
-function addBars(kit: Kit, { frame, topAt, bends }: GableWall, sill: number): void {
+function addEaveBeams(kit: Kit, { frame, topAt, bends, peaks }: GableWall, { eaveOut, prow = 0 }: CrossGableHall): void {
+  if (prow === 0) return;
+  const half = (bends[1] ?? 0) - (bends[0] ?? 0);
+  for (const peak of peaks) for (const spot of EAVE_BEAM.spots) for (const side of spot === 0 ? [1] : [-1, 1]) {
+    const x = peak + side * spot * half;
+    const top = Math.min(topAt(x - EAVE_BEAM.wide / 2), topAt(x + EAVE_BEAM.wide / 2)) - EAVE_BEAM.below;
+    addBox(kit, frame, "bronze", { x, bottom: top - EAVE_BEAM.tall, top, width: EAVE_BEAM.wide, back: 0, front: eaveOut + prow * (1 - spot) - EAVE_BEAM.short });
+  }
+}
+
+function addBars(kit: Kit, { frame, topAt, bends }: GableWall, { sill, mullions }: Readonly<{ sill: number; mullions: "bars" | "fins" }>): void {
   const { width } = frame;
+  const upright = mullions === "fins" ? FIN : { ...BAR, drop: 0 };
   const columns = Math.round(width / BAR.columns);
   for (let column = 1; column < columns; column++) {
     const x = (column * width) / columns;
-    const top = Math.min(topAt(x - BAR.wide / 2), topAt(x + BAR.wide / 2));
-    addBox(kit, frame, "bronze", { x, bottom: sill, top, width: BAR.wide, back: 0.04, front: BAR.front });
+    const top = Math.min(topAt(x - upright.wide / 2), topAt(x + upright.wide / 2));
+    addBox(kit, frame, "bronze", { x, bottom: sill - upright.drop, top, width: upright.wide, back: 0.04, front: upright.front });
   }
   const highest = Math.max(...bends.map(topAt));
   for (let level = sill + BAR.rows; level < highest; level += BAR.rows) {

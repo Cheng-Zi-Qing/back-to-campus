@@ -33,6 +33,11 @@
 
 - [x] `Cambus Maintenance Facility`：第 27 轮精做，东面和两端门廊是敞开的，可以走进去；西面北半是推测
 - [ ] W Prentiss St 南边停车场的太阳能棚是一整片斜板，我们画成了人字棚（街景 41.65419,-91.53781 朝 315 度，2015-10）
+- [ ] `Pomerantz Family Pavilion` 入口（巡查 353 第 6 张）：雨棚应是红褐色石板的方柱门廊，上面有一道拱形玻璃顶，我们是白色细柱平板；底层和二层窗下是红褐石板，墙应是浅米色混凝土（街景 41.65809,-91.54926 朝 151 度，2024-09）
+- [ ] `Parklawn Residence Hall`（巡查 353 第 8 张）：两个门各在一条通高的浅色石竖带里，竖带每层一扇小窗；窗有宽有窄，宽窗带空调；浅色檐口；门前是带黑栏杆的弧形台阶，没有雨棚（街景 41.67082,-91.54032 朝 272 度，2024-06）
+- [ ] `University Services Building` 东面（巡查 353 第 9 张）：正中一条通高玻璃竖缝，门在下面；一层左半是实墙；两端还有玻璃竖缝；黄色毛石墙脚、浅色腰线（街景 41.65407,-91.53610 朝 271 度，2024-07）
+- [ ] `Rienow Residence Hall` 南面（巡查 353 第 10 张）：窗带应从顶到底连续、带浅色竖边和空调，东南角是整条深色玻璃，东侧有单层砖房和台阶（街景 41.65843,-91.54523 朝 10 度，2025-08）
+- [ ] `Hydraulics Wind Tunnel Annex` 南面（巡查 353 第 4 张）：没有玻璃双开门；卷帘门在左，右边上下两排各两扇小窗，灰褐色粗面墙，屋顶是很缓的双坡；门前那棵是高云杉（街景 41.6555,-91.53867 朝 359 度，2019-07）
 - [ ] `Johnson Co. Health & Human Services Bldg.` 东端实物是整面砖墙中间一条通高玻璃，白色砌块底座；现在是成排的窗（街景 41.65115,-91.53335 朝 300 度，2024-07；巡查 307 第 9 张）
 - [ ] `Trowbridge Hall` 和 `Plaza Centre One` 的墙面还没在街景里看清（被树和 `Calvin Hall` 挡住），换机位再看（巡查 307）
 - [ ] `Hawkeye Indoor Track Facility` 东面的标识牌立在一面没有门的墙前（巡查 42 第 7 张）
@@ -49,7 +54,7 @@
 - [ ] `Lindquist Center` 没有照片核对，窗和墙面是推测
 - [ ] `Hancher Auditorium` 还缺：门前台阶、弯曲花池和坐墙，二层露台栏杆，沿车道的西门；东北角和卸货口没有照片，是推测
 - [ ] `Law Faculty Research` 朝大草坡的一面没有门，像一个孤零零的盒子（巡查 31 第 3 张）；没有年份、地址和照片
-- [ ] `Hawkeye Indoor Track Facility`：东、西、北三面的砖墙和玻璃是推测，等街景；门前台阶、坡道、栏杆、圆花盆没做
+- [ ] `Hawkeye Indoor Track Facility`：第 28 轮照街景重做了东、西两面；北面仍是推测；正门前的台阶、坡道、栏杆、圆花盆没做；雨棚前的矮挡墙没做
 - [x] `Van Allen Hall`：照街景和激光从粗模做成精做（2026-12-24）
 - [x] `Van Allen Hall` 西南角的邻楼 `Biology Building East`（275,-52）：街景里西头是白色金属板墙加红砂岩横带，我们是灰墙长条窗，并且比激光高 2.6 米
 - [x] `Dubuque` 街上连着 `Biology Building` 和 `Biology Building East` 的过街连廊：实物是浅绿波纹钢板、斜撑桁架，三角之间嵌蓝色和橙色玻璃，中间一段加高带斜屋顶；我们是通用的灰白玻璃连廊（街景 2025-08）
@@ -62,7 +67,7 @@
 - [ ] 楼牌只看过一面、答案改成「不确定」的楼，要再看另一面：`Gilmore Hall`、`Phillips Hall`、`Trowbridge Hall`、`Pomerantz Center`、`English-Philosophy Building`、`Stuit Hall`、`Daum Residence Hall`
 - [x] `Hansen Football Performance Center`：四面照街景重做（2026-12-24）
 - [ ] `Hansen Football Performance Center` 北边的邻楼（-1460,97）：激光是两段屋顶，14.5 米和 11.8 米，我们只有一段 9.2 米
-- [ ] `Indoor Track` 东南面入口上方的格子墙：街景里是木色偏暗的金色，我们的太黄
+- [x] `Indoor Track` 南面入口上方的格子墙：改成木色的暗金（第 28 轮，街景 41.65857,-91.55333 朝 340 度）
 - [ ] `Johnson County Courthouse`：北面、西面开窗是推测；拱圈和圆楼的雕花、台阶扶手、旗没做
 - [ ] 有高低两段的楼，高的一段已能带坡顶，低的一段还是平顶：`Saint Wenceslaus Church` 的十字形屋顶、`St. Paul's Lutheran Chapel` 的南翼；`Pride Allegiance Center` 要找照片确认（巡查 41 第 4 张）
 - [ ] `Medical Education Building` 剩下的：门旁壁灯、长椅、山墙圆徽、后面平顶楼的屋顶设备；东、西、北面没有照片
@@ -353,3 +358,4 @@
 | 2026-12-24 | 教学楼 | `Iowa Advanced Technology Laboratories` 第一次精做：转 30 度的钢板方盒群、镜面体块、石灰岩长墙、铜板弧墙和弧形屋面、四个入口、下沉院子和坡道、标识牌；新零件 `slantedBlock`、新命令 `pnpm photo:camera`；巡查种子 307 十处 | 朝中间院子的墙是推测；北端洞口和屋顶设备是简化 |
 | 2026-12-24 | 教学楼 | `Hillcrest Residence Hall` 第一次精做：老宿舍九个体块、三百多扇窗、六个入口、消防梯，临河的 `Hillcrest Market Place` 玻璃大厅、带形窗和卸货门；`pnpm shots` 能藏界面、飞高、两页同时拍；看不到的门要写理由（`unseenDoors`） | 坡上的石挡墙、砖砌标识墙、餐厅南北的水泥楼梯没做 |
 | 2026-12-24 | 校园建筑 | `Cambus Maintenance Facility` 第一次精做：敞开的车位、石块门廊、单坡太阳能屋顶、格子窗，能从街上走进去穿到另一头 | 西面北半是推测；车和设备没做 |
+| 2026-12-24 | 核心建筑 | 巡查 353 对照街景，发现 `Hawkeye Indoor Track Facility` 东、西面中间的砖墩是当初猜的，实物没有；改成整面玻璃、深竖梃、船首形屋檐、斜扶壁，补东面服务门和楼梯；另外五栋的毛病记进清单 | 北面仍是推测 |
