@@ -19,12 +19,13 @@ type Campus = Readonly<{
   solids: ReadonlySet<Object3D>; decks: readonly Deck[]; walls: readonly Ring[]; trees: readonly Spot[]; lamps: readonly Spot[]; signs: readonly Spot[];
   camera: Camera; sun: Vector3; light: Vector3; blow: (seconds: number) => void;
 }>;
-export type Inspector = Readonly<{ heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; haze: () => Haze; shadowsOff: () => number }>;
+export type Inspector = Readonly<{ heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
 
 export function createInspector({ renderer, scene, terrain, world, growAround, solids, decks, walls, trees, lamps, signs, camera, sun, light, blow }: Campus): Inspector {
   return {
     crowns: () => crownsDrawn(scene, terrain),
     sky: (seconds) => skyAt(renderer, { scene, sun, blow }, seconds),
+    sunAngles: () => ({ heading: Math.atan2(-sun.x, -sun.z), elevation: MathUtils.radToDeg(Math.asin(sun.y)) }),
     shadowsOff: () => MathUtils.radToDeg(light.angleTo(sun)),
     haze: () => hazeOf(scene, camera.position.y - terrain.heightAt(camera.position.x, camera.position.z)),
     heights: (patch, cellsPerMeter) => {

@@ -1,13 +1,13 @@
 import { DataUtils, FogExp2, HalfFloatType, MathUtils, PerspectiveCamera, RGBAFormat, Vector3, WebGLRenderTarget } from "three";
 import type { Object3D, Scene, WebGLRenderer } from "three";
 
-export type SkySample = Readonly<{ red: number; green: number; blue: number; degreesFromSun: number }>;
+export type SkySample = Readonly<{ red: number; green: number; blue: number; degreesFromSun: number; elevation: number }>;
 export type SkyMoment = Readonly<{ sun: number; samples: readonly SkySample[] }>;
 export type Haze = Readonly<{ density: number; height: number }>;
 type Sky = Readonly<{ scene: Scene; sun: Vector3; blow: (seconds: number) => void }>;
 
 const DOME_NAMES = ["DrawnSky", "PhotographedSky"];
-const VIEW = { across: 48, up: 24, fov: 50, pitch: MathUtils.degToRad(32) } as const;
+const VIEW = { across: 48, up: 24, fov: 50, pitch: MathUtils.degToRad(26) } as const;
 const HEADINGS = [0, 1, 2, 3].map((quarter) => (quarter * Math.PI) / 2);
 const SUN_VIEW = { pixels: 5, fov: 0.8 } as const;
 
@@ -35,7 +35,7 @@ function samplesToward(renderer: WebGLRenderer, { scene, sun }: Sky, heading: nu
     const across = (((pixel % VIEW.across) + 0.5) / VIEW.across) * 2 - 1;
     const up = ((Math.floor(pixel / VIEW.across) + 0.5) / VIEW.up) * 2 - 1;
     const ray = new Vector3(across, up, 0.5).unproject(camera).normalize();
-    return { red, green, blue, degreesFromSun: MathUtils.radToDeg(ray.angleTo(sun)) };
+    return { red, green, blue, degreesFromSun: MathUtils.radToDeg(ray.angleTo(sun)), elevation: MathUtils.radToDeg(Math.asin(ray.y)) };
   });
 }
 
