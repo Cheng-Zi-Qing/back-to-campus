@@ -25,5 +25,5 @@ const steps = stepsOf({
   openItems: unchecked(readText(`${folder}/PROGRESS.md`)),
 });
 const next = nextTask(steps);
-for (const { name, isDone, state } of steps) process.stdout.write(`${isDone ? "done" : name === next.name ? "NEXT" : "    "}  ${name.padEnd(22)}${state}\n`);
-process.stdout.write(`\nnext:   ${next.todo}\nfollow: .claude/skills/${next.skill}/SKILL.md\n`);
+for (const { name, label, isDone, state } of steps) process.stdout.write(`${isDone ? "[x]" : name === next.name ? "[>]" : "[ ]"} ${label.padEnd(24)}${state}\n`);
+process.stdout.write(`\nNext task:    ${next.todo}\nInstructions: .claude/skills/${next.skill}/SKILL.md\n`);
