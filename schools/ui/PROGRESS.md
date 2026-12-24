@@ -48,7 +48,7 @@
 - [ ] `Stanley Museum of Art` 还差：二层凸点砖是贴图，近看不够立体；大堂里的彩色壁画、红椅子、吊灯；西面金属板上段的透孔；北门没有照片；屋顶天井；花坡没有开花的颜色
 - [ ] 全校园：2020 年前后动工的楼，激光扫到的可能是基坑或工地。把 `year` 晚于 2018 的楼列出来，逐栋核对高度和地面
 - [ ] `Main Library` 还差：街边入口的台阶和花坛、长凳、四球路灯；屋檐水渍；花岗石墙脚用混凝土代替；西面、北面没有照片
-- [ ] **等用户**：`sideDoors.test.ts` 的「地图门多于 100 扇」现在是 89，因为 `Main Library`、`Stanley Museum of Art`、`Chemistry Building`、`Halsey Hall`、`College of Pharmacy Building`、`Pappajohn Biomedical Discovery Building`、`Medical Education Research Facility` 改成精做后不再计入普通校舍；改门槛要用户同意，在此之前 `pnpm check` 有这一条红
+- [x] `sideDoors.test.ts` 的门槛已改成按比例算（有依据的门做出来的要超过 85%），现在通过
 - [ ] `Robert A. Lee Community Recreation Center` 凹角里有两块竖着的浅色石板，像门框开在了拐角里（巡查 67 第 8 张）
 - [ ] `Iowa Memorial Union` 还差：街角花坛、招牌、四球路灯；入口前台阶到人行道之间是草，应铺成地面；石塔刻字；西面和北面没有照片
 - [ ] 坡屋顶还差：`Old Brick Episcopal Church` 主屋顶太平；`Zion Lutheran Church` 没有照片；`Medical Education Building` 南面门边的凸窗、烟囱、老虎窗

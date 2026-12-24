@@ -14,7 +14,7 @@ Run `pnpm harness <school>` at the start of every session and after every finish
 [x] Your places listed          45
 [>] Buildings made by hand      38 finished, 3 to do, 1 set aside
 [ ] Known problems to fix       122
-    Waiting for you, or stuck   3
+    Waiting for you, or stuck   2
     Loop rounds done            0
 
 Next task:    Van Allen Hall is still a rough shape, make it next: pnpm building ui van-allen
