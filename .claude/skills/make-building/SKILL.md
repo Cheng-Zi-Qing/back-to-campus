@@ -14,4 +14,6 @@ Read `docs/BUILDING.md` first and follow its order. Do not start the model befor
 5. `pnpm building:check <school> <place id> --shots <folder outside the project>` and compare each picture with its photo
 6. For the path to the next building, read `docs/CONNECTIONS.md` and run `pnpm links <school> "<A>" "<B>"`
 
+7. Set its `detail` to `crafted` in `places.json` and run `pnpm harness <school>` for the next task
+
 **Done when** `building:check` lists no missing way in, `pnpm check` passes, and every part without a photo is marked 「推测」 and reported to the user.

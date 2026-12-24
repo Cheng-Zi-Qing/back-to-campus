@@ -14,6 +14,16 @@ YEAR = re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
 SCHOOL_ID = re.compile(r"[a-z][a-z0-9-]*")
 NEUTRAL_SIGNS = {"stone": "#b8b2a4", "panel": "#3c4048", "lettering": "#ffffff", "accent": "#c9ccd1"}
 FIRST_PLACE = {"id": "campus-center", "name": "Campus center", "detail": "measured", "note": "", "spot": {"x": 0, "z": 0, "heading": 0, "pitch": 0.05}}
+FIRST_PROGRESS = """# {name}: progress
+
+How to work: [LOOP.md](../../docs/LOOP.md). `pnpm harness {id}` reads the unchecked items, first one first.
+
+## Open
+
+- [ ] Replace the placeholder water and sign colours in `school.json` with colours checked against photos
+
+## Done
+"""
 RIVER = {"look": "river", "silt": "#7d7a5c", "shade": "#3f4a3c"}
 
 
@@ -82,6 +92,7 @@ def main(school_id, name, latitude, longitude):
     folder.mkdir()
     for file, content in files.items():
         (folder / file).write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n")
+    (folder / "PROGRESS.md").write_text(FIRST_PROGRESS.format(id=school_id, name=name))
     print(json.dumps(files["school.json"]["sources"], indent=2))
     print(f"wrote schools/{school_id}; next: pnpm school {school_id}")
 

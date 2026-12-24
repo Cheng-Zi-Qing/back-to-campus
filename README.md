@@ -2,9 +2,9 @@
 
 A harness for Claude Code and Codex that rebuilds a real university campus as a 3D place you can walk through in the browser.
 
-You name a school and the buildings you remember. Your coding agent does the work, and this repository gives it what it needs to do it well: public data, measuring tools, ready-made parts, step-by-step workflows, and checks that catch its mistakes.
+You are not meant to write the campus yourself. You name a school and the buildings you remember. Your coding agent does the work, and this repository gives it what it needs to do it well: public data, measuring tools, ready-made parts, step-by-step workflows, and checks that catch its mistakes.
 
-`ui` (University of Iowa) is the worked example built with it.
+`ui` (University of Iowa) is the worked example built with it. It is there to show what the harness produces and to copy from.
 
 ![Old Capitol at sunset, realistic look](docs/images/old-capitol-realistic.jpg)
 
@@ -29,19 +29,36 @@ You name a school and the buildings you remember. Your coding agent does the wor
             └───────────────────────────────────────────────────────────┘
 ```
 
+Every session starts with one command, which tells the agent where the school stands and what to do next. A new session, or a different agent, picks up at the same place:
+
+```
+$ pnpm harness ui
+done  programs              all here
+done  school files          here
+done  map                   here
+done  alignment             measured
+done  remembered places     45 listed
+NEXT  remembered buildings  38 made, 3 to make
+      open faults           122 open
+
+next:   Van Allen Hall is still a guess: pnpm building ui van-allen
+follow: .claude/skills/make-building/SKILL.md
+```
+
 | Part of the harness | What it does | Where |
 |---|---|---|
+| Next task | Reads the state from the files and names one next step and its workflow | `pnpm harness <school>` |
 | Workflows | Three entry points with an order of work and a definition of done | `.claude/skills/` |
 | Rules | What the agent must read first and must never do | `CLAUDE.md`, `AGENTS.md` |
 | Generator | Turns map, laser and aerial data into terrain, roads, trees and buildings | `factory/` |
 | Parts | Walls, windows, doors, columns, roofs, sky, water, grass, shared by all schools | `src/` |
 | Checks | Tests, missing doors and blocked driveways, broken paths, before-and-after pictures | `tools/` |
 | Lessons | What worked, what failed and why, updated every round | `docs/` |
-| School | Facts, hand-made buildings and photo addresses of one school | `schools/<id>/` |
+| School | Facts, progress, hand-made buildings and photo addresses of one school | `schools/<id>/` |
 
 ## Try the example
 
-You need Node, `pnpm` and [`uv`](https://docs.astral.sh/uv/).
+You need Node, `pnpm`, [`uv`](https://docs.astral.sh/uv/) and, for the agent's pictures, Google Chrome.
 
 ```
 pnpm install
@@ -51,7 +68,7 @@ pnpm dev --port 5199
 
 Open `http://localhost:5199/`.
 
-`pnpm school ui` downloads the finished map once, about 35 MB, and the page is then rendered entirely on your computer. The map is a release asset, not part of the repository. While this repository is private, the download needs the [`gh`](https://cli.github.com) command signed in to an account with access.
+`pnpm school ui` downloads the finished map once, about 35 MB, and the page is then rendered entirely on your computer. The map is a release asset, not part of the repository.
 
 The raw laser, map and aerial data are only needed to generate a map yourself: for a new school, or with `pnpm school ui --rebuild`. That is a large download, and the public map server can be slow; if it stops, run the command again and it continues.
 
@@ -78,11 +95,13 @@ At this point terrain, roads, trees, and building outlines and heights are measu
 |---|---|
 | "Make `<building>` look like the real one" | `make-building` |
 | "Keep polishing the campus" | `polish-campus` |
+| "Continue" | whatever `pnpm harness <school>` names next |
 
 ## Commands the agent uses
 
 | Command | Purpose |
 |---|---|
+| `pnpm harness <school>` | Show the state of a school and the next task |
 | `pnpm building <school> <place>` | Measure a building and start its parts list |
 | `pnpm photo:measure <json>` | Work out real sizes from one photo |
 | `pnpm building:check <school> [place]` | Find doors, driveways and signs that are missing or blocked |
@@ -108,7 +127,7 @@ The skills are in English; the detailed documents are in Chinese.
 
 - [Design](docs/DESIGN.md), [adding a school](docs/ROLLOUT.md), [finding photos](docs/PHOTOS.md)
 - [Buildings](docs/BUILDING.md), [ground and roads](docs/GROUND.md), [connections between buildings](docs/CONNECTIONS.md), [one feature at a time](docs/FEATURE.md)
-- [Techniques and lessons](docs/DETAIL_PLAYBOOK.md), [progress log](docs/LOOP.md), [long sessions](docs/SESSIONS.md)
+- [Techniques and lessons](docs/DETAIL_PLAYBOOK.md), [the loop](docs/LOOP.md), [progress of the example](schools/ui/PROGRESS.md), [long sessions](docs/SESSIONS.md)
 - [Asset sources and licences](data/SOURCES.md)
 
 「推测」 in the documents marks anything built without photographic evidence.

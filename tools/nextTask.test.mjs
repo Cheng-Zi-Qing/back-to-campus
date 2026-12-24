@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { nextTask, stepsOf, unchecked } from "./nextTask.mjs";
+
+const READY = {
+  schoolId: "xx", missingTools: [], hasSchool: true, hasMap: true, isAligned: true,
+  places: [{ id: "campus-center", name: "Campus center", detail: "measured" }, { id: "hall", name: "Old Hall", detail: "crafted", hasChecklist: true }],
+  openItems: [],
+};
+const nextOf = (change) => nextTask(stepsOf({ ...READY, ...change }));
+
+describe("what the agent should do next", () => {
+  it("installs missing programs before anything else", () => {
+    expect(nextOf({ missingTools: ["uv"], hasSchool: false }).todo).toContain("uv");
+  });
+
+  it("goes from no school to a map to an aligned map", () => {
+    expect(nextOf({ hasSchool: false, hasMap: false, isAligned: false, places: [] }).todo).toContain("pnpm school:new xx");
+    expect(nextOf({ hasMap: false, isAligned: false }).todo).toContain("pnpm school xx");
+    expect(nextOf({ isAligned: false }).todo).toContain("pnpm school:align xx");
+  });
+
+  it("asks for memories while only the starting place is known", () => {
+    expect(nextOf({ places: READY.places.slice(0, 1) }).name).toBe("remembered places");
+  });
+
+  it("names the first building still to be made", () => {
+    const planned = { id: "tower", name: "Bell Tower", detail: "planned", hasChecklist: false };
+    expect(nextOf({ places: [...READY.places, planned] })).toMatchObject({ skill: "make-building", todo: expect.stringContaining("pnpm building xx tower") });
+  });
+
+  it("asks which building matters when none has been chosen", () => {
+    const spot = { id: "lawn", name: "Lawn", detail: "measured", hasChecklist: false };
+    expect(nextOf({ places: [READY.places[0], spot] })).toMatchObject({ name: "remembered buildings", todo: expect.stringContaining("ask the user") });
+  });
+
+  it("does not accept a building made without a parts list", () => {
+    const hasty = { id: "gym", name: "Gym", detail: "crafted", hasChecklist: false };
+    expect(nextOf({ places: [...READY.places, hasty] }).todo).toContain("Gym");
+  });
+
+  it("takes the top of the open list, then looks for new faults", () => {
+    expect(nextOf({ openItems: ["fix the bridge", "later"] }).todo).toContain("fix the bridge");
+    expect(nextOf({}).todo).toContain("pnpm patrol xx");
+  });
+
+  it("reads open items from a progress file and skips finished ones and those waiting for the user", () => {
+    expect(unchecked("- [x] done\n- [ ] first\ntext\n- [ ] `Hall`：等用户给街景\n- [ ] gate (waiting for the user)\n  - [ ] second\n")).toEqual(["first", "second"]);
+  });
+});

@@ -1,6 +1,6 @@
 import unittest
 
-from start_school import newest_picture, newest_survey, ring_covers, starting_files
+from start_school import FIRST_PROGRESS, newest_picture, newest_survey, ring_covers, starting_files
 
 SQUARE = [[-91.6, 41.6], [-91.5, 41.6], [-91.5, 41.7], [-91.6, 41.7], [-91.6, 41.6]]
 SPOT = (-91.535, 41.661)
@@ -36,6 +36,12 @@ class StartSchool(unittest.TestCase):
         self.assertEqual(files["school.json"]["sources"], {"mapDate": "2026-01-01T00:00:00Z", "aerialItem": "A", "lidarSurvey": "L"})
         [first] = files["places.json"]["places"]
         self.assertEqual((first["spot"]["x"], first["spot"]["z"]), (0, 0))
+
+    def test_the_progress_file_starts_with_work_the_harness_can_read(self):
+        progress = FIRST_PROGRESS.format(id="xx", name="Example University")
+        self.assertTrue(progress.startswith("# Example University"))
+        self.assertIn("pnpm harness xx", progress)
+        self.assertIn("\n- [ ] ", progress)
 
 
 if __name__ == "__main__":
