@@ -5,13 +5,13 @@ import { placedIn } from "./parts";
 import type { FacadeFrame } from "./parts";
 
 export type ArchCrown = "low" | "round" | "point";
-export type LowArch = Readonly<{ x: number; width: number; sill: number; springing: number; rise: number; panes: readonly [columns: number, rows: number]; crown?: ArchCrown; isOpen?: boolean }>;
+export type LowArch = Readonly<{ x: number; width: number; sill: number; springing: number; rise: number; panes: readonly [columns: number, rows: number]; crown?: ArchCrown; isOpen?: boolean; trim?: FacadeMaterial }>;
 export type LowArchWall = Readonly<{ bottom: number; top: number; depth: number; wall: FacadeMaterial; trim: FacadeMaterial; arches: readonly LowArch[] }>;
 const SURROUND = { wide: 0.24, front: 0.07 } as const;
 const BAR = 0.07;
 const GLASS_THICK = 0.03;
 
-function trace<Line extends Path>(line: Line, { x, width, sill, springing, rise, crown = "low" }: Omit<LowArch, "panes">): Line {
+function trace<Line extends Path>(line: Line, { x, width, sill, springing, rise, crown = "low" }: Omit<LowArch, "panes" | "trim">): Line {
   line.moveTo(x - width / 2, sill).lineTo(x + width / 2, sill).lineTo(x + width / 2, springing);
   if (crown === "round") line.absellipse(x, springing, width / 2, rise, 0, Math.PI, false);
   else if (crown === "point") line.lineTo(x, springing + rise).lineTo(x - width / 2, springing);
@@ -31,7 +31,7 @@ export function addLowArchWall(kit: Kit, frame: FacadeFrame, { bottom, top, dept
   face.holes.push(...arches.map((arch) => trace(new Path(), arch)));
   kit.add(wall, new ExtrudeGeometry(face, { depth, bevelEnabled: false }), placedIn(frame, 0, 0, -depth));
   for (const arch of arches) {
-    addSurround(kit, frame, { arch, trim, depth });
+    addSurround(kit, frame, { arch, trim: arch.trim ?? trim, depth });
     if (arch.isOpen !== true) addPanes(kit, frame, { arch, depth });
   }
 }
