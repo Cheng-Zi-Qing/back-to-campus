@@ -3,8 +3,9 @@ import { requirePresent } from "../../../src/invariant";
 import type { Random } from "../../../src/random";
 
 const YARD = 0.9144;
-const CENTER = { x: -1238.4, z: 295.2, y: -0.86 } as const;
+const CENTER = { x: -1241.7, z: 295.9, y: -0.86 } as const;
 const BORDER = 1.8;
+const SURROUND = { x: [-1274.6, -1210.2], z: [231, 361.2], y: -0.9, color: 0x35523c } as const;
 const SIZE = { wide: 160 / 3 * YARD, long: 120 * YARD } as const;
 export const FIELD = { place: "kinnick", center: CENTER, ...SIZE } as const;
 const PIXELS = 26;
@@ -22,8 +23,16 @@ export function createKinnickField(random: Random): Group {
   const turf = new Mesh(new PlaneGeometry(SIZE.wide + 2 * BORDER, SIZE.long + 2 * BORDER).rotateX(-Math.PI / 2), new MeshStandardMaterial({ map: texture, roughness: 0.95 }));
   turf.position.set(CENTER.x, CENTER.y, CENTER.z);
   turf.receiveShadow = true;
-  group.add(turf, ...[-1, 1].map(createGoalPost));
+  group.add(createSurround(), turf, ...[-1, 1].map(createGoalPost));
   return group;
+}
+
+function createSurround(): Mesh {
+  const { x: [west, east], z: [north, south], y, color } = SURROUND;
+  const surround = new Mesh(new PlaneGeometry(east - west, south - north).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color, roughness: 0.95 }));
+  surround.position.set((west + east) / 2, y, (north + south) / 2);
+  surround.receiveShadow = true;
+  return surround;
 }
 
 function paintField(random: Random): HTMLCanvasElement {

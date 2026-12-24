@@ -58,6 +58,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm sky <school>` | Check the weather in both looks: shadows come from the sun, clouds never cover it, sunset clouds cool step by step away from the sun, the distance is not gray from the ground or from the air |
 | `pnpm names <school>` | Check the names shown while walking: only the building beside you or the ground you stand on, and no name that is on no public map |
 | `pnpm signs <school>` | Check building signs: each one needs a photograph or Street View behind it, and must agree with the golden cases in `schools/<school>/golden/signs.json` |
+| `pnpm proportions <school> [place]` | Compare everything made by hand with the scan: size and place of sports fields, gaps and missing parts, sides that were only guessed (about 1 minute) |
 | `pnpm wind` | Listen to the wind as it is played: how loud a gust is, how much it swells over the lull, how much it hisses |
 | `pnpm photos <school> [count]` | Google Street View links for the sides where a photo from the user helps most |
 | `pnpm building <school> <place>` | Measure a building and start its parts list |
