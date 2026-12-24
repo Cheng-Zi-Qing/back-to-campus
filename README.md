@@ -6,6 +6,12 @@ You name a school and the buildings you remember. Your coding agent does the wor
 
 `ui` (University of Iowa) is the worked example built with it.
 
+![Old Capitol at sunset, realistic look](docs/images/old-capitol-realistic.jpg)
+
+| Drawn look | Sunset over the west side |
+|---|---|
+| ![Old Capitol at sunset, drawn look](docs/images/old-capitol-drawn.jpg) | ![Sunset seen from the hill behind Old Capitol](docs/images/sunset-west.jpg) |
+
 ## How it works
 
 ```
