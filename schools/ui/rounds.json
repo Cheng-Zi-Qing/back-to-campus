@@ -286,5 +286,17 @@
     },
     "minutes": 23,
     "unmeasured": "Mayflower is scored for the first time: 2 points for the ramp at its south-west corner that is not made yet; no other place changed, the rest is shown by pictures"
+  },
+  {
+    "round": 24,
+    "date": "2026-12-24",
+    "did": "Stanley Museum of Art lowered 1.35 m and its west side, garden wall, steps and parking ramp rebuilt from Street View",
+    "learned": "when the scan is out of date, the height of the Street View camera above the road tells whether a building stands too high",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1284,
+      "is": 1164
+    },
+    "minutes": 20
   }
 ]

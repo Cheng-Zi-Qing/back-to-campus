@@ -269,11 +269,13 @@ function panelMaterials(streamOf: RandomStreams): Readonly<Record<"perforatedSte
   return { perforatedSteel, sandPanel, slatePanel, charcoalTile, formedConcrete, limestonePanel, graniteSlab, tealPanel, bronzePanel, scoredBlock, rosePanel, redPanel, slateRoof, greenShingle, woodShingle, rubbleStone, patinaPanel, taupePanel, buffBrick, taupeBrick, redSandstone, zincPanel, paleChannelGlass, castPanel };
 }
 
+const IRONSPOT_TINT = 0xeee6d8;
+
 function ironspotMaterials(streamOf: RandomStreams): Readonly<Record<"ironspotBrick" | "studdedBrick", Material>> {
   const brick = (isStudded: boolean): MeshStandardMaterial => {
     const { color, relief } = createIronspotTextures(streamOf(isStudded ? "studded brick" : "ironspot brick"), { isStudded });
     for (const texture of [color, relief]) texture.repeat.setScalar(1 / IRONSPOT_TILE_METERS);
-    return new MeshStandardMaterial({ map: color, bumpMap: relief, bumpScale: isStudded ? 4 : 1, roughness: 0.55, metalness: 0.12, side: DoubleSide });
+    return new MeshStandardMaterial({ color: IRONSPOT_TINT, map: color, bumpMap: relief, bumpScale: isStudded ? 4 : 1, roughness: 0.55, metalness: 0.12, side: DoubleSide });
   };
   return { ironspotBrick: brick(false), studdedBrick: brick(true) };
 }
