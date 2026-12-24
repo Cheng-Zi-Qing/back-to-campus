@@ -6,6 +6,7 @@ const YARD = 0.9144;
 const CENTER = { x: -1238.4, z: 295.2, y: -0.86 } as const;
 const BORDER = 1.8;
 const SIZE = { wide: 160 / 3 * YARD, long: 120 * YARD } as const;
+export const FIELD = { place: "kinnick", center: CENTER, ...SIZE } as const;
 const PIXELS = 26;
 const LINE = 0.14;
 const COLORS = { turf: ["#4a6b3c", "#456538"], line: "#eef0ea", endZone: "#1d1e20", letters: "#e7b41c" } as const;

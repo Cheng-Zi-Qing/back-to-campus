@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { launch, openMap } from "./openMap.mjs";
+import { areaOfPlace } from "./placeArea.mjs";
 
 const MARGIN = 8;
 const CELLS_PER_METER = 2;
@@ -14,11 +15,9 @@ const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
 function patchesOf(schoolId) {
   const { places } = readJson(`schools/${schoolId}/places.json`);
   const { buildings } = readJson(`public/schools/${schoolId}/map.json`);
-  const made = places.filter(({ detail }) => detail === "crafted").flatMap(({ id, osm }) => {
-    const ring = buildings.find((building) => building.id === osm?.id)?.ring;
-    if (ring === undefined) return [];
-    const [xs, zs] = [ring.map(([x]) => x), ring.map(([, z]) => z)];
-    return [{ id, patch: { west: Math.floor(Math.min(...xs)) - MARGIN, east: Math.ceil(Math.max(...xs)) + MARGIN, north: Math.floor(Math.min(...zs)) - MARGIN, south: Math.ceil(Math.max(...zs)) + MARGIN } }];
+  const made = places.filter(({ detail }) => detail === "crafted").flatMap((place) => {
+    const patch = areaOfPlace(place, buildings, MARGIN);
+    return patch === undefined ? [] : [{ id: place.id, patch }];
   });
   const folder = `schools/${schoolId}/references`;
   const areas = (existsSync(folder) ? readdirSync(folder) : []).filter((file) => file.endsWith("_views.json")).flatMap((file) => {
