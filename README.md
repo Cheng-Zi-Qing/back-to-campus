@@ -10,7 +10,7 @@ You are not meant to write the campus yourself. You name a school and the buildi
 
 | Drawn look, by day | Sunset over the west side |
 |---|---|
-| ![Old Capitol by day, drawn look](docs/images/old-capitol-drawn.jpg) | ![Sunset seen from the hill behind Old Capitol](docs/images/sunset-west.jpg) |
+| ![Old Capitol by day, drawn look](docs/images/old-capitol-drawn-day.jpg) | ![Sunset seen from the hill behind Old Capitol](docs/images/sunset-west.jpg) |
 
 ## How it works
 
