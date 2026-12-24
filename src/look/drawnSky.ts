@@ -30,7 +30,7 @@ const SKY_FRAGMENT = /* glsl */ `
 
   float coverAlong(vec3 ray) {
     vec4 clouds = panoramaAlong(ray, 1.0);
-    return smoothstep(mix(0.2, 0.5, uLowSun), mix(0.75, 0.85, uLowSun), clouds.g) * partedAt(ray, clouds.r);
+    return smoothstep(0.06, 0.92, clouds.g) * partedAt(ray, clouds.r);
   }
 
   vec3 alongStops(vec3 stops[5], float share) {
@@ -54,8 +54,8 @@ const SKY_FRAGMENT = /* glsl */ `
     float open = exp(-0.42 * between);
     float backlit = smoothstep(0.6, 0.15, apart);
     float light = mix(0.35 + 0.65 * open, open, backlit);
-    light = clamp(mix(light, painted, mix(0.5, 0.2, backlit)), 0.0, 1.0);
-    return mix(alongStops(uShaded, apart), alongStops(uLit, apart), smoothstep(0.5, 0.95, light));
+    light = clamp(mix(light, max(painted, 0.45), mix(0.42, 0.3, backlit)), 0.0, 1.0);
+    return mix(alongStops(uShaded, apart), alongStops(uLit, apart), smoothstep(0.38, 0.95, light));
   }
 
   void main() {
@@ -68,7 +68,7 @@ const SKY_FRAGMENT = /* glsl */ `
     sky = mix(sky, uSunColor, pow(max(nearSun, 0.0), 60.0) * 0.3);
     sky = mix(sky, uSunColor * 1.8, smoothstep(0.99978, 0.99986, nearSun));
     vec4 clouds = panoramaAlong(toward, 1.0);
-    float cover = coverAlong(toward) * smoothstep(0.0, 0.09, toward.y);
+    float cover = coverAlong(toward) * smoothstep(0.005, 0.05, toward.y);
     vec3 tone = uLowSun > 0.5 ? lowSunTone(toward, clouds.r) : cloudTone(clouds.r, mix(uCloud, uGlow, band));
     sky = mix(sky, tone, cover);
     gl_FragColor = vec4(sky * uBrightness, 1.0);
