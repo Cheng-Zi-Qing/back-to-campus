@@ -16,12 +16,13 @@ import { isInsideRing } from "../../../src/world/rings";
 import type { Ring } from "../../../src/world/rings";
 import type { Deck } from "../../../src/world/bridges";
 import { addGarage, GARAGE_GATEWAY, garageWalls } from "./pappajohnGarage";
+export { pappajohnPlants } from "./pappajohnGarage";
 import { addSouthPorch, SOUTH_PORCH } from "./pappajohnPorch";
 import { addTrellis } from "./pappajohnTrellis";
 
 export { SOUTH_PORCH };
 export const PAPPAJOHN_ID = 155058634;
-export const STONE: FacadeMaterial = "castStone";
+export const STONE: FacadeMaterial = "castPanel";
 const GREEN_FRAME: FacadeMaterial = "cabinet";
 const FOOT = -3;
 const STREET_BASE_TOP = 3.25;
@@ -96,7 +97,11 @@ const styleOver = (baseTop: number, sill: number, baseCourses: readonly Course[]
 const STREET_WALL = styleOver(STREET_BASE_TOP, 3.92, streetCourses);
 const COURT_WALL = styleOver(COURT_BASE_TOP, 4.75, courtCourses);
 
-const centerBays = (width: number): readonly Bay[] => [{ x: 1.6, width: 1.8, kind: "narrow" }, { x: width / 2, width: 6.4, kind: "wide" }, { x: width - 1.6, width: 1.8, kind: "narrow" }];
+type NarrowWindow = Readonly<{ aside: number; width: number }>;
+const NARROW: NarrowWindow = { aside: 4.7, width: 1.8 };
+const GARAGE_NARROW: NarrowWindow = { aside: 5.35, width: 0.92 };
+const centerBays = (width: number, { aside, width: narrow }: NarrowWindow): readonly Bay[] =>
+  [-1, 0, 1].map((side) => (side === 0 ? { x: width / 2, width: 6.4, kind: "wide" } : { x: width / 2 + side * aside, width: narrow, kind: "narrow" }));
 
 export function buildPappajohn(): ReadonlyMap<FacadeMaterial, BufferGeometry> {
   const kit = createMeshKit<FacadeMaterial>();
@@ -113,7 +118,7 @@ export function buildPappajohn(): ReadonlyMap<FacadeMaterial, BufferGeometry> {
 
 function addRun(kit: Kit, { from, to, look, isCourt = false, hasGarage = false, hasGrilles = false, doorFloor }: Run): void {
   const frame = facadeFrame(from, to);
-  const bays = look === "center" ? centerBays(frame.width) : baysAlong(frame.width, BAY_SIZES);
+  const bays = look === "center" ? centerBays(frame.width, hasGarage ? GARAGE_NARROW : NARROW) : baysAlong(frame.width, BAY_SIZES);
   addBayWall(kit, frame, { ...(isCourt ? COURT_WALL : STREET_WALL), bays, ...(hasGarage && { gateways: [GARAGE_GATEWAY] }) });
   if (hasGrilles) for (const { x } of bays.filter(({ kind }) => kind === "wide")) addGrille(kit, frame, x);
   if (doorFloor !== undefined) addDoorway(kit, frame, doorFloor);
