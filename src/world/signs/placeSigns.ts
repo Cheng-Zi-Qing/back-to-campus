@@ -6,7 +6,7 @@ import type { Building, MapSummary } from "../mapPackage";
 import { isInsideRing, reachOf, touches } from "../rings";
 import type { Reach } from "../rings";
 
-export type Sign = Readonly<{ x: number; z: number; facing: readonly [number, number]; title: string; address: string | null; scale: number }>;
+export type Sign = Readonly<{ building: number; x: number; z: number; facing: readonly [number, number]; title: string; address: string | null; scale: number }>;
 type SignMap = Pick<MapSummary, "buildings" | "lines" | "lots" | "signs">;
 
 const BESIDE = [3.6, -3.6, 5, -5, 6.5, -6.5, 8.5, -8.5, 11, -11, 14, -14] as const;
@@ -19,17 +19,24 @@ const SHORTEST_SIDE = 8;
 const NEARBY = 60;
 
 export function placeSigns(map: SignMap, groundAt: GroundHeight): Sign[] {
-  const site: SignSite = { ...map, paths: pathsOf(map.lines), outlines: map.buildings.map(({ ring }) => ({ ring, reach: reachOf(ring) })), parking: map.lots.map((ring) => ({ ring, reach: reachOf(ring) })) };
+  const site = siteOf(map);
   const byHand = new Set(map.signs.map(({ building }) => building));
   const crafted = map.signs.map(({ building, x, z, facing, title, address: ownAddress, scale = 1 }): Sign => {
     const { name, address } = requirePresent(map.buildings.find(({ id }) => id === building), `building ${building} of a sign`);
-    return { x, z, facing, title: title ?? titleOf(requirePresent(name, `name of building ${building}`)), address: ownAddress ?? address, scale };
+    return { building, x, z, facing, title: title ?? titleOf(requirePresent(name, `name of building ${building}`)), address: ownAddress ?? address, scale };
   });
   const automatic = map.buildings
-    .filter(({ id, isUniversity, isLandmark, name }) => isUniversity && !isLandmark && name !== null && !byHand.has(id))
+    .filter(({ id, isUniversity, name }) => isUniversity && name !== null && !byHand.has(id))
     .flatMap((building) => signBeside(building, site, groundAt) ?? []);
   return [...crafted, ...automatic];
 }
+
+const siteOf = (map: SignMap): SignSite => ({
+  ...map,
+  paths: pathsOf(map.lines),
+  outlines: map.buildings.map(({ ring }) => ({ ring, reach: reachOf(ring) })),
+  parking: map.lots.map((ring) => ({ ring, reach: reachOf(ring) })),
+});
 
 export const titleOf = (name: string): string => name.replace(/\s*\(.*?\)\s*/g, " ").trim();
 
@@ -65,7 +72,7 @@ function signAlong(side: WallSide, { building, name, map, rule: { margin, avoids
   const isFree = freeSpotTest(map, { x: originX, z: originZ, margin });
   const free = allowed.find(([x, , z]) => isFree(x, z));
   if (free === undefined) return null;
-  return { x: free[0], z: free[2], facing: [outX - originX, outZ - originZ], title: titleOf(name), address: building.address, scale: isSmall ? SMALL_BUILDING.scale : 1 };
+  return { building: building.id, x: free[0], z: free[2], facing: [outX - originX, outZ - originZ], title: titleOf(name), address: building.address, scale: isSmall ? SMALL_BUILDING.scale : 1 };
 }
 
 function outsideLots<Spot extends readonly [number, number, number]>(spots: readonly Spot[], { parking }: SignSite): readonly Spot[] {

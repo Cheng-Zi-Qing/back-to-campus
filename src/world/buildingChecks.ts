@@ -1,0 +1,77 @@
+import type { Probe } from "../architecture/openingProbe";
+import { requirePresent } from "../invariant";
+import type { LinkLine, LinkSpot } from "./links";
+import { isInsideRing, reachOf, touches } from "./rings";
+import type { Ring } from "./rings";
+
+export type WallPoint = LinkSpot & Readonly<{ inward: readonly [number, number] }>;
+export type OpenPart = Readonly<{ side: string; part: string; state: string; missing: string }>;
+
+const AT_WALL = 1.5;
+const GOES_ON = 0.6;
+const NARROWEST_LANE = 2.4;
+const LOWEST_CAR = 1.85;
+const SHALLOWEST_ROOM = 2.5;
+const WAY_IN = 0.6;
+const PEEK = 0.05;
+const WALKED: ReadonlySet<string> = new Set(["footway", "path", "steps", "pedestrian"]);
+const DOOR_MATERIAL = /door|glass|window|curtain/i;
+const DONE = "已做";
+
+export function inwardAt(ring: Ring, { x, z }: LinkSpot): WallPoint {
+  const feet = ring.map(([toX, toZ], index) => {
+    const [fromX, fromZ] = ring.at(index - 1) ?? [toX, toZ];
+    const [alongX, alongZ] = [toX - fromX, toZ - fromZ];
+    const length = Math.hypot(alongX, alongZ) || 1;
+    const share = Math.min(1, Math.max(0, ((x - fromX) * alongX + (z - fromZ) * alongZ) / length ** 2));
+    const foot = { x: fromX + alongX * share, z: fromZ + alongZ * share };
+    return { foot, middle: { x: fromX + alongX / 2, z: fromZ + alongZ / 2 }, normal: [alongZ / length, -alongX / length] as const, distance: Math.hypot(foot.x - x, foot.z - z) };
+  });
+  const { foot, middle, normal: [outX, outZ] } = requirePresent(feet.sort((a, b) => a.distance - b.distance)[0], "nearest wall");
+  const sign = isInsideRing(ring, middle.x + outX * PEEK, middle.z + outZ * PEEK) ? 1 : -1;
+  return { ...foot, inward: [outX * sign + 0, outZ * sign + 0] };
+}
+
+const endsAtWall = (lines: readonly LinkLine[], ring: Ring, isWanted: (line: LinkLine) => boolean): LinkSpot[] => {
+  const around = reachOf(ring, AT_WALL);
+  return lines.filter((line) => !line.bridge && !line.tunnel && isWanted(line)).flatMap((line) => [line.points[0], line.points.at(-1)].flatMap((vertex) => {
+    if (vertex === undefined) return [];
+    const [x, z] = vertex;
+    if (!touches(around, reachOf([vertex]))) return [];
+    const wall = inwardAt(ring, { x, z });
+    if (Math.hypot(wall.x - x, wall.z - z) > AT_WALL) return [];
+    const goesOn = lines.some((other) => other !== line && other.points.some(([otherX, otherZ]) => Math.hypot(otherX - x, otherZ - z) < GOES_ON));
+    return goesOn ? [] : [{ x, z }];
+  }));
+};
+
+export const lanesIntoWall = (lines: readonly LinkLine[], ring: Ring): LinkSpot[] => endsAtWall(lines, ring, ({ kind }) => kind === "service");
+export const walksIntoWall = (lines: readonly LinkLine[], ring: Ring): LinkSpot[] => endsAtWall(lines, ring, ({ kind }) => WALKED.has(kind));
+
+export function vehicleFault({ depth, width, headroom, material }: Probe): string | null {
+  if (![depth, width, headroom].some(Number.isFinite)) return "nothing built within reach";
+  if (depth < SHALLOWEST_ROOM && DOOR_MATERIAL.test(material ?? "")) return null;
+  if (depth < SHALLOWEST_ROOM) return `flat: ${material} ${depth.toFixed(1)} m behind the wall line, no garage door`;
+  if (width < NARROWEST_LANE) return `too narrow for a car: ${width.toFixed(1)} m`;
+  if (headroom < LOWEST_CAR) return `too low for a car: ${headroom.toFixed(1)} m`;
+  return null;
+}
+
+export const laneFault = (probes: readonly Probe[]): string | null => {
+  const faults = probes.map(vehicleFault);
+  return faults.includes(null) ? null : (faults[0] ?? null);
+};
+
+export function doorFault(probes: readonly Probe[]): string | null {
+  if (probes.some(({ depth, headroom, material }) => DOOR_MATERIAL.test(material ?? "") || (depth > WAY_IN && Number.isFinite(headroom)))) return null;
+  return `no door: ${[...new Set(probes.map(({ material }) => material ?? "nothing built"))].join(", ")}`;
+}
+
+export function openStates(checklist: string): OpenPart[] {
+  return checklist.split("\n").reduce<Readonly<{ side: string; parts: OpenPart[] }>>(({ side, parts }, row) => {
+    if (row.startsWith("## ")) return { side: row.slice(3).trim(), parts };
+    if (!row.startsWith("|") || row.startsWith("|--") || row.startsWith("| 部件")) return { side, parts };
+    const [part = "", , state = "", missing = ""] = row.split("|").slice(1, -1).map((cell) => cell.trim());
+    return { side, parts: state === DONE ? parts : [...parts, { side, part, state, missing }] };
+  }, { side: "", parts: [] }).parts;
+}

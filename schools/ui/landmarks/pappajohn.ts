@@ -1,3 +1,4 @@
+import { BoxGeometry, Matrix4 } from "three";
 import type { BufferGeometry } from "three";
 import { addBayWall, addCourses, baysAlong } from "../../../src/architecture/bayWall";
 import type { Bay, BayWall, Course } from "../../../src/architecture/bayWall";
@@ -14,6 +15,7 @@ import { addTempleFront } from "../../../src/architecture/templeFront";
 import { isInsideRing } from "../../../src/world/rings";
 import type { Ring } from "../../../src/world/rings";
 import type { Deck } from "../../../src/world/bridges";
+import { addGarage, GARAGE_GATEWAY, garageWalls } from "./pappajohnGarage";
 import { addSouthPorch, SOUTH_PORCH } from "./pappajohnPorch";
 import { addTrellis } from "./pappajohnTrellis";
 
@@ -22,7 +24,8 @@ export const PAPPAJOHN_ID = 155058634;
 export const STONE: FacadeMaterial = "castStone";
 const GREEN_FRAME: FacadeMaterial = "cabinet";
 const FOOT = -3;
-const BASE_TOP = 4.3;
+const STREET_BASE_TOP = 3.25;
+const COURT_BASE_TOP = 4.3;
 const PARAPET = 17.14;
 const TERRACE = 16;
 const SHOULDER = 17.9;
@@ -37,7 +40,7 @@ const BODY: readonly Plot[] = [
   { x: [20.4, 112], z: [-241.1, -217.1] }, { x: [20.4, 45.1], z: [-241.1, -203] }, { x: [87.25, 112], z: [-240.9, -149.2] }, { x: [72.76, 112], z: [-174.6, -149.2] },
 ];
 const ringOfPlot = (plot: Plot): Ring => cornersOf(plot).map(({ x, z }) => [x, z] as const);
-export const pappajohnWalls: readonly Ring[] = [...BODY, ...TOWER_CENTERS.map((center) => plotAround(center, TOWER_HALF))].map(ringOfPlot);
+export const pappajohnWalls: readonly Ring[] = [...[...BODY, ...TOWER_CENTERS.map((center) => plotAround(center, TOWER_HALF))].map(ringOfPlot), ...garageWalls];
 const isInsideBody = (x: number, z: number): boolean => BODY.some((plot) => isInsideRing(ringOfPlot(plot), x, z));
 
 export const pappajohnDecks: readonly Deck[] = [-1, 1].map((side) => ({
@@ -50,35 +53,48 @@ export const pappajohnDecks: readonly Deck[] = [-1, 1].map((side) => ({
   kind: "path",
 }));
 
-type Run = Readonly<{ from: PlanPoint; to: PlanPoint; look: "bays" | "center"; hasGrilles?: boolean; doorFloor?: number }>;
+type Run = Readonly<{ from: PlanPoint; to: PlanPoint; look: "bays" | "center"; isCourt?: boolean; hasGarage?: boolean; hasGrilles?: boolean; doorFloor?: number }>;
 const RUNS: readonly Run[] = [
   { from: spot(26.9, -241.6), to: spot(53.2, -241.6), look: "bays" },
   { from: spot(60.4, -241.1), to: spot(72.6, -241.1), look: "center", doorFloor: 3.2 },
   { from: spot(80.3, -240.9), to: spot(106.1, -240.9), look: "bays" },
   { from: spot(112, -235.2), to: spot(112, -208.4), look: "bays", hasGrilles: true },
-  { from: spot(112.2, -201.7), to: spot(112.2, -189.1), look: "center" },
+  { from: spot(112.2, -201.7), to: spot(112.2, -189.1), look: "center", hasGarage: true },
   { from: spot(112, -181.8), to: spot(112, -155.7), look: "bays", hasGrilles: true },
   { from: spot(105.3, -149.2), to: spot(79.4, -149.2), look: "bays" },
   { from: spot(72.76, -155.85), to: spot(72.76, -167.94), look: "bays" },
-  { from: spot(79.4, -174.6), to: spot(87.2, -174.6), look: "bays" },
-  { from: spot(87.1, -174.6), to: spot(87.1, -182), look: "bays" },
-  { from: spot(87.25, -189.1), to: spot(87.25, -201.7), look: "center", doorFloor: 4.1 },
-  { from: spot(87.3, -208.6), to: spot(87.3, -217), look: "bays" },
-  { from: spot(87.35, -216.7), to: spot(79.5, -216.7), look: "bays" },
-  { from: spot(72.7, -217.1), to: spot(60, -217.1), look: "center", doorFloor: 4.2 },
-  { from: spot(53.4, -217.2), to: spot(45.1, -217.2), look: "bays" },
-  { from: spot(45.1, -217.2), to: spot(45.1, -209.3), look: "bays" },
+  { from: spot(79.4, -174.6), to: spot(87.2, -174.6), look: "bays", isCourt: true },
+  { from: spot(87.1, -174.6), to: spot(87.1, -182), look: "bays", isCourt: true },
+  { from: spot(87.25, -189.1), to: spot(87.25, -201.7), look: "center", isCourt: true, doorFloor: 4.1 },
+  { from: spot(87.3, -208.6), to: spot(87.3, -217), look: "bays", isCourt: true },
+  { from: spot(87.35, -216.7), to: spot(79.5, -216.7), look: "bays", isCourt: true },
+  { from: spot(72.7, -217.1), to: spot(60, -217.1), look: "center", isCourt: true, doorFloor: 4.2 },
+  { from: spot(53.4, -217.2), to: spot(45.1, -217.2), look: "bays", isCourt: true },
+  { from: spot(45.1, -217.2), to: spot(45.1, -209.3), look: "bays", isCourt: true },
   { from: spot(39, -203), to: spot(26.75, -203), look: "bays" },
   { from: spot(20.4, -209.5), to: spot(20.4, -235.7), look: "bays" },
 ];
-const ROWS = [{ sill: 4.75, height: 6.2 }, { sill: 12.6, height: 2.1 }] as const;
-const COURSES: readonly Course[] = [
-  { bottom: 11.3, top: 12.15, out: 0.34 }, { bottom: 15.2, top: 15.55, out: 0.36 }, { bottom: 15.85, top: 16.35, out: 0.44 }, { bottom: 16.65, top: PARAPET, out: 0.58 },
-  ...Array.from({ length: 8 }, (_, index): Course => ({ bottom: BASE_TOP - index * 0.86 - 0.79, top: BASE_TOP - index * 0.86, out: 0.36 })),
-];
+const WINDOW_HEAD = 10.95;
+const UPPER_WINDOW = { sill: 12.68, height: 2.05 } as const;
+const HIGH_COURSES: readonly Course[] = [{ bottom: 11.47, top: 12.15, out: 0.34 }, { bottom: 15.2, top: 15.55, out: 0.36 }, { bottom: 15.85, top: 16.35, out: 0.44 }, { bottom: 16.65, top: PARAPET, out: 0.58 }];
+const BASE_OUT = 0.36;
+const GROOVE = 0.05;
+const TALL_COURSE = 0.61;
+const LOW_COURSE = 0.35;
+const COURT_COURSE = 0.86;
+const streetCourses = Array.from({ length: 13 }, (_, index): Course => {
+  const top = STREET_BASE_TOP - Math.ceil(index / 2) * TALL_COURSE - Math.floor(index / 2) * LOW_COURSE;
+  return { bottom: top - (index % 2 === 0 ? TALL_COURSE : LOW_COURSE) + GROOVE, top, out: BASE_OUT };
+});
+const courtCourses = Array.from({ length: 8 }, (_, index): Course => ({ bottom: COURT_BASE_TOP - index * COURT_COURSE - 0.79, top: COURT_BASE_TOP - index * COURT_COURSE, out: BASE_OUT }));
 const BAY_SIZES = { unit: 8.2, wide: 3.9, narrow: 1 } as const;
-const PILASTER = { bottom: BASE_TOP, top: 15.2, out: 0.28, width: 0.75 } as const;
-const WALL: Omit<BayWall, "bays"> = { foot: FOOT, top: PARAPET, rows: ROWS, pilaster: PILASTER, courses: COURSES, stone: STONE, frameMaterial: GREEN_FRAME };
+type WallStyle = Omit<BayWall, "bays"> & Readonly<{ baseCourses: readonly Course[] }>;
+const styleOver = (baseTop: number, sill: number, baseCourses: readonly Course[]): WallStyle => ({
+  foot: FOOT, top: PARAPET, rows: [{ sill, height: WINDOW_HEAD - sill }, UPPER_WINDOW], pilaster: { bottom: baseTop, top: 15.2, out: 0.28, width: 0.75 },
+  courses: [...HIGH_COURSES, ...baseCourses], baseCourses, stone: STONE, frameMaterial: GREEN_FRAME,
+});
+const STREET_WALL = styleOver(STREET_BASE_TOP, 3.92, streetCourses);
+const COURT_WALL = styleOver(COURT_BASE_TOP, 4.75, courtCourses);
 
 const centerBays = (width: number): readonly Bay[] => [{ x: 1.6, width: 1.8, kind: "narrow" }, { x: width / 2, width: 6.4, kind: "wide" }, { x: width - 1.6, width: 1.8, kind: "narrow" }];
 
@@ -89,23 +105,38 @@ export function buildPappajohn(): ReadonlyMap<FacadeMaterial, BufferGeometry> {
   for (const center of TOWER_CENTERS) addTower(kit, center);
   addAttic(kit);
   for (const lantern of LANTERNS) addLantern(kit, lantern);
-  addGarageMouth(kit);
+  addGarage(kit, STONE);
   addSouthPorch(kit, STONE);
   for (const center of TRELLISES) addTrellis(kit, center, STONE);
   return kit.build();
 }
 
-function addRun(kit: Kit, { from, to, look, hasGrilles = false, doorFloor }: Run): void {
+function addRun(kit: Kit, { from, to, look, isCourt = false, hasGarage = false, hasGrilles = false, doorFloor }: Run): void {
   const frame = facadeFrame(from, to);
   const bays = look === "center" ? centerBays(frame.width) : baysAlong(frame.width, BAY_SIZES);
-  addBayWall(kit, frame, { ...WALL, bays });
+  addBayWall(kit, frame, { ...(isCourt ? COURT_WALL : STREET_WALL), bays, ...(hasGarage && { gateways: [GARAGE_GATEWAY] }) });
   if (hasGrilles) for (const { x } of bays.filter(({ kind }) => kind === "wide")) addGrille(kit, frame, x);
   if (doorFloor !== undefined) addDoorway(kit, frame, doorFloor);
 }
 
+const GRILLE = { bottom: 0.82, top: 2.32, half: 0.66 } as const;
+const GRILLE_SPOKES = 4;
+
 function addGrille(kit: Kit, frame: FacadeFrame, x: number): void {
-  addBox(kit, frame, "bronze", { x, bottom: 1.5, top: 3, width: 1.5, back: 0.3, front: 0.38 });
-  for (const offset of [-0.5, 0, 0.5]) addBox(kit, frame, GREEN_FRAME, { x: x + offset, bottom: 1.5, top: 3, width: 0.05, back: 0.38, front: 0.42 });
+  const { bottom, top, half } = GRILLE;
+  const middle = (bottom + top) / 2;
+  addBox(kit, frame, "bronze", { x, bottom, top, width: 2 * half, back: 0.3, front: 0.38 });
+  for (let level = bottom + 0.12; level < top; level += 0.14) addBox(kit, frame, GREEN_FRAME, { x, bottom: level, top: level + 0.05, width: 2 * half, back: 0.38, front: 0.4 });
+  for (const side of [-1, 1]) {
+    addBox(kit, frame, GREEN_FRAME, { x: x + side * half, bottom, top, width: 0.09, back: 0.38, front: 0.46 });
+    addBox(kit, frame, GREEN_FRAME, { x, bottom: middle + side * (top - bottom) / 2 - 0.045, top: middle + side * (top - bottom) / 2 + 0.045, width: 2 * half, back: 0.38, front: 0.46 });
+  }
+  for (let spoke = 0; spoke < GRILLE_SPOKES; spoke++) {
+    const angle = (spoke * Math.PI) / GRILLE_SPOKES;
+    const reach = Math.min(half / Math.max(Math.abs(Math.cos(angle)), 1e-6), (top - middle) / Math.max(Math.abs(Math.sin(angle)), 1e-6));
+    const placed = placedIn(frame, x, middle, 0.43).multiply(new Matrix4().makeRotationZ(angle));
+    kit.add(GREEN_FRAME, new BoxGeometry(2 * reach, 0.05, 0.05), placed);
+  }
 }
 
 function addDoorway(kit: Kit, frame: FacadeFrame, floor: number): void {
@@ -122,13 +153,13 @@ function addDoorway(kit: Kit, frame: FacadeFrame, floor: number): void {
 const SIDES: readonly Side[] = ["north", "east", "south", "west"];
 const OUTWARD: Readonly<Record<Side, readonly [number, number]>> = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
 const TOWER_BAY: Bay = { x: TOWER_HALF, width: 2.2, kind: "wide" };
-const TOWER_COURSES: readonly Course[] = [
-  { bottom: 11.3, top: 12.15, out: 0.34 }, { bottom: 15.2, top: 15.5, out: 0.2 }, { bottom: 15.9, top: 16.5, out: 0.34 }, { bottom: 16.8, top: SHOULDER, out: 0.5 },
-  ...COURSES.slice(4),
-];
+const TOWER_COURSES: readonly Course[] = [{ bottom: 11.47, top: 12.15, out: 0.34 }, { bottom: 15.2, top: 15.5, out: 0.2 }, { bottom: 15.9, top: 16.5, out: 0.34 }, { bottom: 16.8, top: SHOULDER, out: 0.5 }];
+const COURT_TOWERS: ReadonlySet<PlanPoint> = new Set(TOWER_CENTERS.slice(8, 14));
+const GRILLED_TOWER = TOWER_CENTERS[6];
 
 function addTower(kit: Kit, center: PlanPoint): void {
   const plot = plotAround(center, TOWER_HALF);
+  const wall = COURT_TOWERS.has(center) ? COURT_WALL : STREET_WALL;
   for (const side of SIDES) {
     const frame = frameOf(plot, side);
     const [east, south] = OUTWARD[side];
@@ -138,8 +169,9 @@ function addTower(kit: Kit, center: PlanPoint): void {
       addCourses(kit, frame, { stone: STONE, courses: TOWER_COURSES.slice(2, 4) });
       continue;
     }
-    addBayWall(kit, frame, { ...WALL, top: SHOULDER, bays: [TOWER_BAY], courses: TOWER_COURSES });
-    for (const offset of [0.45, 1.75, 2 * TOWER_HALF - 1.75, 2 * TOWER_HALF - 0.45]) addBox(kit, frame, STONE, { x: offset, bottom: BASE_TOP, top: 16.8, width: 0.9, back: -0.02, front: offset < 1 || offset > 2 * TOWER_HALF - 1 ? 0.28 : 0.14 });
+    addBayWall(kit, frame, { ...wall, top: SHOULDER, bays: [TOWER_BAY], courses: [...TOWER_COURSES, ...wall.baseCourses] });
+    for (const offset of [0.45, 1.75, 2 * TOWER_HALF - 1.75, 2 * TOWER_HALF - 0.45]) addBox(kit, frame, STONE, { x: offset, bottom: wall.pilaster.bottom, top: 16.8, width: 0.9, back: -0.02, front: offset < 1 || offset > 2 * TOWER_HALF - 1 ? 0.28 : 0.14 });
+    if (center === GRILLED_TOWER) addGrille(kit, frame, TOWER_HALF);
   }
   addPlane(kit, { outline: cornersOf(plot), height: SHOULDER - 0.02, material: "roof", facing: "up" });
   addSlabCrown(kit, { center, base: SHOULDER, half: TOWER_HALF, stone: STONE, roof: "paleMetal" });
@@ -184,9 +216,4 @@ function addLantern(kit: Kit, { center, gables, reach }: Lantern): void {
     addBox(kit, frame, "glass", { x: reach, bottom: TERRACE, top: GABLE.capital, width: GABLE.wide - 1.2, back: -reach, front: -1.4 });
     addTempleFront(kit, frame, { x: reach, width: GABLE.wide, floor: GABLE.floor, capital: GABLE.capital, eaves: GABLE.eaves, peak: GABLE.peak, back: -reach, front: 0, columnsAt: [-4.6, -1.6, 1.6, 4.6], radius: 0.34, stone: STONE, roof: "copper" });
   }
-}
-
-function addGarageMouth(kit: Kit): void {
-  const frame = facadeFrame(spot(112.2, -201.7), spot(112.2, -189.1));
-  addBox(kit, frame, "bronze", { x: frame.width / 2, bottom: FOOT, top: 3.3, width: 5.4, back: 0.3, front: 0.4 });
 }

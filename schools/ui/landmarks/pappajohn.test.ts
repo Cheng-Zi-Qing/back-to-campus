@@ -3,7 +3,8 @@ import rawMap from "../../../public/schools/ui/map.json?raw";
 import type { Building } from "../../../src/world/mapPackage";
 import { isInsideRing } from "../../../src/world/rings";
 import { requirePresent } from "../../../src/invariant";
-import { buildPappajohn, PAPPAJOHN_ID, pappajohnDecks, pappajohnWalls, SOUTH_PORCH, TOWER_CENTERS } from "./pappajohn";
+import { createOpeningProbe } from "../../../src/architecture/openingProbe";
+import { buildPappajohn, PAPPAJOHN_ID, pappajohnDecks, pappajohnWalls, SOUTH_PORCH, STONE, TOWER_CENTERS } from "./pappajohn";
 
 const { buildings } = JSON.parse(rawMap) as { buildings: Building[] };
 const school = buildings.find(({ id }) => id === PAPPAJOHN_ID);
@@ -60,5 +61,21 @@ describe("the towers of Pappajohn Business Building", () => {
     });
     expect(Math.min(...nearCorner)).toBeLessThan(-0.5);
     expect(Math.max(...nearCorner)).toBeGreaterThan(17);
+  });
+});
+
+describe("the garage of Pappajohn Business Building", () => {
+  const probe = createOpeningProbe(parts);
+  const lanes = [-194.62, -198.2];
+
+  it.each(lanes)("opens for the lane at z %d with room for a car", (z) => {
+    const { depth, width, headroom } = probe({ x: 112.56, z, inward: [-1, 0], floor: 0.72 });
+    expect(depth).toBeGreaterThan(5);
+    expect(width).toBeCloseTo(7.95, 1);
+    expect(headroom).toBeGreaterThan(1.85);
+  });
+
+  it("keeps solid stone north of the opening, as in the photo", () => {
+    expect(probe({ x: 112.2, z: -200.5, inward: [-1, 0], floor: 0.72 }).material).toBe(STONE);
   });
 });

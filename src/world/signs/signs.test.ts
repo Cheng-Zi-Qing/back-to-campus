@@ -17,6 +17,11 @@ describe("building signs", () => {
     expect(signs.filter(({ title }) => title === "Stanley Residence Hall")).toHaveLength(1);
   });
 
+  it("leaves no named university building without a sign, crafted ones included", () => {
+    const signed = new Set(signs.map(({ building }) => building));
+    expect(map.buildings.filter(({ id, isUniversity, name }) => isUniversity && name !== null && !signed.has(id)).map(({ name }) => name)).toEqual([]);
+  });
+
   it("never stands inside a building", () => {
     expect(signs.filter(({ x, z }) => map.buildings.some(({ ring }) => isInsideRing(ring, x, z)))).toEqual([]);
   });
@@ -44,7 +49,7 @@ describe("building signs", () => {
 
   it("takes up as much ground as it is drawn", () => {
     const wide = (scale: number): number => {
-      const [[ax, az] = [0, 0], [bx, bz] = [0, 0]] = requirePresent(signRings([{ x: 0, z: 0, facing: [0, 1], title: "Hall", address: null, scale }])[0], "ring");
+      const [[ax, az] = [0, 0], [bx, bz] = [0, 0]] = requirePresent(signRings([{ building: 1, x: 0, z: 0, facing: [0, 1], title: "Hall", address: null, scale }])[0], "ring");
       return Math.hypot(ax - bx, az - bz);
     };
     expect(wide(0.5)).toBeCloseTo(wide(1) / 2, 6);

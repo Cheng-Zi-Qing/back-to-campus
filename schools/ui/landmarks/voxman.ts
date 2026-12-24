@@ -44,6 +44,7 @@ export function buildVoxman(): ReadonlyMap<FacadeMaterial, BufferGeometry> {
   addAtrium(kit);
   addConcertHall(kit);
   addParapetBlock(kit, { plot: REAR, foot: FOOT, top: 24.7, drop: 0.4, wall: SKIN, coping: "steel" });
+  addLoadingDock(kit);
   addWestWing(kit);
   addCourtyard(kit);
   for (const { plot, top } of PENTHOUSES) addParapetBlock(kit, { plot, foot: 22, top, drop: 0.3, wall: WHITE, coping: "steel" });
@@ -74,6 +75,18 @@ function addStudios(kit: Kit): void {
     const frame = frameOf(plot, side);
     addBox(kit, frame, "steel", { x: frame.width / 2, bottom: bottom - 0.12, top: bottom + 0.05, width: frame.width, back: -0.1, front: 0.05 });
   }
+}
+
+const DOCK = { x: 59, floor: -4.9, width: 3.6, high: 3.6, slat: 0.45 } as const;
+
+function addLoadingDock(kit: Kit): void {
+  const { floor, width, high, slat } = DOCK;
+  const frame = frameOf(REAR, "south");
+  const x = DOCK.x - REAR.x[0];
+  addBox(kit, frame, "door", { x, bottom: floor, top: floor + high, width, back: 0, front: 0.08 });
+  for (let level = floor + slat; level < floor + high; level += slat) addBox(kit, frame, "steel", { x, bottom: level - 0.02, top: level + 0.02, width, back: 0.08, front: 0.1 });
+  for (const side of [-1, 1]) addBox(kit, frame, "steel", { x: x + side * (width / 2 + 0.08), bottom: floor, top: floor + high, width: 0.16, back: 0, front: 0.16 });
+  addBox(kit, frame, "steel", { x, bottom: floor + high, top: floor + high + 0.2, width: width + 0.32, back: 0, front: 0.16 });
 }
 
 function addWestWing(kit: Kit): void {

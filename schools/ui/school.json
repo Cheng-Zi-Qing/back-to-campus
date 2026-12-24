@@ -195,6 +195,11 @@
       "ring": [[-34, 216.5], [-17, 216.5], [-17, 249.5], [-34, 249.5]],
       "height": -3.69,
       "evidence": "Seamans Center 玻璃大厅的室内地面，比正门外的路面低一点，免得草冒进室内"
+    },
+    {
+      "ring": [[96, -200], [112.4, -200], [112.4, -189.5], [96, -189.5]],
+      "height": 0.5,
+      "evidence": "Pappajohn Business Building 车库的室内地面，和门外车道齐平；室内深度是推测"
     }
   ],
   "terrainGrades": [
@@ -259,7 +264,9 @@
     "Bedell Entrepreneurship Learning Labratory": "Bedell Entrepreneurship Learning Laboratory"
   },
   "streetFixes": [
-    { "way": 779361982, "tags": { "highway": "residential", "surface": "concrete", "width": "9" }, "evidence": "Stanley 和 Burge 之间的 Davenport Street 西端，公开地图标成 5 米宽的私人车道、没写路面。facades/0277：旧混凝土路面，北侧有路缘石；航拍：浅灰色车行道约从 z -505.5 到 z -496" }
+    { "way": 779361982, "tags": { "highway": "residential", "surface": "concrete", "width": "9" }, "evidence": "Stanley 和 Burge 之间的 Davenport Street 西端，公开地图标成 5 米宽的私人车道、没写路面。facades/0277：旧混凝土路面，北侧有路缘石；航拍：浅灰色车行道约从 z -505.5 到 z -496" },
+    { "way": 728174593, "tags": { "surface": "concrete" }, "evidence": "Pappajohn Business Building 车库出入车道：设施处照片 0430.jpg（2022-05）里车道口和人行道是连着的浅色混凝土" },
+    { "way": 728174594, "tags": { "surface": "concrete" }, "evidence": "同上，另一条单行车道" }
   ],
   "paintedStalls": [
     { "start": [37.8, -505.4], "step": [2.4, 0], "depth": [0, 4], "stalls": 1, "evidence": "facades/0277：Stanley 门前两条白线，间隔约 2.4 米；由照片反推，误差约 1 米" }
@@ -301,6 +308,8 @@
   "water": { "look": "river", "silt": "#8a8069", "shade": "#6e6853" },
   "signColors": { "stone": "#b5a47f", "panel": "#141414", "lettering": "#f2f0ea", "accent": "#c9a54a" },
   "signs": [
+    {"building": 99435867, "x": -431.5, "z": 484.5, "facing": [-0.97, -0.24], "evidence": "推测：没有照片拍到牌子，放在楼南端的河边步道旁"},
+    {"building": 968278399, "x": -836, "z": -44, "facing": [0.7, -0.714], "evidence": "推测：没有照片拍到牌子，放在砖大门里侧的草地边，面朝步道"},
     { "building": 119257548, "x": -256.4, "z": -106.6, "facing": [1, 0], "scale": 0.8, "evidence": "facades/0048：正门左前方的花坛边；由照片反推，误差约 1 米" },
     { "building": 102239314, "x": -15.4, "z": 75.8, "facing": [1, 0], "evidence": "photos2/23：东南门右侧约 6 米，草坪边，面朝东" },
     { "building": 102239316, "x": -13.2, "z": -87.5, "facing": [1, 0], "evidence": "photos2/34：东北门右侧约 6 米，草坪边，面朝东" },

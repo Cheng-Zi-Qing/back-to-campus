@@ -3,12 +3,14 @@ import type { FacadeMaterial, Kit } from "../../../src/architecture/facade";
 import { facadeFrame, placedIn } from "../../../src/architecture/parts";
 import { addBar } from "../../../src/architecture/spaceFrame";
 import { addTempleFront } from "../../../src/architecture/templeFront";
+import { addLampPier } from "./pappajohnLamps";
 
 const WALL_Z = -149.2;
 const STAIR_WIDE = 2.3;
-export const SOUTH_PORCH = { x: 92.35, floor: 4.3, grade: -0.25, landing: 3.6, stairRun: 8, stairWide: STAIR_WIDE, stairZ: WALL_Z + 0.36 + STAIR_WIDE / 2 } as const;
-const PORCH = { half: 3.5, deep: 4.4, capital: 8.5, eaves: 9.7, peak: 11.3 } as const;
-const STEPS = 26;
+export const SOUTH_PORCH = { x: 92.35, floor: 3.3, grade: -0.25, landing: 3.6, stairRun: 8, stairWide: STAIR_WIDE, stairZ: WALL_Z + 0.36 + STAIR_WIDE / 2 } as const;
+const PORCH = { half: 3.5, deep: 4.4, capital: 8.8, eaves: 10, peak: 11.9 } as const;
+const LAMPS_OUT = 0.36 + STAIR_WIDE + 0.55;
+const STEPS = 24;
 const RAIL = { high: 1, post: 1.6 } as const;
 const FRAME = facadeFrame({ x: SOUTH_PORCH.x + 20, z: WALL_Z }, { x: SOUTH_PORCH.x - 20, z: WALL_Z });
 const MIDDLE = 20;
@@ -51,15 +53,6 @@ function addStair(kit: Kit, side: -1 | 1, stone: FacadeMaterial): void {
   for (const above of [0.5, 0.8, 1.1]) addBar(kit, { from: railAt(0, above), to: railAt(1, above) }, { material: "darkGreen", thickness: 0.05 });
   const posts = Math.round(stairRun / RAIL.post);
   for (let post = 0; post <= posts; post++) addBar(kit, { from: railAt(post / posts, 0), to: railAt(post / posts, 1.1) }, { material: "darkGreen", thickness: 0.06 });
-  addLampPier(kit, { along: MIDDLE + side * (landing + stairRun + 0.6), top: 2.6, stone });
-  addLampPier(kit, { along: MIDDLE + side * (landing + 0.55), top: floor + 1.9, stone });
-}
-
-function addLampPier(kit: Kit, { along: x, top, stone }: Readonly<{ along: number; top: number; stone: FacadeMaterial }>): void {
-  const middle = 0.36 + STAIR_WIDE + 0.55;
-  addBox(kit, FRAME, stone, { x, bottom: FOOT, top, width: 1, back: middle - 0.5, front: middle + 0.5 });
-  addBox(kit, FRAME, stone, { x, bottom: top - 0.35, top: top - 0.1, width: 1.16, back: middle - 0.58, front: middle + 0.58 });
-  addBox(kit, FRAME, "downlight", { x, bottom: top + 0.2, top: top + 0.85, width: 0.36, back: middle - 0.18, front: middle + 0.18 });
-  for (const [bottom, high, wide] of [[0, 0.2, 0.5], [0.85, 1, 0.74], [1, 1.12, 0.46]] as const) addBox(kit, FRAME, "darkGreen", { x, bottom: top + bottom, top: top + high, width: wide, back: middle - wide / 2, front: middle + wide / 2 });
-  for (const [across, out] of [[-1, -1], [-1, 1], [1, -1], [1, 1]] as const) addBox(kit, FRAME, "darkGreen", { x: x + across * 0.24, bottom: top + 0.2, top: top + 0.85, width: 0.07, back: middle + out * 0.24 - 0.035, front: middle + out * 0.24 + 0.035 });
+  addLampPier(kit, FRAME, { along: MIDDLE + side * (landing + stairRun + 0.6), out: LAMPS_OUT, top: 2.6, foot: FOOT, stone });
+  addLampPier(kit, FRAME, { along: MIDDLE + side * (landing + 0.55), out: LAMPS_OUT, top: floor + 1.9, foot: FOOT, stone });
 }
