@@ -1,7 +1,9 @@
 import json
 import unittest
+from datetime import UTC, datetime
+from datetime import UTC, datetime
 
-from map_query import OSM_KEYS, is_whole, map_queries, map_query, merged
+from map_query import OSM_KEYS, is_whole, map_queries, map_query, merged, snapshot_needed, snapshot_needed
 
 BOUNDS = {"south": 1, "west": 2, "north": 3, "east": 4}
 
@@ -13,6 +15,18 @@ class MapQuery(unittest.TestCase):
     def test_without_a_date_asks_for_today(self):
         self.assertNotIn("[date", map_query(BOUNDS))
         self.assertTrue(map_query(BOUNDS).startswith("[out:json]"))
+
+    def test_a_date_of_this_week_is_answered_by_the_current_map(self):
+        now = datetime(2026, 12, 24, tzinfo=UTC)
+        self.assertIsNone(snapshot_needed("2026-12-20T00:00:00Z", now))
+        self.assertIsNone(snapshot_needed(None, now))
+        self.assertEqual(snapshot_needed("2026-12-01T00:00:00Z", now), "2026-12-01T00:00:00Z")
+
+    def test_a_date_of_this_week_is_answered_by_the_current_map(self):
+        now = datetime(2026, 12, 24, tzinfo=UTC)
+        self.assertIsNone(snapshot_needed("2026-12-20T00:00:00Z", now))
+        self.assertIsNone(snapshot_needed(None, now))
+        self.assertEqual(snapshot_needed("2026-12-01T00:00:00Z", now), "2026-12-01T00:00:00Z")
 
     def test_small_queries_together_ask_for_everything_once(self):
         queries = map_queries(BOUNDS, "2026-12-23T00:00:00Z")

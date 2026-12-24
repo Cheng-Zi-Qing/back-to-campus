@@ -1,9 +1,18 @@
 import http.client
 import time
+import urllib.error
 import urllib.request
 
 AGENT = {"User-Agent": "campus-map-fetch/1.0"}
 PAUSES_BEFORE_TRYING = (0, 5, 15, 30, 60, 120, 240)
+
+NOT_WORTH_REPEATING = 400
+
+
+class Refused(RuntimeError):
+    def __init__(self, code):
+        super().__init__(f"the server refused the request: {code}")
+        self.code = code
 
 
 def download(url, body=None, is_whole=lambda content: True):
@@ -16,6 +25,10 @@ def download(url, body=None, is_whole=lambda content: True):
             if is_whole(content):
                 return content
             failure = RuntimeError(f"unfinished answer: {content[-300:].decode(errors='replace')}")
+        except urllib.error.HTTPError as error:
+            if error.code == NOT_WORTH_REPEATING:
+                raise Refused(error.code) from error
+            failure = error
         except (OSError, http.client.HTTPException) as error:
             failure = error
     raise RuntimeError(f"download failed: {url}") from failure

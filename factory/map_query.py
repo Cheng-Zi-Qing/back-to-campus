@@ -1,8 +1,10 @@
 import json
+from datetime import datetime, timedelta
 
 OSM_KEYS = ("building", "highway", "railway", "waterway", "natural", "landuse", "leisure", "amenity", "barrier", "water")
 SPOTS = "spots"
 KINDS = (*OSM_KEYS, SPOTS)
+STILL_CURRENT = timedelta(days=7)
 TYPE_ORDER = ("node", "way", "relation")
 
 
@@ -11,6 +13,10 @@ def map_query(bounds, date=None, kinds=KINDS):
     parts = "".join(f'node["natural"="tree"]{box};node["entrance"]{box};' if kind == SPOTS else f'way["{kind}"]{box};relation["{kind}"]{box};' for kind in kinds)
     snapshot = f'[date:"{date}"]' if date else ""
     return f"[out:json][timeout:170]{snapshot};({parts});out geom;"
+
+
+def snapshot_needed(date, now):
+    return date if date and now - datetime.fromisoformat(date) > STILL_CURRENT else None
 
 
 def map_queries(bounds, date=None):
