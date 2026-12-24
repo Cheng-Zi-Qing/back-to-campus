@@ -349,6 +349,88 @@
     }
    ]
   },
+  "kinnick": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -1341.5,
+     "z": 294.5,
+     "area": 90,
+     "scanned": 47.6,
+     "modelled": 48.3,
+     "is_thin": false,
+     "points": 19
+    },
+    {
+     "kind": "extra",
+     "x": -1278.5,
+     "z": 233.5,
+     "area": 19,
+     "scanned": -0.7,
+     "modelled": 1,
+     "is_thin": false,
+     "points": 16
+    },
+    {
+     "kind": "extra",
+     "x": -1273.5,
+     "z": 365.5,
+     "area": 20,
+     "scanned": -0.9,
+     "modelled": 0.5,
+     "is_thin": true,
+     "points": 3
+    },
+    {
+     "kind": "missing",
+     "x": -1282.5,
+     "z": 369.5,
+     "area": 23,
+     "scanned": 5,
+     "modelled": 4.3,
+     "is_thin": true,
+     "points": 2
+    },
+    {
+     "kind": "extra",
+     "x": -1195.5,
+     "z": 387.5,
+     "area": 42,
+     "scanned": 10.9,
+     "modelled": 11.7,
+     "is_thin": true,
+     "points": 1
+    },
+    {
+     "kind": "extra",
+     "x": -1189.5,
+     "z": 395.5,
+     "area": 26,
+     "scanned": 15.3,
+     "modelled": 16,
+     "is_thin": true,
+     "points": 1
+    },
+    {
+     "kind": "missing",
+     "x": -1273.5,
+     "z": 244.5,
+     "area": 20,
+     "scanned": -0.2,
+     "modelled": -0.9,
+     "is_thin": true,
+     "points": 1
+    }
+   ],
+   "placement": [
+    {
+     "x": -1240.47,
+     "z": 191.965,
+     "kind": "ground pokes through",
+     "detail": "0.1 m over the walking surface, along about 2 m"
+    }
+   ]
+  },
   "carver": {
    "faults": [
     {
@@ -841,7 +923,18 @@
    "placement": []
   },
   "medical-education": {
-   "faults": [],
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -664.5,
+     "z": -110.5,
+     "area": 29,
+     "scanned": 32.8,
+     "modelled": 33.7,
+     "is_thin": false,
+     "points": 8
+    }
+   ],
    "placement": []
   },
   "eckstein": {

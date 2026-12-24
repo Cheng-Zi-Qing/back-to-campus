@@ -2,12 +2,12 @@ import { addPlane, addWall } from "../../../src/architecture/curvedBands";
 import { addBox, addCurtain, centersOf, ringOf } from "../../../src/architecture/facade";
 import type { Kit } from "../../../src/architecture/facade";
 import type { Sign } from "../../../src/architecture/lettering";
-import { facadeFrame, placedIn } from "../../../src/architecture/parts";
+import { boxBetween, facadeFrame, placedIn } from "../../../src/architecture/parts";
 import type { FacadeFrame, PlanPoint } from "../../../src/architecture/parts";
 import type { Ring } from "../../../src/world/rings";
 
-const BODY = { x: [-1344, -1322], z: [244.5, 349] } as const;
-const WHOLE = { x: [-1342, -1323], z: [237.4, 356.5] } as const;
+const BODY = { x: [-1344, -1322], z: [243.8, 348.3] } as const;
+const WHOLE = { x: [-1343.8, -1323.9], z: [236.7, 355.1] } as const;
 const FOOT = 7;
 const FLOOR = 7.9;
 const BRICK_TOP = 20.6;
@@ -19,7 +19,7 @@ const WINGS = [[0, 28.5], [76, 104.5]] as const;
 const CENTER = [40.5, 64] as const;
 const TOWER_FRONT = 1;
 
-export const PRESS_BOX_WALL: Ring = [[-1344, 244.5], [-1342, 244.5], [-1342, 237.4], [-1321.5, 237.4], [-1321.5, 356.5], [-1342, 356.5], [-1342, 349], [-1344, 349]];
+export const PRESS_BOX_WALL: Ring = ringOf({ x: BODY.x, z: WHOLE.z });
 const WEST_FACE = facadeFrame({ x: BODY.x[0], z: BODY.z[1] }, { x: BODY.x[0], z: BODY.z[0] });
 const FIELD_FACE = facadeFrame({ x: BODY.x[1], z: BODY.z[0] }, { x: BODY.x[1], z: BODY.z[1] });
 const middleOf = ([left, right]: readonly [number, number]): number => (left + right) / 2;
@@ -45,7 +45,7 @@ export function addPressBox(kit: Kit): void {
 
 function addTower(kit: Kit, span: readonly [number, number]): void {
   const [x, width] = [middleOf(span), span[1] - span[0]];
-  for (const [bottom, top, material] of [[FOOT, BRICK_TOP, "brownBrick"], [BRICK_TOP, BAND_TOP - 1.4, "precast"], [BAND_TOP - 1.4, 48.6, "paleMetal"]] as const) addBox(kit, WEST_FACE, material, { x, bottom, top, width, back: -8, front: TOWER_FRONT });
+  for (const [bottom, top, material] of [[FOOT, BRICK_TOP, "brownBrick"], [BRICK_TOP, BAND_TOP - 1.4, "precast"], [BAND_TOP - 1.4, 49.3, "paleMetal"]] as const) addBox(kit, WEST_FACE, material, { x, bottom, top, width, back: -8, front: TOWER_FRONT });
   const face = facadeFrameAhead(TOWER_FRONT);
   addCurtain(kit, face, { left: x - 2.3, right: x + 2.3, bottom: 24.4, top: 41.5, columns: 4, rows: 11 });
   addCurtain(kit, face, { left: x - 2.3, right: x + 2.3, bottom: FLOOR + 1.2, top: BRICK_TOP - 1.2, columns: 4, rows: 7 });
@@ -73,7 +73,7 @@ function addWing(kit: Kit, wing: readonly [number, number]): void {
 }
 
 function addCanopy(kit: Kit, [left, right]: readonly [number, number]): void {
-  addBox(kit, WEST_FACE, "lightMetal", { x: (left + right) / 2, ...CANOPY, width: right - left, back: -7, front: 1.6 });
+  addBox(kit, WEST_FACE, "lightMetal", { x: (left + right) / 2, ...CANOPY, width: right - left, back: -4.8, front: 1.6 });
   addBox(kit, WEST_FACE, "curtainGlass", { x: (left + right) / 2, bottom: ROOF, top: CANOPY.bottom, width: right - left - 0.4, back: -4.4, front: -4.2 });
   for (const x of centersOf(right - left, 5)) addBox(kit, WEST_FACE, "paleMetal", { x: left + x, bottom: ROOF - 0.3, top: CANOPY.bottom, width: 0.6, back: -1.2, front: -0.6 });
 }
@@ -96,10 +96,23 @@ function addFieldFace(kit: Kit): void {
   const { width } = FIELD_FACE;
   for (const [bottom, top] of RIBBONS) addCurtain(kit, FIELD_FACE, { left: 0.5, right: width - 0.5, bottom, top, columns: 40, rows: 1 });
   for (const [bottom, top] of FASCIAS) addBox(kit, FIELD_FACE, "paleMetal", { x: width / 2, bottom, top, width, back: 0, front: 1.4 });
-  const outline = [[-1331, 244.5], [-1319, 244.5], [-1319, 349], [-1331, 349]].map(([x = 0, z = 0]): PlanPoint => ({ x, z }));
-  const slopeAt = ({ x }: PlanPoint): number => 46.2 + ((x + 1331) / 12) * 3.6;
+  const outline = [[-1329, 243.8], [-1319, 243.8], [-1319, 348.3], [-1329, 348.3]].map(([x = 0, z = 0]): PlanPoint => ({ x, z }));
+  const slopeAt = ({ x }: PlanPoint): number => 45.8 + ((x + 1329) / 10) * 3.7;
   addPlane(kit, { outline, height: (spot) => slopeAt(spot) + 0.35, material: "lightMetal", facing: "up" });
   addPlane(kit, { outline, height: slopeAt, material: "lightMetal", facing: "down" });
+  for (const north of END_BEAMS) addEndBeam(kit, north);
   addBox(kit, FIELD_FACE, "lightMetal", { x: width / 2, bottom: 49.6, top: 50.2, width, back: 2.9, front: 3.05 });
   for (const x of centersOf(width, 8)) addBox(kit, FIELD_FACE, "paleMetal", { x, bottom: ROOF - 0.3, top: 48.8, width: 0.4, back: -0.6, front: -0.2 });
+}
+
+const END_BEAMS = [243.8, 347.1] as const;
+const END_BEAM = { west: -1345, east: -1319, low: 47.7, high: 49.6, wide: 1.2, thick: 0.45 } as const;
+
+function addEndBeam(kit: Kit, north: number): void {
+  const { west, east, low, high, wide, thick } = END_BEAM;
+  const outline: PlanPoint[] = [{ x: west, z: north }, { x: east, z: north }, { x: east, z: north + wide }, { x: west, z: north + wide }];
+  const slopeAt = ({ x }: PlanPoint): number => low + ((x - west) / (east - west)) * (high - low);
+  addPlane(kit, { outline, height: slopeAt, material: "lightMetal", facing: "up" });
+  addPlane(kit, { outline, height: (spot) => slopeAt(spot) - thick, material: "lightMetal", facing: "down" });
+  for (const z of [north, north + wide]) for (const x of centersOf(east - west, 5)) kit.add("paleMetal", boxBetween([west + x - 0.2, ROOF - 0.3, z - 0.1], [west + x + 0.2, slopeAt({ x: west + x, z }), z + 0.1]));
 }

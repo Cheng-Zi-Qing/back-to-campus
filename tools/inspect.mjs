@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { saveContactSheet } from "./contactSheet.mjs";
 import { launch, moveTo, openMap } from "./openMap.mjs";
+import { areaOfPlace } from "./placeArea.mjs";
 import { QUESTIONS, guesses, openQuestions } from "./photoAnswers.mjs";
 import { fourSides, streetViewLink } from "./streetView.mjs";
 
@@ -32,10 +33,9 @@ function findPatch() {
   if (isSpot) return { west: Math.floor(spot[0] - spot[2]), east: Math.ceil(spot[0] + spot[2]), north: Math.floor(spot[1] - spot[2]), south: Math.ceil(spot[1] + spot[2]) };
   if (kept?.area !== undefined) return kept.area;
   const place = readJson(`schools/${schoolId}/places.json`).places.find(({ id }) => id === target);
-  const building = readJson(`public/schools/${schoolId}/map.json`).buildings.find(({ id }) => id === place?.osm?.id);
-  if (building === undefined) throw new Error(`${target} is no place in places.json with a building, and ${viewsFile} gives no area`);
-  const [xs, zs] = [building.ring.map(([x]) => x), building.ring.map(([, z]) => z)];
-  return { west: Math.floor(Math.min(...xs)) - MARGIN, east: Math.ceil(Math.max(...xs)) + MARGIN, north: Math.floor(Math.min(...zs)) - MARGIN, south: Math.ceil(Math.max(...zs)) + MARGIN };
+  const area = place && areaOfPlace(place, readJson(`public/schools/${schoolId}/map.json`).buildings, MARGIN);
+  if (area === undefined) throw new Error(`${target} is no place in places.json with a building, and ${viewsFile} gives no area`);
+  return area;
 }
 
 const photosAt = `data/raw/photos/${schoolId}/${target}`;

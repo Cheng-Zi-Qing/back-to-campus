@@ -60,5 +60,17 @@
     },
     "minutes": 85,
     "unmeasured": "牌子有没有依据不在激光分数里，由 pnpm signs 和街景对照证明"
+  },
+  {
+    "round": 6,
+    "date": "2026-12-24",
+    "did": "Kinnick Stadium: field in its true place, both north corners closed, east arches and north glass from Street View",
+    "learned": "unclassified laser points hide whole stands; check a field by the middle between its stands",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 3502,
+      "is": 3469
+    },
+    "minutes": 18
   }
 ]

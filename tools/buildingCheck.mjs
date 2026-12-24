@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { loadCrafted, readSchool, startLoader } from "./craftedParts.mjs";
+import { partIds } from "./placeArea.mjs";
 
 const [schoolId, ...rest] = process.argv.slice(2);
 const shotsAt = rest.findIndex((word) => word === "--shots");
@@ -14,8 +15,8 @@ const VIEW = { near: 11, least: 16, share: 0.62 };
 
 const { map, terrain } = readSchool(schoolId);
 const { places } = JSON.parse(readFileSync(`schools/${schoolId}/places.json`, "utf8"));
-const placeOf = ({ id }) => places.find(({ osm }) => osm?.id === id);
-const isWanted = (building) => building.isLandmark && building.name !== null && (wanted === undefined || [String(building.id), building.name, placeOf(building)?.id].includes(wanted));
+const placeOf = ({ id }) => places.find((place) => partIds(place).includes(id));
+const isWanted = (building) => building.isLandmark && (building.name !== null || placeOf(building) !== undefined) && (wanted === undefined || [String(building.id), building.name, placeOf(building)?.id].includes(wanted));
 const chosen = map.buildings.filter(isWanted);
 if (chosen.length === 0) throw new Error(`no crafted building called ${wanted}`);
 
@@ -71,7 +72,7 @@ const reports = chosen.map(inspect);
 for (const { building, isBuilt, entries, sign, open } of reports) {
   const faults = entries.filter(({ fault }) => fault !== null);
   const count = (state) => open?.filter((part) => part.state === state).length ?? 0;
-  say(`${building.name}: ${isBuilt ? `${entries.length - faults.length} of ${entries.length} mapped ways in are open` : "NOT CHECKED, no build function"}${sign}, ${open === null ? "no checklist" : `简化 ${count("简化")} 推测 ${count("推测")} 没做 ${count("没做")}`}`);
+  say(`${building.name ?? `${placeOf(building)?.name}, part ${building.id}`}: ${isBuilt ? `${entries.length - faults.length} of ${entries.length} mapped ways in are open` : "NOT CHECKED, no build function"}${sign}, ${open === null ? "no checklist" : `简化 ${count("简化")} 推测 ${count("推测")} 没做 ${count("没做")}`}`);
   if (isBuilt) for (const { spot, kind, fault } of faults) say(`  ${kind} ${at(spot)}  ${fault}`);
   if (wanted !== undefined) for (const { side, part, state, missing } of open ?? []) say(`  ${state}  ${side} ${part}  ${missing}`);
 }
