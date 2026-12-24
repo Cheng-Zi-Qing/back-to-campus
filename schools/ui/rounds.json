@@ -22,5 +22,17 @@
       "is": 3766
     },
     "minutes": 0
+  },
+  {
+    "round": 3,
+    "date": "2026-12-24",
+    "did": "lowered the roof surface of Main Library behind its rim",
+    "learned": "a flat roof lies below its parapet; read the fullest laser layer",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 3766,
+      "is": 3358
+    },
+    "minutes": 2
   }
 ]

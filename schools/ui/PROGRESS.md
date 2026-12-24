@@ -23,6 +23,9 @@
 - [ ] `Stanley Residence Hall`：等用户给四面街景
 - [ ] `Van Allen Hall`、`Mayflower Residence Hall`：正面照已有（`data/raw/facades/ui/0203.jpg`、`0391.jpg`）；其余几面还缺街景
 - [ ] `University Capitol Center` 南面和北面：等用户给街景
+- [x] `Main Library` 屋面按激光降到女儿墙里（7.4 改 6.55 米）
+- [ ] `Main Library` 顶层北沿比激光多伸出约 1 到 2 米（`-206.5,173.5`、`-166.5,173.5`）
+- [ ] `Iowa Memorial Union` 屋顶还有 13 处小差别，最大的是东侧平屋顶高 1.4 米、中庭边缺一段 -3.8 米的屋顶（`pnpm inspect ui memorial-union`）
 
 ### 3. 群体建筑
 

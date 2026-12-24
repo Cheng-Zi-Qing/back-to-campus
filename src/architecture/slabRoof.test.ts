@@ -25,4 +25,16 @@ describe("a heavy slab roof over a storey of slits", () => {
     expect(Math.min(...xs)).toBeCloseTo(-2);
     expect(Math.max(...xs)).toBeCloseTo(22);
   });
+
+  it("sinks the roof surface behind its rim when the scan measured it lower", () => {
+    const kit = createMeshKit<FacadeMaterial>();
+    const outline = [{ x: 0, z: 0 }, { x: 20, z: 0 }, { x: 20, z: 12 }, { x: 0, z: 12 }];
+    addSlabRoof(kit, { outline, slab: { bottom: 6, top: 8, out: 2, surface: 7.2 }, storey: { bottom: 1, band: 0.4 }, slits, wall: "redBrick", trim: "precast" });
+    const heights = (material: FacadeMaterial): number[] => {
+      const position = kit.build().get(material)?.getAttribute("position");
+      return Array.from({ length: position?.count ?? 0 }, (_, vertex) => position?.getY(vertex) ?? 0);
+    };
+    expect(new Set(heights("roof").map((y) => y.toFixed(1)))).toEqual(new Set(["7.2"]));
+    expect(Math.max(...heights("precast"))).toBeCloseTo(8);
+  });
 });
