@@ -17,6 +17,28 @@ export function isInsideRing(ring: Ring, x: number, z: number): boolean {
   return isInside;
 }
 
+export function insideAlong(ring: Ring, z: number): (x: number) => boolean {
+  const crossings = ring.flatMap(([x1, z1], index) => {
+    const [x0, z0] = requirePresent(ring.at(index - 1), "previous ring point");
+    return z1 > z !== z0 > z ? [((x0 - x1) * (z - z1)) / (z0 - z1) + x1] : [];
+  });
+  return (x) => crossings.filter((crossing) => x < crossing).length % 2 === 1;
+}
+
+export type Reach = Readonly<{ west: number; east: number; north: number; south: number }>;
+
+export function reachOf(points: Ring, margin = 0): Reach {
+  const [xs, zs] = [points.map(([x]) => x), points.map(([, z]) => z)];
+  return { west: Math.min(...xs) - margin, east: Math.max(...xs) + margin, north: Math.min(...zs) - margin, south: Math.max(...zs) + margin };
+}
+
+export const touches = (a: Reach, b: Reach): boolean => a.west <= b.east && b.west <= a.east && a.north <= b.south && b.north <= a.south;
+
+export function middleOf(ring: Ring): Readonly<{ x: number; z: number; reach: number }> {
+  const { west, east, north, south } = reachOf(ring);
+  return { x: (west + east) / 2, z: (north + south) / 2, reach: Math.hypot(east - west, south - north) / 2 };
+}
+
 export function longEdges(ring: Ring): PlanPoint[] {
   return ring
     .filter(([x, z], index) => {

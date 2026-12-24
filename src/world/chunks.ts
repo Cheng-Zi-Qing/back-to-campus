@@ -18,6 +18,8 @@ export function groupIntoChunks<Item>(items: readonly Item[], size: number, spot
   });
 }
 
+export const reachOfChunk = (size: number): number => size * Math.SQRT1_2;
+
 export function splitArea({ west, east, north, south }: Area, size: number): Area[] {
   const starts = (from: number, to: number): number[] => Array.from({ length: Math.ceil((to - from) / size) }, (_, index) => from + index * size);
   return starts(north, south).flatMap((top) =>

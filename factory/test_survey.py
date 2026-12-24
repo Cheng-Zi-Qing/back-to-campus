@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from survey import crafted_buildings, is_open_water, looks_evergreen, measured_width, plain_kinds, under_stands
+from survey import crafted_buildings, is_open_water, looks_evergreen, measured_width, painted_stalls, plain_kinds, under_stands, with_measured_streets
 
 
 class GroundUnderStands(unittest.TestCase):
@@ -61,3 +61,23 @@ class StepWidthTest(unittest.TestCase):
         self.assertEqual(measured_width({"kind": "steps", "points": [[9, 9], [12, 12]]}, flights), 7.8)
         self.assertIsNone(measured_width({"kind": "steps", "points": [[40, 9], [42, 12]]}, flights))
         self.assertIsNone(measured_width({"kind": "footway", "points": [[9, 9], [12, 12]]}, flights))
+
+
+class MeasuredStreets(unittest.TestCase):
+    elements = [{"type": "way", "id": 7, "tags": {"highway": "service", "name": "Mall"}}, {"type": "way", "id": 8, "tags": {"highway": "service"}}, {"type": "node", "id": 7}]
+
+    def test_a_street_seen_in_a_photo_overrides_the_public_map_and_others_are_left_alone(self):
+        fixed = with_measured_streets(self.elements, [{"way": 7, "tags": {"highway": "residential", "surface": "concrete"}, "evidence": "photo"}])
+        self.assertEqual(fixed[0]["tags"], {"highway": "residential", "surface": "concrete", "name": "Mall"})
+        self.assertEqual(fixed[1:], self.elements[1:])
+        self.assertEqual(self.elements[0]["tags"]["highway"], "service")
+
+    def test_a_fix_for_a_street_that_is_not_on_the_map_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "99"):
+            with_measured_streets(self.elements, [{"way": 99, "tags": {}, "evidence": "photo"}])
+
+
+class PaintedStalls(unittest.TestCase):
+    def test_a_row_seen_in_a_photo_is_published_without_its_evidence(self):
+        row = {"start": [1, 2], "step": [2.4, 0], "depth": [0, 4], "stalls": 1}
+        self.assertEqual(painted_stalls([{**row, "evidence": "photo"}]), [row])

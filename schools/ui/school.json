@@ -203,6 +203,7 @@
     { "ring": [[-207, 288], [-198.4, 288], [-198.4, 336], [-207, 336]], "from": [-205.8, 0, -11.9], "to": [-198.8, 0, -13.8], "evidence": "Stanley Museum of Art 东墙外的花坡，馆方照片 1652_003；坡脚和坡顶高度由照片反推" }
   ],
   "plantedAreas": [
+    { "ring": [[39, -517], [51.5, -517], [51.5, -509.2], [39, -509.2]], "evidence": "Stanley 楼梯右边矮砖墙里的草坡，facades/0277 和航拍" },
     { "ring": [[-110, -141.6], [-60, -141.6], [-60, -139.2], [-110, -139.2]], "evidence": "Halsey Hall 南面，facades/0015 和航拍：人行道和马路之间的草带" },
     { "ring": [[-109, -147.2], [-94, -147.2], [-94, -145], [-109, -145]], "evidence": "Halsey Hall 南面，facades/0015 和航拍：矮楼前的草地" },
     { "ring": [[-85.2, -147.6], [-80.2, -147.6], [-80.2, -144.8], [-85.2, -144.8]], "evidence": "Halsey Hall 南面，facades/0015 和航拍：西段台阶前的花坛" },
@@ -210,6 +211,7 @@
     { "ring": [[-207, 288], [-199.3, 288], [-199.3, 336], [-207, 336]], "evidence": "Stanley Museum of Art 东墙外的花坡，照片 facades/0079；航拍拍到的是刚完工的裸地" }
   ],
   "pavedAreas": [
+    { "ring": [[8, -509], [118, -509], [118, -505.6], [8, -505.6]], "evidence": "Stanley 和 Currier 门前的宽人行道，facades/0277 和航拍：从路缘一直铺到矮墙" },
     { "ring": [[-760, 16.6], [-740, 16.6], [-740, 21.4], [-760, 21.4]], "evidence": "Medical Laboratories 东门，facades/0028 和航拍：台阶前是一段铺平的车道" },
     { "ring": [[-644.3, -112.5], [-634.3, -111.4], [-635.8, -98.0], [-645.9, -99.2]], "evidence": "Pappajohn Biomedical Discovery Building，facades/0025 和航拍：东南门前是铺地" },
     { "ring": [[472.5, -26.6], [485, -26.6], [485, -16], [472.5, -16]], "evidence": "Psychological and Brain Sciences Building，建筑师平面图和 facades/0189：东门前是小广场" },
@@ -256,6 +258,12 @@
     "Old Carnegie Public Libary": "Old Carnegie Public Library",
     "Bedell Entrepreneurship Learning Labratory": "Bedell Entrepreneurship Learning Laboratory"
   },
+  "streetFixes": [
+    { "way": 779361982, "tags": { "highway": "residential", "surface": "concrete", "width": "9" }, "evidence": "Stanley 和 Burge 之间的 Davenport Street 西端，公开地图标成 5 米宽的私人车道、没写路面。facades/0277：旧混凝土路面，北侧有路缘石；航拍：浅灰色车行道约从 z -505.5 到 z -496" }
+  ],
+  "paintedStalls": [
+    { "start": [37.8, -505.4], "step": [2.4, 0], "depth": [0, 4], "stalls": 1, "evidence": "facades/0277：Stanley 门前两条白线，间隔约 2.4 米；由照片反推，误差约 1 米" }
+  ],
   "stepWidths": [
     { "at": [116.8, -516.4], "width": 7.8, "evidence": "facades/0044：Currier Residence Hall 正门台阶，和门窗间距比出来的" }
   ],

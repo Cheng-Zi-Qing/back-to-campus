@@ -1,14 +1,17 @@
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, LOD, Mesh, MeshStandardMaterial, SRGBColorSpace, TextureLoader, Vector4 } from "three";
+import { BufferAttribute, BufferGeometry, DoubleSide, Float32BufferAttribute, Group, LOD, Mesh, MeshStandardMaterial, Vector4 } from "three";
 import type { Texture } from "three";
-import { createGrassBlades } from "../assets/grass/grassBlades";
+import { createGrassBlades, GRASS_REACH_METERS } from "../assets/grass/grassBlades";
 import type { GrassBlades } from "../assets/grass/grassBlades";
 import { createLawnTexture, LAWN_TILE_METERS } from "../assets/grass/lawnTexture";
-import { LAWN_COLORS } from "../assets/materials/catalog";
+import { LAWN_COLORS, linearColor } from "../assets/materials/catalog";
+import { loadPicture } from "../assets/loadPicture";
 import { loadSurface } from "../assets/materials/loadSurface";
 import type { Surface } from "../assets/materials/loadSurface";
 import type { Random } from "../random";
 import type { HeightGrid } from "./heightGrid";
+import { DRAWN_GROUND_GLSL, FALLEN_LEAVES_GLSL } from "../look/drawnGround";
 import { splitArea } from "./chunks";
+import { LAWN_TONE_GLSL, NOISE_GLSL, PAVING_RELIEF_GLSL } from "./groundRelief";
 import type { Area, MapPackage } from "./mapPackage";
 
 const CHUNK_METERS = 220;
@@ -20,7 +23,8 @@ const GROUND_GLSL = /* glsl */ `
   const vec3 SAND = vec3(0.58, 0.47, 0.31);
   const vec3 WET_SAND = vec3(0.5, 0.44, 0.4);
   const vec3 ROCK_BED = vec3(0.19, 0.172, 0.145);
-  const vec3 POURED_CONCRETE = vec3(0.36, 0.325, 0.275);
+  const vec3 POURED_CONCRETE = vec3(0.42, 0.395, 0.355);
+  const float ROAD_BAY = 4.6;
   vec2 areaUv = (vSpot - uArea.xy) / uArea.zw;
   vec2 aerialUv = (vSpot - uAerial.xy) / uAerial.zw;
   vec3 aerial = texture2D(uAerialMap, vec2(aerialUv.x, 1.0 - aerialUv.y)).rgb;
@@ -35,78 +39,116 @@ const GROUND_GLSL = /* glsl */ `
   float inside = step(0.0, areaUv.x) * step(areaUv.x, 1.0) * step(0.0, areaUv.y) * step(areaUv.y, 1.0);
   float hasPhoto = step(0.0, aerialUv.x) * step(aerialUv.x, 1.0) * step(0.0, aerialUv.y) * step(aerialUv.y, 1.0);
   float distanceAway = length(vViewPosition);
-  vec3 blades = texture2D(uLawnMap, vSpot / uLawnTile).rgb;
+  float pixel = length(fwidth(vSpot));
   float drift = texture2D(uSidewalkMap, vSpot / 41.0).g + texture2D(uSidewalkMap, vSpot.yx / 13.0).g;
-  float dryness = smoothstep(0.26, 0.42, drift);
-  vec3 lawn = mix(blades, uLawnFar, smoothstep(5.0, 45.0, distanceAway) * 0.85);
-  lawn *= mix(vec3(0.74, 0.9, 0.66), vec3(1.3, 1.1, 1.2), dryness);
-  lawn *= mix(1.0, 0.45, smoothstep(-0.14, -0.01, edges.r) * (1.0 - smoothstep(12.0, 40.0, distanceAway)));
-  float wobble = (drift - 0.35) * 3.0;
-  float band = smoothstep(-0.8, 0.8, sin(vSpot.y * 3.14159 / 1.5 + wobble));
-  float crossBand = smoothstep(-0.8, 0.8, sin(vSpot.x * 3.14159 / 2.6 + wobble));
-  float streaks = texture2D(uSidewalkMap, vSpot * vec2(0.021, 0.19)).g + texture2D(uSidewalkMap, vSpot * vec2(0.13, 0.017)).g;
-  lawn *= mix(vec3(1.0), vec3(1.5, 1.24, 1.7), smoothstep(0.24, 0.36, streaks) * 0.8);
-  vec2 gaze = normalize(vSpot - cameraPosition.xz + 0.001);
-  lawn *= 1.0 + ((band - 0.5) * 0.42 + (crossBand - 0.5) * 0.3) * gaze.x * (0.6 + 0.5 * dryness);
-  vec2 slab = abs(fract(vSpot / 1.8) - 0.5) * 1.8;
-  float seam = smoothstep(0.006, 0.02, 0.9 - max(slab.x, slab.y));
-  seam = mix(seam, 1.0, smoothstep(12.0, 45.0, distanceAway));
-  vec3 slabTone = vec3(0.93 + 0.14 * fract(sin(dot(floor(vSpot / 1.8 + 0.5), vec2(12.99, 78.23))) * 43758.5));
-  vec3 concrete = texture2D(uSidewalkMap, vSpot / uSidewalkTile).rgb * uSidewalkGain * slabTone * mix(0.5, 1.0, seam);
-  vec3 asphalt = texture2D(uAsphaltMap, vSpot / uAsphaltTile).rgb * uAsphaltGain * mix(0.8, 1.15, smoothstep(0.2, 0.45, drift));
-  float aggregate = dot(texture2D(uAsphaltMap, vSpot / uAsphaltTile).rgb, vec3(0.333)) / max(0.02, dot(texture2D(uAsphaltMap, vSpot / uAsphaltTile, 12.0).rgb, vec3(0.333)));
-  vec3 poured = POURED_CONCRETE * mix(1.0, aggregate, 0.55) * mix(0.84, 1.08, smoothstep(0.2, 0.45, drift));
-  float gutter = 1.0 - 0.22 * (1.0 - smoothstep(0.05, 0.5, edges.g));
+  float isCovered = 1.0 - smoothstep(GRASS_REACH * 0.16, GRASS_REACH * 0.5, length(vSpot - cameraPosition.xz));
+  float isNearby = 1.0 - smoothstep(14.0, 45.0, distanceAway);
+  float hollows = lawnHeight(vSpot, pixel) / 0.1;
+  vec3 fibres = texture2D(uLawnMap, vSpot / uLawnTile).rgb;
+  vec3 thatch = fibres * (0.42 + hollows * 0.5) * mix(vec3(1.0), vec3(1.2, 1.0, 0.85), spotNoise(vSpot * 7.0));
+  vec3 turf = mix(uLawnFar, fibres, isNearby * 0.6) * (0.9 + hollows * 0.75 + octave(vSpot, 38.0, pixel) * 0.7);
+  vec3 lawn = mix(turf, thatch, isCovered) * lawnTone(vSpot) * mowing(vSpot, cameraPosition.xz);
+  float joint = slabEdge(vSpot);
+  float seam = mix(1.0, smoothstep(0.003, 0.02, joint), isNearby);
+  float slabTone = 0.9 + 0.2 * spotHash(floor(vSpot / SLAB_METERS));
+  vec3 pour = texture2D(uSidewalkMap, vSpot / uSidewalkTile).rgb;
+  vec3 pourMean = texture2D(uSidewalkMap, vSpot / uSidewalkTile, 12.0).rgb;
+  float sandGrain = octave(vSpot, 95.0, pixel) * 0.3 + octave(vSpot, 210.0, pixel) * 0.4 + octave(vSpot * vec2(1.0, 0.05), 130.0, pixel) * 0.16;
+  float stain = spotNoise(vSpot / 1.1) * 0.5 + spotNoise(vSpot / 0.37 + 8.0) * 0.5;
+  vec3 concrete = mix(pourMean, pour, 0.45) * uSidewalkGain * slabTone * (1.0 + sandGrain) * mix(0.86, 1.06, stain) * mix(0.34, 1.0, seam);
+  concrete *= mix(0.86, 1.0, mix(1.0, smoothstep(0.0, 0.09, joint), isNearby));
+  float litter = edges.r + (spotNoise(vSpot * 9.0) - 0.5) * 0.12;
+  concrete *= mix(vec3(1.0), mix(vec3(0.42, 0.37, 0.28), vec3(1.0), smoothstep(-0.02, 0.13, litter)), isNearby * (1.0 - cover.g));
+  vec3 tar = texture2D(uAsphaltMap, vSpot / uAsphaltTile).rgb;
+  vec3 tarMean = texture2D(uAsphaltMap, vSpot / uAsphaltTile, 12.0).rgb;
+  float chips = spotNoise(vSpot * 105.0);
+  float chipShare = 1.0 - smoothstep(0.3, 0.9, pixel * 105.0);
+  float gravel = (smoothstep(0.62, 0.9, chips) * 0.6 - smoothstep(0.45, 0.1, chips) * 0.32) * chipShare + octave(vSpot, 150.0, pixel) * 0.5;
+  float mended = repairPatch(vSpot);
+  float mend = 1.0 - smoothstep(-0.02, 0.02, mended);
+  float mendRim = (1.0 - smoothstep(0.015, 0.045, abs(mended))) * isNearby;
+  vec3 asphalt = mix(tarMean, tar, 0.7) * uAsphaltGain * mix(0.9, 1.1, smoothstep(0.2, 0.45, drift)) * (1.0 + gravel) * mix(1.0, 0.76, mend) * mix(1.0, 0.5, mendRim);
+  vec3 poured = POURED_CONCRETE * mix(vec3(1.0), tar / max(tarMean, vec3(0.02)), 0.4) * mix(0.84, 1.08, smoothstep(0.2, 0.45, drift)) * (1.0 + gravel * 0.35);
+  vec2 wander = 0.14 * vec2(spotNoise(vSpot * 1.3), spotNoise(vSpot.yx * 1.3 + 5.0));
+  vec2 bay = ROAD_BAY * 0.5 - abs(fract((vSpot + wander) / ROAD_BAY) - 0.5) * ROAD_BAY;
+  poured *= mix(1.0, 0.32, (1.0 - smoothstep(0.012, 0.035, min(bay.x, bay.y))) * isNearby);
+  float gutter = 1.0 - 0.34 * (1.0 - smoothstep(0.02, 0.55, edges.g + (drift - 0.35) * 0.3));
   asphalt = mix(asphalt, poured, isConcreteRoad) * gutter;
-  vec3 ballast = vec3(0.3, 0.26, 0.23) * (0.5 + blades.g * 2.0);
+  asphalt *= mix(vec3(1.0), mix(vec3(0.66, 0.62, 0.55), vec3(1.0), smoothstep(-0.02, 0.12, edges.g + (spotNoise(vSpot * 9.0) - 0.5) * 0.2)), isNearby);
+  ${DRAWN_GROUND_GLSL}
+  vec3 ballast = vec3(0.3, 0.26, 0.23) * (0.62 + spotNoise(vSpot * 22.0) * 0.5 + spotNoise(vSpot * 9.0) * 0.3);
   vec3 near = mix(mix(mix(lawn, concrete, cover.r), asphalt, cover.g), ballast, cover.b);
   float grains = texture2D(uAsphaltMap, vSpot / 0.7).g / max(0.02, texture2D(uAsphaltMap, vSpot / 0.7, 12.0).g);
   float dunes = texture2D(uSidewalkMap, vSpot / 7.3).g + texture2D(uSidewalkMap, vSpot.yx / 3.1).g;
   float wet = 1.0 - smoothstep(0.12, 0.55, vHeight - uWaterLevel + (drift - 0.35) * 0.5);
   vec3 sand = SAND * mix(1.0, grains, 0.35 * (1.0 - smoothstep(6.0, 40.0, distanceAway))) * mix(0.86, 1.1, smoothstep(0.24, 0.42, dunes)) * mix(vec3(1.0), WET_SAND, wet);
   near = mix(mix(near, sand, shores.x), ROCK_BED * grains, shores.y);
+  ${FALLEN_LEAVES_GLSL}
   float photo = smoothstep(120.0, 700.0, distanceAway) * inside * hasPhoto * 0.7;
   vec3 tinted = mix(near, near * clamp(aerialSoft / vec3(0.19, 0.2, 0.13), 0.8, 1.25), 0.25 * hasPhoto * (1.0 - cover.r) * (1.0 - cover.g));
+  #ifdef DRAWN
+    tinted = near;
+    photo *= 0.35;
+  #endif
   diffuseColor.rgb = mix(mix(uLawnFar * 0.8, tinted, inside), aerial, photo);
 `;
 
 const RELIEF_GLSL = /* glsl */ `
   #include <normal_fragment_begin>
-  float fades = 1.0 - smoothstep(15.0, 60.0, length(vViewPosition));
-  vec2 bumps = mix((texture2D(uSidewalkNormal, vSpot / uSidewalkTile).xy * 2.0 - 1.0) * cover.r * (1.0 - max(shores.x, shores.y)), (texture2D(uAsphaltNormal, vSpot / uAsphaltTile).xy * 2.0 - 1.0) * 1.3, cover.g) * fades;
-  normal = normalize(normal + (viewMatrix * vec4(bumps.x, 0.0, -bumps.y, 0.0)).xyz);
+  float hasRelief = (1.0 - max(shores.x, shores.y)) * inside;
+  float lawnShare = (1.0 - cover.r) * (1.0 - cover.g) * (1.0 - cover.b) * hasRelief;
+  float slabShare = cover.r * (1.0 - cover.g) * hasRelief;
+  float reach = max(0.004, pixel);
+  vec2 east = vec2(reach, 0.0);
+  vec2 south = vec2(0.0, reach);
+  vec2 lawnSlope = vec2(lawnHeight(vSpot + east, pixel) - lawnHeight(vSpot - east, pixel), lawnHeight(vSpot + south, pixel) - lawnHeight(vSpot - south, pixel)) / (2.0 * reach);
+  vec2 slabSlope = vec2(slabHeight(vSpot + east, pixel) - slabHeight(vSpot - east, pixel), slabHeight(vSpot + south, pixel) - slabHeight(vSpot - south, pixel)) / (2.0 * reach);
+  vec2 roadSlope = vec2(asphaltHeight(vSpot + east, pixel) - asphaltHeight(vSpot - east, pixel), asphaltHeight(vSpot + south, pixel) - asphaltHeight(vSpot - south, pixel)) / (2.0 * reach);
+  float fades = 1.0 - smoothstep(15.0, 60.0, distanceAway);
+  vec2 cracks = (texture2D(uAsphaltNormal, vSpot / uAsphaltTile).xy * 2.0 - 1.0) * 0.8 * fades;
+  #ifdef DRAWN
+    lawnSlope *= 0.35;
+    slabSlope *= 0.0;
+    roadSlope *= 0.0;
+    cracks *= 0.0;
+    fades = 0.0;
+  #endif
+  vec2 slope = lawnSlope * lawnShare + (slabSlope + slabTilt(vSpot) * fades) * slabShare + (roadSlope + vec2(-cracks.x, cracks.y)) * cover.g;
+  normal = normalize(normal - (viewMatrix * vec4(slope.x, 0.0, slope.y, 0.0)).xyz);
 `;
 const FRAGMENT_HEADER = /* glsl */ `
   #include <common>
   varying vec2 vSpot;
   varying float vHeight;
   uniform float uWaterLevel;
-  uniform sampler2D uAerialMap, uCoverMap, uRoadsMap, uLawnMap, uSidewalkMap, uAsphaltMap, uSidewalkNormal, uAsphaltNormal;
+  uniform sampler2D uAerialMap, uCoverMap, uRoadsMap, uLawnMap, uSidewalkMap, uAsphaltMap, uAsphaltNormal;
   uniform vec4 uArea, uAerial;
   uniform vec3 uSidewalkGain, uAsphaltGain, uLawnFar;
   uniform float uSidewalkTile, uAsphaltTile, uLawnTile;
+  const float GRASS_REACH = ${GRASS_REACH_METERS.toFixed(1)};
+  ${NOISE_GLSL}
+  ${LAWN_TONE_GLSL}
+  ${PAVING_RELIEF_GLSL}
 `;
 
 export type Ground = Readonly<{ group: Group; blades: GrassBlades; material: MeshStandardMaterial; concrete: Surface; surfaces: Texture }>;
 
-export async function createGround(map: MapPackage, terrain: HeightGrid, random: Random): Promise<Ground> {
-  const loader = new TextureLoader();
-  const [aerialMap, coverMap, roadsMap, sidewalk, asphalt] = await Promise.all([loader.loadAsync(map.aerialUrl), loader.loadAsync(map.groundUrl), loader.loadAsync(map.roadsUrl), loadSurface("sidewalk"), loadSurface("asphalt")]);
-  aerialMap.colorSpace = SRGBColorSpace;
-  for (const texture of [aerialMap, coverMap, roadsMap]) texture.anisotropy = 16;
+type GroundSource = Readonly<{ terrain: HeightGrid; aerial: Texture }>;
+
+export async function createGround(map: MapPackage, { terrain, aerial }: GroundSource, random: Random): Promise<Ground> {
+  const [coverMap, roadsMap, sidewalk, asphalt] = await Promise.all([loadPicture(map.groundUrl), loadPicture(map.roadsUrl), loadSurface("sidewalk"), loadSurface("asphalt")]);
+  for (const texture of [coverMap, roadsMap]) texture.anisotropy = 16;
   const area = asRectangle(map.summary.areaMeters);
-  const [red, green, blue] = LAWN_COLORS.body;
   const material = new MeshStandardMaterial({ roughness: 0.93, side: DoubleSide });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
-      uAerialMap: { value: aerialMap },
+      uAerialMap: { value: aerial },
       uCoverMap: { value: coverMap },
       uRoadsMap: { value: roadsMap },
+      uLawnFar: { value: linearColor(LAWN_COLORS.body) },
       uLawnMap: { value: createLawnTexture(random) },
       uLawnTile: { value: LAWN_TILE_METERS },
-      uLawnFar: { value: new Color().setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace) },
       uSidewalkMap: { value: sidewalk.color },
-      uSidewalkNormal: { value: sidewalk.normal },
       uSidewalkGain: { value: sidewalk.gain },
       uSidewalkTile: { value: sidewalk.tileMeters },
       uAsphaltMap: { value: asphalt.color },

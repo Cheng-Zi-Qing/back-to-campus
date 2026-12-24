@@ -16,7 +16,7 @@ export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID 
   });
   await prepare(page);
   await page.goto(`${MAP_URL}?school=${schoolId}#${pose}`);
-  await page.waitForFunction(() => document.body.dataset.lighting, undefined, { timeout: READY_MS });
+  await page.waitForFunction(() => document.body.dataset.lighting && document.body.dataset.grown, undefined, { timeout: READY_MS });
   return page;
 }
 

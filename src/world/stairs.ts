@@ -5,7 +5,7 @@ import { createMeshKit } from "../architecture/meshKit";
 import type { PlanPoint } from "../architecture/parts";
 import type { GroundHeight } from "./buildings/massing";
 import type { MapSummary } from "./mapPackage";
-import { isInsideRing } from "./rings";
+import { isInsideRing, reachOf, touches } from "./rings";
 import type { Ring } from "./rings";
 
 export type Tread = Readonly<{ from: PlanPoint; to: PlanPoint; top: number }>;
@@ -23,10 +23,13 @@ const CHEEK = { width: 0.36, high: 0.34 } as const;
 const RAIL = { high: 0.68, thick: 0.05 } as const;
 
 export function planStairs({ lines, buildings, terrainCuts }: Pick<MapSummary, "terrainCuts"> & Readonly<{ lines: readonly Pick<MapSummary["lines"][number], "kind" | "bridge" | "tunnel" | "width" | "points">[];  buildings: readonly Readonly<{ ring: Ring }>[] }>, groundAt: GroundHeight): Flight[] {
-  const hidden: readonly Ring[] = [...terrainCuts, ...buildings.map(({ ring }) => ring)];
+  const hidden = [...terrainCuts, ...buildings.map(({ ring }) => ring)].map((ring) => ({ ring, reach: reachOf(ring) }));
   return lines
     .filter(({ kind, bridge, tunnel, points }) => kind === "steps" && !bridge && !tunnel && points.length > 1)
-    .filter(({ points }) => !pointsAlong(points, 1).some(({ x, z }) => hidden.some((ring) => isInsideRing(ring, x, z))))
+    .filter(({ points }) => {
+      const around = hidden.filter(({ reach }) => touches(reach, reachOf(points)));
+      return !pointsAlong(points, 1).some(({ x, z }) => around.some(({ ring }) => isInsideRing(ring, x, z)));
+    })
     .map(({ points, width }) => ({ treads: treadsOf(pointsAlong(points, SAMPLE), groundAt), spine: pointsAlong(points, SPINE_STEP).map(({ x, z }) => ({ x, y: groundAt(x, z), z })), width }))
     .filter(({ spine }) => dropOf(spine) > LEAST_DROP);
 }

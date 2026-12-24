@@ -19,10 +19,11 @@ import { buildSeamansCenter, seamansWalls } from "./seamansCenter";
 import { facadeMaterials } from "../../../src/architecture/facadeMaterials";
 import { NAME_WALL } from "./seamansAnnex";
 import { buildCapitolCenter, CAPITOL_CENTER_ID, capitolCenterWalls, MALL_SIGNS } from "./capitolCenter";
-import { buildStanleyLobby, stanleyDecks, STANLEY_HALL_ID, stanleyWalls } from "./stanleyHall";
+import { buildStanleyLobby, stanleyDecks, STANLEY_HALL_ID, stanleyPlants, stanleyWalls } from "./stanleyHall";
 import { OFFICE_DOOR_PANEL, OFFICE_LETTERS } from "./capitolOfficeFront";
 import { buildCarver, CARVER_ID, carverWalls } from "./carver";
 import { buildCourthouse, COURTHOUSE_ID, courthouseDecks, courthouseWalls } from "./courthouse";
+import { ENTRANCE_DOORS, SEAMANS_CENTER_ID } from "./entranceDoors";
 import { buildGraduateCollege, GRADUATE_COLLEGE_ID, GRADUATE_COLLEGE_MOTTO, graduateCollegeDecks, graduateCollegeWalls } from "./graduateCollege";
 import { buildHancher, HANCHER_ID, hancherWalls } from "./hancher";
 import { buildHansen, HANSEN_ID, HANSEN_LETTERS, hansenWalls } from "./hansen";
@@ -67,15 +68,17 @@ import { buildVisualArts, VISUAL_ARTS_ID, visualArtsWalls } from "./visualArts";
 import { buildVoxman, VOXMAN_ID, voxmanWalls } from "./voxman";
 import { buildStanleyMuseum, STANLEY_MUSEUM_ID, STANLEY_MUSEUM_LETTERS, stanleyMuseumDecks, stanleyMuseumPlants, stanleyMuseumWalls } from "./stanleyMuseum";
 import { buildPappajohn, PAPPAJOHN_ID, pappajohnDecks, pappajohnWalls } from "./pappajohn";
+import { buildWallDoors } from "../../../src/architecture/wallDoors";
 import { createParts } from "../../../src/architecture/partMeshes";
+import type { Piece } from "../../../src/world/growth";
 import type { SchoolLandmarks } from "../../../src/app/schoolLandmarks";
 import { loadSurface } from "../../../src/assets/materials/loadSurface";
 import type { Surface } from "../../../src/assets/materials/loadSurface";
 import type { Deck } from "../../../src/world/bridges";
+import { middleOf } from "../../../src/world/rings";
 import type { Ring } from "../../../src/world/rings";
 
 const OLD_CAPITOL_ID = 102239320;
-export const SEAMANS_CENTER_ID = 125702885;
 const LANDMARKS_WITH_OWN_ROOF: ReadonlySet<number> = new Set([OLD_CAPITOL_ID, SEAMANS_CENTER_ID, CAPITOL_CENTER_ID, HANCHER_ID, INDOOR_TRACK_ID, HANSEN_ID, HARDIN_ID, GRADUATE_COLLEGE_ID, PAPPAJOHN_ID, CARVER_ID, COURTHOUSE_ID, MEMORIAL_UNION_ID, MAIN_LIBRARY_ID, STANLEY_MUSEUM_ID, CHEMISTRY_ID, HALSEY_ID, VOXMAN_ID, VISUAL_ARTS_ID, PHARMACY_ID, PSYCHOLOGY_ID, BIOMEDICAL_ID, CARVER_RESEARCH_ID, MEDICAL_EDUCATION_ID, ARCADE_ID, COPPER_BRIDGE_ID, ...ECKSTEIN_IDS, ...MEDICINE_ADMINISTRATION_IDS, OLD_MEDICAL_EDUCATION_ID, OBERMANN_ID, CURRIER_ID, BEDELL_ID, DANFORTH_ID, HYDRAULICS_ID, PRESIDENTS_RESIDENCE_ID, BECKWITH_ID, ...KINNICK_IDS]);
 const OLD_CAPITOL_CENTER = { x: -0.35, z: 0.08 } as const;
 
@@ -96,62 +99,66 @@ const WEST_STEPS: Deck = { points: [{ x: -16.9, y: -0.62, z: 0.08 }, { x: -14, y
 const landmarkDecks: readonly Deck[] = [...westTerraceDecks(), WEST_STEPS, ...stanleyDecks, ...courthouseDecks, ...graduateCollegeDecks, ...pappajohnDecks, ...memorialUnionDecks, ...stanleyMuseumDecks, ...halseyDecks, ...psychologyDecks, ...beckwithDecks];
 const landmarkWalls: readonly Ring[] = [...westTerraceWalls(), ...seamansWalls, ...capitolCenterWalls, ...stanleyWalls, ...hancherWalls, ...indoorTrackWalls, ...hansenWalls, ...hardinWalls, ...graduateCollegeWalls, ...pappajohnWalls, ...carverWalls, ...courthouseWalls, ...memorialUnionWalls, ...mainLibraryWalls, ...stanleyMuseumWalls, ...chemistryWalls, ...halseyWalls, ...voxmanWalls, ...visualArtsWalls, ...pharmacyWalls, ...psychologyWalls, ...biomedicalWalls, ...carverResearchWalls, ...medicalEducationWalls, ...medicalWalkWalls, ...ecksteinWalls, ...medicineAdministrationWalls, ...oldMedicalEducationWalls, ...obermannWalls, ...currierWalls, ...bedellWalls, ...danforthWalls, ...beckwithWalls, ...presidentsResidenceWalls, ...hydraulicsWalls, ...medicalLaboratoriesWalls, ...kinnickWalls];
 const LANDMARKS_WITH_OWN_WALLS: ReadonlySet<number> = new Set([SEAMANS_CENTER_ID, CAPITOL_CENTER_ID, HANCHER_ID, INDOOR_TRACK_ID, HANSEN_ID, HARDIN_ID, GRADUATE_COLLEGE_ID, PAPPAJOHN_ID, CARVER_ID, COURTHOUSE_ID, MEMORIAL_UNION_ID, MAIN_LIBRARY_ID, STANLEY_MUSEUM_ID, CHEMISTRY_ID, HALSEY_ID, VOXMAN_ID, VISUAL_ARTS_ID, PHARMACY_ID, PSYCHOLOGY_ID, BIOMEDICAL_ID, CARVER_RESEARCH_ID, MEDICAL_EDUCATION_ID, ARCADE_ID, COPPER_BRIDGE_ID, ...ECKSTEIN_IDS, ...MEDICINE_ADMINISTRATION_IDS, OLD_MEDICAL_EDUCATION_ID, OBERMANN_ID, CURRIER_ID, BEDELL_ID, DANFORTH_ID, HYDRAULICS_ID, PRESIDENTS_RESIDENCE_ID, BECKWITH_ID, ...KINNICK_IDS]);
-const landmarkPlants = [...terracePlants, ...stanleyMuseumPlants, ...medicalLaboratoriesPlants, ...danforthPlants, ...presidentsResidencePlants];
+const landmarkPlants = [...terracePlants, ...stanleyPlants, ...stanleyMuseumPlants, ...medicalLaboratoriesPlants, ...danforthPlants, ...presidentsResidencePlants];
 
 export const landmarks: SchoolLandmarks = { create: createLandmarks, decks: landmarkDecks, walls: landmarkWalls, plants: landmarkPlants, withOwnRoof: LANDMARKS_WITH_OWN_ROOF, withOwnWalls: LANDMARKS_WITH_OWN_WALLS };
 
-async function createLandmarks(buildings: readonly Building[], terrain: HeightGrid, streamOf: RandomStreams): Promise<Group> {
-  const group = new Group();
+async function createLandmarks(buildings: readonly Building[], terrain: HeightGrid, streamOf: RandomStreams): Promise<readonly Piece[]> {
+  const pieceAt = (id: number, build: Piece["build"]): Piece[] => buildings.filter((building) => building.id === id).map((building) => ({ ...middleOf(building.ring), build }));
   const materials = hallMaterials(streamOf);
   const [paving, brick] = (await Promise.all([loadSurface("sidewalk"), loadSurface("mallBrick")])).map(tiledMaterial) as [MeshStandardMaterial, MeshStandardMaterial];
-  for (const building of buildings) {
+  const halls = buildings.flatMap((building) => {
     const hall = HALLS.get(building.id);
-    if (hall !== undefined) group.add(createHall({ building, hall, terrain, materials }));
-  }
-  if (buildings.some(({ id }) => id === OLD_CAPITOL_ID)) {
+    return hall === undefined ? [] : pieceAt(building.id, () => [createHall({ building, hall, terrain, materials })]);
+  });
+  const capitol = pieceAt(OLD_CAPITOL_ID, () => {
     const oldCapitol = createOldCapitol(streamOf("Old Capitol"));
     oldCapitol.position.set(OLD_CAPITOL_CENTER.x, 0, OLD_CAPITOL_CENTER.z);
-    group.add(oldCapitol, createWestTerrace({ ...materials, paving, wholeStone: wholeStone(streamOf("whole stone")) }));
-  }
+    return [oldCapitol, createWestTerrace({ ...materials, paving, wholeStone: wholeStone(streamOf("whole stone")) })];
+  });
   const facade = facadeMaterials({ ...materials, brick, brownBrick: tinted(brick, 0xa9b0ae), boardConcrete: tinted(paving, BOARD_CONCRETE_TINT), castStone: tinted(paving, CAST_STONE_TINT), agedStone: paleStone(streamOf("aged stone"), 0xcfc4b0), buffStone: stoneMaterial(createAshlarTextures(streamOf("buff stone")), { bumpScale: 3, tint: 0xe6cda6, tileMeters: ASHLAR_TILE_METERS }), ...curvedBandMaterials(streamOf), ...ironspotMaterials(streamOf), ...panelMaterials(streamOf), terracottaPanel: stoneMaterial(createRibbedPanelTextures(streamOf("ribbed panel")), { bumpScale: 2, tint: 0xffffff, tileMeters: RIBBED_PANEL_TILE_METERS }) });
-  if (buildings.some(({ id }) => id === SEAMANS_CENTER_ID)) group.add(createParts(buildSeamansCenter(terrain.heightAt), facade), createNameWall());
-  if (buildings.some(({ id }) => id === HANCHER_ID)) group.add(createParts(buildHancher(), facade));
-  if (buildings.some(({ id }) => id === INDOOR_TRACK_ID)) group.add(createParts(buildIndoorTrack(), facade), createTrackSign());
-  if (buildings.some(({ id }) => id === COURTHOUSE_ID)) group.add(createParts(buildCourthouse(), facade));
-  if (buildings.some(({ id }) => id === KINNICK_IDS[0])) group.add(createParts(buildKinnick(), facade), ...KINNICK_SIGNS.map(createSign), createKinnickField(streamOf("football field")));
-  if (buildings.some(({ id }) => id === HARDIN_ID)) group.add(createParts(buildHardin(), facade));
-  if (buildings.some(({ id }) => id === GRADUATE_COLLEGE_ID)) group.add(createParts(buildGraduateCollege(), facade), createSign(GRADUATE_COLLEGE_MOTTO));
-  if (buildings.some(({ id }) => id === PAPPAJOHN_ID)) group.add(createParts(buildPappajohn(), facade));
-  if (buildings.some(({ id }) => id === MEMORIAL_UNION_ID)) group.add(createParts(buildMemorialUnion(), facade), createSign(MEMORIAL_UNION_LETTERS));
-  if (buildings.some(({ id }) => id === MAIN_LIBRARY_ID)) group.add(createParts(buildMainLibrary(), facade));
-  if (buildings.some(({ id }) => id === STANLEY_MUSEUM_ID)) group.add(createParts(buildStanleyMuseum(), facade), createSign(STANLEY_MUSEUM_LETTERS));
-  if (buildings.some(({ id }) => id === HALSEY_ID)) group.add(createParts(buildHalsey(), facade), createSign(HALSEY_LETTERS));
-  if (buildings.some(({ id }) => id === VOXMAN_ID)) group.add(createParts(buildVoxman(), facade));
-  if (buildings.some(({ id }) => id === MEDICINE_ADMINISTRATION_IDS[0])) group.add(...buildMedicineAdministration().map((parts) => createParts(parts, facade)), ...MEDICINE_ADMINISTRATION_LETTERS.map(createSign));
-  if (buildings.some(({ id }) => id === OLD_MEDICAL_EDUCATION_ID)) group.add(createParts(buildOldMedicalEducation(), facade));
-  if (buildings.some(({ id }) => id === CURRIER_ID)) group.add(...buildCurrier().map((parts) => createParts(parts, facade)));
-  if (buildings.some(({ id }) => id === MEDICAL_LABORATORIES_ID)) group.add(createParts(buildMedicalLaboratoriesGate(), facade), createSign(MEDICAL_LABORATORIES_LETTERS));
-  if (buildings.some(({ id }) => id === TROWBRIDGE_ID)) group.add(createParts(buildTrowbridgeFront(), facade), ...TROWBRIDGE_LETTERS.map(createSign));
-  if (buildings.some(({ id }) => id === DANFORTH_ID)) group.add(createParts(buildDanforthChapel(), facade));
-  if (buildings.some(({ id }) => id === HYDRAULICS_ID)) group.add(createParts(buildHydraulicsLaboratory(), facade));
-  if (buildings.some(({ id }) => id === PRESIDENTS_RESIDENCE_ID)) group.add(createParts(buildPresidentsResidence(), facade));
-  if (buildings.some(({ id }) => id === BECKWITH_ID)) group.add(createParts(buildBeckwithBoathouse(), facade));
-  if (buildings.some(({ id }) => id === GENERAL_HOSPITAL_ID)) group.add(createParts(buildBoydTower(), facade));
-  if (buildings.some(({ id }) => id === BEDELL_ID)) group.add(...buildBedell().map((parts) => createParts(parts, facade)));
-  if (buildings.some(({ id }) => id === OBERMANN_ID)) group.add(createParts(buildObermann(), facade));
-  if (buildings.some(({ id }) => id === ECKSTEIN_IDS[0])) group.add(createParts(buildEckstein(), facade), ...ECKSTEIN_LETTERS.map(createSign));
-  if (buildings.some(({ id }) => id === MEDICAL_EDUCATION_ID)) group.add(createParts(buildMedicalEducation(), facade), ...buildMedicalWalks().map((parts) => createParts(parts, facade)), ...MEDICAL_EDUCATION_LETTERS.map(createSign));
-  if (buildings.some(({ id }) => id === CARVER_RESEARCH_ID)) group.add(createParts(buildCarverResearch(), facade), ...CARVER_RESEARCH_LETTERS.map(createSign));
-  if (buildings.some(({ id }) => id === BIOMEDICAL_ID)) group.add(createParts(buildBiomedicalDiscovery(), facade), ...BIOMEDICAL_LETTERS.map(createSign));
-  if (buildings.some(({ id }) => id === PSYCHOLOGY_ID)) group.add(createParts(buildPsychology(), facade));
-  if (buildings.some(({ id }) => id === PHARMACY_ID)) group.add(createParts(buildPharmacy(), facade));
-  if (buildings.some(({ id }) => id === VISUAL_ARTS_ID)) group.add(createParts(buildVisualArts(), facade));
-  if (buildings.some(({ id }) => id === CHEMISTRY_ID)) group.add(createParts(buildChemistry(), facade), createChemistryName());
-  if (buildings.some(({ id }) => id === CARVER_ID)) group.add(createParts(buildCarver(), facade));
-  if (buildings.some(({ id }) => id === HANSEN_ID)) group.add(createParts(buildHansen(), facade), createHansenLetters());
-  if (buildings.some(({ id }) => id === STANLEY_HALL_ID)) group.add(createParts(buildStanleyLobby(), facade));
-  if (buildings.some(({ id }) => id === CAPITOL_CENTER_ID)) group.add(createParts(buildCapitolCenter(terrain.heightAt), facade), ...MALL_SIGNS.map(createMallSign), ...createOfficeLettering());
-  return group;
+  return [
+    ...halls,
+    ...capitol,
+    ...[...ENTRANCE_DOORS].flatMap(([id, doors]) => pieceAt(id, () => [createParts(buildWallDoors(doors), facade)])),
+    ...pieceAt(SEAMANS_CENTER_ID, () => [createParts(buildSeamansCenter(terrain.heightAt), facade), createNameWall()]),
+    ...pieceAt(HANCHER_ID, () => [createParts(buildHancher(), facade)]),
+    ...pieceAt(INDOOR_TRACK_ID, () => [createParts(buildIndoorTrack(), facade), createTrackSign()]),
+    ...pieceAt(COURTHOUSE_ID, () => [createParts(buildCourthouse(), facade)]),
+    ...pieceAt(KINNICK_IDS[0], () => [createParts(buildKinnick(), facade), ...KINNICK_SIGNS.map(createSign), createKinnickField(streamOf("football field"))]),
+    ...pieceAt(HARDIN_ID, () => [createParts(buildHardin(), facade)]),
+    ...pieceAt(GRADUATE_COLLEGE_ID, () => [createParts(buildGraduateCollege(), facade), createSign(GRADUATE_COLLEGE_MOTTO)]),
+    ...pieceAt(PAPPAJOHN_ID, () => [createParts(buildPappajohn(), facade)]),
+    ...pieceAt(MEMORIAL_UNION_ID, () => [createParts(buildMemorialUnion(), facade), createSign(MEMORIAL_UNION_LETTERS)]),
+    ...pieceAt(MAIN_LIBRARY_ID, () => [createParts(buildMainLibrary(), facade)]),
+    ...pieceAt(STANLEY_MUSEUM_ID, () => [createParts(buildStanleyMuseum(), facade), createSign(STANLEY_MUSEUM_LETTERS)]),
+    ...pieceAt(HALSEY_ID, () => [createParts(buildHalsey(), facade), createSign(HALSEY_LETTERS)]),
+    ...pieceAt(VOXMAN_ID, () => [createParts(buildVoxman(), facade)]),
+    ...pieceAt(MEDICINE_ADMINISTRATION_IDS[0], () => [...buildMedicineAdministration().map((parts) => createParts(parts, facade)), ...MEDICINE_ADMINISTRATION_LETTERS.map(createSign)]),
+    ...pieceAt(OLD_MEDICAL_EDUCATION_ID, () => [createParts(buildOldMedicalEducation(), facade)]),
+    ...pieceAt(CURRIER_ID, () => [...buildCurrier().map((parts) => createParts(parts, facade))]),
+    ...pieceAt(MEDICAL_LABORATORIES_ID, () => [createParts(buildMedicalLaboratoriesGate(), facade), createSign(MEDICAL_LABORATORIES_LETTERS)]),
+    ...pieceAt(TROWBRIDGE_ID, () => [createParts(buildTrowbridgeFront(), facade), ...TROWBRIDGE_LETTERS.map(createSign)]),
+    ...pieceAt(DANFORTH_ID, () => [createParts(buildDanforthChapel(), facade)]),
+    ...pieceAt(HYDRAULICS_ID, () => [createParts(buildHydraulicsLaboratory(), facade)]),
+    ...pieceAt(PRESIDENTS_RESIDENCE_ID, () => [createParts(buildPresidentsResidence(), facade)]),
+    ...pieceAt(BECKWITH_ID, () => [createParts(buildBeckwithBoathouse(), facade)]),
+    ...pieceAt(GENERAL_HOSPITAL_ID, () => [createParts(buildBoydTower(), facade)]),
+    ...pieceAt(BEDELL_ID, () => [...buildBedell().map((parts) => createParts(parts, facade))]),
+    ...pieceAt(OBERMANN_ID, () => [createParts(buildObermann(), facade)]),
+    ...pieceAt(ECKSTEIN_IDS[0], () => [createParts(buildEckstein(), facade), ...ECKSTEIN_LETTERS.map(createSign)]),
+    ...pieceAt(MEDICAL_EDUCATION_ID, () => [createParts(buildMedicalEducation(), facade), ...buildMedicalWalks().map((parts) => createParts(parts, facade)), ...MEDICAL_EDUCATION_LETTERS.map(createSign)]),
+    ...pieceAt(CARVER_RESEARCH_ID, () => [createParts(buildCarverResearch(), facade), ...CARVER_RESEARCH_LETTERS.map(createSign)]),
+    ...pieceAt(BIOMEDICAL_ID, () => [createParts(buildBiomedicalDiscovery(), facade), ...BIOMEDICAL_LETTERS.map(createSign)]),
+    ...pieceAt(PSYCHOLOGY_ID, () => [createParts(buildPsychology(), facade)]),
+    ...pieceAt(PHARMACY_ID, () => [createParts(buildPharmacy(), facade)]),
+    ...pieceAt(VISUAL_ARTS_ID, () => [createParts(buildVisualArts(), facade)]),
+    ...pieceAt(CHEMISTRY_ID, () => [createParts(buildChemistry(), facade), createChemistryName()]),
+    ...pieceAt(CARVER_ID, () => [createParts(buildCarver(), facade)]),
+    ...pieceAt(HANSEN_ID, () => [createParts(buildHansen(), facade), createHansenLetters()]),
+    ...pieceAt(STANLEY_HALL_ID, () => [createParts(buildStanleyLobby(), facade)]),
+    ...pieceAt(CAPITOL_CENTER_ID, () => [createParts(buildCapitolCenter(terrain.heightAt), facade), ...MALL_SIGNS.map(createMallSign), ...createOfficeLettering()]),
+  ];
 }
 
 function tiledMaterial({ color, normal, gain, tileMeters }: Surface): MeshStandardMaterial {

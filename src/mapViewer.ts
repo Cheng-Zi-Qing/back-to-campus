@@ -1,4 +1,10 @@
-import { Color, HalfFloatType, PerspectiveCamera, Scene, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderTarget } from "three";
+import { Color, Group, HalfFloatType, NeutralToneMapping, PerspectiveCamera, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from "three";
+import type { Object3D } from "three";
+import { createDrawnGrade } from "./look/drawnGrade";
+import { installDrawnShading } from "./look/drawnShading";
+import { createDrawnSky } from "./look/drawnSky";
+import { addressInLook, lookFrom, otherLook } from "./look/look";
+import { createGrowth } from "./world/growth";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
@@ -23,7 +29,16 @@ import { createHeightGrid } from "./world/heightGrid";
 import { createLamps } from "./world/lamps";
 import { loadMapPackage, MapMissingError } from "./world/mapPackage";
 import type { Place } from "./world/mapPackage";
-import { createPlaceMenu } from "./app/placeMenu";
+import { loadPicture } from "./assets/loadPicture";
+import { createSpeaker, translatePage } from "./app/language";
+import { createLoadingNote } from "./app/loadingNote";
+import { createAtlas } from "./app/atlas";
+import { createCampusDrawing } from "./app/campusDrawing";
+import { destinationsOf, facing, nearestFree, nearestNamed } from "./app/destinations";
+import type { Destination, Spot } from "./app/destinations";
+import { MAP_STYLES } from "./app/mapStyle";
+import { createCamera } from "./app/photo";
+import { createMinimap } from "./app/minimap";
 import { loadLandmarks, schoolIdFrom } from "./app/schoolLandmarks";
 import { createSigns, signRings } from "./world/signs/createSigns";
 import { createShopNames } from "./world/signs/shopNames";
@@ -40,19 +55,39 @@ import "./style.css";
 
 const BLOOM_STRENGTH = { day: 0.03, sunset: 0.14 } as const;
 const WINDOW_GLOW = 0.62;
+const AERIAL_ANISOTROPY = 16;
+const FIRST_VIEW_METERS = 120;
+const GROWTH_MS_PER_FRAME = 30;
 const EYE_HEIGHT = 1.7;
 const LOOK_SPEED = 0.0032;
 const MAX_FRAME_SECONDS = 0.05;
 
 const schoolId = schoolIdFrom(window.location.search);
+const look = lookFrom(window.location.search);
+const speaker = createSpeaker(window.localStorage);
+const lookButton = requirePresent(document.querySelector<HTMLElement>("#look"), "#look element");
+document.body.dataset["look"] = look;
+lookButton.dataset["sayLabel"] = look === "drawn" ? "realLook" : "drawnLook";
+translatePage(document, speaker);
+speaker.onChange(() => translatePage(document, speaker));
+const languageButton = requirePresent(document.querySelector<HTMLElement>("#language"), "#language element");
+languageButton.addEventListener("click", () => {
+  languageButton.blur();
+  speaker.toggle();
+});
 function explainMissingMap(error: unknown): never {
-  if (error instanceof MapMissingError) requirePresent(document.querySelector<HTMLElement>("#school"), "#school element").textContent = `还没有地图：先运行 pnpm school ${schoolId}`;
+  loading.finish();
+  if (error instanceof MapMissingError) requirePresent(document.querySelector<HTMLElement>("#school"), "#school element").textContent = `${speaker.say("missingMap")} ${schoolId}`;
   throw error;
 }
+const loading = createLoadingNote(requirePresent(document.querySelector<HTMLElement>("#loading"), "#loading element"), speaker);
 const [map, crafted, memories] = await Promise.all([loadMapPackage(schoolId).catch(explainMissingMap), loadLandmarks(schoolId), loadMemories(schoolId)]);
 const { summary } = map;
-document.title = `${summary.name} · ${document.title}`;
+const nameTab = (): void => { document.title = `${summary.name} · ${speaker.say("title")}`; };
+nameTab();
+speaker.onChange(nameTab);
 requirePresent(document.querySelector<HTMLElement>("#school"), "#school element").textContent = summary.name;
+await loading.show("layingGround");
 const terrain = createHeightGrid(summary.areaMeters, map.terrain);
 const roofs = createHeightGrid(summary.areaMeters, map.roofs);
 const streamOf = createRandomStreams(1847);
@@ -61,14 +96,20 @@ const stairs = createStairs(planStairs(summary, terrain.heightAt));
 const signSpots = placeSigns(summary, terrain.heightAt);
 const walkWorld = withWater(createWalkWorld(terrain, [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)), ...[...crafted.walls, ...signRings(signSpots)].map((ring) => ({ ring }))], [...decks, ...crafted.decks, ...quayDecks(summary.quays)]), summary.waterLevel);
 const signs = createSigns(signSpots, summary.signColors, terrain.heightAt);
-const aerial = await new TextureLoader().loadAsync(map.aerialUrl);
+const aerial = await loadPicture(map.aerialUrl);
 aerial.colorSpace = SRGBColorSpace;
+aerial.anisotropy = AERIAL_ANISOTROPY;
+
+const drawCampus = createCampusDrawing(summary, { centimeters: map.terrain, style: MAP_STYLES[look] });
 
 const renderer = createRenderer(requirePresent(document.querySelector<HTMLElement>("#stage"), "#stage element"));
 const scene = new Scene();
 const camera = new PerspectiveCamera(58, 1, 0.2, 4000);
 camera.rotation.order = "YXZ";
 const atmosphere = createAtmosphere(scene, renderer, streamOf("sky"));
+if (look === "drawn") installDrawnShading();
+const drawnSky = look === "drawn" ? createDrawnSky(scene, atmosphere.visibleSun) : undefined;
+if (look === "drawn") renderer.toneMapping = NeutralToneMapping;
 const WATER_BODY_LIGHT = { day: new Color(1, 1, 1), sunset: new Color(0.42, 0.3, 0.36) } as const;
 const LEAF_GLOW = { day: 2.4, sunset: 0.8 } as const;
 const leafLight = { direction: atmosphere.visibleSun, color: new Color(), wind: { value: 0 } };
@@ -78,30 +119,40 @@ const roofSource = { roofs, aerial, aerialMeters: summary.aerialMeters };
 const ordinary = summary.buildings.filter(({ isLandmark }) => !isLandmark);
 const shopNames = createShopNames(ordinary, terrain.heightAt);
 const halls = summary.buildings.filter(({ isLandmark, id }) => isLandmark && !crafted.withOwnRoof.has(id)).map((hall) => ({ ...hall, isRoofMeasured: false }));
-const [landmarks, ground, buildings, trees] = await Promise.all([
+await loading.show("raisingBuildings");
+const [landmarkPieces, ground, buildings, trees] = await Promise.all([
   crafted.create(summary.buildings, terrain, streamOf),
-  createGround(map, terrain, streamOf("ground")),
+  createGround(map, { terrain, aerial }, streamOf("ground")),
   createBuildings(ordinary, { ...roofSource, terrain, windowLights }, streamOf("building surfaces")),
-  createTrees([...summary.trees, ...crafted.plants], { terrain, streamOf, leafLight }),
+  createTrees([...summary.trees, ...crafted.plants], { look, terrain, streamOf, leafLight }),
 ]);
 const water = createWaterSurface(summary, { terrain, surfaces: ground.surfaces }, streamOf("river"));
 scene.add(ground.group, ground.blades.mesh, buildings.group, createRoofs(halls, roofSource), trees, createBridges(decks), lamps.group, signs.group, shopNames.group, stairs, createQuays(summary.quays, { waterLevel: summary.waterLevel, paving: ground.material, concrete: ground.concrete }), createShoreRocks(summary.rocks, { groundAt: terrain.heightAt, waterLevel: summary.waterLevel }, streamOf("shore rocks")));
-windowLights.addToBuildings(landmarks);
-scene.add(landmarks, water.mesh, createStreets(summary, { terrain, groundMaterial: ground.material, concrete: ground.concrete }));
+const grown = new Group();
+scene.add(grown, water.mesh);
+const growth = createGrowth([...landmarkPieces, ...buildings.pieces, ...createStreets(summary, { terrain, groundMaterial: ground.material, concrete: ground.concrete })], { now: () => performance.now(), place: (built) => {
+  for (const part of built) {
+    windowLights.addToBuildings(part);
+    grown.add(part);
+    part.updateMatrixWorld();
+  }
+} });
 
+await loading.show("drawingFirstView");
 const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType }));
 const occlusion = new N8AOPass(scene, camera, 1, 1);
-Object.assign(occlusion.configuration, { aoRadius: 2.2, distanceFalloff: 0.6, intensity: 2.4, gammaCorrection: false, halfRes: true });
+Object.assign(occlusion.configuration, { aoRadius: 2.2, distanceFalloff: 0.6, intensity: 2.4, gammaCorrection: false, halfRes: true, transparencyAware: false });
 composer.addPass(occlusion);
 const shafts = createSunShafts();
 const bloom = new UnrealBloomPass(new Vector2(1, 1), BLOOM_STRENGTH.sunset, 0.75, 1.6);
 composer.addPass(shafts.pass);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+if (look === "drawn") composer.addPass(createDrawnGrade());
 composer.addPass(new SMAAPass());
 
 let position: WalkerPosition = { x: 0, y: 0, z: 0 };
-let look = { heading: 0, pitch: 0 };
+let gaze = { heading: 0, pitch: 0 };
 let time: TimeOfDay = "sunset";
 let isOverhead = false;
 const held = new Set<string>();
@@ -120,12 +171,13 @@ function poseFromAddress(): Pose | undefined {
 
 function goTo({ x, z, heading, pitch }: Pose): void {
   position = { x, y: walkWorld.surfaceAt(x, z, Number.POSITIVE_INFINITY), z };
-  look = { heading, pitch };
+  gaze = { heading, pitch };
 }
 
 async function changeTime(next: TimeOfDay): Promise<void> {
   time = next;
   await atmosphere.setTime(next);
+  drawnSky?.setTime(next);
   const isSunset = next === "sunset";
   water.setSun({ direction: atmosphere.visibleSun, color: atmosphere.sun.color.clone().multiplyScalar(isSunset ? 3.4 : 1.2), bodyLight: WATER_BODY_LIGHT[next] });
   leafLight.color.copy(atmosphere.sun.color).multiplyScalar(isSunset ? LEAF_GLOW.sunset : LEAF_GLOW.day);
@@ -157,17 +209,25 @@ window.addEventListener("blur", () => held.clear());
 window.addEventListener("keyup", ({ code }) => held.delete(code));
 window.addEventListener("keydown", (event) => {
   if (event.metaKey || event.ctrlKey) return;
+  if (event.code === "KeyN" && !(event.target instanceof HTMLInputElement)) {
+    event.preventDefault();
+    return openAtlas();
+  }
+  if (atlas.isOpen()) return;
   held.add(event.code);
   if (event.repeat) return;
   if (event.code === "KeyM" || (isOverhead && WALK_KEYS.has(event.code))) toggleOverhead();
+  if (event.code === "KeyL") speaker.toggle();
+  if (event.code === "KeyP") switchLook();
+  if (event.code === "KeyC") void takePhoto();
   if (event.code !== "Space") return;
   event.preventDefault();
   void changeTime(time === "day" ? "sunset" : "day");
 });
 renderer.domElement.addEventListener("pointermove", ({ buttons, movementX, movementY }) => {
   if (isOverhead || buttons === 0) return;
-  const pitch = Math.min(1.3, Math.max(-1.2, look.pitch + movementY * LOOK_SPEED));
-  look = { heading: look.heading + movementX * LOOK_SPEED, pitch };
+  const pitch = Math.min(1.3, Math.max(-1.2, gaze.pitch + movementY * LOOK_SPEED));
+  gaze = { heading: gaze.heading + movementX * LOOK_SPEED, pitch };
 });
 
 const axis = (positive: readonly string[], negative: readonly string[]): number =>
@@ -177,14 +237,14 @@ function walk(seconds: number): void {
   const input = {
     forward: axis(["KeyW", "ArrowUp"], ["KeyS", "ArrowDown"]),
     right: axis(["KeyD"], ["KeyA"]),
-    heading: look.heading,
+    heading: gaze.heading,
     isRunning: held.has("ShiftLeft") || held.has("ShiftRight"),
     seconds,
   };
-  look = { ...look, heading: look.heading + axis(["ArrowLeft"], ["ArrowRight"]) * seconds * 1.6 };
+  gaze = { ...gaze, heading: gaze.heading + axis(["ArrowLeft"], ["ArrowRight"]) * seconds * 1.6 };
   position = stepWalker(position, input, walkWorld);
   camera.position.set(position.x, position.y + EYE_HEIGHT, position.z);
-  camera.rotation.set(look.pitch, look.heading, 0);
+  camera.rotation.set(gaze.pitch, gaze.heading, 0);
 }
 
 fitWindow();
@@ -192,13 +252,55 @@ const visit = (place: Pose): void => {
   if (isOverhead) toggleOverhead();
   goTo(place);
 };
-createPlaceMenu(requirePresent(document.querySelector<HTMLElement>("#places"), "#places element"), withMemories(summary.places, memories), visit);
+const destinations = destinationsOf(withMemories(summary.places, memories), summary.buildings);
+const isTaken = (x: number, z: number): boolean => walkWorld.isBlocked(x, z, Number.POSITIVE_INFINITY);
+function walkUpTo(wanted: Spot, target: Spot): void {
+  const free = nearestFree(wanted, isTaken);
+  if (free === undefined) return;
+  const isSame = free.x === target.x && free.z === target.z;
+  visit({ ...free, heading: isSame ? gaze.heading : facing(free, target), pitch: 0 });
+}
+const atlas = createAtlas(requirePresent(document.querySelector<HTMLDialogElement>("#atlas"), "#atlas element"), { speaker, area: summary.areaMeters, drawing: drawCampus, destinations }, {
+  goToDestination: ({ place, street, middle }: Destination) => (place === undefined ? walkUpTo(street ?? middle, middle) : visit(place)),
+  goToSpot: (spot) => walkUpTo(spot, spot),
+});
+const minimapButton = requirePresent(document.querySelector<HTMLElement>("#minimap"), "#minimap element");
+const updateMinimap = createMinimap(minimapButton, drawCampus, destinations);
+const openAtlas = (): void => {
+  held.clear();
+  minimapButton.blur();
+  atlas.toggle({ x: position.x, z: position.z, heading: gaze.heading });
+};
+minimapButton.addEventListener("click", openAtlas);
+const switchLook = (): void => window.location.assign(addressInLook(window.location.href, otherLook(look), { x: position.x, z: position.z, heading: gaze.heading, pitch: gaze.pitch }));
+lookButton.addEventListener("click", switchLook);
+const cameraButton = requirePresent(document.querySelector<HTMLElement>("#camera"), "#camera element");
+const takePhoto = createCamera({
+  canvas: renderer.domElement,
+  print: requirePresent(document.querySelector<HTMLElement>("#print"), "#print element"),
+  draw: () => composer.render(),
+  caption: () => ({ school: summary.name, place: nearestNamed(destinations, position)?.name ?? "", takenAt: new Date() }),
+});
+cameraButton.addEventListener("click", () => {
+  cameraButton.blur();
+  void takePhoto();
+});
 visit(poseFromAddress() ?? requirePresent(summary.places[0], "first place"));
 window.addEventListener("hashchange", () => {
   const pose = poseFromAddress();
   if (pose !== undefined) visit(pose);
 });
 await changeTime(time);
+growth.growWithin(position, FIRST_VIEW_METERS);
+scene.updateMatrixWorld();
+scene.matrixWorldAutoUpdate = false;
+const still = new Set<Object3D>([ground.group, buildings.group, trees, grown]);
+const moving = scene.children.filter((child) => !still.has(child));
+function growRest(): void {
+  if (document.body.dataset["grown"] !== undefined) return;
+  growth.growFor(isOverhead ? orbit.target : position, GROWTH_MS_PER_FRAME);
+  if (growth.isDone()) document.body.dataset["grown"] = "yes";
+}
 let previous = performance.now();
 let elapsedSeconds = 0;
 renderer.setAnimationLoop((now) => {
@@ -214,6 +316,11 @@ renderer.setAnimationLoop((now) => {
   buildings.follow(isOverhead ? orbit.target : camera.position);
   signs.follow(camera.position);
   shopNames.follow(camera.position);
+  updateMinimap({ x: position.x, z: position.z, heading: gaze.heading });
   water.advance(seconds);
+  drawnSky?.drift(elapsedSeconds);
+  for (const child of moving) child.updateMatrixWorld();
+  growRest();
   composer.render();
 });
+requestAnimationFrame(loading.finish);

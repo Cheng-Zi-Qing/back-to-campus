@@ -67,7 +67,7 @@ export function writeEntrance(writers: Writers, recipe: Recipe, { frame, entranc
   const { along, bottom, top, width } = entrance;
   const [left, right] = [along - width / 2, along + width / 2];
   const head = Math.max(top - HEAD, Math.min(top - 0.1, bottom + DOORWAY.height));
-  const style = recipe.entranceStyle ?? "surround";
+  const style = recipe.entranceStyle;
   const apron = APRON_OUT[style];
   writeBox(writers.concrete, frame, { left: left - APRON.past, right: right + APRON.past, bottom: bottom - APRON.deep, top: bottom, back: 0, front: apron }, APRON_TINT);
   STYLE_WRITERS[style](writers, recipe, { frame, doorway: { left, right, bottom, head, top }, isNear });

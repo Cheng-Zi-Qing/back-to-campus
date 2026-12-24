@@ -1,6 +1,7 @@
 import { requirePresent } from "../../invariant";
 import type { MapSummary } from "../mapPackage";
-import type { Ring } from "../rings";
+import { reachOf, touches } from "../rings";
+import type { Reach, Ring } from "../rings";
 import { lengthOf, stationsAlong, subdivide } from "./ribbon";
 
 export type StreetLine = Pick<MapSummary["lines"][number], "kind" | "bridge" | "tunnel" | "width" | "points" | "lanes" | "oneway" | "crossing">;
@@ -16,6 +17,7 @@ const DASH = { painted: 3, cycle: 12 } as const;
 const SAMPLE = 1;
 const JUNCTION_CLEARANCE = 3;
 const CROSSING_CLEARANCE = 2.6;
+const TOUCH_MARGIN = 0.01;
 const TURN_SINE = 0.42;
 const ZEBRA = { bar: 0.6, cycle: 1.2, length: 3 } as const;
 const CROSSING_LINE = { width: 0.3, apart: 2.7 } as const;
@@ -36,7 +38,8 @@ export function planStalls(rows: MapSummary["stalls"]): Stripe[] {
 export function planMarkings(lines: readonly StreetLine[]): Stripe[] {
   const grounded = lines.filter(({ bridge, tunnel }) => !bridge && !tunnel);
   const roads = grounded.filter(({ kind }) => CROSSED_KINDS.has(kind));
-  const crossings = grounded.filter(({ crossing }) => crossing !== null).flatMap((line) => roads.flatMap((road) => meetingsOf(line, road).map((meeting) => ({ meeting, style: line.crossing }))));
+  const reaches = roads.map((road) => ({ road, roadReach: reachOf(road.points, TOUCH_MARGIN) }));
+  const crossings = grounded.filter(({ crossing }) => crossing !== null).flatMap((line) => reaches.flatMap(({ road, roadReach }) => meetingsOf(line, road, roadReach).map((meeting) => ({ meeting, style: line.crossing }))));
   const painted = crossings.filter(({ style }) => style !== "none");
   const keepClear = [...junctionsOf(roads.filter(({ kind }) => kind !== "service")), ...painted.map(({ meeting: { x, z } }) => ({ x, z, clearance: CROSSING_CLEARANCE }))];
   return [
@@ -106,9 +109,11 @@ function junctionsOf(roads: readonly StreetLine[]): Spot[] {
     .map(({ x, z, headings }) => ({ x, z, clearance: Math.max(...headings.map(({ width }) => width)) / 2 + JUNCTION_CLEARANCE }));
 }
 
-function meetingsOf(walk: StreetLine, road: StreetLine): Meeting[] {
+function meetingsOf(walk: StreetLine, road: StreetLine, roadReach: Reach): Meeting[] {
+  if (!touches(reachOf(walk.points), roadReach)) return [];
   return walk.points.slice(1).flatMap((walkTo, walkIndex) => {
     const walkFrom = requirePresent(walk.points[walkIndex], "crossing point");
+    if (!touches(reachOf([walkFrom, walkTo]), roadReach)) return [];
     return road.points.slice(1).flatMap((roadTo, roadIndex) => {
       const found = meet([walkFrom, walkTo], [requirePresent(road.points[roadIndex], "street point"), roadTo]);
       return found === undefined ? [] : [{ ...found, halfSpan: road.width / 2 / Math.max(TURN_SINE, found.sine) - KERB_GAP }];

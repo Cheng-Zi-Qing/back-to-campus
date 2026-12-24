@@ -4,7 +4,7 @@ const ROUNDS = 3;
 const FRAMES = 60;
 const WARM_UP = 10;
 const [module, factoryName, ...poses] = process.argv.slice(2);
-if (poses.length === 0) throw new Error("usage: pnpm cost <module.ts> <function returning a Group> <x,z,heading,pitch> ...");
+if (poses.length === 0) throw new Error("usage: pnpm cost <module.ts> <function returning a Group or pieces> <x,z,heading,pitch> ...");
 
 const withoutFeature = (page) =>
   page.route((url) => url.pathname.endsWith(`/${module}`), async (route) => {
@@ -12,7 +12,7 @@ const withoutFeature = (page) =>
     const source = await response.text();
     const declared = `export function ${factoryName}(`;
     if (!source.includes(declared)) throw new Error(`${module} does not export function ${factoryName}`);
-    const body = `import { Group as EmptyGroup } from "/node_modules/.vite/deps/three.js";\nexport const ${factoryName} = () => new EmptyGroup();\n${source.replace(declared, `function original_${factoryName}(`)}`;
+    const body = `import { Group as EmptyGroup } from "/node_modules/.vite/deps/three.js";\nexport const ${factoryName} = () => Object.assign(new EmptyGroup(), { [Symbol.iterator]: () => [].values() });\n${source.replace(declared, `function original_${factoryName}(`)}`;
     const three = source.match(/from "([^"]*\/three\.js[^"]*)"/)?.[1];
     if (three === undefined) throw new Error(`${module} does not import three`);
     await route.fulfill({ response, body: body.replace("/node_modules/.vite/deps/three.js", three) });

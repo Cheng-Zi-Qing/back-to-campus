@@ -12,7 +12,7 @@ from scipy.spatial import cKDTree
 
 from doors import find_doors
 from gates import find_gates, is_near
-from ring_fit import is_within, walls_of
+from ring_fit import is_within, nearest_place, walls_of
 from roof_form import roof_form
 from skywalks import is_skywalk, pillars_of, without_hidden_walks
 from split_footprints import tags_of_parts
@@ -34,6 +34,7 @@ NAMES = (
     ("shelter", re.compile(r"\bShelter( \d+)?$|^Pavilion$")),
     ("church", re.compile(r"\bChurch\b|\bChapel\b")),
 )
+OFF_THE_WALL = 2
 SLOPED_KINDS = ("house", "apartment", "campus", "block")
 STOREYED_KINDS = ("campus", "apartment")
 LOWEST_STOREY, HIGHEST_STOREY, DORMITORY_STOREY = 2.6, 5.5, 3.1
@@ -152,7 +153,16 @@ def middle_of(ring):
 def nearest_street(building, lines, tree=None):
     points, index = tree or index_streets(lines, STREETS)
     distance, found = index.query(middle_of(building["ring"]))
-    return None if distance > FAR_STREET else [round(float(value), 1) for value in points[found]]
+    return None if distance > FAR_STREET else [round(float(value), 1) for value in outside_of(building["ring"], points[found])]
+
+
+def outside_of(ring, point):
+    ring = [tuple(corner) for corner in ring]
+    if not is_within(tuple(point), ring, slack=0):
+        return point
+    place = nearest_place(tuple(point), ring)[1]
+    depth = math.dist(place, point) or 1
+    return [at + (at - came) / depth * OFF_THE_WALL for at, came in zip(place, point)]
 
 
 def index_streets(lines, kinds):

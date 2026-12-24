@@ -48,7 +48,7 @@ export function planBuilding(building: Building, groundAt: GroundHeight): Buildi
 }
 
 function withEntrances(building: Building, recipe: Recipe, groundAt: GroundHeight): readonly Mass[] {
-  if (recipe.hasEntrance && building.doors !== undefined && building.doors.length > 0) {
+  if (building.doors !== undefined && building.doors.length > 0) {
     const mapped = withMappedDoors(planMasses(building, { ...recipe, hasEntrance: false }, groundAt), building.doors, (side) => outsideOf(side, groundAt));
     if (mapped !== null) return mapped;
   }
