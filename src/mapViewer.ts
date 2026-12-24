@@ -185,7 +185,7 @@ function goTo({ x, z, heading, pitch }: Pose): void {
 
 async function changeTime(next: TimeOfDay): Promise<void> {
   time = next;
-  await atmosphere.setTime(next);
+  atmosphere.setTime(next);
   const dimmed = drawnSky === undefined ? 1 : (WEATHER[next].drawn.light ?? 1);
   if (drawnSky !== undefined) {
     atmosphere.hideSky();

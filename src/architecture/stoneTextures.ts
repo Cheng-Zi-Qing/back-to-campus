@@ -101,6 +101,7 @@ export const CHARCOAL_TILE: MetalPanel = { hue: 24, saturation: 2, light: [31, 3
 export const BUFF_BRICK: MetalPanel = { hue: 30, saturation: 19, light: [50, 57], joint: "#94887a", perforated: false, rowMeters: 0.1, lengths: [0.28, 0.32], relief: [135, 165] };
 export const FORMED_CONCRETE: MetalPanel = { hue: 45, saturation: 4, light: [57, 61], joint: "#85847f", perforated: false, rowMeters: 1.6, relief: [146, 154] };
 export const LIMESTONE_PANEL: MetalPanel = { hue: 40, saturation: 22, light: [69, 74], joint: "#a39a86", perforated: false, rowMeters: 0.8, lengths: [1.8, 3.2], relief: [146, 158] };
+export const CAST_PANEL: MetalPanel = { hue: 35, saturation: 19, light: [58, 61], joint: "#847a69", perforated: false, rowMeters: 1.14, lengths: [1.6, 2.4], relief: [147, 153] };
 export const GRANITE_SLAB: MetalPanel = { hue: 220, saturation: 2, light: [41, 46], joint: "#4c4d4f", perforated: false, rowMeters: 1.14, lengths: [1.5, 1.7], relief: [146, 154] };
 export const TAUPE_PANEL: MetalPanel = { hue: 28, saturation: 5, light: [52, 54], joint: "#6d6562", perforated: false, rowMeters: 1.6, lengths: [2.6, 4] };
 export const TEAL_PANEL: MetalPanel = {

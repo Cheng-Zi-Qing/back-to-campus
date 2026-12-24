@@ -85,5 +85,18 @@
     },
     "minutes": 19,
     "unmeasured": "the scan score cannot see sky, light or keys; proved with pnpm sky and pictures"
+  },
+  {
+    "round": 8,
+    "date": "2026-12-24",
+    "did": "Pappajohn Business Building 车库入口按街景重做；白天的窗和背阴面改用头顶天空照亮；新命令 pnpm sightlines",
+    "learned": "照街景量边线前先用激光反算相机位置；环境光必须来自看得见的那片天",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 3469,
+      "is": 3469
+    },
+    "minutes": 27,
+    "unmeasured": "激光从上往下量，看不到入口的细节和反射；用边线对照和前后画面证明"
   }
 ]

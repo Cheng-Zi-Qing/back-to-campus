@@ -129,7 +129,7 @@ const menu = requirePresent(document.querySelector<HTMLElement>("#places"), "#pl
 
 async function changeTime(next: TimeOfDay): Promise<void> {
   time = next;
-  await atmosphere.setTime(next);
+  atmosphere.setTime(next);
   light.time.value = next === "sunset" ? 1 : 0;
   document.body.dataset["lighting"] = next;
 }

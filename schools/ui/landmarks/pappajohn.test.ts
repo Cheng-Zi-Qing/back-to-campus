@@ -71,7 +71,7 @@ describe("the garage of Pappajohn Business Building", () => {
   it.each(lanes)("opens for the lane at z %d with room for a car", (z) => {
     const { depth, width, headroom } = probe({ x: 112.56, z, inward: [-1, 0], floor: 0.72 });
     expect(depth).toBeGreaterThan(5);
-    expect(width).toBeCloseTo(7.95, 1);
+    expect(width).toBeCloseTo(7.5, 1);
     expect(headroom).toBeGreaterThan(1.85);
   });
 

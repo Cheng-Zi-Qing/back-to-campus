@@ -23,6 +23,22 @@ export function hazeFault({ density, height }) {
   return left >= LEFT_AT_500_METERS ? undefined : `gray distance: from ${Math.round(height)} m up only ${Math.round(left * 100)}% of the color is left at ${FAR_METERS} m`;
 }
 
+const MOST_OTHER_COLOR = 0.25;
+const MIRROR_BAND_DEGREES = 30;
+
+export function mirrorDifference({ seen, mirrored }) {
+  const bandOf = ({ degreesFromSun, elevation }) => `${Math.floor(degreesFromSun / MIRROR_BAND_DEGREES)},${Math.floor(elevation / MIRROR_BAND_DEGREES)}`;
+  const isAbove = ({ elevation, degreesFromSun }) => elevation > 0 && degreesFromSun > BESIDE_SUN_DEGREES;
+  const colorOf = (samples) => warmthOf({ red: mean(samples.map(({ red }) => red)), blue: mean(samples.map(({ blue }) => blue)) });
+  const inMirror = Map.groupBy(mirrored.filter(isAbove), bandOf);
+  return mean([...Map.groupBy(seen.filter(isAbove), bandOf)].map(([band, samples]) => Math.abs(colorOf(samples) - colorOf(inMirror.get(band) ?? samples))));
+}
+
+export function mirrorFault(skies) {
+  const difference = mirrorDifference(skies);
+  return difference <= MOST_OTHER_COLOR ? undefined : `windows mirror another sky than the one overhead: its colors are ${difference.toFixed(2)} away`;
+}
+
 export function sunShownShare(moments) {
   const isShown = ({ sun, samples }) => {
     const others = samples.filter(({ degreesFromSun }) => degreesFromSun > BESIDE_SUN_DEGREES).map(({ red, green, blue }) => (red + green + blue) / 3).toSorted((a, b) => a - b);

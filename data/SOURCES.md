@@ -4,7 +4,6 @@
 - 建筑与道路轮廓：OpenStreetMap contributors，2026-12-23 导出，ODbL，游戏内需署名
 - 写实晴天天空和冒险画风的云：Poly Haven `kloofendal_48d_partly_cloudy_puresky`，CC0；写实晚霞天空：Poly Haven `wasteland_clouds_puresky`，CC0。都由 `factory/sky_pictures.py` 处理成 `public/sky/` 里的图
 - 风声 `public/sound/trees_in_wind.mp3`：[Stařeč, Kraj Vysočina, Česko - Trees in the wind](https://archive.org/details/aporee_74531_87215)，录音者 Hebda，公共领域（Public Domain Mark）。截取 160 到 186 秒，去掉低频轰鸣并柔化高频
-- 白天的环境光：Poly Haven `kloppenheim_06_puresky`，CC0
 - 地面、砖墙、树皮材质：Poly Haven `leafy_grass`、`asphalt_04`、`red_brick_03`、`bark_brown_02`、`brushed_concrete`、`brick_floor_003`，CC0
 - 树叶：Poly Haven 扫描树 `island_tree_01`（单叶）和 `jacaranda_tree`（羽状叶）的叶片贴图，CC0；由 `factory/leaf_sprites.py` 切成 `public/textures/leaves/`
 - 墙角样板：Poly Haven `beige_wall_002`、`plastered_wall`、`brushed_concrete`、模型 `grass_bermuda_01`，CC0；墙角由 `factory/blender/hall_corner.py` 在 Blender 5.3.1 里生成

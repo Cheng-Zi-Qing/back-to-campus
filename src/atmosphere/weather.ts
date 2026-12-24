@@ -31,7 +31,7 @@ export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
     visibleSun: DAY_SUN,
     sun: { color: 0xffebcf, intensity: 4.7, elevationDegrees: DAY_SUN.elevationDegrees },
     fill: { fromSky: 0x3f5f8c, fromGround: 0xb9ab90, intensity: 2.2 },
-    skyIntensity: 0.5,
+    skyIntensity: 1,
     exposure: 0.6,
     haze: { color: 0xb4cde6, density: 0.0004 },
     water: { sunStrength: 1.2, bodyLight: [1, 1, 1] },

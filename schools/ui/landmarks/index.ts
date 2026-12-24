@@ -1,6 +1,6 @@
 import { CanvasTexture, Color, DoubleSide, Group, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace } from "three";
 import type { BufferGeometry, Material } from "three";
-import { ASHLAR_TILE_METERS, createAshlarTextures, createBandedStoneTextures, createGlassBlockTextures, createPaleStoneTextures, createPlankTextures, createShingleTextures, createWholeStoneTextures, GLASS_BLOCK_TILE_METERS, PLANK_TILE_METERS, SHINGLE_TILE_METERS, SMOOTH_TILE_METERS, WHOLE_TILE_METERS, createIronspotTextures, IRONSPOT_TILE_METERS, createRibbedPanelTextures, RIBBED_PANEL_TILE_METERS, CHANNEL_GLASS_TILE_METERS, createChannelGlassTextures, createMetalPanelTextures, METAL_PANEL_TILE_METERS, PERFORATED_STEEL, BUFF_BRICK, CHARCOAL_TILE, FORMED_CONCRETE, GRANITE_SLAB, LIMESTONE_PANEL, TAUPE_PANEL, TEAL_PANEL, BRONZE_PANEL, SCORED_BLOCK, ROSE_PANEL, RED_PANEL, SLATE_ROOF, GREEN_SHINGLE, WOOD_SHINGLE, PATINA_PANEL, SAND_PANEL, SLATE_PANEL, ZINC_PANEL } from "../../../src/architecture/stoneTextures";
+import { ASHLAR_TILE_METERS, createAshlarTextures, createBandedStoneTextures, createGlassBlockTextures, createPaleStoneTextures, createPlankTextures, createShingleTextures, createWholeStoneTextures, GLASS_BLOCK_TILE_METERS, PLANK_TILE_METERS, SHINGLE_TILE_METERS, SMOOTH_TILE_METERS, WHOLE_TILE_METERS, createIronspotTextures, IRONSPOT_TILE_METERS, createRibbedPanelTextures, RIBBED_PANEL_TILE_METERS, CHANNEL_GLASS_TILE_METERS, createChannelGlassTextures, createMetalPanelTextures, METAL_PANEL_TILE_METERS, PERFORATED_STEEL, BUFF_BRICK, CHARCOAL_TILE, FORMED_CONCRETE, GRANITE_SLAB, CAST_PANEL, LIMESTONE_PANEL, TAUPE_PANEL, TEAL_PANEL, BRONZE_PANEL, SCORED_BLOCK, ROSE_PANEL, RED_PANEL, SLATE_ROOF, GREEN_SHINGLE, WOOD_SHINGLE, PATINA_PANEL, SAND_PANEL, SLATE_PANEL, ZINC_PANEL } from "../../../src/architecture/stoneTextures";
 import type { SurfaceTextures } from "../../../src/architecture/stoneTextures";
 import { createWindowGlass } from "../../../src/architecture/windowGlass";
 import { ROOM_SURFACE, WINDOW_BLIND } from "../../../src/architecture/windowLights";
@@ -67,7 +67,7 @@ import { buildPharmacy, PHARMACY_ID, pharmacyWalls } from "./pharmacy";
 import { buildVisualArts, VISUAL_ARTS_ID, visualArtsWalls } from "./visualArts";
 import { buildVoxman, VOXMAN_ID, voxmanWalls } from "./voxman";
 import { buildStanleyMuseum, STANLEY_MUSEUM_ID, STANLEY_MUSEUM_LETTERS, stanleyMuseumDecks, stanleyMuseumPlants, stanleyMuseumWalls } from "./stanleyMuseum";
-import { buildPappajohn, PAPPAJOHN_ID, pappajohnDecks, pappajohnWalls } from "./pappajohn";
+import { buildPappajohn, PAPPAJOHN_ID, pappajohnDecks, pappajohnPlants, pappajohnWalls } from "./pappajohn";
 import { buildWallDoors } from "../../../src/architecture/wallDoors";
 import { createParts } from "../../../src/architecture/partMeshes";
 import type { Piece } from "../../../src/world/growth";
@@ -102,7 +102,7 @@ const WEST_STEPS: Deck = { points: [{ x: -16.9, y: -0.62, z: 0.08 }, { x: -14, y
 const landmarkDecks: readonly Deck[] = [...westTerraceDecks(), WEST_STEPS, ...stanleyDecks, ...courthouseDecks, ...graduateCollegeDecks, ...pappajohnDecks, ...memorialUnionDecks, ...footbridgeDecks, ...unionWalkwayDecks, ...unionTerraceDecks, ...stanleyMuseumDecks, ...halseyDecks, ...psychologyDecks, ...beckwithDecks];
 const landmarkWalls: readonly Ring[] = [...footbridgeWalls, ...westTerraceWalls(), ...seamansWalls, ...capitolCenterWalls, ...stanleyWalls, ...hancherWalls, ...indoorTrackWalls, ...hansenWalls, ...hardinWalls, ...graduateCollegeWalls, ...pappajohnWalls, ...carverWalls, ...courthouseWalls, ...memorialUnionWalls, ...mainLibraryWalls, ...stanleyMuseumWalls, ...chemistryWalls, ...halseyWalls, ...voxmanWalls, ...visualArtsWalls, ...pharmacyWalls, ...psychologyWalls, ...biomedicalWalls, ...carverResearchWalls, ...medicalEducationWalls, ...medicalWalkWalls, ...ecksteinWalls, ...medicineAdministrationWalls, ...oldMedicalEducationWalls, ...obermannWalls, ...currierWalls, ...bedellWalls, ...danforthWalls, ...beckwithWalls, ...presidentsResidenceWalls, ...hydraulicsWalls, ...medicalLaboratoriesWalls, ...kinnickWalls];
 const LANDMARKS_WITH_OWN_WALLS: ReadonlySet<number> = new Set([SEAMANS_CENTER_ID, CAPITOL_CENTER_ID, HANCHER_ID, INDOOR_TRACK_ID, HANSEN_ID, HARDIN_ID, GRADUATE_COLLEGE_ID, PAPPAJOHN_ID, CARVER_ID, COURTHOUSE_ID, MEMORIAL_UNION_ID, MAIN_LIBRARY_ID, STANLEY_MUSEUM_ID, CHEMISTRY_ID, HALSEY_ID, VOXMAN_ID, VISUAL_ARTS_ID, PHARMACY_ID, PSYCHOLOGY_ID, BIOMEDICAL_ID, CARVER_RESEARCH_ID, MEDICAL_EDUCATION_ID, ARCADE_ID, COPPER_BRIDGE_ID, ...ECKSTEIN_IDS, ...MEDICINE_ADMINISTRATION_IDS, OLD_MEDICAL_EDUCATION_ID, OBERMANN_ID, CURRIER_ID, BEDELL_ID, DANFORTH_ID, HYDRAULICS_ID, PRESIDENTS_RESIDENCE_ID, BECKWITH_ID, ...KINNICK_IDS]);
-const landmarkPlants = [...footbridgePlants, ...terracePlants, ...stanleyPlants, ...stanleyMuseumPlants, ...medicalLaboratoriesPlants, ...danforthPlants, ...presidentsResidencePlants];
+const landmarkPlants = [...pappajohnPlants, ...footbridgePlants, ...terracePlants, ...stanleyPlants, ...stanleyMuseumPlants, ...medicalLaboratoriesPlants, ...danforthPlants, ...presidentsResidencePlants];
 
 export const landmarks: SchoolLandmarks = { create: createLandmarks, decks: landmarkDecks, walls: landmarkWalls, plants: landmarkPlants, ownedAreas: [FOOTBRIDGE_AREA, UNION_WALKWAY_STEPS], withOwnRoof: LANDMARKS_WITH_OWN_ROOF, withOwnWalls: LANDMARKS_WITH_OWN_WALLS };
 
@@ -209,7 +209,7 @@ function curvedBandMaterials(streamOf: RandomStreams): Readonly<Record<"shingleS
   return { shingleSteel: steel, cypress, glassBlock };
 }
 
-function panelMaterials(streamOf: RandomStreams): Readonly<Record<"perforatedSteel" | "sandPanel" | "slatePanel" | "charcoalTile" | "formedConcrete" | "limestonePanel" | "graniteSlab" | "tealPanel" | "bronzePanel" | "scoredBlock" | "rosePanel" | "redPanel" | "slateRoof" | "greenShingle" | "woodShingle" | "rubbleStone" | "patinaPanel" | "taupePanel" | "buffBrick" | "zincPanel" | "paleChannelGlass", Material>> {
+function panelMaterials(streamOf: RandomStreams): Readonly<Record<"perforatedSteel" | "sandPanel" | "slatePanel" | "charcoalTile" | "formedConcrete" | "limestonePanel" | "graniteSlab" | "tealPanel" | "bronzePanel" | "scoredBlock" | "rosePanel" | "redPanel" | "slateRoof" | "greenShingle" | "woodShingle" | "rubbleStone" | "patinaPanel" | "taupePanel" | "buffBrick" | "zincPanel" | "paleChannelGlass" | "castPanel", Material>> {
   const patterned = ({ color, relief }: SurfaceTextures, tileMeters: number): MeshStandardMaterial => {
     for (const texture of [color, relief]) texture.repeat.setScalar(1 / tileMeters);
     return new MeshStandardMaterial({ map: color, bumpMap: relief, bumpScale: 1, side: DoubleSide });
@@ -234,6 +234,7 @@ function panelMaterials(streamOf: RandomStreams): Readonly<Record<"perforatedSte
     return material;
   };
   const limestonePanel = panelOf("limestone panels", LIMESTONE_PANEL, 0.9);
+  const castPanel = panelOf("cast stone panels", CAST_PANEL, 0.9);
   const graniteSlab = panelOf("granite slabs", GRANITE_SLAB, 0.6);
   const tealPanel = panelOf("teal panels", TEAL_PANEL, 0.55);
   const bronzePanel = panelOf("bronze panels", BRONZE_PANEL, 0.5);
@@ -249,7 +250,7 @@ function panelMaterials(streamOf: RandomStreams): Readonly<Record<"perforatedSte
   const taupePanel = panelOf("taupe panels", TAUPE_PANEL, 0.6);
   const buffBrick = patterned(createMetalPanelTextures(streamOf("buff brick"), BUFF_BRICK), METAL_PANEL_TILE_METERS);
   buffBrick.setValues({ roughness: 0.9, metalness: 0 });
-  return { perforatedSteel, sandPanel, slatePanel, charcoalTile, formedConcrete, limestonePanel, graniteSlab, tealPanel, bronzePanel, scoredBlock, rosePanel, redPanel, slateRoof, greenShingle, woodShingle, rubbleStone, patinaPanel, taupePanel, buffBrick, zincPanel, paleChannelGlass };
+  return { perforatedSteel, sandPanel, slatePanel, charcoalTile, formedConcrete, limestonePanel, graniteSlab, tealPanel, bronzePanel, scoredBlock, rosePanel, redPanel, slateRoof, greenShingle, woodShingle, rubbleStone, patinaPanel, taupePanel, buffBrick, zincPanel, paleChannelGlass, castPanel };
 }
 
 function ironspotMaterials(streamOf: RandomStreams): Readonly<Record<"ironspotBrick" | "studdedBrick", Material>> {

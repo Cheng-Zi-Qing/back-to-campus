@@ -1,0 +1,32 @@
+{
+  "views": [
+    {
+      "name": "east",
+      "x": 173.5,
+      "z": -196,
+      "heading": 1.571,
+      "pitch": 0.08
+    },
+    {
+      "name": "south",
+      "x": 66.5,
+      "z": -89.1,
+      "heading": 0,
+      "pitch": 0.08
+    },
+    {
+      "name": "west",
+      "x": -40.5,
+      "z": -196,
+      "heading": -1.571,
+      "pitch": 0.08
+    },
+    {
+      "name": "north",
+      "x": 66.5,
+      "z": -302.9,
+      "heading": 3.142,
+      "pitch": 0.08
+    }
+  ]
+}
