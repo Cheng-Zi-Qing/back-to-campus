@@ -25,6 +25,12 @@ describe("faults of a sunset", () => {
     expect(warmHighShare(momentsOf({}))).toBe(0);
   });
 
+  it("tells a dark cloud from the clear sky by which color keeps coming back", () => {
+    const low = { red: 0.2, green: 0.3, blue: 0.6, degreesFromSun: 90, elevation: 10 };
+    const passing = Array.from({ length: 6 }, (_, moment) => ({ samples: Array.from({ length: 200 }, () => (moment < 2 ? { ...low, red: 0.05 + moment * 0.01, green: 0.05, blue: 0.2 } : low)) }));
+    expect(cloudLight(passing)).toBeLessThan(0.5);
+  });
+
   it("reads light and saturation from a picture", () => {
     expect(patchOf([[255, 255, 255]])).toEqual({ light: expect.closeTo(1), saturation: 0 });
   });

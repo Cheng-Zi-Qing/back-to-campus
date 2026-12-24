@@ -5,7 +5,8 @@ const HIGH_SKY_DEGREES = 20;
 const MOST_WARM_HIGH_SKY = 0.1;
 const AWAY_DEGREES = 50;
 const BRIGHTEST_CLOUD = 1;
-const CLOUD_LIFT = 1.25;
+const SAME_COLOR = 0.03;
+const CLOUD_APART = 0.15;
 const FEWEST_CLOUD_SAMPLES = 60;
 
 const lightOf = ({ red, green, blue }) => 0.2126 * red + 0.7152 * green + 0.0722 * blue;
@@ -20,7 +21,11 @@ export function patchOf(pixels) {
   };
 }
 
-const clearest = (seen) => seen.reduce((least, sample) => (sample.red < least.red ? sample : least));
+const apart = (one, other) => ["red", "green", "blue"].reduce((sum, channel) => sum + Math.abs(one[channel] - other[channel]), 0);
+const isSame = (one, other) => apart(one, other) < SAME_COLOR * (one.red + one.green + one.blue);
+const timesSeen = (sample, seen) => seen.filter((other) => isSame(sample, other)).length;
+const blueness = ({ red, blue }) => blue / (red + blue);
+const clearest = (seen) => seen.map((sample) => ({ sample, times: timesSeen(sample, seen) })).toSorted((a, b) => b.times - a.times || blueness(b.sample) - blueness(a.sample))[0].sample;
 const raysOf = (moments) => moments[0].samples.map((_, ray) => moments.map(({ samples }) => samples[ray]));
 
 export function warmHighShare(moments) {
@@ -31,7 +36,7 @@ export function warmHighShare(moments) {
 export function cloudLight(moments) {
   const shares = raysOf(moments).filter(([{ degreesFromSun }]) => degreesFromSun > AWAY_DEGREES).flatMap((seen) => {
     const clear = clearest(seen);
-    return seen.filter(({ red }) => red > clear.red * CLOUD_LIFT + 0.02).map((cloud) => lightOf(cloud) / lightOf(clear));
+    return seen.filter((sample) => apart(sample, clear) > CLOUD_APART * (clear.red + clear.green + clear.blue)).map((cloud) => lightOf(cloud) / lightOf(clear));
   });
   return shares.length < FEWEST_CLOUD_SAMPLES ? undefined : middleOf(shares);
 }
