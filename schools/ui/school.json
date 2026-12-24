@@ -305,7 +305,22 @@
     "surface": "concrete",
     "evidence": "谷歌街景 2015 到 2025 年：Melrose Ave、Hawkins Dr、Evashevski Dr、S Capitol St、W Washington St、Madison St、Jefferson St 都是浅色混凝土，裂缝用黑色沥青补过；公开地图没写路面的路按这个画，单条不一样的写进 streetFixes"
   },
+  "bridgeLooks": [
+    { "way": 144680803, "look": { "railing": "bars", "color": "#8f9294", "hasBarrier": true, "arches": 3 }, "evidence": "West Iowa Avenue 桥。谷歌街景 2025-08（251 W Iowa Ave）：混凝土桥面、两侧混凝土护栏、灰色金属栏杆；2015-10（English-Philosophy Building 南侧河边）：桥下是混凝土拱，由街景反算每跨约 30 米，共三跨" },
+    { "way": 55478857, "look": { "railing": "bars", "color": "#8f9294", "hasBarrier": true }, "evidence": "West Burlington Street 北半幅。谷歌街景 2025-08（230 W Burlington St）：混凝土护栏加灰色金属栏杆；桥下没看到，桥墩是推测" },
+    { "way": 97181936, "look": { "railing": "bars", "color": "#8f9294", "hasBarrier": true }, "evidence": "同上，南半幅" },
+    { "way": 98821335, "look": { "railing": "bars", "color": "#8d959a", "hasBarrier": true }, "evidence": "Park Road 桥。谷歌街景 2024-09（1 Park Rd）：浅色混凝土护栏加灰色金属栏杆；两侧的白色大拱还没做；桥墩是推测" },
+    { "way": 90549352, "look": { "railing": "pickets", "color": "#1c1d20", "hasBarrier": true }, "evidence": "Melrose Avenue 跨铁路桥。谷歌街景 2024-09（901 Melrose Ave）：混凝土护栏、黑色金属栏杆" },
+    { "way": 142039142, "look": { "railing": "pickets", "color": "#1c1d20" }, "evidence": "同上，北侧人行道外侧是黑色竖条栏杆" },
+    { "way": 990919087, "look": { "railing": "pickets", "color": "#1c1d20" }, "evidence": "同上，南侧人行道外侧" },
+    { "way": 187312456, "look": { "railing": "pickets", "color": "#8d9092" }, "evidence": "East College Street 桥。谷歌街景 2022-11（404 E College St）：灰色竖条栏杆，没有护栏" },
+    { "way": 978590523, "look": { "railing": "pickets", "color": "#8d9092" }, "evidence": "同上，北侧人行道外侧" },
+    { "way": 101063336, "look": { "railing": "pickets", "color": "#a9bda9" }, "evidence": "Iowa Memorial Union 人行桥。谷歌街景 2015-10：浅绿色竖条栏杆；竖条之间的卷花和桥墩上的石柱灯还没做" },
+    { "way": 178426046, "look": { "railing": "pickets", "color": "#4a3d39" }, "evidence": "Hancher Footbridge。谷歌街景 2015-10：深棕色竖条栏杆；桥上成对的球形灯还没做" },
+    { "way": 83143780, "look": { "piers": 3 }, "evidence": "CRANDIC 铁路桥。谷歌街景 2025-08 从 West Iowa Avenue 桥上看：深色桥身，河里三个混凝土桥墩" }
+  ],
   "streetFixes": [
+    { "way": 98821335, "tags": { "surface": "concrete" }, "evidence": "Park Road 桥，公开地图标成沥青。谷歌街景 2024-09（1 Park Rd、13 Park Rd）：浅色混凝土桥面" },
     {
       "way": 15934038,
       "tags": {

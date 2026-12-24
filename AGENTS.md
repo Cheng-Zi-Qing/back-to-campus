@@ -69,6 +69,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm photo:surface <photo> <box> <picture> <box>` | Compare one piece of wall in a photo with the same piece in ours: warmth and how patchy it is. Boxes are `left,top,right,bottom` in pixels, the same real size, with no window, leaf or sky inside |
 | `pnpm building:check <school> [place]` | Find doors, driveways and signs that are missing or blocked. For one place it fails while its parts list still has parts to do; without a place it lists every unfinished building |
 | `pnpm inspect <school> <place or x,z,meters> <folder>` | Compare what is drawn with the laser scan and with photos: missing or misplaced parts, floating ends, things inside walls. Gives Google Street View links for sides without a photo |
+| `pnpm bridges <school>` | Check that both ends of every bridge meet the ground, across the whole width (1 second) |
 | `pnpm outlines <school>`, `pnpm links <school>` | Check outlines, and the paths between buildings |
 | `LOOK=both pnpm shots <folder> both` | Same views in both looks, by day and at sunset, on one sheet |
 | `pnpm patrol <school> <seed> <folder>` | Photograph ten random buildings to look for faults |

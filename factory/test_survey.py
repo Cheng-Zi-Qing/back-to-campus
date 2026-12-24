@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from survey import crafted_buildings, is_open_water, looks_evergreen, measured_width, painted_stalls, plain_kinds, under_stands, with_measured_streets, with_usual_surface
+from survey import bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, painted_stalls, plain_kinds, under_stands, unmarked_deck_heights, with_measured_streets, with_shared_ends, with_usual_surface
 
 
 class GroundUnderStands(unittest.TestCase):
@@ -98,3 +98,44 @@ class PaintedStalls(unittest.TestCase):
     def test_a_row_seen_in_a_photo_is_published_without_its_evidence(self):
         row = {"start": [1, 2], "step": [2.4, 0], "depth": [0, 4], "stalls": 1}
         self.assertEqual(painted_stalls([{**row, "evidence": "photo"}]), [row])
+
+
+class BridgeLooksTest(unittest.TestCase):
+    row = {"way": 7, "look": {"arches": 3}, "evidence": "seen"}
+
+    def test_a_bridge_carries_its_look_without_the_evidence(self):
+        self.assertEqual(bridge_looks([self.row], [(7, {"bridge": "yes"}, [])]), {7: {"bridgeLook": {"arches": 3}}})
+
+    def test_a_look_for_something_that_is_no_bridge_is_refused(self):
+        with self.assertRaises(RuntimeError):
+            bridge_looks([self.row], [(7, {"highway": "footway"}, [])])
+
+
+class UnmarkedDecks(unittest.TestCase):
+    line = [[0, 0], [8, 0]]
+
+    def test_a_flat_layer_under_leaves_is_the_deck(self):
+        x = np.linspace(-1, 9, 200)
+        deck = np.c_[x, np.full(200, 6.0), np.zeros(200), np.ones(200)]
+        leaves = np.c_[x[::4], np.linspace(8, 14, 50), np.zeros(50), np.ones(50)]
+        self.assertEqual([y for _, y, _ in unmarked_deck_heights(self.line, np.r_[deck, leaves])], [6.0, 6.0, 6.0])
+
+    def test_a_roof_or_a_link_into_a_building_is_no_open_walkway(self):
+        hall = [[10, -5], [20, -5], [20, 5], [10, 5]]
+        in_the_open, into_the_hall = [[0, 6, 0], [4, 6.2, 0], [8, None, 0]], [[0, 6, 9], [4, 6.2, 0], [9, 6, 0]]
+        roof_edge = [[0, 18, 0], [4, 7, 0], [8, 7, 0]]
+        self.assertEqual(open_walkways([in_the_open, into_the_hall, roof_edge], [hall]), {0})
+
+    def test_the_last_piece_of_a_footbridge_may_reach_a_door(self):
+        hall = [[10, -5], [20, -5], [20, 5], [10, 5]]
+        ramp, to_the_door = [[0, 3, 0], [4, 4, 0]], [[4, 4.1, 0], [9, 4, 0]]
+        self.assertEqual(open_walkways([ramp, to_the_door], [hall]), {0, 1})
+
+    def test_two_bridges_that_share_an_end_share_its_height(self):
+        ramp, bridge = {"deck": [[0, -12, 0], [4, None, 0], [8, None, 0]]}, {"deck": [[8, -9, 0], [12, -8, 0]]}
+        self.assertEqual(with_shared_ends([ramp, bridge]), [{"deck": [[0, -12, 0], [4, None, 0], [8, -9, 0]]}, bridge])
+
+    def test_leaves_alone_are_no_deck(self):
+        x = np.linspace(-1, 9, 200)
+        leaves = np.c_[x, 5 + np.arange(200) % 20 * 0.5, np.zeros(200), np.ones(200)]
+        self.assertEqual([y for _, y, _ in unmarked_deck_heights(self.line, leaves)], [None, None, None])

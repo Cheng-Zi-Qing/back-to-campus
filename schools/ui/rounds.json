@@ -159,5 +159,18 @@
       "is": 1819
     },
     "minutes": 7
+  },
+  {
+    "round": 14,
+    "date": "2026-12-24",
+    "did": "桥头接上岸，混凝土桥面、车道线、护栏、栏杆、桥墩和拱，天桥升到真实高度",
+    "learned": "桥面要伸到整个路宽都踩在地上；激光没标成桥的天桥从平的一层点里找",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1819,
+      "is": 1819
+    },
+    "minutes": 37,
+    "unmeasured": "分数只量楼；桥用 pnpm bridges 量，71 处降到十几处"
   }
 ]

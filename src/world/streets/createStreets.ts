@@ -22,7 +22,7 @@ const PAINT_LIFT = 0.012;
 const PAINT_STEP = 1;
 const EDGE_TUCK = 0.06;
 const KERB_BATTER = 0.02;
-const PAINT = { white: [0.62, 0.61, 0.57], yellow: [0.62, 0.4, 0.07] } as const;
+export const PAINT = { white: [0.62, 0.61, 0.57], yellow: [0.62, 0.4, 0.07] } as const;
 
 type Spot = readonly [number, number, number];
 type Sheet = { positions: number[]; normals: number[]; colors: number[] };

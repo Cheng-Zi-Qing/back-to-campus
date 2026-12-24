@@ -178,6 +178,11 @@
 
 ### 5. 道路细节
 
+- [x] 桥头和路之间露着水、桥面是深灰光板、栏杆错节、天桥贴在地上（第 14 轮，`pnpm bridges ui`：71 处降到十几处）
+- [ ] 桥还差：`Park Road` 两侧的白色大拱；`Iowa Avenue` 桥外侧的路灯；`Hancher Footbridge` 成对的球形灯；`West Burlington Street` 和 `Park Road` 桥墩是推测
+- [ ] `Iowa Memorial Union` 人行桥的栏杆现在是深青绿，街景 2015-10 是很浅的灰绿，竖条之间有卷花
+- [ ] `Currier Residence Hall` 旁的天桥东端 (-9,-388) 比地面高 3.7 米，没接上；`South Dodge Street` 桥人行道 (862,992)、(852,1050) 和 `Melrose Avenue` 桥人行道 (-1309,500) 的端头比地面高 1.5 到 2.3 米
+
 - [ ] 楼前的小块草地边缘弯弯扭扭，应是直边或顺滑的弧（`Parklawn Residence Hall`、`College of Nursing Building`）
 - [ ] 人行道的板缝不跟路走，水泥纹路像大刮痕
 - [ ] 路口的停车线没画

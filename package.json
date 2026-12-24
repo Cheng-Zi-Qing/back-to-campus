@@ -20,6 +20,7 @@
     "patrol": "node tools/patrol.mjs",
     "cost": "node tools/frameCost.mjs",
     "links": "node tools/links.mjs",
+    "bridges": "node tools/bridges.mjs",
     "outlines": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/footprints.py",
     "building": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/start_building.py",
     "building:scan": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/building_scan.py",
