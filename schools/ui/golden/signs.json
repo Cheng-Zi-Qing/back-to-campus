@@ -1,0 +1,29 @@
+{
+  "source": "Google Street View",
+  "cases": [
+    {"building": 98963424, "name": "Calvin Hall", "answer": "standing", "at": [-26.5, -145], "note": "正门台阶右边的花坛里，和 Jefferson 街垂直；牌面写 2 West Jefferson St.", "seen": [{"from": "41.662487,-91.536639", "heading": 43, "month": "2025-08"}]},
+    {"building": 120257785, "name": "Biology Building", "answer": "standing", "at": [239.5, -58.5], "note": "Dubuque 街入口台阶北侧的草地上，和街垂直；牌面写 129 East Jefferson St.", "seen": [{"from": "41.661924,-91.533094", "heading": 236, "month": "2025-08"}, {"from": "41.661700,-91.533094", "heading": 310, "month": "2025-08"}]},
+    {"building": 118360990, "name": "Lindquist Center", "answer": "standing", "at": [-115.8, 309.8], "note": "Madison 街入口左边的花坛里，和街垂直；入口右边矮墙上另刻着楼名", "seen": [{"from": "41.658477,-91.537716", "heading": 77, "month": "2024-06"}, {"from": "41.658620,-91.537716", "heading": 125, "month": "2024-06"}]},
+    {"building": 102239320, "name": "Old Capitol Museum", "answer": "none", "note": "从 Jefferson 街正对北面看，只有松树、花坛和草坪；远，细处看不清", "seen": [{"from": "41.662487,-91.536100", "heading": 180, "month": "2025-08"}]},
+    {"building": 119213559, "name": "Gilmore Hall", "answer": "none", "note": "只看清朝 Jefferson 街的南面", "seen": [{"from": "41.662487,-91.535900", "heading": 350, "month": "2025-08"}]},
+    {"building": 125702885, "name": "Seamans Center", "answer": "none", "note": "看了朝 Capitol 街的东面和朝 Washington 街的北面", "seen": [{"from": "41.659693,-91.536165", "heading": 271, "month": "2024-06"}, {"from": "41.659950,-91.536900", "heading": 180, "month": "2015-10"}]},
+    {"building": 117239882, "name": "Phillips Hall", "answer": "none", "note": "看了朝 Clinton 街的西面和西南角", "seen": [{"from": "41.661350,-91.534580", "heading": 60, "month": "2024-06"}, {"from": "41.661600,-91.534590", "heading": 80, "month": "2024-06"}]},
+    {"building": 155058634, "name": "Pappajohn Business Building", "answer": "none", "note": "看了朝 Market 街的北面和朝 Clinton 街的东面", "seen": [{"from": "41.663614,-91.535401", "heading": 181, "month": "2024-06"}, {"from": "41.663300,-91.534590", "heading": 290, "month": "2024-06"}]},
+    {"building": 116272060, "name": "Trowbridge Hall", "answer": "none", "note": "看了朝 Market 街的北面和东北角；草坪上那块是停车指路牌，不是楼牌", "seen": [{"from": "41.663625,-91.536700", "heading": 180, "month": "2024-06"}, {"from": "41.663625,-91.536330", "heading": 215, "month": "2024-06"}]},
+    {"building": 159116411, "name": "118 South Clinton", "answer": "none", "note": "临街店面，只看了朝 Clinton 街的一面", "seen": [{"from": "41.659372,-91.534625", "heading": 90, "month": "2025-08"}]},
+    {"building": 120257786, "name": "Biology Building East", "answer": "none", "note": "只看了朝 Dubuque 街的西面", "seen": [{"from": "41.661549,-91.533100", "heading": 91, "month": "2025-08"}]},
+    {"building": 727325389, "name": "Continuing Education Center", "answer": "none", "note": "临街店面，只看了朝 Dubuque 街的一面", "seen": [{"from": "41.660600,-91.533109", "heading": 90, "month": "2022-11"}]},
+    {"building": 117239883, "name": "Pomerantz Center", "answer": "none", "note": "只看了朝 Market 街的南面", "seen": [{"from": "41.663625,-91.536000", "heading": 0, "month": "2024-06"}, {"from": "41.663614,-91.535700", "heading": 0, "month": "2024-06"}]},
+    {"building": 119103721, "name": "Iowa Advanced Technology Laboratories", "answer": "none", "note": "只看了朝 Madison 街的东面", "seen": [{"from": "41.663859,-91.537647", "heading": 273, "month": "2024-09"}]},
+    {"building": 99572948, "name": "English-Philosophy Building", "answer": "none", "note": "只看了朝 Iowa 大道的北面；花坛里的棕色立块没有字", "seen": [{"from": "41.661233,-91.540127", "heading": 165, "month": "2025-08"}]},
+    {"building": 116181505, "name": "Van Allen Hall", "answer": "none", "note": "只看了朝 Jefferson 街的北面", "seen": [{"from": "41.662465,-91.532180", "heading": 180, "month": "2022-11"}]},
+    {"building": 116418645, "name": "Stuit Hall", "answer": "none", "note": "只看了朝 Jefferson 街的北面", "seen": [{"from": "41.662452,-91.530572", "heading": 181, "month": "2022-11"}]},
+    {"building": 155058615, "name": "Daum Residence Hall", "answer": "none", "note": "只看了朝 Clinton 街的东面", "seen": [{"from": "41.664403,-91.534564", "heading": 270, "month": "2024-06"}, {"from": "41.664289,-91.534564", "heading": 300, "month": "2024-06"}]},
+    {"building": 120257789, "name": "Becker Communication Studies Building", "answer": "unclear", "note": "楼北侧花坛有一块牌子，字看不清，也可能是 Adler 的", "seen": [{"from": "41.660468,-91.537696", "heading": 314, "month": "2024-06"}]},
+    {"building": 115937367, "name": "Adler Journalism and Mass Communication Building", "answer": "unclear", "note": "街上看不到这栋楼的正门", "seen": [{"from": "41.660468,-91.537696", "heading": 314, "month": "2024-06"}]},
+    {"building": 116893717, "name": "Sciences Library", "answer": "unclear", "note": "Dubuque 街和 Jefferson 街都没看到正门", "seen": [{"from": "41.661924,-91.533094", "heading": 271, "month": "2025-08"}, {"from": "41.662480,-91.533750", "heading": 180, "month": "2025-08"}]},
+    {"building": 220529526, "name": "Jefferson Building", "answer": "unclear", "note": "没看到正门", "seen": [{"from": "41.659600,-91.533120", "heading": 271, "month": "2015-10"}]},
+    {"building": 220529530, "name": "Plaza Centre One", "answer": "unclear", "note": "只看到一角", "seen": [{"from": "41.659600,-91.533120", "heading": 271, "month": "2015-10"}]},
+    {"building": 155058622, "name": "Blank Honors Center", "answer": "unclear", "note": "没看到正门", "seen": [{"from": "41.664403,-91.534564", "heading": 270, "month": "2024-06"}]}
+  ]
+}
