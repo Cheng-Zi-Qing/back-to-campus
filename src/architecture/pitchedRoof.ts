@@ -71,3 +71,17 @@ export function addDormer(kit: Kit, { plot, side, foot, top, peak, roof, front: 
   addGablePeak(kit, front, { base: top, peak: peak - 0.12, coping: casing, wall: casing });
   addPitchedRoof(kit, { plot, ridge: side === "north" || side === "south" ? "z" : "x", eaves: top, peak, overhang: 0.12, material: roof });
 }
+
+export type HippedQuad = Readonly<{ corners: readonly [PlanPoint, PlanPoint, PlanPoint, PlanPoint]; eaves: number; pitch: number; material: FacadeMaterial }>;
+
+export function addHippedQuad(kit: Kit, { corners, eaves, pitch, material }: HippedQuad): void {
+  const [a, b, c, d] = corners.map(({ x, z }) => new Vector3(x, 0, z)) as [Vector3, Vector3, Vector3, Vector3];
+  const isLongFromAToB = a.distanceTo(b) > b.distanceTo(c);
+  const [nearEnd, farEnd] = isLongFromAToB ? [[d, a], [b, c]] as const : [[a, b], [c, d]] as const;
+  const half = Math.min(a.distanceTo(b), b.distanceTo(c)) / 2;
+  const [near, far] = [nearEnd, farEnd].map(([from, to]) => from.clone().lerp(to, 0.5)) as [Vector3, Vector3];
+  const along = far.clone().sub(near).normalize().multiplyScalar(half);
+  const [nearTop, farTop] = [near.clone().add(along), far.clone().sub(along)];
+  const crown = isLongFromAToB ? [nearTop, farTop, farTop, nearTop] : [nearTop, nearTop, farTop, farTop];
+  addHippedRoof(kit, { base: corners, crown, eaves, top: eaves + half * pitch, material });
+}

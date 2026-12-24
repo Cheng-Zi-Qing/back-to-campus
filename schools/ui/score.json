@@ -76,46 +76,6 @@
    "faults": [
     {
      "kind": "missing",
-     "x": 40.5,
-     "z": 61.5,
-     "area": 289,
-     "scanned": 17.1,
-     "modelled": 16.3,
-     "is_thin": false,
-     "points": 69
-    },
-    {
-     "kind": "missing",
-     "x": 32.5,
-     "z": 42.5,
-     "area": 50,
-     "scanned": 17.1,
-     "modelled": 16.3,
-     "is_thin": false,
-     "points": 12
-    },
-    {
-     "kind": "missing",
-     "x": 31.5,
-     "z": 90.5,
-     "area": 47,
-     "scanned": 17.1,
-     "modelled": 16.3,
-     "is_thin": false,
-     "points": 11
-    },
-    {
-     "kind": "missing",
-     "x": 47.5,
-     "z": 90.5,
-     "area": 39,
-     "scanned": 17.2,
-     "modelled": 16.3,
-     "is_thin": false,
-     "points": 11
-    },
-    {
-     "kind": "missing",
      "x": 39.5,
      "z": 99.5,
      "area": 13,
@@ -128,92 +88,11 @@
    "placement": []
   },
   "macbride": {
-   "faults": [
-    {
-     "kind": "missing",
-     "x": 41.5,
-     "z": -90.5,
-     "area": 133,
-     "scanned": 18.2,
-     "modelled": 16.5,
-     "is_thin": true,
-     "points": 14
-    },
-    {
-     "kind": "missing",
-     "x": 38.5,
-     "z": -65.5,
-     "area": 93,
-     "scanned": 18.8,
-     "modelled": 16.5,
-     "is_thin": true,
-     "points": 13
-    },
-    {
-     "kind": "missing",
-     "x": 32.5,
-     "z": -41.5,
-     "area": 65,
-     "scanned": 18.2,
-     "modelled": 16.5,
-     "is_thin": true,
-     "points": 7
-    },
-    {
-     "kind": "missing",
-     "x": 41.5,
-     "z": -79.5,
-     "area": 32,
-     "scanned": 19.5,
-     "modelled": 16.5,
-     "is_thin": true,
-     "points": 6
-    },
-    {
-     "kind": "missing",
-     "x": 45.5,
-     "z": -41.5,
-     "area": 32,
-     "scanned": 18.6,
-     "modelled": 16.5,
-     "is_thin": true,
-     "points": 4
-    },
-    {
-     "kind": "missing",
-     "x": 41.5,
-     "z": -51.5,
-     "area": 18,
-     "scanned": 19.7,
-     "modelled": 16.5,
-     "is_thin": true,
-     "points": 3
-    },
-    {
-     "kind": "missing",
-     "x": 52.5,
-     "z": -40.5,
-     "area": 33,
-     "scanned": 18,
-     "modelled": 16.5,
-     "is_thin": true,
-     "points": 3
-    }
-   ],
+   "faults": [],
    "placement": []
   },
   "maclean": {
    "faults": [
-    {
-     "kind": "missing",
-     "x": -31.5,
-     "z": 62.5,
-     "area": 472,
-     "scanned": 17.5,
-     "modelled": 16.3,
-     "is_thin": false,
-     "points": 170
-    },
     {
      "kind": "extra",
      "x": -43.5,
@@ -228,28 +107,7 @@
    "placement": []
   },
   "jessup": {
-   "faults": [
-    {
-     "kind": "missing",
-     "x": -29.5,
-     "z": -74.5,
-     "area": 362,
-     "scanned": 17.6,
-     "modelled": 16.4,
-     "is_thin": false,
-     "points": 130
-    },
-    {
-     "kind": "missing",
-     "x": -30.5,
-     "z": -41.5,
-     "area": 104,
-     "scanned": 17.5,
-     "modelled": 16.4,
-     "is_thin": false,
-     "points": 34
-    }
-   ],
+   "faults": [],
    "placement": [
     {
      "x": -20.0375,

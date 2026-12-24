@@ -11,6 +11,7 @@ import type { HeightGrid } from "../../../src/world/heightGrid";
 import type { Building } from "../../../src/world/mapPackage";
 import { createOldCapitol } from "./oldCapitolMesh";
 import type { Entrance, HallMaterial } from "./hallEntrances";
+import { buildHallRoofs, HALL_ROOFS, JESSUP_ID, JESSUP_RING, MACBRIDE_ID, MACLEAN_ID, SCHAEFFER_ID } from "./hallRoofs";
 import { buildPentacrestHall, EAST_HALL, WEST_HALL } from "./pentacrestHall";
 import type { HallStyle, Portico } from "./pentacrestHall";
 import { buildWestTerrace, terracePlants, westTerraceDecks, westTerraceWalls } from "./westTerrace";
@@ -82,20 +83,20 @@ import { middleOf } from "../../../src/world/rings";
 import type { Ring } from "../../../src/world/rings";
 
 const OLD_CAPITOL_ID = 102239320;
-const LANDMARKS_WITH_OWN_ROOF: ReadonlySet<number> = new Set([OLD_CAPITOL_ID, SEAMANS_CENTER_ID, CAPITOL_CENTER_ID, HANCHER_ID, INDOOR_TRACK_ID, HANSEN_ID, HARDIN_ID, GRADUATE_COLLEGE_ID, PAPPAJOHN_ID, CARVER_ID, COURTHOUSE_ID, MEMORIAL_UNION_ID, MAIN_LIBRARY_ID, STANLEY_MUSEUM_ID, CHEMISTRY_ID, HALSEY_ID, VOXMAN_ID, VISUAL_ARTS_ID, PHARMACY_ID, PSYCHOLOGY_ID, BIOMEDICAL_ID, CARVER_RESEARCH_ID, MEDICAL_EDUCATION_ID, ARCADE_ID, COPPER_BRIDGE_ID, ...ECKSTEIN_IDS, ...MEDICINE_ADMINISTRATION_IDS, OLD_MEDICAL_EDUCATION_ID, OBERMANN_ID, CURRIER_ID, BEDELL_ID, DANFORTH_ID, HYDRAULICS_ID, PRESIDENTS_RESIDENCE_ID, BECKWITH_ID, ...KINNICK_IDS]);
+const LANDMARKS_WITH_OWN_ROOF: ReadonlySet<number> = new Set([OLD_CAPITOL_ID, ...HALL_ROOFS.keys(), SEAMANS_CENTER_ID, CAPITOL_CENTER_ID, HANCHER_ID, INDOOR_TRACK_ID, HANSEN_ID, HARDIN_ID, GRADUATE_COLLEGE_ID, PAPPAJOHN_ID, CARVER_ID, COURTHOUSE_ID, MEMORIAL_UNION_ID, MAIN_LIBRARY_ID, STANLEY_MUSEUM_ID, CHEMISTRY_ID, HALSEY_ID, VOXMAN_ID, VISUAL_ARTS_ID, PHARMACY_ID, PSYCHOLOGY_ID, BIOMEDICAL_ID, CARVER_RESEARCH_ID, MEDICAL_EDUCATION_ID, ARCADE_ID, COPPER_BRIDGE_ID, ...ECKSTEIN_IDS, ...MEDICINE_ADMINISTRATION_IDS, OLD_MEDICAL_EDUCATION_ID, OBERMANN_ID, CURRIER_ID, BEDELL_ID, DANFORTH_ID, HYDRAULICS_ID, PRESIDENTS_RESIDENCE_ID, BECKWITH_ID, ...KINNICK_IDS]);
 const OLD_CAPITOL_CENTER = { x: -0.35, z: 0.08 } as const;
 
-type Hall = Readonly<{ style: HallStyle; portico: Portico | null; bumpWestEdge: number; entrances: readonly Entrance[] }>;
+type Hall = Readonly<{ outline?: Ring; style: HallStyle; portico: Portico | null; bumpWestEdge: number; entrances: readonly Entrance[] }>;
 const westDoors = (hasGrille: boolean): readonly Entrance[] => [{ side: "east", bays: [3, 11], kind: "framed", hasGrille }, { side: "west", bays: [7], kind: "arched", hasGrille: false }];
 const END_DOORS: readonly Entrance[] = [{ side: "north", bays: [4], kind: "atGrade", hasGrille: false }, { side: "south", bays: [4], kind: "atGrade", hasGrille: false }];
 const BOARD_CONCRETE_TINT = 0xa3a5a6;
 const CAST_STONE_TINT = 0xf0e6d6;
 const NO_BUMP = Number.POSITIVE_INFINITY;
-const HALLS: ReadonlyMap<number, Hall> = new Map([
-  [102239314, { style: WEST_HALL, portico: null, bumpWestEdge: NO_BUMP, entrances: westDoors(false) }],
-  [102239316, { style: WEST_HALL, portico: null, bumpWestEdge: NO_BUMP, entrances: westDoors(true) }],
-  [102239322, { style: EAST_HALL, portico: { x: 50.2, z: -66.2, width: 11.2, depth: 4.4 }, bumpWestEdge: 50.6, entrances: END_DOORS }],
-  [180648307, { style: EAST_HALL, portico: { x: 48.1, z: 65.6, width: 11.2, depth: 4.4 }, bumpWestEdge: 48.3, entrances: END_DOORS }],
+const HALLS: ReadonlyMap<number, Hall> = new Map<number, Hall>([
+  [MACLEAN_ID, { style: WEST_HALL, portico: null, bumpWestEdge: NO_BUMP, entrances: westDoors(false) }],
+  [JESSUP_ID, { outline: JESSUP_RING, style: WEST_HALL, portico: null, bumpWestEdge: NO_BUMP, entrances: westDoors(true) }],
+  [MACBRIDE_ID, { style: EAST_HALL, portico: { x: 50.2, z: -66.2, width: 11.2, depth: 4.4 }, bumpWestEdge: 50.6, entrances: END_DOORS }],
+  [SCHAEFFER_ID, { style: EAST_HALL, portico: { x: 48.1, z: 65.6, width: 11.2, depth: 4.4 }, bumpWestEdge: 48.3, entrances: END_DOORS }],
 ]);
 
 const WEST_STEPS: Deck = { points: [{ x: -16.9, y: -0.62, z: 0.08 }, { x: -14, y: 1.9, z: 0.08 }], width: 10.8, kind: "path" };
@@ -120,8 +121,10 @@ async function createLandmarks(buildings: readonly Building[], terrain: HeightGr
     return [oldCapitol, createWestTerrace({ ...materials, paving, wholeStone: wholeStone(streamOf("whole stone")) })];
   });
   const facade = facadeMaterials({ ...materials, brick, brownBrick: tinted(brick, 0xa9b0ae), boardConcrete: tinted(paving, BOARD_CONCRETE_TINT), castStone: tinted(paving, CAST_STONE_TINT), agedStone: paleStone(streamOf("aged stone"), 0xcfc4b0), buffStone: stoneMaterial(createAshlarTextures(streamOf("buff stone")), { bumpScale: 3, tint: 0xe6cda6, tileMeters: ASHLAR_TILE_METERS }), ...curvedBandMaterials(streamOf), ...ironspotMaterials(streamOf), ...panelMaterials(streamOf), terracottaPanel: stoneMaterial(createRibbedPanelTextures(streamOf("ribbed panel")), { bumpScale: 2, tint: 0xffffff, tileMeters: RIBBED_PANEL_TILE_METERS }) });
+  const hallRoofs = [...HALL_ROOFS.keys()].flatMap((id) => pieceAt(id, () => [createParts(buildHallRoofs(id), facade)]));
   return [
     ...halls,
+    ...hallRoofs,
     ...capitol,
     ...[...ENTRANCE_DOORS].flatMap(([id, doors]) => pieceAt(id, () => [createParts(buildWallDoors(doors), facade)])),
     ...pieceAt(SEAMANS_CENTER_ID, () => [createParts(buildSeamansCenter(terrain.heightAt), facade), createNameWall()]),
@@ -181,7 +184,7 @@ const createWestTerrace = (materials: Readonly<Record<TerraceMaterial, Material>
 type HallScene = Readonly<{ building: Building; hall: Hall; terrain: HeightGrid; materials: Readonly<Record<HallMaterial, Material>> }>;
 
 function createHall({ building, hall, terrain, materials }: HallScene): Group {
-  const ring = building.ring.filter(([x, z]) => !isPorchBump(hall, x, z));
+  const ring = (hall.outline ?? building.ring).filter(([x, z]) => !isPorchBump(hall, x, z));
   return createParts(buildPentacrestHall({ ring, top: building.eaves, groundAt: terrain.heightAt, style: hall.style, portico: hall.portico, entrances: hall.entrances }), materials);
 }
 

@@ -157,6 +157,8 @@
 - [ ] `Kinnick Stadium` 小件：花池里的小树和灌木、西北角售票亭；北面 (-1190,165) 一带的候车棚顶像悬空的灰条
 - [ ] `Seamans Center`：旧翼楼消防梯、刻字、庭院大台阶、门前花池和坡道
 - [ ] 地图最外圈的地面是没有质感的纯绿色，`Johnson Co. Health & Human Services Bldg.` 门前看得到
+- [ ] 广场四栋（`Jessup Hall`、`MacLean Hall`、`Macbride Hall`、`Schaeffer Hall`）还没有清单；`Schaeffer Hall` 南面中段应凸出并有三个拱窗，东面山墙上有雕花；四栋在公开地图上比激光偏 0.9 到 2.1 米；`MacLean Hall` 北面 (-29,18) 地面冒出路面 0.2 米
+- [ ] `MacLean Hall` 和 `Jessup Hall` 西边的路是浅色混凝土，现在画成黑沥青（街景 2024 年 6 月）
 - [ ] 其余 30 栋精做楼的清单还没做完，逐栋清掉，名单看 `pnpm building:check ui`
 
 ### 4. 拼接

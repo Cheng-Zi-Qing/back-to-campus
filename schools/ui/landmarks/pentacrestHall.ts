@@ -128,7 +128,9 @@ function addOrder(kit: Kit, frame: FacadeFrame, bays: readonly number[], style: 
   const height = style.orderTop - style.baseTop;
   const hasColumns = style.columnsOn.includes(sideOf(frame)) && frame.width > SHORT_SIDE;
   const step = (bays[1] ?? frame.width) - (bays[0] ?? 0);
-  const between = bays.slice(1).map((x) => x - step / 2);
+  const inner = bays.slice(1).map((x) => x - step / 2);
+  const isFramedByColumns = hasColumns && frame.width <= LONG_SIDE && !Number.isFinite(style.centerColumns);
+  const between = isFramedByColumns ? [(bays[0] ?? 0) - step / 2, ...inner, (bays.at(-1) ?? 0) + step / 2] : inner;
   for (const x of between) {
     const isCentral = Math.abs(x - frame.width / 2) < (style.centerColumns / 2) * step;
     if (hasColumns && isCentral) addAttachedColumn(kit, frame, x, style);

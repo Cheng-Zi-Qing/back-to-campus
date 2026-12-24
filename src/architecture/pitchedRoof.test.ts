@@ -3,7 +3,7 @@ import type { FacadeMaterial } from "./facade";
 import { addLowArchWall } from "./lowArch";
 import { createMeshKit } from "./meshKit";
 import { facadeFrame } from "./parts";
-import { addDormer, addHippedRoof, addPitchedRoof, addPointedRoof } from "./pitchedRoof";
+import { addDormer, addHippedQuad, addHippedRoof, addPitchedRoof, addPointedRoof } from "./pitchedRoof";
 
 const kitOf = () => createMeshKit<FacadeMaterial>();
 const partOf = (kit: ReturnType<typeof kitOf>, material: FacadeMaterial) => {
@@ -68,5 +68,19 @@ describe("a wall with low arches", () => {
     const inside = Array.from({ length: position?.count ?? 0 }, (_, index) => [position?.getX(index) ?? 0, position?.getY(index) ?? 0] as const).filter(([x, y]) => x > 2.05 && x < 3.95 && y > 1.05 && y < 2.95);
     expect(inside).toEqual([]);
     expect(partOf(kit, "curtainGlass")?.boundingBox?.max.y).toBeCloseTo(3.5);
+  });
+});
+
+describe("a hipped roof over four corners", () => {
+  it.each([["long along x", 40, 10], ["long along z", 10, 40]])("climbs at one pitch from all sides, %s", (_, width, depth) => {
+    const kit = kitOf();
+    addHippedQuad(kit, { corners: [{ x: 0, z: 0 }, { x: width, z: 0 }, { x: width, z: depth }, { x: 0, z: depth }], eaves: 6, pitch: 0.4, material: "darkRoof" });
+    const roof = partOf(kit, "darkRoof");
+    expect(roof?.boundingBox?.max.y).toBeCloseTo(8);
+    const position = roof?.getAttribute("position");
+    for (let vertex = 0; vertex < (position?.count ?? 0); vertex++) {
+      const [x, y, z] = [position?.getX(vertex) ?? 0, position?.getY(vertex) ?? 0, position?.getZ(vertex) ?? 0];
+      expect(y).toBeCloseTo(6 + 0.4 * Math.min(x, width - x, z, depth - z));
+    }
   });
 });
