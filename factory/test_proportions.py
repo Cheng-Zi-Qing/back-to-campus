@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from building_scan import Window
-from proportions import false_gaps, hollows, meters_to_stand, returns_at
+from proportions import false_gaps, hollows, meters_to_stand, missing_masts, missing_openings, returns_at
 
 WINDOW = Window(west=0, east=40, north=0, south=40)
 FIELD = {"center": {"x": 20, "z": 20}, "wide": 10, "long": 20}
@@ -49,6 +49,62 @@ class Hollows(unittest.TestCase):
         self.assertEqual(returns_at(cloud, WINDOW, 0.1)[1, 1], 9)
         self.assertEqual(returns_at(cloud, WINDOW, 1)[1, 1], 12)
         self.assertTrue(np.isnan(returns_at(cloud[:2], WINDOW, 0.1)[1, 1]))
+
+
+class MissingMasts(unittest.TestCase):
+    def setUp(self):
+        ground = [[x + 0.5, 0, z + 0.5, 2] for x in range(40) for z in range(40) for _ in range(3)]
+        self.mast = np.array([*ground, *([20 + step % 3, 28 + step % 2, 20.5, 1] for step in range(12))], dtype="f4")
+        self.bird = np.array([*ground, [20, 60, 20, 1]], dtype="f4")
+
+    def found(self, cloud, model=None):
+        return missing_masts(cloud, np.zeros((80, 80)) if model is None else model, per_meter=2, window=WINDOW)
+
+    def test_reports_a_tall_thin_thing_that_is_not_drawn(self):
+        self.assertEqual([(mast["top"], mast["base"]) for mast in self.found(self.mast)], [(29.0, 0.0)])
+
+    def test_accepts_a_mast_that_is_drawn(self):
+        model = np.zeros((80, 80))
+        model[41, 42] = 29
+        self.assertEqual(self.found(self.mast, model), [])
+
+    def test_ignores_a_single_return_in_the_air(self):
+        self.assertEqual(self.found(self.bird), [])
+
+
+    def test_finds_a_mast_close_to_a_high_wall(self):
+        wall = np.array([[x + share, 20, z + 0.5, 6] for x in range(24, 40) for z in range(40) for share in (0.2, 0.5, 0.8)], dtype="f4")
+        beside = self.mast[~((self.mast[:, 0] > 24) & (self.mast[:, 1] == 0))]
+        thick = np.repeat(beside, 3, axis=0)
+        self.assertEqual(len(self.found(np.vstack([thick, wall]))), 1)
+
+
+class MissingOpenings(unittest.TestCase):
+    def setUp(self):
+        self.stand = np.tile(np.arange(40) * 0.5, (40, 1))
+        self.scan = self.stand.copy()
+        self.scan[10:14, 20:23] -= 2.5
+
+    def found(self, model, scan):
+        return missing_openings(np.kron(model, np.ones((2, 2))), scan, per_meter=2, window=WINDOW)
+
+    def test_reports_a_hole_in_a_stand_that_ours_does_not_have(self):
+        found = self.found(self.stand, self.scan)
+        self.assertEqual(len(found), 1)
+        self.assertAlmostEqual(found[0]["z"], 12, delta=0.6)
+
+    def test_accepts_a_hole_that_is_drawn(self):
+        self.assertEqual(self.found(self.scan, self.scan), [])
+
+    def test_ignores_returns_that_went_through_a_roof(self):
+        scan = self.stand.copy()
+        scan[10:14, 20:23] -= 30
+        self.assertEqual(self.found(self.stand, scan), [])
+
+    def test_does_not_take_the_space_between_cars_for_an_opening(self):
+        cars = np.full((40, 40), 9.5)
+        cars[10:14, 20:23] = 8
+        self.assertEqual(self.found(np.full((40, 40), 8.0), cars), [])
 
 
 class MetersToStand(unittest.TestCase):

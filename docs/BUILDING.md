@@ -41,7 +41,7 @@ pnpm building:check ui pappajohn --shots <项目外的文件夹>   # 再拍四�
 | 公开地图上的车道通到墙 | `flat`：只是贴了一块板；`too narrow`、`too low`：车进不去；`nothing built`：那里没有墙 |
 | 公开地图标的门、通到墙的步道 | `no door`，并写出打到的材质 |
 | 门牌 | `SIGN INSIDE A WALL` 牌子在模型的墙里。有没有牌子、有没有依据，由 `pnpm signs <学校>` 查 |
-| 比例 | `pnpm proportions <学校> <地标>`：球场大小和两侧空隙、激光里没有的窄缝、整块缺失或多出的部分、还在靠猜的面 |
+| 比例 | `pnpm proportions <学校> <地标>`：球场大小和两侧空隙、有球场的地方缺的灯杆和看台出入口、激光里没有的窄缝、整块缺失或多出的部分、还在靠猜的面 |
 | 清单 | 简化、推测、没做各几条 |
 
 `NOT CHECKED` 是模型没有 `build…` 函数，或者零件不在这栋楼附近，要人去看。新楼有车道通到墙的，把它加进 `schools/<学校>/landmarks/driveways.test.ts`。
