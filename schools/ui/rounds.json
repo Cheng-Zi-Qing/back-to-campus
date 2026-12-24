@@ -198,5 +198,17 @@
     },
     "minutes": 18,
     "unmeasured": "地面花纹，分数只量楼的高度；机位照片看过"
+  },
+  {
+    "round": 17,
+    "date": "2026-12-24",
+    "did": "Currier Residence Hall 照街景和激光重做四面、院子屋顶、装卸口",
+    "learned": "正对墙拍的街景可以按固定比例量整面墙；检查要认分块返回的楼",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1819,
+      "is": 1400
+    },
+    "minutes": 21
   }
 ]
