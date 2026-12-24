@@ -397,20 +397,7 @@
   },
   "stanley-museum": {
    "faults": [],
-   "placement": [
-    {
-     "x": -197.8,
-     "z": 351.5,
-     "kind": "ends in the air",
-     "detail": "3.2 m above what comes next"
-    },
-    {
-     "x": -242.3,
-     "z": 351.5,
-     "kind": "ends in the air",
-     "detail": "3.1 m above what comes next"
-    }
-   ]
+   "placement": []
   },
   "chemistry": {
    "faults": [

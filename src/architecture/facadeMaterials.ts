@@ -34,6 +34,7 @@ export function facadeMaterials({ umberBrick, smoothStone, sash, glass, blind, a
     channelGlass: new MeshStandardMaterial({ color: 0xb7d3b4, roughness: 0.35, emissive: 0x9fc98c, emissiveIntensity: 0.3 }),
     sandPrecast: new MeshStandardMaterial({ color: 0xb5a78e, roughness: 0.92, side: DoubleSide }),
     greyCurtain: new MeshStandardMaterial({ name: ROOM_SURFACE, color: 0x5b605f, roughness: 0.7 }),
+    seaFrostedGlass: new MeshStandardMaterial({ color: 0x8b9a94, roughness: 0.35, emissive: 0xffd9a0, emissiveIntensity: 0.05 }),
     maroonSteel: new MeshStandardMaterial({ color: 0x56262c, roughness: 0.6, metalness: 0.1, side: DoubleSide }),
     tanPrecast: new MeshStandardMaterial({ color: 0x9f907b, roughness: 0.92, side: DoubleSide }),
     sageSteel: new MeshStandardMaterial({ color: 0x8b8f78, roughness: 0.6, metalness: 0.1, side: DoubleSide }),

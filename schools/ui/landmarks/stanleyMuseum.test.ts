@@ -43,6 +43,25 @@ describe("Stanley Museum of Art", () => {
     expect(riser).toBeLessThan(0.19);
   });
 
+  it("puts the first floor where a Street View camera of ordinary height sees it", () => {
+    expect(LEVEL.first).toBeCloseTo(-12.15, 1);
+  });
+
+  it("ends every walkway on the ground or at a door, not at the foot of the garden wall", () => {
+    for (const { points } of stanleyMuseumDecks) for (const { z } of points) expect(z).toBeLessThan(350.6);
+  });
+
+  it("opens the parking ramp under the west wall at the end of its driveway", () => {
+    const rampFloor = verticesOf(["concrete"]).filter(({ x, y, z }) => x < -241 && z > 312 && z < 322 && y < -15 && y > -15.6);
+    expect(rampFloor.length).toBeGreaterThan(0);
+  });
+
+  it("runs a long band of frosted glass along the third floor of the west wall", () => {
+    const band = verticesOf(["seaFrostedGlass"]).filter(({ x, y }) => x < -242.2 && y > LEVEL.third);
+    expect(Math.min(...band.map(({ z }) => z))).toBeCloseTo(319.7, 0);
+    expect(Math.max(...band.map(({ z }) => z))).toBeCloseTo(346.4, 0);
+  });
+
   it("opens two terraces in the third floor", () => {
     const parapet = verticesOf(["door"]).filter(({ y }) => y > LEVEL.top - 0.2);
     expect(parapet.some(({ x, z }) => x > -217 && z > 311 && z < 314)).toBe(false);

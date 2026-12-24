@@ -2,7 +2,7 @@ import { addBox } from "./facade";
 import type { FacadeMaterial, Kit } from "./facade";
 import type { FacadeFrame } from "./parts";
 
-export type GarageEntrance = Readonly<{ x: number; width: number; floor: number; top: number; face: number; stone: FacadeMaterial; beamBottom: number; clearanceBarAt: number; clearanceBarWide?: number; jamb?: number }>;
+export type GarageEntrance = Readonly<{ x: number; width: number; floor: number; top: number; face: number; stone: FacadeMaterial; beamBottom: number; clearanceBarAt?: number; clearanceBarWide?: number; jamb?: number }>;
 
 const ROOM_DEEP = 14;
 const DAYLIT = 2.4;
@@ -28,5 +28,5 @@ export function addGarageEntrance(kit: Kit, frame: FacadeFrame, { x, width, floo
   addBox(kit, frame, stone, { x, bottom: beamBottom, top, width, back: -JAMB_DEEP - LINING, front: -JAMB_DEEP });
   addBox(kit, frame, "bronze", { x, bottom: foot, top, width, back: -ROOM_DEEP - LINING, front: -ROOM_DEEP });
   for (const back of LIGHTS_AT) addBox(kit, frame, "frostedGlass", { x, bottom: top - 0.08, top, width: 1.2, back, front: back + 0.2 });
-  addBox(kit, frame, "bronze", { x: clearanceBarAt, bottom: top + BAR.gap, top: top + BAR.gap + BAR.high, width: clearanceBarWide, back: face, front: face + BAR.out });
+  if (clearanceBarAt !== undefined) addBox(kit, frame, "bronze", { x: clearanceBarAt, bottom: top + BAR.gap, top: top + BAR.gap + BAR.high, width: clearanceBarWide, back: face, front: face + BAR.out });
 }
