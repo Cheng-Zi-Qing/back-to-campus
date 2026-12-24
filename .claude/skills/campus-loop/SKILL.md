@@ -41,7 +41,7 @@ One round is one finished improvement. After a round, start the next without ask
 
 - Two rounds without success on the same item: write down what was tried, add `(stuck)` to the item, go on
 - `pnpm harness` says there was no progress in two rounds: change the place, not the numbers
-- It needs a photo: with the next report, give the user the list from `pnpm photos <school>`, all at once, not one by one
+- It needs a photo: first look yourself on Google Street View with Claude in Chrome; for what you cannot see there, with the next report give the user the list from `pnpm photos <school>`, all at once, not one by one
 - It needs a memory, a photo or a decision: add `(waiting for the user)`, go on. Never fill the gap with a guess that is not marked 「推测」
 - Never make a check pass by loosening or deleting it
 

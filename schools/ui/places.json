@@ -3,7 +3,7 @@
     {
       "id": "old-capitol",
       "madeBeforeChecklists": true,
-      "name": "Old Capitol",
+      "name": "Old Capitol Museum",
       "detail": "crafted",
       "note": "金顶、门廊、爱荷华横幅",
       "osm": {
@@ -19,7 +19,7 @@
     },
     {
       "id": "west-lawn",
-      "name": "Pentacrest West Lawn",
+      "name": "The Pentacrest",
       "detail": "measured",
       "note": "从坡底回望金顶",
       "spot": {
@@ -269,7 +269,7 @@
     },
     {
       "id": "medical-education",
-      "name": "Medical Education Research Facility",
+      "name": "Medical Education and Research Facility",
       "detail": "crafted",
       "note": "2002 年，米色石墙长楼、弧形铜板门头、尖角叠层玻璃塔和扇形斜屋顶大厅",
       "osm": {

@@ -101,12 +101,12 @@
     "Mayflower Residence Hall": { "wall": "brick", "tint": "#5d5248", "windows": "band", "floorLines": "#b9ac98" },
     "Currier Residence Hall": { "wall": "brick", "tint": "#7b4336", "windows": "sash", "roof": "hip", "friezeMeters": 1, "trim": "#e8e4d8", "dormers": { "count": 13, "width": 1.5, "height": 1.3 } },
     "Dental Science Building": { "wall": "concrete", "tint": "#9b9385", "windows": "band" },
-    "Medical Education Research Facility ( MERF )": { "wall": "stone", "tint": "#b9ae98", "windows": "punched" },
+    "Medical Education and Research Facility": { "wall": "stone", "tint": "#b9ae98", "windows": "punched" },
     "Petersen Residence Hall": { "wall": "brick", "tint": "#c2a77c", "windows": "punched", "base": { "wall": "brick", "tint": "#5b3f36", "windows": "few" } },
     "Iowa Advanced Technology Laboratories": { "wall": "stone", "tint": "#b3a68e", "windows": "few" },
     "Carver Biomedical Research Building": { "wall": "stone", "tint": "#b8ab96", "windows": "punched" },
     "College of Public Health Building": { "wall": "stone", "tint": "#c6a97c", "windows": "punched" },
-    "John W Eckstein Medical Research Building": { "wall": "concrete", "tint": "#8f9399", "windows": "band" },
+    "Eckstein Medical Research Building": { "wall": "concrete", "tint": "#8f9399", "windows": "band" },
     "Visual Arts Building": { "wall": "metal", "tint": "#a3a7aa", "windows": "few" },
     "Hardin Library for the Health Sciences": { "wall": "concrete", "tint": "#93836c", "windows": "few" },
     "Levitt Center for University Advancement": { "wall": "metal", "tint": "#d6d7d6", "windows": "punched" },
@@ -268,7 +268,15 @@
     "Sprout House": [-752, 500],
     "The Mary Jo Small Child Care Center at Brookland Woods": [-645, 500]
   },
+  "grounds": [
+    { "name": "The Pentacrest", "ring": [[-125, -132], [131, -129], [128, 135], [-128, 130]], "source": "谷歌地图 2026-12-24 看到的名字；边界是 Madison、Jefferson、Clinton、Washington 四条街的中线" }
+  ],
   "nameFixes": {
+    "Old Capitol": "Old Capitol Museum",
+    "Spence Laboratories of Psychology": "Psychological and Brain Sciences Building",
+    "Pappajohn Biological Discovery Building": "Pappajohn Biomedical Discovery Building",
+    "Medical Education Research Facility ( MERF )": "Medical Education and Research Facility",
+    "John W Eckstein Medical Research Building": "Eckstein Medical Research Building",
     "C. Maxwell Hydraulics Laboratory": "C. Maxwell Stanley Hydraulics Laboratory",
     "Alder Journalism and Mass Communication Building": "Adler Journalism and Mass Communication Building",
     "College of Public Health Buidling": "College of Public Health Building",

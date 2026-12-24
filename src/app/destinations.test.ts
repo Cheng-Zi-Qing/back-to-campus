@@ -25,6 +25,14 @@ describe("destinations", () => {
     expect(nearestNamed(all, { x: 115, z: 0 })?.name).toBe("Art Hall");
     expect(nearestNamed(all, { x: 900, z: 0 })).toBeUndefined();
   });
+
+  it("names the ground someone stands on when no building is beside them", () => {
+    const all = destinationsOf([], [building("Art Hall", 100)]);
+    const green = { name: "The Green", ring: square(0, 0, 80) };
+    expect(nearestNamed(all, { x: 60, z: 0 }, [green])?.name).toBe("The Green");
+    expect(nearestNamed(all, { x: 79, z: 0 }, [green])?.name).toBe("Art Hall");
+    expect(nearestNamed(all, { x: 150, z: 0 }, [green])).toBeUndefined();
+  });
 });
 
 describe("standing somewhere", () => {
