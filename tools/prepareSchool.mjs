@@ -1,9 +1,11 @@
 import { spawn } from "node:child_process";
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
+import { fetchReadyMap, nextStep } from "./readyMap.mjs";
 
 const RAW_FILES = { osm: "osm.json", aerial: "aerial.jpg", lidar: "lidar.npy" };
-const [schoolId] = process.argv.slice(2);
-if (!schoolId) throw new Error("usage: pnpm school <school>");
+const REBUILD = "--rebuild";
+const [schoolId, option] = process.argv.slice(2);
+if (!schoolId || (option !== undefined && option !== REBUILD)) throw new Error(`usage: pnpm school <school> [${REBUILD}]`);
 
 const isThere = (path) => access(path).then(() => true, () => false);
 if (!(await isThere(`schools/${schoolId}/school.json`))) throw new Error(`no such school: schools/${schoolId}/school.json is missing`);
@@ -18,8 +20,19 @@ const python = (script, ...args) =>
 
 const found = await Promise.all(Object.entries(RAW_FILES).map(async ([name, file]) => ({ name, isKept: await isThere(`data/raw/${schoolId}/${file}`) })));
 const missing = found.filter(({ isKept }) => !isKept).map(({ name }) => name);
-process.stdout.write(missing.length === 0 ? "1/2 source data already here\n" : `1/2 downloading ${missing.join(", ")}\n`);
-if (missing.length > 0) await python("fetch.py", ...missing);
-process.stdout.write("2/2 building the map\n");
-await python("survey.py");
+const { readyMap } = JSON.parse(await readFile(`schools/${schoolId}/school.json`, "utf8"));
+const step = nextStep({ hasMap: await isThere(`public/schools/${schoolId}/map.json`), hasSources: missing.length === 0, hasReadyMap: readyMap !== undefined, wantsRebuild: option === REBUILD });
+if (step === "fetch ready map") {
+  process.stdout.write("downloading the ready map\n");
+  await fetchReadyMap(readyMap, "public/schools");
+}
+if (step === "build") await build();
 process.stdout.write(`done: pnpm dev --port 5199, then open http://localhost:5199/?school=${schoolId}\n`);
+
+async function build() {
+  if (!(await isThere(`schools/${schoolId}/scope.json`))) await python("scope.py");
+  process.stdout.write(missing.length === 0 ? "1/2 source data already here\n" : `1/2 downloading ${missing.join(", ")}\n`);
+  if (missing.length > 0) await python("fetch.py", ...missing);
+  process.stdout.write("2/2 building the map\n");
+  await python("survey.py");
+}

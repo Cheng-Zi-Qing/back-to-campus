@@ -31,11 +31,12 @@
 ## 工具
 
 ```
+LOOK=both pnpm shots <文件夹> both
 pnpm shots <文件夹> day 名字=x,z,朝向,俯仰 ...
 pnpm cost src/world/streets/createStreets.ts createStreets x,z,朝向,俯仰 ...
 ```
 
-第一个在固定位置截图，`day` 换成 `sunset` 是夕阳。第二个比较有没有某个功能时每帧的耗时。两个都要先开着 `pnpm dev --port 5199`。
+第一个用学校 `places.json` 里前两个地标，拍两种画风、白天和日落，自带背面和抬头两个角度，合成一张 `sheet.jpg`；改天空、打光、材质前后各拍一套。第二个只拍指定位置，`day` 可以换成 `sunset` 或 `both`。第三个比较有没有某个功能时每帧的耗时。都要先开着 `pnpm dev --port 5199`。
 
 ## 反复成立的经验
 

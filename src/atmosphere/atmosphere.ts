@@ -1,17 +1,16 @@
 import { DirectionalLight, EquirectangularReflectionMapping, FogExp2, HemisphereLight, Vector3 } from "three";
-import type { Scene, Texture, WebGLRenderer } from "three";
+import type { Mesh, Scene, Texture, WebGLRenderer } from "three";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { requirePresent } from "../invariant";
 import { brightestDirection } from "../sunset/brightestDirection";
-import { installSunsetHaze } from "../sunset/haze";
-import { sunDirection as directionOf } from "../sunset/sunDirection";
-import { SUN, SUN_ANGLES } from "../sunset/sunsetPalette";
-import { createPhotographedDusk, createSunnyDome } from "./photographedSky";
+import { sunDirection } from "../sunset/sunDirection";
+import { tetheredDrift } from "./cloudDrift";
+import { bakeLighting, createPhotographedDome } from "./photographedSky";
+import { installRadialFog } from "./radialFog";
+import { WEATHER } from "./weather";
+import type { TimeOfDay, Weather } from "./weather";
 
-export type TimeOfDay = "day" | "sunset";
-
-const DAY = { sky: "/sky/kloppenheim_06_puresky.hdr", sunColor: 0xffebcf, sunIntensity: 4.7, skyIntensity: 0.5, exposure: 0.6, azimuthDegrees: 144, elevation: 0.731, haze: 0xb4cde6, hazeDensity: 0.0004, fill: { fromSky: 0x3f5f8c, fromGround: 0xb9ab90, intensity: 2.2 } } as const;
-const SUNSET = { sunColor: 0xffcbb4, sunIntensity: 2.7, skyIntensity: 0.72, fill: { fromSky: 0xb9b2b4, fromGround: 0x55504e, intensity: 1.3 }, exposure: 1, lightElevationDegrees: 6, haze: 0x7f86b4, hazeDensity: 0.0007 } as const;
+const DAY_LIGHTING_URL = "/sky/kloppenheim_06_puresky.hdr";
 const SHADOW_RADIUS = 95;
 const SUN_DISTANCE = 300;
 
@@ -19,6 +18,7 @@ export type Atmosphere = Readonly<{
   setTime: (time: TimeOfDay) => Promise<void>;
   update: (target: Vector3) => void;
   hideSky: () => void;
+  blow: (seconds: number) => void;
   sun: DirectionalLight;
   lightDirection: Vector3;
   visibleSun: Vector3;
@@ -27,72 +27,58 @@ export type Atmosphere = Readonly<{
 export function createAtmosphere(scene: Scene, renderer: WebGLRenderer, pictures: Readonly<Record<TimeOfDay, Texture>>): Atmosphere {
   const sun = createShadowingSun();
   const lightDirection = new Vector3(0, 1, 0);
-  const visibleSun = new Vector3(SUN.x, SUN.y, SUN.z);
-  const sunsetSky = createPhotographedDusk(renderer, { picture: pictures.sunset, sun: SUN });
-  const dayAzimuth = (DAY.azimuthDegrees * Math.PI) / 180;
-  const dayFlat = Math.sqrt(1 - DAY.elevation ** 2);
-  const daySun = { x: Math.sin(dayAzimuth) * dayFlat, y: DAY.elevation, z: -Math.cos(dayAzimuth) * dayFlat };
-  const sunnyDome = createSunnyDome({ picture: pictures.day, sun: daySun });
-  installSunsetHaze();
+  const visibleSun = new Vector3(0, 1, 0);
+  const drift = { value: 0 };
+  const domeOf = (time: TimeOfDay): Mesh => createPhotographedDome(time, { picture: pictures[time], sun: sunDirection(WEATHER[time].visibleSun), sunAcross: WEATHER[time].sky.sunAcross, drift });
+  const domes = { day: domeOf("day"), sunset: domeOf("sunset") };
+  const duskLighting = bakeLighting(renderer, domeOf("sunset"));
   const fillLight = new HemisphereLight();
-  const setFill = ({ fromSky, fromGround, intensity }: typeof DAY.fill | typeof SUNSET.fill): void => {
-    fillLight.color.set(fromSky);
-    fillLight.groundColor.set(fromGround);
-    fillLight.intensity = intensity;
-  };
-  scene.add(sun, sun.target, sunsetSky.dome, sunnyDome, fillLight);
+  installRadialFog();
+  scene.add(sun, sun.target, domes.day, domes.sunset, fillLight);
 
-  const setSunset = (): void => {
-    const { x, y, z } = directionOf({ ...SUN_ANGLES, elevationDegrees: SUNSET.lightElevationDegrees });
-    lightDirection.set(x, y, z);
-    visibleSun.set(SUN.x, SUN.y, SUN.z);
+  const shine = ({ sun: { color, intensity, elevationDegrees }, visibleSun: seen, fill, skyIntensity, exposure, haze }: Weather): void => {
+    visibleSun.copy(sunDirection(seen));
+    lightDirection.copy(sunDirection({ ...seen, elevationDegrees }));
+    sun.color.set(color);
+    sun.intensity = intensity;
+    fillLight.color.set(fill.fromSky);
+    fillLight.groundColor.set(fill.fromGround);
+    fillLight.intensity = fill.intensity;
     scene.background = null;
-    scene.environment = sunsetSky.lighting;
-    scene.environmentRotation.set(0, 0, 0);
-    scene.environmentIntensity = SUNSET.skyIntensity;
-    scene.fog = new FogExp2(SUNSET.haze, SUNSET.hazeDensity);
-    renderer.toneMappingExposure = SUNSET.exposure;
-    sun.color.set(SUNSET.sunColor);
-    sun.intensity = SUNSET.sunIntensity;
-    setFill(SUNSET.fill);
+    scene.environmentIntensity = skyIntensity;
+    scene.fog = new FogExp2(haze.color, haze.density);
+    renderer.toneMappingExposure = exposure;
   };
-  const setDay = async (): Promise<void> => {
-    const sky = await new HDRLoader().loadAsync(DAY.sky);
-    sky.mapping = EquirectangularReflectionMapping;
-    const { image } = sky;
-    const found = brightestDirection({ data: requirePresent(image.data, "panorama pixels"), width: image.width, height: image.height });
-    const turn = Math.atan2(found.x, -found.z) - dayAzimuth;
-    scene.background = null;
-    scene.environment = sky;
-    scene.environmentRotation.set(0, turn, 0);
-    scene.environmentIntensity = DAY.skyIntensity;
-    scene.fog = new FogExp2(DAY.haze, DAY.hazeDensity);
-    renderer.toneMappingExposure = DAY.exposure;
-    sun.color.set(DAY.sunColor);
-    sun.intensity = DAY.sunIntensity;
-    setFill(DAY.fill);
-    lightDirection.set(daySun.x, daySun.y, daySun.z);
-    visibleSun.copy(lightDirection);
+  const showDome = (shown: TimeOfDay | undefined): void => {
+    domes.day.visible = shown === "day";
+    domes.sunset.visible = shown === "sunset";
   };
   return {
     sun,
     lightDirection,
     visibleSun,
-    hideSky: () => {
-      sunsetSky.dome.visible = false;
-      sunnyDome.visible = false;
-    },
+    hideSky: () => showDome(undefined),
+    blow: (seconds) => { drift.value = tetheredDrift(seconds); },
     update: (target) => {
       sun.target.position.copy(target);
       sun.position.copy(target).addScaledVector(lightDirection, SUN_DISTANCE);
     },
     setTime: async (time) => {
-      if (time === "sunset") setSunset();
-      else await setDay();
-      sunsetSky.dome.visible = time === "sunset";
-      sunnyDome.visible = time === "day";
+      const { lighting, turn } = time === "day" ? await loadDayLighting() : { lighting: duskLighting, turn: 0 };
+      scene.environment = lighting;
+      scene.environmentRotation.set(0, turn, 0);
+      shine(WEATHER[time]);
+      showDome(time);
     },
   };
+}
+
+async function loadDayLighting(): Promise<Readonly<{ lighting: Texture; turn: number }>> {
+  const lighting = await new HDRLoader().loadAsync(DAY_LIGHTING_URL);
+  lighting.mapping = EquirectangularReflectionMapping;
+  const { data, width, height } = lighting.image;
+  const found = brightestDirection({ data: requirePresent(data, "panorama pixels"), width, height });
+  return { lighting, turn: Math.atan2(found.x, -found.z) - (WEATHER.day.visibleSun.azimuthDegrees * Math.PI) / 180 };
 }
 
 function createShadowingSun(): DirectionalLight {

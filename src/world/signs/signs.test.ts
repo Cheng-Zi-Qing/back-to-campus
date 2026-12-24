@@ -4,7 +4,8 @@ import { requirePresent } from "../../invariant";
 import type { MapSummary } from "../mapPackage";
 import { isInsideRing } from "../rings";
 import { signRings, wrapWords } from "./createSigns";
-import { distanceTo, placeSigns, titleOf } from "./placeSigns";
+import { distanceToSegment } from "../segments";
+import { placeSigns, titleOf } from "./placeSigns";
 
 const map = JSON.parse(rawMap) as MapSummary;
 const signs = placeSigns(map, () => 0);
@@ -42,7 +43,7 @@ describe("building signs", () => {
     for (const title of ["Main Library", "Chemistry Building", "Stanley Residence Hall"]) expect(signOf(title).scale).toBe(1);
     for (const { title, x, z, scale } of signs.filter((sign) => sign.scale < 1)) {
       const ring = requirePresent(map.buildings.find(({ name }) => name !== null && titleOf(name) === title), title).ring;
-      const distance = Math.min(...ring.map((from, index) => distanceTo(from, requirePresent(ring[(index + 1) % ring.length], "corner"), [x, z])));
+      const distance = Math.min(...ring.map((from, index) => distanceToSegment(from, requirePresent(ring[(index + 1) % ring.length], "corner"), [x, z])));
       expect(distance, `${title} ${scale}`).toBeGreaterThan(2);
     }
   });

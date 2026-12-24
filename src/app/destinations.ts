@@ -1,5 +1,6 @@
 import type { Building, Place } from "../world/mapPackage";
 import { isInsideRing } from "../world/rings";
+import { distanceToRing, distanceToSegment } from "../world/segments";
 
 export type Spot = Readonly<{ x: number; z: number }>;
 type NamedBuilding = Readonly<Pick<Building, "id" | "name" | "ring" | "street">>;
@@ -64,15 +65,9 @@ export function spotBeforeSign(signs: readonly NamePlate[], { buildingId }: Pick
   const straight = Math.atan2(outZ, outX);
   const stands = VIEW_TURNS.flatMap((turn) => VIEW_REACHES.map((reach) => ({ x: x + Math.cos(straight + turn) * reach * scale, z: z + Math.sin(straight + turn) * reach * scale })));
   const near = trees.filter((tree) => Math.hypot(tree.x - x, tree.z - z) < tree.crownRadius + FARTHEST_VIEW);
-  const isClear = (stand: Spot): boolean => !isBlocked(stand.x, stand.z) && near.every((tree) => distanceToLine(stand, sign, tree) > tree.crownRadius);
+  const isClear = (stand: Spot): boolean => !isBlocked(stand.x, stand.z) && near.every((tree) => distanceToSegment([stand.x, stand.z], [x, z], [tree.x, tree.z]) > tree.crownRadius);
   const [front = sign] = stands;
   return { stand: stands.find(isClear) ?? stands.find((stand) => !isBlocked(stand.x, stand.z)) ?? front, sign };
-}
-
-function distanceToLine(from: Spot, to: Spot, { x, z }: Spot): number {
-  const [alongX, alongZ] = [to.x - from.x, to.z - from.z];
-  const share = Math.min(1, Math.max(0, ((x - from.x) * alongX + (z - from.z) * alongZ) / (alongX ** 2 + alongZ ** 2 || 1)));
-  return Math.hypot(x - from.x - alongX * share, z - from.z - alongZ * share);
 }
 
 export const facing = (from: Spot, to: Spot): number => Math.atan2(from.x - to.x, from.z - to.z);
@@ -80,10 +75,7 @@ export const facing = (from: Spot, to: Spot): number => Math.atan2(from.x - to.x
 function metersTo({ ring, middle }: Destination, { x, z }: Spot): number {
   if (ring === undefined) return Math.hypot(middle.x - x, middle.z - z);
   if (isInsideRing(ring, x, z)) return 0;
-  return Math.min(...ring.map(([fromX, fromZ], index) => {
-    const [toX, toZ] = ring[(index + 1) % ring.length] ?? [fromX, fromZ];
-    return distanceToLine({ x: fromX, z: fromZ }, { x: toX, z: toZ }, { x, z });
-  }));
+  return distanceToRing(ring, [x, z]);
 }
 
 function middleOf(ring: Building["ring"]): Spot {

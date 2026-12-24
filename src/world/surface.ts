@@ -3,6 +3,7 @@ import type { Deck } from "./bridges";
 import type { HeightGrid } from "./heightGrid";
 import { isInsideRing } from "./rings";
 import type { Ring } from "./rings";
+import { nearestOnSegment } from "./segments";
 
 const BODY_RADIUS = 0.45;
 const STEP_UP_METERS = 1.4;
@@ -36,9 +37,8 @@ function deckHeight({ points, width }: Deck, x: number, z: number): number | nul
   for (const [index, to] of points.slice(1).entries()) {
     const from = points[index];
     if (from === undefined) continue;
-    const [alongX, alongZ] = [to.x - from.x, to.z - from.z];
-    const share = Math.min(1, Math.max(0, ((x - from.x) * alongX + (z - from.z) * alongZ) / (alongX ** 2 + alongZ ** 2 || 1)));
-    if (Math.hypot(x - from.x - alongX * share, z - from.z - alongZ * share) < width / 2) return from.y + (to.y - from.y) * share;
+    const { share, distance } = nearestOnSegment([from.x, from.z], [to.x, to.z], [x, z]);
+    if (distance < width / 2) return from.y + (to.y - from.y) * share;
   }
   return null;
 }

@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from tiers import nearest_on
 
 ROOT = Path(__file__).resolve().parent.parent
 SIDES = {"东面": (1, 0), "南面": (0, 1), "西面": (-1, 0), "北面": (0, -1)}
@@ -75,13 +76,7 @@ def checklist(building: dict[str, Any], heights: Any, area: dict[str, float], vi
 
 
 def distance_to_ring(ring: Ring, x: float, z: float) -> float:
-    def to_edge(start: list[float], end: list[float]) -> float:
-        along = (end[0] - start[0], end[1] - start[1])
-        share = ((x - start[0]) * along[0] + (z - start[1]) * along[1]) / (along[0] ** 2 + along[1] ** 2 or 1)
-        kept = min(1.0, max(0.0, share))
-        return math.hypot(x - start[0] - along[0] * kept, z - start[1] - along[1] * kept)
-
-    return min(to_edge(start, end) for start, end in zip(ring, ring[1:] + ring[:1], strict=True))
+    return min(math.dist((x, z), nearest_on((x, z), start, end)) for start, end in zip(ring, ring[1:] + ring[:1], strict=True))
 
 
 def ways_in(summary: dict[str, Any], ring: Ring) -> str:

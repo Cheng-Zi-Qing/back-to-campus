@@ -85,10 +85,16 @@
 - 屋檐很低的教堂，窗被压成了小方窗，也没有钟楼
 - 晚霞里窗户还不会亮灯
 
+## 成品地图放哪里（2026-12-24）
+
+浏览器只读 `public/schools/<学校>/` 的成品，激光等原始数据只在生成时用。成品不进仓库，放 GitHub 发布页，网址和校验码写在 `school.json` 的 `readyMap`；没有 `readyMap` 的学校照旧从原始数据生成。
+
+更新成品：重新生成并跑过 `pnpm check` 后，打包 `public/schools/<学校>`，用新的编号（`ui-map-2`）发布，再改 `readyMap`。旧的不覆盖，否则旧版本的校验码对不上。上传前查一遍成品里的文字是不是都已经在 `places.json` 里公开。
+
 ## 换一所学校要准备什么（第 89 轮起）
 
-1. `schools/<学校>/scope.json`、`school.json`、`places.json`
-2. 跑抓数据和地图生成，得到 `public/schools/<学校>/`
+1. `pnpm school:new <编号> "<全名>" <纬度> <经度>`：自动查激光、航拍和海拔，写好 `school.json`、`places.json`。水面、招牌颜色是占位，要对照片改
+2. `pnpm school <编号>`：没有 `scope.json` 时先圈范围，再抓数据、生成 `public/schools/<学校>/`。再跑 `pnpm school:align <编号>`，把它给的偏移填进 `sourceOffsets`，重新生成
 3. 打开 `map.html?school=<学校>`；这时全是普通建筑，已经能走
 4. 做精做建筑时再建 `schools/<学校>/landmarks/index.ts`，导出一个 `landmarks`（类型 `SchoolLandmarks`：`create`、`decks`、`walls`、`plants`、`withOwnRoof`、`withOwnWalls`）
 5. 拍照和巡查脚本用 `SCHOOL_ID=<学校>` 切换

@@ -17,7 +17,7 @@ import type { HeightGrid } from "./heightGrid";
 import type { MapSummary } from "./mapPackage";
 
 type Tree = MapSummary["trees"][number];
-export type LeafLight = Readonly<{ direction: Vector3; color: Color; wind: { value: number } }>;
+export type LeafLight = Readonly<{ direction: Vector3; color: Color; wind: { value: number }; breeze: { value: number } }>;
 type Planting = Readonly<{ look: Look; terrain: HeightGrid; streamOf: RandomStreams; leafLight: LeafLight }>;
 
 const VARIANTS = 3;
@@ -51,7 +51,7 @@ const SWAY_GLSL = /* glsl */ `
   vec3 rooted = instanceMatrix[3].xyz;
   float gust = sin(uWind * 0.7 + rooted.x * 0.05 + rooted.z * 0.03) * 0.5 + 0.5;
   float flutter = sin(uWind * 2.3 + rooted.x + position.x * 5.0 + position.y * 9.0) + 0.5 * sin(uWind * 4.1 + position.z * 11.0);
-  transformed.xz += vec2(0.012, 0.007) * position.y * (gust * 1.6 + flutter * 0.55);
+  transformed.xz += vec2(0.012, 0.007) * position.y * (gust * 1.6 + flutter * 0.55) * (0.25 + 1.3 * uBreeze);
 `;
 
 export async function createTrees(trees: readonly Tree[], { look, terrain, streamOf, leafLight }: Planting): Promise<Group> {
@@ -144,8 +144,8 @@ function createLeafMaterial(species: TreeSpecies, { look, leafLight, photos, ran
   const map = look === "drawn" ? createDrawnLeafTexture(TREE_RECIPES[species].leaf, random) : createLeafTexture(TREE_RECIPES[species].leaf, photos, random);
   const material = new MeshStandardMaterial({ map, alphaTest: 0.4, side: DoubleSide, roughness: 0.85, vertexColors: true });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uSunDirection: { value: leafLight.direction }, uSunColor: { value: leafLight.color }, uWind: leafLight.wind });
-    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nuniform float uWind;").replace("#include <begin_vertex>", SWAY_GLSL);
+    Object.assign(shader.uniforms, { uSunDirection: { value: leafLight.direction }, uSunColor: { value: leafLight.color }, uWind: leafLight.wind, uBreeze: leafLight.breeze });
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nuniform float uWind;\nuniform float uBreeze;").replace("#include <begin_vertex>", SWAY_GLSL);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform vec3 uSunDirection;\nuniform vec3 uSunColor;")
       .replace("#include <map_fragment>", LEAF_COVERAGE_GLSL)
