@@ -39,6 +39,22 @@ describe("the parts of a hall with crossing gables", () => {
     expect(Math.max(...roof.map(({ y }) => y))).toBeCloseTo(24);
   });
 
+  it("pushes the ridges further out than the valleys when the roof has a prow", () => {
+    const kit = createMeshKit<FacadeMaterial>();
+    addCrossGableRoof(kit, { ...HALL, prow: 3 });
+    const roof = pointsOf(kit, "darkRoof");
+    const reachNear = (along: number): number => Math.max(...roof.filter(({ z }) => Math.abs(z - along) < 0.1).map(({ x }) => Math.abs(x)));
+    expect(reachNear(45)).toBeCloseTo(54);
+    expect(reachNear(30)).toBeCloseTo(51);
+  });
+
+  it("hangs the deep mullions over the head of the brick", () => {
+    const kit = createMeshKit<FacadeMaterial>();
+    addGableWall(kit, HALL, { side: "near", pierHalf: null, mullions: "fins" });
+    expect(Math.min(...pointsOf(kit, "bronze").map(({ y }) => y))).toBeLessThan(HALL.sill);
+    expect(pointsOf(kit, "redBrick").every(({ y }) => y <= HALL.sill + 1e-6)).toBe(true);
+  });
+
   it.each(["start", "end", "near", "far"] as const)("keeps the %s wall under the roof", (side) => {
     const kit = createMeshKit<FacadeMaterial>();
     addGableWall(kit, HALL, { side, pierHalf: 3 });

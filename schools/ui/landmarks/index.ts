@@ -95,6 +95,7 @@ import { middleOf } from "../../../src/world/rings";
 import type { Ring } from "../../../src/world/rings";
 
 const OLD_CAPITOL_ID = 102239320;
+const TRACK_SCREEN_COLOR = 0xb4873c;
 const LANDMARKS_WITH_OWN_ROOF: ReadonlySet<number> = new Set([CAMBUS_ID, HILLCREST_ID, IATL_ID, MAYFLOWER_ID, VAN_ALLEN_ID, BIOLOGY_BUILDING_ID, BIOLOGY_EAST_ID, BIOLOGY_SKYWALK_ID, OLD_CAPITOL_ID, ...HALL_ROOFS.keys(), SEAMANS_CENTER_ID, CAPITOL_CENTER_ID, HANCHER_ID, INDOOR_TRACK_ID, HANSEN_ID, HARDIN_ID, GRADUATE_COLLEGE_ID, PAPPAJOHN_ID, CARVER_ID, COURTHOUSE_ID, MEMORIAL_UNION_ID, MAIN_LIBRARY_ID, STANLEY_MUSEUM_ID, CHEMISTRY_ID, HALSEY_ID, VOXMAN_ID, VISUAL_ARTS_ID, PHARMACY_ID, PSYCHOLOGY_ID, BIOMEDICAL_ID, CARVER_RESEARCH_ID, MEDICAL_EDUCATION_ID, ARCADE_ID, COPPER_BRIDGE_ID, ...ECKSTEIN_IDS, ...MEDICINE_ADMINISTRATION_IDS, OLD_MEDICAL_EDUCATION_ID, OBERMANN_ID, CURRIER_ID, BEDELL_ID, DANFORTH_ID, HYDRAULICS_ID, PRESIDENTS_RESIDENCE_ID, BECKWITH_ID, ...KINNICK_IDS]);
 const OLD_CAPITOL_CENTER = { x: -0.35, z: 0.08 } as const;
 
@@ -141,7 +142,7 @@ async function createLandmarks(buildings: readonly Building[], terrain: HeightGr
     ...[...ENTRANCE_DOORS].flatMap(([id, doors]) => pieceAt(id, () => [createParts(buildWallDoors(doors), facade)])),
     ...pieceAt(SEAMANS_CENTER_ID, () => [createParts(buildSeamansCenter(terrain.heightAt), facade), createNameWall()]),
     ...pieceAt(HANCHER_ID, () => [createParts(buildHancher(), facade)]),
-    ...pieceAt(INDOOR_TRACK_ID, () => [createParts(buildIndoorTrack(), facade), createTrackSign()]),
+    ...pieceAt(INDOOR_TRACK_ID, () => [createParts(buildIndoorTrack(), { ...facade, goldPanel: new MeshStandardMaterial({ color: TRACK_SCREEN_COLOR, roughness: 0.6 }) }), createTrackSign()]),
     ...pieceAt(COURTHOUSE_ID, () => [createParts(buildCourthouse(), facade)]),
     ...pieceAt(KINNICK_IDS[0], () => [createParts(buildKinnick(), facade), ...KINNICK_SIGNS.map(createSign), createKinnickField(streamOf("football field"))]),
     ...pieceAt(HARDIN_ID, () => [createParts(buildHardin(), facade)]),

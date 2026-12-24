@@ -819,16 +819,6 @@
    "faults": [
     {
      "kind": "missing",
-     "x": -1434.5,
-     "z": 227.5,
-     "area": 55,
-     "scanned": 21.3,
-     "modelled": 9.9,
-     "is_thin": true,
-     "points": 55
-    },
-    {
-     "kind": "missing",
      "x": -1437.5,
      "z": 233.5,
      "area": 31,
@@ -840,12 +830,12 @@
     {
      "kind": "missing",
      "x": -1433.5,
-     "z": 108.5,
-     "area": 24,
-     "scanned": 5,
+     "z": 110.5,
+     "area": 15,
+     "scanned": 4.9,
      "modelled": 3.8,
      "is_thin": true,
-     "points": 6
+     "points": 3
     }
    ],
    "placement": []
