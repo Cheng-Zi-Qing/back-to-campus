@@ -7,13 +7,15 @@ All rules are in [CLAUDE.md](CLAUDE.md); read it first. People read [README.md](
 Run `pnpm harness <school>` at the start of every session and after every finished step. The school is its short id, such as `ui`. It prints what is finished and the one thing to do now:
 
 ```
-[x] Programs installed      yes
-[x] School set up           yes
-[x] Campus map ready        yes
-[x] Map lined up            yes
-[x] Your places listed      45
-[>] Buildings made by hand  38 finished, 3 to do
-[ ] Known problems to fix   123
+[x] Programs installed          yes
+[x] School set up               yes
+[x] Campus map ready            yes
+[x] Map lined up                yes
+[x] Your places listed          45
+[>] Buildings made by hand      38 finished, 3 to do, 1 set aside
+[ ] Known problems to fix       122
+    Waiting for you, or stuck   3
+    Loop rounds done            0
 
 Next task:    Van Allen Hall is still a rough shape, make it next: pnpm building ui van-allen
 Instructions: .claude/skills/make-building/SKILL.md
@@ -27,7 +29,8 @@ What the user asks for decides which file to follow:
 
 - Add a new school: [.claude/skills/new-school/SKILL.md](.claude/skills/new-school/SKILL.md)
 - Make or change one building: [.claude/skills/make-building/SKILL.md](.claude/skills/make-building/SKILL.md)
-- Keep improving the campus: [.claude/skills/polish-campus/SKILL.md](.claude/skills/polish-campus/SKILL.md)
+- Work on its own, round after round (loop mode): [.claude/skills/campus-loop/SKILL.md](.claude/skills/campus-loop/SKILL.md)
+- Fix or polish one thing: [.claude/skills/polish-campus/SKILL.md](.claude/skills/polish-campus/SKILL.md)
 
 Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 
@@ -36,7 +39,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | Part of the harness | What it does | Where |
 |---|---|---|
 | To-do list | Shows what is finished and the one thing to do now | `pnpm harness <school>` |
-| Workflows | Three entry points with an order of work and a definition of done | `.claude/skills/` |
+| Workflows | Four entry points with an order of work and a definition of done | `.claude/skills/` |
 | Rules | What the agent must read first and must never do | `CLAUDE.md`, `AGENTS.md` |
 | Generator | Turns map, laser and aerial data into terrain, roads, trees and buildings | `factory/` |
 | Parts | Walls, windows, doors, columns, roofs, sky, water, grass, shared by all schools | `src/` |
@@ -49,6 +52,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | Command | Purpose |
 |---|---|
 | `pnpm harness <school>` | Show what is finished and what to do now |
+| `pnpm round <school> "<done>" "<learned>" <file>` | Record a finished round and see what is due |
 | `pnpm building <school> <place>` | Measure a building and start its parts list |
 | `pnpm photo:measure <json>` | Work out real sizes from one photo |
 | `pnpm building:check <school> [place]` | Find doors, driveways and signs that are missing or blocked |

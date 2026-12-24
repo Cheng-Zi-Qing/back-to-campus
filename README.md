@@ -36,9 +36,24 @@ You talk to the agent. It works through three steps, and you look at the result 
 
 ### Step 3. Polish
 
-- **You say:** "Keep polishing the campus."
-- **The agent:** walks around looking for faults, fixes one, compares pictures from before and after, writes down what it learned, and starts again.
-- **You get:** a campus that keeps getting better. Point at anything that bothers you and it goes to the front of the line.
+- **You say:** "This path is wrong, fix it", or "Polish the campus."
+- **The agent:** finds one fault, fixes it, compares pictures from before and after, and writes down what it learned.
+- **You get:** one improvement at a time. Point at anything that bothers you and it goes to the front of the line.
+
+### Loop mode: let it work on its own
+
+- **You say:** "Start the loop for my school."
+- **The agent:** repeats step 2 and step 3 without waiting for you:
+
+```
+  choose one problem  →  fix it  →  prove it with pictures and tests  →  write down the lesson
+          ↑                                                                      │
+          └──────────────────────────────────────────────────────────────────────┘
+```
+
+- **It gets better at the job, too.** A mistake that could come back becomes a test, a script used twice becomes a command, and a step that did not help is corrected in the workflow. Every fifth round it reviews its own way of working.
+- **It does not get stuck on one thing.** What needs your photos or memory is set aside with a note, and it goes on with the next problem.
+- **You get:** a short report every five rounds. After ten it stops and asks for a fresh session. It never publishes or deletes your work without asking.
 
 Claude Code asks before it runs a command for the first time; that is normal, read it and approve.
 

@@ -13,7 +13,7 @@
 - [ ] 把积垢用到窗台下、檐口下和腰线下（`Old Capitol` 和四座石楼）
 - [ ] `Old Capitol` 前的灌木和花带对不上照片 `photos/03`
 - [ ] 五栋旧的精做楼没有部件清单
-- [ ] `Stanley Residence Hall`：等四面街景
+- [ ] `Stanley Residence Hall`：等用户给四面街景
 - [ ] `Van Allen Hall`、`Mayflower Residence Hall`：正面照已有（`data/raw/facades/ui/0203.jpg`、`0391.jpg`）；其余几面还缺街景
 - [ ] `University Capitol Center` 南面和北面：等用户给街景
 

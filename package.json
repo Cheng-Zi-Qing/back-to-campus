@@ -1,7 +1,7 @@
 {
   "name": "back-to-campus",
   "private": true,
-  "version": "0.1.0-beta.3",
+  "version": "0.1.0-beta.4",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "harness": "node tools/harness.mjs",
+    "round": "node tools/round.mjs",
     "check": "node tools/check.mjs",
     "test:factory": "cd factory && PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements requirements.txt python -m unittest -q",
     "school": "node tools/prepareSchool.mjs",

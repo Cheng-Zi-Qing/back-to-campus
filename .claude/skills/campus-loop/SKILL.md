@@ -1,0 +1,47 @@
+---
+name: campus-loop
+description: Keep improving a campus on your own, round after round, and improve this harness along the way. Use when the user says start the loop, loop mode, keep going without me, or work through the list.
+---
+
+# Loop mode
+
+One round is one finished improvement. After a round, start the next without asking. The user can interrupt at any time; what they say then goes first.
+
+## Before the first round
+
+1. `pnpm harness <school>`. If the map is not ready or not lined up, finish `new-school` first
+2. `pnpm check` must pass. If it does not, repairing it is round one
+3. Ask one question, once: may you commit each round to a branch named `loop/<school>`? Without a yes, leave the changes uncommitted
+
+## Every round
+
+1. **Choose:** `pnpm harness <school>`. Do what it says is due, then the task it names. Something the user just pointed out comes before both
+2. **Do:** a building by the `make-building` skill, anything else by steps 2 to 5 of `polish-campus`
+3. **Prove:** the same pictures before and after, side by side, and `pnpm check` with exit code 0. No proof, not finished
+4. **Learn:** ask what would have prevented this fault, or made this round shorter, and write it where it will be used:
+
+   | What you learned | Where it goes |
+   |---|---|
+   | A mistake that could happen again | a test |
+   | A script needed for the second time | `tools/` or `factory/`, with a `pnpm` name |
+   | A part needed for the second time | `src/architecture/` or `src/world/` |
+   | A step that was missing, wrong or useless | the skill itself |
+   | A technique, or a failure and its cause | `docs/DETAIL_PLAYBOOK.md` |
+
+5. **Record:** tick the item in `schools/<school>/PROGRESS.md`, add faults you noticed but did not fix, then
+
+   ```
+   pnpm round <school> "<what was done>" "<what was learned>" <file it was written in>
+   ```
+
+   Pass `"nothing new"` without a file when nothing was learned. The command refuses a lesson that was not written down, and tells you what is due: a patrol every 3 rounds, a review of the harness and a report every 5, a fresh session every 10
+
+## When something does not work
+
+- Two rounds without success on the same item: write down what was tried, add `(stuck)` to the item, go on
+- It needs a memory, a photo or a decision: add `(waiting for the user)`, go on. Never fill the gap with a guess that is not marked 「推测」
+- Never make a check pass by loosening or deleting it
+
+**Stop and ask** before deleting anything of the user's, publishing, pushing, merging or spending money. **Stop** when the user says so, when ten rounds are done, or when only waiting and stuck items are left and three patrols with new seeds in a row found nothing. Then report what changed, what is still a guess, and what waits for the user.
+
+In Claude Code, `/loop /campus-loop <school>` also restarts the work by itself if a turn ends early.
