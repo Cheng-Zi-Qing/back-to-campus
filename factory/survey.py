@@ -12,7 +12,7 @@ from scipy.spatial import cKDTree
 
 import describe_buildings
 from alignment import aerial_bounds, source_offset
-from ground_plan import (REACH, ROAD_KINDS, STREET_KINDS, WALK_KINDS, Canvas, encode_distance, even_verge, kerb_lines, line_field, mask_field, ramp_points, without_potholes,
+from ground_plan import (REACH, ROAD_KINDS, STREET_KINDS, WALK_KINDS, Canvas, encode_distance, even_verge, kerb_lines, line_field, mask_field, ramp_points, without_grass_scraps, without_potholes,
                          ring_field, round_corners, see_through_canopy)
 from aerial_colors import levels_of, streets_of, without_haze
 from doors import entrances_in
@@ -309,7 +309,7 @@ def classify_ground(site, planted, covers):
     ballast = line_field(canvas, [{**rail, "width": RAIL_BED, "tunnel": False} for rail in covers["rails"]])
     shores = classify_shores({**covers, "planted": planted, "crossed": bridges | (ballast > 0), "hard": np.maximum(roads, line_field(canvas, walks)) > 0})
     sand, rocks = mask_field(shores["sand"]), mask_field(shores["rocks"])
-    paved = np.maximum.reduce([paved, sand, rocks])
+    paved = without_grass_scraps(canvas, np.maximum.reduce([paved, sand, rocks]), roads, covers["trees"])
     hard = (paved > 0) & ~shores["sand"] & ~shores["rocks"]
     quays = quay_lines(canvas, {"water": covers["water"], "ground": covers["untouched"], "paved": hard, "colors": covers["colors"], "bridges": bridges}, covers["waterLevel"])
     concrete = line_field(canvas, [line for line in streets + drives if line["surface"] in CONCRETE_SURFACES])
