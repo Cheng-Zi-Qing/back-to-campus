@@ -15,7 +15,25 @@
         "joints": "ok",
         "support": "ok",
         "surface": "ok 砖色比街景浅一点，街景这面背光"
-      }
+      },
+      "surfaces": [
+        {
+          "name": "brick wall",
+          "photo": [
+            0.25,
+            0.3,
+            0.38,
+            0.42
+          ],
+          "ours": [
+            0.45,
+            0.42,
+            0.6,
+            0.5
+          ],
+          "isOtherLight": true
+        }
+      ]
     },
     {
       "name": "south",
@@ -32,7 +50,39 @@
         "joints": "ok",
         "support": "ok",
         "surface": "ok 停车场的车不画"
-      }
+      },
+      "surfaces": [
+        {
+          "name": "brick wall",
+          "photo": [
+            0.27,
+            0.57,
+            0.38,
+            0.59
+          ],
+          "ours": [
+            0.125,
+            0.56,
+            0.35,
+            0.593
+          ]
+        },
+        {
+          "name": "back of the scoreboard",
+          "photo": [
+            0.42,
+            0.405,
+            0.58,
+            0.466
+          ],
+          "ours": [
+            0.38,
+            0.39,
+            0.63,
+            0.49
+          ]
+        }
+      ]
     },
     {
       "name": "west",
@@ -49,7 +99,56 @@
         "joints": "ok",
         "support": "ok",
         "surface": "ok 金属板比街景亮一点"
-      }
+      },
+      "surfaces": [
+        {
+          "name": "light metal panels",
+          "photo": [
+            0.23,
+            0.3,
+            0.29,
+            0.43
+          ],
+          "ours": [
+            0.07,
+            0.27,
+            0.17,
+            0.44
+          ],
+          "isOtherLight": true
+        },
+        {
+          "name": "glass wall",
+          "photo": [
+            0.47,
+            0.33,
+            0.65,
+            0.45
+          ],
+          "ours": [
+            0.47,
+            0.22,
+            0.75,
+            0.42
+          ]
+        },
+        {
+          "name": "brick wall",
+          "photo": [
+            0.24,
+            0.5,
+            0.36,
+            0.55
+          ],
+          "ours": [
+            0.03,
+            0.54,
+            0.09,
+            0.68
+          ],
+          "isOtherLight": true
+        }
+      ]
     },
     {
       "name": "north",
@@ -66,7 +165,40 @@
         "joints": "ok 右侧街景是模糊的，看不清接缝",
         "support": "ok",
         "surface": "ok 转角是水泥地"
-      }
+      },
+      "surfaces": [
+        {
+          "name": "glass wall",
+          "photo": [
+            0.15,
+            0.2,
+            0.45,
+            0.4
+          ],
+          "ours": [
+            0.2,
+            0.05,
+            0.6,
+            0.3
+          ]
+        },
+        {
+          "name": "brick wall",
+          "photo": [
+            0.8,
+            0.35,
+            0.94,
+            0.53
+          ],
+          "ours": [
+            0.75,
+            0.2,
+            0.95,
+            0.5
+          ],
+          "isOtherLight": true
+        }
+      ]
     }
   ]
 }
