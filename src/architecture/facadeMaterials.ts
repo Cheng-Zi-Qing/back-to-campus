@@ -52,6 +52,7 @@ export function facadeMaterials({ coursedLimestone, steelSheet, mirrorSteel, cop
     skyBlueGlass: new MeshStandardMaterial({ name: ROOM_SURFACE, color: 0x3a6f9c, roughness: 0.1, metalness: 0.3, emissive: 0x3f86c4, emissiveIntensity: 0.07 }),
     amberGlass: new MeshStandardMaterial({ name: ROOM_SURFACE, color: 0x8a5a20, roughness: 0.1, metalness: 0.3, emissive: 0xd08a2c, emissiveIntensity: 0.07 }),
     wineGlass: new MeshStandardMaterial({ name: ROOM_SURFACE, color: 0x4a1526, roughness: 0.12, metalness: 0.1, emissive: 0x7a2038, emissiveIntensity: 0.12 }),
+    greyMetal: new MeshStandardMaterial({ color: 0xafb3b1, roughness: 0.55, metalness: 0.15, side: DoubleSide }),
     paleMetal: new MeshStandardMaterial({ color: 0xd4d7d8, roughness: 0.6, metalness: 0.1, side: DoubleSide }),
     floodLamp: new MeshStandardMaterial({ name: FLOOD_LAMP, color: 0xd7dcdc, roughness: 0.35, metalness: 0.2, emissive: 0xf4f6ff, emissiveIntensity: 0 }),
     steel: new MeshStandardMaterial({ color: 0xaeb5b4, roughness: 0.45, metalness: 0.4 }),
