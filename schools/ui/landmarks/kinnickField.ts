@@ -1,4 +1,6 @@
 import { BoxGeometry, CanvasTexture, Group, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace } from "three";
+import type { Texture } from "three";
+import { createTurfMaterial, createTurfTexture } from "../../../src/assets/grass/turfTexture";
 import { requirePresent } from "../../../src/invariant";
 import type { Random } from "../../../src/random";
 
@@ -11,7 +13,7 @@ const DASH = { away: 3.7, long: 0.35, step: 0.95 } as const;
 const SURROUND = { x: [-1274.6, -1210.2], z: [231, 361.2], y: -0.9, color: 0x294c31 } as const;
 const SIZE = { wide: 160 / 3 * YARD, long: 120 * YARD } as const;
 export const FIELD = { place: "kinnick", center: CENTER, ...SIZE } as const;
-const PIXELS = 26;
+const PIXELS = 36;
 const LINE = 0.14;
 const COLORS = { turf: ["#2f5a37", "#2b5333"], around: "#294c31", line: "#eef0ea", endZone: "#1b1d26", letters: "#d99a35" } as const;
 const POST = { wide: 5.64, bar: 3.05, top: 12.2, thick: 0.16, back: 1.6 } as const;
@@ -20,25 +22,26 @@ const NUMBERS_FROM_SIDE = 8 * YARD;
 
 export function createKinnickField(random: Random): Group {
   const group = new Group();
-  const texture = new CanvasTexture(paintField(random));
+  const texture = new CanvasTexture(paintField());
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
-  const turf = new Mesh(new PlaneGeometry(SIZE.wide + 2 * BORDER, SIZE.long + 2 * BORDER).rotateX(-Math.PI / 2), new MeshStandardMaterial({ map: texture, roughness: 0.95 }));
+  const fibers = createTurfTexture(random);
+  const turf = new Mesh(new PlaneGeometry(SIZE.wide + 2 * BORDER, SIZE.long + 2 * BORDER).rotateX(-Math.PI / 2), createTurfMaterial(fibers, { map: texture, mapMeters: [SIZE.wide + 2 * BORDER, SIZE.long + 2 * BORDER] }));
   turf.position.set(CENTER.x, CENTER.y, CENTER.z);
   turf.receiveShadow = true;
-  group.add(createSurround(), turf, ...[-1, 1].map(createGoalPost));
+  group.add(createSurround(fibers), turf, ...[-1, 1].map(createGoalPost));
   return group;
 }
 
-function createSurround(): Mesh {
+function createSurround(fibers: Texture): Mesh {
   const { x: [west, east], z: [north, south], y, color } = SURROUND;
-  const surround = new Mesh(new PlaneGeometry(east - west, south - north).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color, roughness: 0.95 }));
+  const surround = new Mesh(new PlaneGeometry(east - west, south - north).rotateX(-Math.PI / 2), createTurfMaterial(fibers, { color }));
   surround.position.set((west + east) / 2, y, (north + south) / 2);
   surround.receiveShadow = true;
   return surround;
 }
 
-function paintField(random: Random): HTMLCanvasElement {
+function paintField(): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round((SIZE.wide + 2 * BORDER) * PIXELS);
   canvas.height = Math.round((SIZE.long + 2 * BORDER) * PIXELS);
@@ -52,7 +55,6 @@ function paintField(random: Random): HTMLCanvasElement {
     brush.fillStyle = COLORS.turf[strip % 2] ?? COLORS.turf[0];
     brush.fillRect(0, strip * 5 * YARD, SIZE.wide, 5 * YARD);
   }
-  paintSpeckles(brush, random);
   paintLines(brush);
   paintNumbers(brush);
   for (const [word, from, turn] of [["IOWA", 0, 0], ["HAWKEYES", 110 * YARD, Math.PI]] as const) paintEndZone(brush, { word, from, turn });
@@ -67,13 +69,6 @@ function paintBorder(brush: CanvasRenderingContext2D): void {
   for (let across = -DASH.away; across < wide + DASH.away; across += DASH.step) for (const along of [-DASH.away, long + DASH.away]) brush.fillRect(across, along - 0.05, DASH.long, 0.1);
   brush.fillStyle = COLORS.letters;
   for (const across of [-WHITE_BORDER - COACH_STRIP.wide, wide + WHITE_BORDER]) brush.fillRect(across, COACH_STRIP.from, COACH_STRIP.wide, COACH_STRIP.to - COACH_STRIP.from);
-}
-
-function paintSpeckles(brush: CanvasRenderingContext2D, random: Random): void {
-  for (let speck = 0; speck < 60000; speck++) {
-    brush.fillStyle = random() < 0.5 ? "rgba(12,30,12,0.22)" : "rgba(170,200,140,0.13)";
-    brush.fillRect(random() * SIZE.wide, random() * SIZE.long, 0.08, 0.08);
-  }
 }
 
 function paintLines(brush: CanvasRenderingContext2D): void {
