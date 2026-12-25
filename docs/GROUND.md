@@ -117,7 +117,7 @@ Polish one feature at a time, write each as a general rule, try it in Iowa and v
 | Areas: road, sidewalk, grass, railway | `factory/ground_plan.py` | `done` in Iowa |
 | Edges: kerbs, street corner arcs, dropped kerbs at crossings, grass edges | `ground_plan.py`, `src/world/streets/kerbs.ts` | `done` in Iowa |
 | Markings: double yellow lines, dashed lane lines, zebra crossings, two-line crossings | `src/world/streets/planMarkings.ts` | `done` in Iowa; stop lines and parking stalls `missing` |
-| Laying: slab joints follow the path | None | Next |
+| Laying: slab joints follow the path and meet | `src/world/pavingLay.ts` | `done` in Iowa, judged by `pnpm slabs` |
 | Retaining walls, walls, fences, hedges | None | `missing`, data downloaded |
 | Foot of walls | None | `missing`, patched building by building for now |
 | Age: cracks, patches, fallen leaves | None | `missing` |
@@ -225,3 +225,9 @@ Pointed out by the user on South Clinton Street beside the mall: the public map 
 - A fault found by `pnpm streets` is corrected in `streetFixes` in `school.json`, with the way number, the tags and the evidence (place and month of the Street View picture), then the map is rebuilt
 - Shadow is not asphalt: in the aerial the shade of buildings and trees is dark and bluish, sunlit paving always has more red than blue. The check judges only sunlit spots, takes their middle and needs at least three; a street wholly in shade is not judged. A street drawn lighter than the aerial is a fault only if the aerial is nowhere as light: under trees one sunlit spot shows the true surface
 - Cars in the aerial are left out by taking the middle color of the patch, not the average
+
+## Street lamps
+
+- Lamps are drawn only where they were seen. There is no rule that spreads them along walks: such a rule once put a lamp in front of the steps of the Old Capitol
+- List them as `lamps` (`x`, `z`) in `schools/<school>/landmarks/index.ts`, save the same places with their evidence in `golden/lamps.json`, then run `pnpm lamps <school>`
+- The laser scan hits a post too rarely to find lamps by it. Measure them from Street View, see "Finding posts from many views" in [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md)

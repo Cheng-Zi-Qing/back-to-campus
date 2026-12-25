@@ -64,6 +64,8 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm water <school>` | Check open water in the realistic look by day: from straight above it has the color and evenness of the aerial image, and seen flat the far water mirrors the sky (about 40 seconds) |
 | `pnpm grass <school>` | Check open lawns in the realistic look by day: from straight above they have the aerial's color and no more mowing stripes than it shows, and the lawn does not change where the grass blades end around the viewer (about 1 minute) |
 | `pnpm streets <school>` | Look down on every named street and compare how light the road is with the aerial where the sun shines on it: reports streets drawn as asphalt that are concrete, and the reverse (about half a minute) |
+| `pnpm slabs <school>` | Check the slab joints of all walkable paving: neighboring slabs meet, except at a real turn, and slabs run with their walk. Needs no browser, a few seconds |
+| `pnpm lamps <school>` | Compare the street lamps with those seen in photos (`golden/lamps.json`): reports lamps nobody saw, lamps that are missing and lamps standing on a walk. Needs no browser, a few seconds |
 | `pnpm wind` | Listen to the wind as it is played: how loud a gust is, how much it swells over the lull, how much it hisses |
 | `pnpm photos <school> [count]` | Google Street View links for the sides where a photo from the user helps most |
 | `pnpm building <school> <place>` | Measure a building and start its parts list |

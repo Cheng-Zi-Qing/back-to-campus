@@ -63,7 +63,7 @@ def starting_files(school, spot, sources):
         "school.json": {
             "id": school["id"], "name": school["name"], "center": {"latitude": latitude, "longitude": longitude},
             "baseElevationMeters": sources["baseElevationMeters"], "sourceOffsets": {"lidar": [0, 0], "aerial": [0, 0]},
-            "facades": {}, "defaultFacade": "redBrick", "heightsMeters": {}, "lampArea": {"west": -150, "east": 150, "north": -150, "south": 150},
+            "facades": {}, "defaultFacade": "redBrick", "heightsMeters": {}, 
             "water": RIVER, "signColors": NEUTRAL_SIGNS, "knownTrees": [],
             "sources": {key: sources[key] for key in ("mapDate", "aerialItem", "lidarSurvey")},
             "scope": {"operator": school["operator"], "searchMeters": 1700, "linkMeters": 260, "marginMeters": 100},

@@ -34,7 +34,7 @@ import { createBuildings } from "./world/buildings/createBuildings";
 import { createRoofs } from "./world/buildings/flatRoofs";
 import { createGround } from "./world/ground";
 import { createHeightGrid } from "./world/heightGrid";
-import { createLamps, lampPositions } from "./world/lamps";
+import { createLamps } from "./world/lamps";
 import { loadMapPackage, MapMissingError } from "./world/mapPackage";
 import type { Place } from "./world/mapPackage";
 import { loadPicture, sharpen } from "./assets/loadPicture";
@@ -134,7 +134,8 @@ const drawnSky = paintedClouds === undefined ? undefined : createDrawnSky(scene,
 if (look === "drawn") renderer.toneMapping = NeutralToneMapping;
 const leafLight = { direction: atmosphere.visibleSun, color: new Color(), wind: { value: 0 }, breeze: { value: 0 } };
 const windowLights = createWindowLights();
-const lamps = createLamps(summary, terrain);
+const lampSpots = crafted.lamps ?? [];
+const lamps = createLamps(lampSpots, terrain);
 const roofSource = { roofs, aerial, aerialMeters: summary.aerialMeters };
 const ordinary = summary.buildings.filter(({ isLandmark }) => !isLandmark);
 const shopNames = createShopNames(ordinary, terrain.heightAt);
@@ -348,7 +349,7 @@ if (new URLSearchParams(window.location.search).has("inspect")) {
     renderer, scene, terrain: withFilledGround(terrain, summary.retainingWalls), world: walkWorld, growAround: (spot, meters) => growth.growWithin(spot, meters),
     solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), decks: [...decks, ...crafted.decks],
     walls: [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).map(({ ring }) => ring), ...crafted.walls],
-    trees: summary.trees, lamps: lampPositions(summary), signs: signSpots,
+    trees: summary.trees, lamps: lampSpots, signs: signSpots,
     camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); },
   }) });
 }
