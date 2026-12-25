@@ -1180,6 +1180,7 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Where a face shows no corner the scan knows, solve three panoramas together with shared unknown windows: one camera alone was off by up to 1 m, together they missed by 4 pixels
 - A depth push for glass must not grow with the slope of the view (`polygonOffsetFactor` 0): seen from the side it pushed door panes behind their solid frame and doors turned into black boards
 - Compare from the solved camera of the owner's photo as well. From one spot across the river the wrong color of the tower tops and of the skybridge was plain at once, after eight close views had missed it
+- A `terrainGrades` ring also pulls down the ground about 2 m outside it. Drawn to the edge of a terrace it left a ditch 1 m deep across the footway beside it: end the ring 2 m inside the wall and run `pnpm walkways <school>` after the rebuild
 - Before calling a wall unseen, search for pictures as well (`docs/PHOTOS.md`): the owner's own page about the building had a 4032 pixel photo of courts that no panorama shows. Solve its camera from roof corners like that of a panorama, with the focal length as one more unknown. It also showed that windows copied from memory of the neighboring wall were 0.11 m off per column
 - A scanned ground that climbs toward a garage or a tall wall is smeared by the scan. If the pavement in Street View is level, flatten it with `terrainGrades`
 
