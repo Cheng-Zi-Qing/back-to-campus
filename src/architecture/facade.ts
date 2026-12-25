@@ -44,7 +44,9 @@ export function addCurtain(kit: Kit, frame: FacadeFrame, { left, right, bottom, 
 }
 
 export function addGlassDoors(kit: Kit, frame: FacadeFrame, { x, floor, frameMaterial = "door", glass = "curtainGlass" }: Readonly<{ x: number; floor: number; frameMaterial?: FacadeMaterial; glass?: FacadeMaterial }>): void {
-  addBox(kit, frame, frameMaterial, { x, bottom: floor, top: floor + 2.45, width: 1.95, back: 0.17, front: 0.21 });
+  const depth = { back: 0.17, front: 0.21 } as const;
+  for (const [aside, width] of [[-0.9175, 0.115], [0, 0.2], [0.9175, 0.115]] as const) addBox(kit, frame, frameMaterial, { x: x + aside, bottom: floor, top: floor + 2.45, width, ...depth });
+  for (const side of [-1, 1]) for (const [bottom, top] of [[0, 0.25], [2.3, 2.45]] as const) addBox(kit, frame, frameMaterial, { x: x + side * 0.48, bottom: floor + bottom, top: floor + top, width: 0.76, ...depth });
   for (const side of [-1, 1]) {
     addBox(kit, frame, glass, { x: x + side * 0.48, bottom: floor + 0.25, top: floor + 2.3, width: 0.76, back: 0.21, front: 0.23 });
     addBox(kit, frame, "steel", { x: x + side * 0.12, bottom: floor + 0.85, top: floor + 1.4, width: 0.04, back: 0.23, front: 0.3 });
