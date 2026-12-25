@@ -23,6 +23,7 @@
     "cost": "node tools/frameCost.mjs",
     "links": "node tools/links.mjs",
     "bridges": "node tools/bridges.mjs",
+    "flicker": "node tools/flicker.mjs",
     "walls": "PYTHONDONTWRITEBYTECODE=1 uv run -q --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/find_walls.py",
     "lawns": "PYTHONDONTWRITEBYTECODE=1 uv run -q --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/lawns.py",
     "hollows": "PYTHONDONTWRITEBYTECODE=1 uv run -q --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/hollows.py",

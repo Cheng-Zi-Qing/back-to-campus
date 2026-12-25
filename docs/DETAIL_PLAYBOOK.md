@@ -1177,3 +1177,11 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - `pnpm ground` compared the middle lightness of 80 random spots of road and walk. Streets are half dark asphalt and half pale concrete, so the middle of 80 spots jumped between 62 and 69, and a small change of the map drew 80 new spots: the check passed or failed by luck. With 400 spots it stays within 2. Before believing that a change broke a check, measure the version before the change with many more samples
 - A check in the browser fails without a number when the source is edited while it runs (the page reloads) or when the computer is overloaded (the page does not open in 60 seconds). That is no result: do not read it as a pass or as a fault
 - A mapped walk is a hand drawn line and can be a meter off. `pnpm walkways` therefore steps up to 1.5 m aside before it reports a wall, but never through one
+
+## Two materials in one plane
+
+- Brick and stone of the student union lay in one plane over 65 m2 and flickered; `pnpm flicker` then found 1311 such places in 50 buildings. The screen picks one of the two at random for every pixel and every frame
+- The cure for most of them is one rule instead of 1311 repairs: `src/architecture/materialLayers.ts` gives every kind of material a fixed place in line (rooms, glass, blinds, brick, concrete, stone and panels, roofs, metal and doors), and `createParts` draws the higher one a hair nearer. Few layers and small steps: with a step for every material, trim would show through walls from a hundred meters
+- Glass stands behind everything solid. Placed before stone, it would cover stone frames 3 cm in front of it from 160 m on, because one step of depth grows with the square of the distance
+- What `pnpm flicker` still reports are two materials of the same layer, and windows in the plane of their wall. There the model has to say which one is in front
+- Before trusting a picture of a fault, make sure the camera stands outside: from inside a porch the window bars are behind their glass and show as a row of dots
