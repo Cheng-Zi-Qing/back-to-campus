@@ -4,6 +4,8 @@ import { drawArrow, fitCanvas } from "./campusDrawing";
 import type { CampusDrawing, Standing } from "./campusDrawing";
 import { findDestinations } from "./destinations";
 import type { Destination, Spot } from "./destinations";
+import { goldBuildingAt } from "./goldBuildings";
+import type { GoldBuilding } from "./goldBuildings";
 import { fitArea, placeLabels, toScreen, toSpot, zoomAt } from "./mapView";
 import type { MapStyle } from "./mapStyle";
 import type { Language, Speaker } from "./language";
@@ -21,10 +23,11 @@ const LABEL_GAP = 7;
 const WHEEL_SPEED = 0.0016;
 
 export type AtlasActions = Readonly<{ goToDestination: (destination: Destination) => void; goToSpot: (spot: Spot) => void }>;
-type AtlasSource = Readonly<{ speaker: Speaker; area: Area; drawingNow: () => CampusDrawing; destinations: readonly Destination[] }>;
+type Choice = Readonly<{ destination: Destination }> | Readonly<{ spot: Spot }>;
+type AtlasSource = Readonly<{ speaker: Speaker; area: Area; drawingNow: () => CampusDrawing; destinations: readonly Destination[]; gold: readonly GoldBuilding[] }>;
 export type Atlas = Readonly<{ toggle: (standing: Standing) => void; isOpen: () => boolean }>;
 
-export function createAtlas(dialog: HTMLDialogElement, { speaker, area, drawingNow, destinations }: AtlasSource, { goToDestination, goToSpot }: AtlasActions): Atlas {
+export function createAtlas(dialog: HTMLDialogElement, { speaker, area, drawingNow, destinations, gold }: AtlasSource, { goToDestination, goToSpot }: AtlasActions): Atlas {
   const find = <Kind extends Element>(selector: string): Kind => requirePresent(dialog.querySelector<Kind>(selector), selector);
   const [canvas, search, list] = [find<HTMLCanvasElement>("#atlas-map"), find<HTMLInputElement>("#search"), find<HTMLElement>("#places")];
   let view: MapView = { x: 0, z: 0, scale: OPENING_SCALE };
@@ -41,6 +44,15 @@ export function createAtlas(dialog: HTMLDialogElement, { speaker, area, drawingN
     drawArrow(context, { ...toScreen(view, size, standing), heading: standing.heading, style });
   };
   const sizeNow = (): Size => ({ width: canvas.clientWidth, height: canvas.clientHeight });
+  const choiceAt = (pointer: ScreenPoint): Choice | undefined => {
+    const marker = markerAt(destinations, pointer, (spot) => toScreen(view, sizeNow(), spot));
+    if (marker !== undefined) return { destination: marker };
+    const spot = toSpot(view, sizeNow(), pointer);
+    const building = goldBuildingAt(gold, spot);
+    if (building === undefined) return undefined;
+    const destination = destinations.find(({ buildingId }) => buildingId === building.id);
+    return destination === undefined ? { spot } : { destination };
+  };
   const leave = (go: () => void): void => {
     dialog.close();
     go();
@@ -66,7 +78,10 @@ export function createAtlas(dialog: HTMLDialogElement, { speaker, area, drawingN
     hasDragged = false;
   });
   canvas.addEventListener("pointermove", ({ offsetX, offsetY }) => {
-    if (pressed === undefined) return;
+    if (pressed === undefined) {
+      canvas.style.cursor = choiceAt({ left: offsetX, top: offsetY }) === undefined ? "" : "pointer";
+      return;
+    }
     const [right, down] = [offsetX - pressed.left, offsetY - pressed.top];
     if (!hasDragged && Math.hypot(right, down) < CLICK_SLACK_PIXELS) return;
     hasDragged = true;
@@ -79,10 +94,9 @@ export function createAtlas(dialog: HTMLDialogElement, { speaker, area, drawingN
     if (pressed === undefined) return;
     pressed = undefined;
     if (hasDragged) return;
-    const pointer = { left: offsetX, top: offsetY };
-    const marker = markerAt(destinations, pointer, (spot) => toScreen(view, sizeNow(), spot));
-    const spot = toSpot(view, sizeNow(), pointer);
-    leave(() => (marker === undefined ? goToSpot(spot) : goToDestination(marker)));
+    const choice = choiceAt({ left: offsetX, top: offsetY });
+    if (choice === undefined) return;
+    leave(() => ("destination" in choice ? goToDestination(choice.destination) : goToSpot(choice.spot)));
   });
   canvas.addEventListener("wheel", (event) => {
     event.preventDefault();

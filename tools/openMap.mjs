@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { takeTurn } from "./browserTurn.mjs";
 
 const MAP_URL = process.env.MAP_URL ?? "http://localhost:5199/map.html";
 const READY_MS = 60_000;
@@ -6,7 +7,10 @@ const DRAWING_FAILURE = /Shader Error|Context Lost/i;
 
 export const LAUNCH_ARGS = ["--use-angle=metal", "--enable-gpu", "--no-proxy-server"];
 
-export const launch = (extra = []) => chromium.launch({ channel: "chrome", headless: true, args: [...LAUNCH_ARGS, ...extra] });
+export async function launch(extra = []) {
+  await takeTurn();
+  return chromium.launch({ channel: "chrome", headless: true, args: [...LAUNCH_ARGS, ...extra] });
+}
 
 export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID ?? "ui", look = "real", isInspected = false, isResetExpected = false, prepare = async () => {} }) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 810 } });

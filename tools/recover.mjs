@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
+import { takeTurn } from "./browserTurn.mjs";
 import { LAUNCH_ARGS, openMap } from "./openMap.mjs";
 import { gpuProcessOf, resetFaults } from "./recoverFaults.mjs";
 
@@ -12,6 +13,7 @@ mkdirSync(folder, { recursive: true });
 const SETTLE_MS = 1500;
 const BACK_MS = 45_000;
 const home = mkdtempSync(join(tmpdir(), "recover-"));
+await takeTurn();
 const browser = await chromium.launchPersistentContext(home, { channel: "chrome", headless: true, args: LAUNCH_ARGS });
 
 const lookOf = async (page, name) => {
