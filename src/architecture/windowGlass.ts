@@ -4,7 +4,7 @@ import { WINDOW_GLASS } from "./windowLights";
 
 const DOUBLE_PANE_MIRRORING = 0.155;
 const SMOOTH = 0.07;
-const BEHIND_ITS_FRAME = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 } as const;
+const BEHIND_ITS_FRAME = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 4 } as const;
 
 const iorMirroring = (share: number): number => (1 + Math.sqrt(share)) / (1 - Math.sqrt(share));
 

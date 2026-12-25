@@ -13,4 +13,13 @@ describe("clumps of tall ornamental grass", () => {
     expect(max.y).toBeLessThanOrEqual(2.5);
     expect(Math.max(max.x - 3, 3 - min.x, max.z - 2, 2 - min.z)).toBeLessThan(0.7);
   });
+
+  it("arch over at the rim, so a clump is a mound and not a flower pot", () => {
+    const kit = createMeshKit<FacadeMaterial>();
+    addTallGrass(kit, [{ x: 0, y: 0, z: 0, high: 1.5, spread: 0.6 }], "buffTrim");
+    const spots = kit.build().get("buffTrim")?.getAttribute("position");
+    const highestAt = (from: number, to: number): number => Math.max(...Array.from({ length: spots?.count ?? 0 }, (_, index) => [Math.hypot(spots?.getX(index) ?? 0, spots?.getZ(index) ?? 0), spots?.getY(index) ?? 0] as const)
+      .filter(([out]) => out >= from && out < to).map(([, y]) => y));
+    expect(highestAt(0.5, 0.61)).toBeLessThan(highestAt(0, 0.2) * 0.75);
+  });
 });
