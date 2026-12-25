@@ -25,7 +25,10 @@ Heights come from the raw laser scan (highest point per square meter): field -1.
 | Seating steps, benches and aisles of the stand | laser scan, satellite picture (viewed in 2026) | done | the aisles follow the positions of the entrances |
 | Nine entrances of the east stand and the gap at the corner | laser scan, Street View 2015-10 | done | positions and depth follow the laser scan |
 | Height and position of the outer wall | laser scan | done |  |
-| Nine large round-arched doors, in groups of three | Street View 2024-06 | done | 4.7 m wide, top 16.5 m, converted from Street View angles; inside the doorways is a dark backing panel |
+| Nine large round-arched doors, in groups of three | Street View 2024-06 | done | 4.7 m wide, top 16.5 m, converted from Street View angles |
+| Black iron gate in each arched door | Street View 41.65861,-91.54990 facing 270 (2024-06) | done | one fixed piece, not separate leaves |
+| Concourse inside the east stand | Street View 41.65861,-91.54990 facing 270 (2024-06) shows only that it is deep and dark | guessed | a dark room 4.6 m deep with two columns; the real layout cannot be seen from the street |
+| Color of the brick | Street View 41.65693,-91.55112 facing 345 (2024-09), measured by `pnpm inspect` | done | measured in the sun on the south side; the east side is in shade in Street View |
 | Four double-arched niches and stone brackets | Street View 2024-06 | done |  |
 | Light-colored belt course, coping stones and the flagpoles above the arched doors | Street View 2024-06 | done | the lamps on top of the flagpoles are not made |
 | Small vertical windows on both sides of each group of arched doors | Street View 2024-06 | done |  |
@@ -37,7 +40,7 @@ Heights come from the raw laser scan (highest point per square meter): field -1.
 
 | Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| Scoreboard with a stepped top | laser scan, photo taken in 2005 | done | the round logo is not drawn |
+| Scoreboard with a stepped top, its back of light ribbed metal | laser scan, photo taken in 2005, Street View 2024-09 | done | the round logo is not drawn |
 | Stone slab carved `KINNICK STADIUM` | photo taken in 2005 | done |  |
 | Three round-arched doors | photo taken in 2005 | done | width estimated from photo proportions |
 | Brick piers on both sides and stone slabs `IOWA`, `HAWKEYES` | photo taken in 2005 | done | the university seal in the middle of the slabs is not drawn |
@@ -57,6 +60,7 @@ Heights come from the raw laser scan (highest point per square meter): field -1.
 | Two white towers with vertical strips of glass | photo taken in 2007 | done | the round logo on the towers is not drawn |
 | Large glass wall in the middle | photo taken in 2007 | done |  |
 | Light gray horizontal strips and small windows on the two wings | Street View 2021-11, photo taken in 2007 | done | the two sides are symmetrical; both can be seen in Street View |
+| Joints of the metal panels on the wings and towers, two darker bands | Street View 41.65874,-91.55297 facing 90 (2021-11) | guessed | panels taken as 3 m wide and 1 m high from counting in the picture; the square panel with the logo at the top of each tower is not made |
 | Brick wall at the bottom, nine recessed doorways, canopy and stone slab | Street View 2021-11 | done | the 2.5 m recess follows the laser scan; trademarks are not drawn |
 | Glass facing the field, open-air premium seats, towers and sunshade frames at both ends | Street View 2015-10, heights measured after solving the camera position backward | done | commercial billboards are not drawn |
 

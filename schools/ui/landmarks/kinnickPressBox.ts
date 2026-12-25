@@ -3,6 +3,7 @@ import { addPlane, addWall } from "../../../src/architecture/curvedBands";
 import { addBox, addCurtain, centersOf, ringOf } from "../../../src/architecture/facade";
 import type { FacadeMaterial, Kit } from "../../../src/architecture/facade";
 import type { Sign } from "../../../src/architecture/lettering";
+import { addPanelJoints } from "../../../src/architecture/panelJoints";
 import { boxBetween, facadeFrame, placedIn } from "../../../src/architecture/parts";
 import type { FacadeFrame, PlanPoint } from "../../../src/architecture/parts";
 import type { Ring } from "../../../src/world/rings";
@@ -23,6 +24,8 @@ const WINGS = [[0, 25.3], [81.3, 104.5]] as const;
 const CENTER = [37.3, 69.3] as const;
 const TOWER_GLASS = [29, 77.6] as const;
 const TOWER_FRONT = 1;
+const PANEL = { wide: 3, high: 1 } as const;
+const DARK_BANDS = [[43.4, 44.2], [37.9, 38.6]] as const;
 const RECESS = 2.5;
 
 export const PRESS_BOX_WALL: Ring = ringOf({ x: BODY.x, z: WHOLE.z });
@@ -87,8 +90,10 @@ function addTower(kit: Kit, span: readonly [number, number]): void {
   for (const [bottom, top, material] of [[FOOT, STONE_FOOT, "precast"], [STONE_FOOT, BRICK_TOP, BRICK], [BRICK_TOP, BAND_TOP - 1.4, "precast"], [BAND_TOP - 1.4, 49.3, "paleMetal"]] as const) addBox(kit, WEST_FACE, material, { x, bottom, top, width, back: -8, front: TOWER_FRONT });
   const face = facadeFrameAhead(TOWER_FRONT);
   const glass = x < middleOf(CENTER) ? TOWER_GLASS[0] : TOWER_GLASS[1];
-  addCurtain(kit, face, { left: glass - 2.7, right: glass + 2.7, bottom: 24.4, top: 41.5, columns: 4, rows: 11 });
-  addCurtain(kit, face, { left: glass - 2.7, right: glass + 2.7, bottom: 12.8, top: BRICK_TOP - 0.4, columns: 4, rows: 5 });
+  addCurtain(kit, face, { left: glass - 2.7, right: glass + 2.7, bottom: 24.4, top: 38, columns: 2, rows: 10, glass: "smokeGlass" });
+  addPanelJoints(kit, face, { left: span[0], right: span[1], bottom: BAND_TOP - 1.4, top: 49.3, panel: PANEL });
+  for (const [bottom, top] of DARK_BANDS) addBox(kit, face, "lightMetal", { x, bottom, top, width, back: 0, front: 0.05 });
+  addCurtain(kit, face, { left: glass - 2.7, right: glass + 2.7, bottom: 12.8, top: BRICK_TOP - 0.4, columns: 4, rows: 5, glass: "smokeGlass" });
   addCurtain(kit, face, { left: glass - 2.5, right: glass + 2.5, bottom: FLOOR, top: 12.2, columns: 6, rows: 2 });
   addBox(kit, face, "bronze", { x: glass, bottom: 12.2, top: 12.6, width: 7, back: 0, front: 1.8 });
 }
@@ -97,7 +102,7 @@ const facadeFrameAhead = (front: number): FacadeFrame => facadeFrame({ x: BODY.x
 
 function addCenter(kit: Kit): void {
   const [left, right] = CENTER;
-  addCurtain(kit, WEST_FACE, { left, right, bottom: BAND_TOP + 0.2, top: 40, columns: 18, rows: 11 });
+  addCurtain(kit, WEST_FACE, { left, right, bottom: BAND_TOP + 0.2, top: 40, columns: 9, rows: 11, glass: "smokeGlass" });
   addBox(kit, WEST_FACE, "precast", { x: middleOf(CENTER), bottom: BRICK_TOP, top: BAND_TOP + 0.2, width: right - left, back: 0, front: 0.12 });
 }
 
@@ -105,10 +110,11 @@ function addWing(kit: Kit, wing: readonly [number, number]): void {
   const outer = wing[0] === 0 ? 1 : -1;
   const x = middleOf(wing);
   addBox(kit, WEST_FACE, "precast", { x, bottom: 17.4, top: 17.9, width: wing[1] - wing[0], back: 0, front: 0.12 });
-  addCurtain(kit, WEST_FACE, { left: x - 3, right: x + 3, bottom: 38.4, top: 42.6, columns: 4, rows: 3 });
+  addCurtain(kit, WEST_FACE, { left: x - 3, right: x + 3, bottom: 38.9, top: 42.9, columns: 2, rows: 2, glass: "smokeGlass" });
   addBox(kit, WEST_FACE, "lightMetal", { x, bottom: BAND_TOP, top: 38.2, width: 5, back: 0, front: 0.05 });
   for (const [offset, level] of [[-9, 34.6], [9, 34.6], [-9, 27.6], [9, 30.2]] as const) addBox(kit, WEST_FACE, "lightMetal", { x: x + offset * outer, bottom: level, top: level + 0.7, width: 6.5, back: 0, front: 0.05 });
-  addBox(kit, WEST_FACE, "lightMetal", { x, bottom: 43.4, top: 44.2, width: wing[1] - wing[0], back: 0, front: 0.05 });
+  for (const [bottom, top] of DARK_BANDS) addBox(kit, WEST_FACE, "lightMetal", { x, bottom, top, width: wing[1] - wing[0], back: 0, front: 0.05 });
+  addPanelJoints(kit, WEST_FACE, { left: wing[0], right: wing[1], bottom: BAND_TOP, top: ROOF, panel: PANEL });
 }
 
 function addCanopy(kit: Kit, [left, right]: readonly [number, number]): void {

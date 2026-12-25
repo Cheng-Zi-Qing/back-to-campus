@@ -39,6 +39,12 @@ describe("Kinnick Stadium", () => {
     for (const [x, z] of [[-1190, 300], [-1300, 300], [-1240, 205], [-1240, 375], [-1240, 405], [-1333, 300]] as const) expect(isWalled(x, z)).toBe(true);
   });
 
+  it("lets the eye go deep into the east gateways instead of ending on a flat dark panel", () => {
+    const everything = [...parts.values()].map((geometry) => new Mesh(geometry, new MeshBasicMaterial({ side: DoubleSide })));
+    const [hit] = new Raycaster(new Vector3(-1150, 12, 337.8), new Vector3(-1, 0, 0)).intersectObjects(everything);
+    expect(hit?.distance).toBeGreaterThan(10 + 7);
+  });
+
   it("puts the name over the arches on the south side", () => {
     const [name] = KINNICK_SIGNS;
     expect(name?.lines[0]?.text).toBe("KINNICK STADIUM");

@@ -33,6 +33,11 @@ describe("surface colors measured against the photo", () => {
     expect(surfaceFaults([{ ...brick, ours: "#7b6a33", isOtherLight: true }])[0].detail).toMatch(/hue/);
   });
 
+  it("allows a wall in the sun to be about twice as saturated as the same wall photographed in shade, not more", () => {
+    expect(surfaceFaults([{ ...brick, seen: "#6f524e", ours: "#b1836b", isOtherLight: true }])).toEqual([]);
+    expect(surfaceFaults([{ ...brick, seen: "#6f524e", ours: "#c8602c", isOtherLight: true }])[0].detail).toMatch(/more saturated/);
+  });
+
   it("asks for a measurement that is missing", () => {
     expect(surfaceFaults([{ view: "west", name: "panel", seen: undefined, ours: "#adaba8" }])[0].detail).toMatch(/not measured/);
   });

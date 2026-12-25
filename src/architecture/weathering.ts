@@ -46,3 +46,29 @@ export function weatherStone(material: MeshStandardMaterial): MeshStandardMateri
   material.customProgramCacheKey = () => "weathered-stone-grime";
   return material;
 }
+
+const MOTTLE_GLSL = /* glsl */ `
+  vec3 mottled(vec3 brick, vec3 spot, vec3 facing) {
+    vec2 across = vec2(spot.x + spot.z, spot.y);
+    float patches = weatherNoise(across * 0.31) * 0.55 + weatherNoise(across * 0.83 + 17.0) * 0.3 + weatherNoise(across * 2.9 + 5.0) * 0.15;
+    float streaks = smoothstep(0.55, 0.92, weatherNoise(vec2(across.x * 1.7, across.y * 0.12)));
+    float strength = 1.0;
+    #ifdef DRAWN
+      strength = 0.3;
+    #endif
+    return brick * mix(vec3(1.0), mix(vec3(0.8, 0.78, 0.78), vec3(1.1, 1.08, 1.05), patches) * mix(1.0, 0.86, streaks), strength);
+  }
+`;
+
+export function mottleBrick(material: MeshStandardMaterial): MeshStandardMaterial {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWeatherSpot;\nvarying vec3 vWeatherFacing;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWeatherSpot = (modelMatrix * vec4(position, 1.0)).xyz;\nvWeatherFacing = mat3(modelMatrix) * normal;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\nvarying vec3 vWeatherSpot;\nvarying vec3 vWeatherFacing;\n${WEATHERING_GLSL}${MOTTLE_GLSL}`)
+      .replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = mottled(diffuseColor.rgb, vWeatherSpot, normalize(vWeatherFacing));");
+  };
+  material.customProgramCacheKey = () => "mottled-brick";
+  return material;
+}

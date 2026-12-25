@@ -4,7 +4,7 @@ import { ASHLAR_TILE_METERS, createAshlarTextures, createBandedStoneTextures, cr
 import type { SurfaceTextures } from "../../../src/architecture/stoneTextures";
 import { createWindowGlass } from "../../../src/architecture/windowGlass";
 import { ROOM_SURFACE, WINDOW_BLIND } from "../../../src/architecture/windowLights";
-import { weatherStone } from "../../../src/architecture/weathering";
+import { mottleBrick, weatherStone } from "../../../src/architecture/weathering";
 import { requirePresent } from "../../../src/invariant";
 import type { Random, RandomStreams } from "../../../src/random";
 import type { HeightGrid } from "../../../src/world/heightGrid";
@@ -145,7 +145,7 @@ async function createLandmarks(buildings: readonly Building[], terrain: HeightGr
     oldCapitol.position.set(OLD_CAPITOL_CENTER.x, 0, OLD_CAPITOL_CENTER.z);
     return [oldCapitol, createWestTerrace({ ...materials, paving, wholeStone: wholeStone(streamOf("whole stone")) })];
   });
-  const facade = facadeMaterials({ ...materials, brick, brownBrick: tinted(brick, 0xa9b0ae), umberBrick: tinted(brick, 0xc9ede6), boardConcrete: tinted(paving, BOARD_CONCRETE_TINT), castStone: tinted(paving, CAST_STONE_TINT), agedStone: paleStone(streamOf("aged stone"), 0xcfc4b0), buffStone: stoneMaterial(createAshlarTextures(streamOf("buff stone")), { bumpScale: 3, tint: 0xe6cda6, tileMeters: ASHLAR_TILE_METERS }), ...curvedBandMaterials(streamOf), ...ironspotMaterials(streamOf), ...panelMaterials(streamOf), terracottaPanel: stoneMaterial(createRibbedPanelTextures(streamOf("ribbed panel")), { bumpScale: 2, tint: 0xffffff, tileMeters: RIBBED_PANEL_TILE_METERS }) });
+  const facade = facadeMaterials({ ...materials, brick, salmonBrick: mottleBrick(brightened(brick, SALMON_BRICK_GAIN)), brownBrick: tinted(brick, 0xa9b0ae), umberBrick: tinted(brick, 0xc9ede6), boardConcrete: tinted(paving, BOARD_CONCRETE_TINT), castStone: tinted(paving, CAST_STONE_TINT), agedStone: paleStone(streamOf("aged stone"), 0xcfc4b0), buffStone: stoneMaterial(createAshlarTextures(streamOf("buff stone")), { bumpScale: 3, tint: 0xe6cda6, tileMeters: ASHLAR_TILE_METERS }), ...curvedBandMaterials(streamOf), ...ironspotMaterials(streamOf), ...panelMaterials(streamOf), terracottaPanel: stoneMaterial(createRibbedPanelTextures(streamOf("ribbed panel")), { bumpScale: 2, tint: 0xffffff, tileMeters: RIBBED_PANEL_TILE_METERS }) });
   const hallRoofs = [...HALL_ROOFS.keys()].flatMap((id) => pieceAt(id, () => [createParts(buildHallRoofs(id), facade)]));
   return [
     ...halls,
@@ -204,6 +204,14 @@ async function createLandmarks(buildings: readonly Building[], terrain: HeightGr
     ...pieceAt(STANLEY_HALL_ID, () => [createParts(buildStanleyLobby(), facade)]),
     ...pieceAt(CAPITOL_CENTER_ID, () => [createParts(buildCapitolCenter(terrain.heightAt), facade), ...MALL_SIGNS.map(createMallSign), ...createOfficeLettering()]),
   ];
+}
+
+const SALMON_BRICK_GAIN = [1.45, 1.15, 0.96] as const;
+
+function brightened(material: MeshStandardMaterial, [red, green, blue]: readonly [number, number, number]): MeshStandardMaterial {
+  const copy = material.clone();
+  copy.color.setRGB(copy.color.r * red, copy.color.g * green, copy.color.b * blue);
+  return copy;
 }
 
 function tinted(material: MeshStandardMaterial, tint: number): MeshStandardMaterial {

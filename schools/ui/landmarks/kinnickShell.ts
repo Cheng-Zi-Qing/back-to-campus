@@ -7,8 +7,9 @@ import { facadeFrame, offsetPath, placedIn, sweepGeometry } from "../../../src/a
 import type { FacadeFrame, PlanPoint } from "../../../src/architecture/parts";
 import { archedWall } from "../../../src/architecture/romanesque";
 import { requirePresent } from "../../../src/invariant";
+import { Vector3 } from "three";
 
-export const BRICK = "redBrick";
+export const BRICK = "salmonBrick";
 export const GROUND = 7;
 export const WALL_TOP = 23.2;
 
@@ -54,7 +55,26 @@ function addGateway(kit: Kit, x: number): void {
   const width = 2 * radius + 1.2;
   const depth = EAST_DEPTH + sleeve;
   kit.add(BRICK, archedWall({ width, bottom: GROUND, top: sleeveTop, depth: sleeve, arches: [{ x: width / 2, floor: PAVING, springing, radius }] }), placedIn(EAST_FRAME, x - width / 2, 0, -depth));
-  addBox(kit, EAST_FRAME, "bronze", { x, bottom: GROUND, top: sleeveTop, width, back: -depth - 0.2, front: -depth });
+  addConcourse(kit, { x, width, behind: depth });
+  const [from, to] = [-1, 1].map((side): PlanPoint => {
+    const spot = new Vector3(x + side * radius, 0, -EAST_DEPTH / 2).applyMatrix4(EAST_FRAME.matrix);
+    return { x: spot.x, z: spot.z };
+  });
+  addIronFence(kit, { from: requirePresent(from, "gate start"), to: requirePresent(to, "gate end"), foot: PAVING, high: GATE_HIGH });
+}
+
+const CONCOURSE = { deep: 4.6, top: 16.3, wall: 0.2, column: 0.55, columnsApart: 2.6, columnBehind: 2.2 } as const;
+const GATE_HIGH = 2.7;
+const FLOOR_PROUD = 0.12;
+
+function addConcourse(kit: Kit, { x, width, behind }: Readonly<{ x: number; width: number; behind: number }>): void {
+  const { deep, top, wall, column, columnsApart, columnBehind } = CONCOURSE;
+  const [near, far] = [-behind, -behind - deep];
+  addBox(kit, EAST_FRAME, "darkRoof", { x, bottom: GROUND, top, width: width + 2 * wall, back: far - wall, front: far });
+  for (const side of [-1, 1]) addBox(kit, EAST_FRAME, "darkRoof", { x: x + side * (width + wall) / 2, bottom: GROUND, top, width: wall, back: far, front: near });
+  addBox(kit, EAST_FRAME, "bronze", { x, bottom: top, top: top + wall, width: width + 2 * wall, back: far - wall, front: near });
+  addBox(kit, EAST_FRAME, "concrete", { x, bottom: GROUND, top: PAVING + FLOOR_PROUD, width, back: far, front: 0 });
+  for (const side of [-1, 1]) addBox(kit, EAST_FRAME, "fin", { x: x + (side * columnsApart) / 2, bottom: PAVING, top, width: column, back: near - columnBehind - column, front: near - columnBehind });
 }
 
 function addNiche(kit: Kit, x: number): void {
@@ -105,7 +125,7 @@ export function addNorthFacade(kit: Kit, face: readonly PlanPoint[]): void {
   addWall(kit, { path: face, closed: false, bottom: OVERHANG.soffit, top: OVERHANG.sill, material: "fin" });
   face.slice(1).forEach((to, index) => {
     const frame = facadeFrame(requirePresent(face[index], "glass corner"), to);
-    addCurtain(kit, frame, { left: 0, right: frame.width, bottom: OVERHANG.sill, top: WALL_TOP, columns: Math.max(1, Math.round(frame.width / OVERHANG.bay)), rows: OVERHANG.rows });
+    addCurtain(kit, frame, { left: 0, right: frame.width, bottom: OVERHANG.sill, top: WALL_TOP, columns: Math.max(1, Math.round(frame.width / OVERHANG.bay)), rows: OVERHANG.rows, glass: "silverGlass", frameMaterial: "fin" });
   });
   addRoundColumns(kit, { spots: offsetPath(face, false, -1), radius: OVERHANG.columnRadius, bottom: GROUND, top: OVERHANG.soffit, material: "bronze" });
 }

@@ -1072,3 +1072,13 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Measure the window spacing instead of guessing it from the look: spacing in pixels, divided by the focal length in pixels, times the distance from the camera to the wall. `Phillips Hall` had 2.4 m written down, the picture gives 1.4 m, so the front showed little more than half of its windows
 - Focal length in pixels = half the height of the picture / tan(half the vertical angle). The number before `y` in the address is the vertical angle
 - A rule for the ground floor (`lowerWall`) must stop at parts that stand on a roof; look at a building with several tiers before calling such a rule done
+
+## Making one building look like its photo (round 41)
+
+- A checklist full of `done` says the parts exist, not that the building looks like the photo. Put Street View and ours side by side from the same spot (`pnpm inspect`, `pairs.jpg`) and measure the colors (`surfaces`), before believing your own answers
+- Measure a color in a zoomed picture of the surface alone. A box of a few pixels in a wide picture mixes in stone bands and windows
+- A camera in bright sun overexposes. Compare the wall with the pale stone next to it in the same picture, and keep that ratio, instead of copying the wall color alone
+- Shade makes a wall darker, grayer and bluer: mark such a surface `isOtherLight`
+- Glass under a clear sky is blue because it mirrors the sky; if the photo was taken under clouds, the glass there is gray. Change the glass (tint, how much it mirrors), not the sky
+- A flat dark panel in a doorway reads as a painted door. Give the opening depth: side walls, a ceiling, a back wall some meters in, something standing inside, and the gate in front
+- Large plain surfaces need their joints: metal panels with `addPanelJoints`; photo textures that repeat every meter with `mottleBrick`, which lays uneven patches and streaks over them
