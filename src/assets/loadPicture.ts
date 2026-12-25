@@ -1,4 +1,5 @@
 import { Texture } from "three";
+import { fetchSteadily } from "./fetchSteadily";
 
 const fetched = new Map<string, Promise<ImageBitmap>>();
 
@@ -25,7 +26,7 @@ function bitmapAt(url: string): Promise<ImageBitmap> {
 }
 
 async function fetchBitmap(url: string): Promise<ImageBitmap> {
-  const response = await fetch(url);
+  const response = await fetchSteadily(url);
   if (!response.ok) throw new Error(`Picture ${url} failed with status ${response.status}`);
   return createImageBitmap(await response.blob(), { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" });
 }

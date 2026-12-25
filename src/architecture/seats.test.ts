@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seatsIn } from "./grandstand";
+import { aislesThrough, groundThroughStand, seatsIn } from "./grandstand";
 import type { SeatingBlock } from "./grandstand";
 
 const BLOCK: SeatingBlock = {
@@ -27,7 +27,42 @@ describe("the seats of a grandstand", () => {
     expect(new Set(open.map(({ section }) => section)).size).toBe(2);
   });
 
+  it("never share a place, whatever order the aisles are named in", () => {
+    const places = seatsIn({ ...BLOCK, aisles: () => [0.75, 0.5, 0.25] }).map(({ x, z }) => `${x.toFixed(2)},${z.toFixed(1)}`);
+    expect(new Set(places).size).toBe(places.length);
+  });
+
   it("look towards the field", () => {
     expect(seats.every(({ heading }) => Math.abs(Math.sin(heading) - 1) < 1e-6)).toBe(true);
+  });
+});
+
+describe("aisles of a wedge", () => {
+  const wedge: SeatingBlock = { front: [{ x: 0, z: 0 }, { x: 14, z: 0 }], back: [{ x: -16, z: 13 }, { x: 14, z: 13 }], profile: [{ share: 0, y: 0 }, { share: 1, y: 5 }], foot: { front: -1, sides: -1 }, walls: [false, false] };
+  const sectionsByRow = (block: SeatingBlock): number[] => {
+    const seats = seatsIn(block);
+    return [...new Set(seats.map(({ y }) => y))].map((level) => new Set(seats.filter(({ y }) => y === level).map(({ section }) => section)).size);
+  };
+
+  it("run from the first row to the last without a break", () => {
+    expect(new Set(sectionsByRow(wedge)).size).toBe(1);
+  });
+
+  it("can be placed square to the rows, and keep the numbers of the sections beside them", () => {
+    const block = { ...wedge, aisles: aislesThrough(wedge, [{ x: -6, z: 13 }, { x: 5, z: 0 }]) };
+    const seats = seatsIn(block);
+    expect(seats.filter(({ x }) => Math.abs(x - 5) < 0.6 || Math.abs(x + 6) < 0.6)).toEqual([]);
+    expect(new Set(seats.filter(({ x }) => x > 5).map(({ section }) => section))).toEqual(new Set([2]));
+  });
+});
+
+describe("ground under a stand", () => {
+  const block: SeatingBlock = { front: [{ x: 0, z: 0 }, { x: 20, z: 0 }], back: [{ x: 0, z: 10 }, { x: 20, z: 10 }], profile: [{ share: 0, y: 0 }, { share: 1, y: 5 }], foot: { front: -1, sides: -1 }, walls: [false, false], openings: [{ along: 0.5, wide: 4, depth: [0, 0.5], floor: -1 }] };
+
+  it("is a fault where it comes up through the steps or the floor of a way in", () => {
+    expect(groundThroughStand(block, () => -1.2)).toEqual([]);
+    expect(groundThroughStand(block, () => -0.5).every(({ x }) => Math.abs(x - 10) < 2)).toBe(true);
+    expect(groundThroughStand(block, () => -0.5).length).toBeGreaterThan(0);
+    expect(groundThroughStand(block, () => 9).length).toBeGreaterThan(200);
   });
 });
