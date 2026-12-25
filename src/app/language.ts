@@ -5,8 +5,8 @@ type Phrase = Readonly<Record<Language, string>>;
 export const WORDS = {
   title: { en: "Back to Campus", zh: "重返校园" },
   otherLanguage: { en: "中文", zh: "English" },
-  readingMap: { en: "Downloading the campus map and its terrain", zh: "正在下载校园地图和地形" },
-  layingGround: { en: "Downloading the aerial picture and the sky", zh: "正在下载航拍和天空" },
+  readingMap: { en: "Reading the campus map and its terrain", zh: "正在读取校园地图和地形" },
+  layingGround: { en: "Reading the aerial picture and the sky", zh: "正在读取航拍和天空" },
   raisingBuildings: { en: "Raising the buildings, planting the trees", zh: "正在盖楼、种树" },
   drawingFirstView: { en: "Drawing the first view", zh: "正在画第一眼" },
   connectionLost: { en: "The connection stopped. Click to try again", zh: "网络中断了，点一下重试" },

@@ -3,9 +3,6 @@ type Patience = Readonly<{ send?: Send; stallMs?: number }>;
 
 const STALL_MS = 20_000;
 const TRIES = 3;
-let received = 0;
-
-export const receivedBytes = (): number => received;
 
 export async function fetchSteadily(url: string, { send = (address, options) => fetch(address, options), stallMs = STALL_MS }: Patience = {}): Promise<Response> {
   const failures: unknown[] = [];
@@ -30,7 +27,6 @@ async function fetchOnce(url: string, { send, stallMs }: Required<Patience>): Pr
   const chunks: Uint8Array<ArrayBuffer>[] = [];
   for (let part = await whileMoving(reader?.read() ?? NOTHING); !part.done; part = await whileMoving(reader?.read() ?? NOTHING)) {
     chunks.push(part.value);
-    received += part.value.length;
   }
   return new Response(new Blob(chunks), { status: response.status, headers: { "content-type": response.headers.get("content-type") ?? "application/octet-stream" } });
 }
