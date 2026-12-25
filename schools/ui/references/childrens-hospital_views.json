@@ -1,0 +1,203 @@
+{
+  "views": [
+    {
+      "name": "west",
+      "x": -1142.7,
+      "z": 320,
+      "heading": -1.571,
+      "pitch": 0.49,
+      "answers": {
+        "doors": "ok 这一面没有门",
+        "windows": "ok 上面方窗、通高玻璃竖条、两条玻璃横带、雨棚上一排方窗",
+        "parts": "ok 路边的长雨棚和矮墙不属于这栋楼，下一轮做",
+        "extra": "ok",
+        "scale": "ok",
+        "joints": "ok",
+        "support": "ok",
+        "surface": "ok 街景这面背光"
+      },
+      "surfaces": [
+        {
+          "name": "pale panels",
+          "photo": [
+            0.63,
+            0.42,
+            0.79,
+            0.435
+          ],
+          "ours": [
+            0.65,
+            0.335,
+            0.85,
+            0.36
+          ],
+          "isOtherLight": true
+        },
+        {
+          "name": "glass",
+          "photo": [
+            0.63,
+            0.37,
+            0.79,
+            0.405
+          ],
+          "ours": [
+            0.65,
+            0.25,
+            0.85,
+            0.3
+          ],
+          "isOtherLight": true
+        }
+      ]
+    },
+    {
+      "name": "south",
+      "x": -1084.4,
+      "z": 392,
+      "heading": 0,
+      "pitch": 0.35,
+      "answers": {
+        "doors": "ok 这一面看不到门",
+        "windows": "ok 七层方窗每段四个，玻璃横带，百叶层，一排方窗",
+        "parts": "ok 塔吊是临时的，不做",
+        "extra": "ok 头顶的灰板是相机站进了旁边楼的轮廓",
+        "scale": "ok",
+        "joints": "ok",
+        "support": "ok",
+        "surface": "ok"
+      },
+      "surfaces": [
+        {
+          "name": "pale panels",
+          "photo": [
+            0.23,
+            0.34,
+            0.45,
+            0.36
+          ],
+          "ours": [
+            0.13,
+            0.515,
+            0.37,
+            0.545
+          ]
+        },
+        {
+          "name": "glass",
+          "photo": [
+            0.23,
+            0.3,
+            0.45,
+            0.325
+          ],
+          "ours": [
+            0.13,
+            0.455,
+            0.37,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "north",
+      "x": -1063.1,
+      "z": 265.4,
+      "heading": 2.793,
+      "pitch": 0,
+      "answers": {
+        "doors": "ok 主入口在两位行人站的位置，按街景反算",
+        "windows": "ok 两层通高玻璃",
+        "parts": "ok 两根圆柱、圆雨棚、雨棚环都在；圆雨棚的天窗和指示牌没做",
+        "extra": "ok",
+        "scale": "ok",
+        "joints": "ok",
+        "support": "ok",
+        "surface": "ok 街景是阴天"
+      },
+      "surfaces": [
+        {
+          "name": "canopy underside",
+          "photo": [
+            0.3,
+            0.1,
+            0.55,
+            0.2
+          ],
+          "ours": [
+            0.3,
+            0.05,
+            0.9,
+            0.2
+          ],
+          "isOtherLight": true
+        }
+      ]
+    },
+    {
+      "name": "east",
+      "x": -1005.1,
+      "z": 375.5,
+      "heading": 1.047,
+      "pitch": 0.35,
+      "answers": {
+        "doors": "ok 这一面看不到门",
+        "windows": "ok 段数和每段四个窗一致",
+        "parts": "ok 塔吊和工地围挡是临时的，不做",
+        "extra": "ok",
+        "scale": "ok 照片是同一位置的近景（视角 30 度），我们的是广角",
+        "joints": "ok",
+        "support": "ok",
+        "surface": "ok"
+      },
+      "surfaces": [
+        {
+          "name": "pale panels",
+          "photo": [
+            0.66,
+            0.385,
+            0.91,
+            0.42
+          ],
+          "ours": [
+            0.57,
+            0.619,
+            0.63,
+            0.629
+          ]
+        },
+        {
+          "name": "glass",
+          "photo": [
+            0.68,
+            0.445,
+            0.91,
+            0.49
+          ],
+          "ours": [
+            0.57,
+            0.588,
+            0.63,
+            0.612
+          ]
+        },
+        {
+          "name": "louvers",
+          "photo": [
+            0.67,
+            0.55,
+            0.91,
+            0.6
+          ],
+          "ours": [
+            0.57,
+            0.645,
+            0.63,
+            0.662
+          ]
+        }
+      ]
+    }
+  ]
+}

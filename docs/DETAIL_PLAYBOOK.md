@@ -1082,3 +1082,13 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Glass under a clear sky is blue because it mirrors the sky; if the photo was taken under clouds, the glass there is gray. Change the glass (tint, how much it mirrors), not the sky
 - A flat dark panel in a doorway reads as a painted door. Give the opening depth: side walls, a ceiling, a back wall some meters in, something standing inside, and the gate in front
 - Large plain surfaces need their joints: metal panels with `addPanelJoints`; photo textures that repeat every meter with `mottleBrick`, which lays uneven patches and streaks over them
+
+## A tower with an overhanging crown (`Stead Family Children's Hospital`, round 42)
+
+- The laser scan sees a tower from above, so its outline is the edge of the crown, not the wall. Trace the roof edge from `heights.npy` of `pnpm building:scan`, use it for the crown, and set the wall back by the overhang seen in Street View
+- The outline on the public map was off by up to 5 m and had no cut at the north-east corner. `pnpm inspect` showed it as "ONLY in ours" at roof height on one side and bare ground under the crown on the other: when both appear, the outline is wrong, not the height
+- A ring traced by rays from the center has small bumps that `smoothOutline` turns into a wavy wall. Average each point with its two neighbors before using it
+- A pit beside a building younger than the scan is the building site. Check the year of the scan against old Street View, then level it with `terrainGrades` and write both dates in the evidence
+- Count one segment of windows in a close picture (field of view 30) and repeat it round the building; put the color boxes of `surfaces` on that close picture too, a wide picture gives bands only a few pixels high
+- Rows of windows in pale panels: one closed glass wall set back 0.25 m behind the wall line, spandrel bands on the wall line, and piers between the windows. Use material `blueGlass` for slate-blue glass
+- `pnpm inspect` reloads the page when a source file changes while it runs and then stops with "Execution context was destroyed": wait for the edit to settle and run it again

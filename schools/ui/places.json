@@ -582,6 +582,16 @@
         "kind": "way",
         "id": 155058634
       }
+    },
+    {
+      "id": "childrens-hospital",
+      "name": "Stead Family Children's Hospital",
+      "detail": "crafted",
+      "note": "Kinnick Stadium 东边的椭圆形玻璃塔楼，2017 年启用，银色金属横带和深蓝玻璃",
+      "osm": {
+        "kind": "way",
+        "id": 340230679
+      }
     }
   ]
 }

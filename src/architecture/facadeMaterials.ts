@@ -56,6 +56,7 @@ export function facadeMaterials({ coursedLimestone, steelSheet, mirrorSteel, cop
     groundFacingGlass: createWindowGlass({ color: 0x1d2a2c, ior: 1.3 }),
     curtainGlass: createWindowGlass({ color: 0x24424a }),
     smokeGlass: createWindowGlass({ color: 0x3a4047, ior: 1.6 }),
+    blueGlass: createWindowGlass({ color: 0x4a4f58, ior: 1.6 }),
     silverGlass: createWindowGlass({ color: 0x8795a6, metalness: 0.45, envMapIntensity: 1.1 }),
     door: new MeshStandardMaterial({ color: 0x3b4245, roughness: 0.5, metalness: 0.3 }),
     roof: new MeshStandardMaterial({ color: 0xa9a9a4, roughness: 0.95 }),
