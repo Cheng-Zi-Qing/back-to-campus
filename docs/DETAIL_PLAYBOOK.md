@@ -1210,3 +1210,9 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - The first list was full of false alarms: samples on the round quarter meter counted walls that only meet along an edge (all 107 at Carver-Hawkeye Arena), and undersides closed up inside a building. Look at the model of the largest group before repairing any building; when nothing overlaps there, repair the check
 - A check must name what it could not look at. A missing import kept one building from being built, and the list became shorter as if it had been repaired
 - When two blocks of one building share a plane, ask which one really stands out: the satellite picture showed 1 m between the two bars of the pharmacy building, the laser scan 1.2 m
+
+## Side-by-side pictures with the same camera (2026-12-25)
+
+- A comparison is only fair when both pictures have the same camera. Street View `fov` is the angle from top to bottom, usually 90 degrees or whatever the picture was zoomed to; our camera has 58. Seen with 58, a blue stall, a seat wall and a name sign were all out of the frame and looked missing
+- Solve the camera of the photo first, then stand there with the same angle. If an opening fills 16% of the photo and 6% of ours, the angle or the place is wrong, not the building
+- Paint wider than half a metre must be laid in strips: one wide band only follows the ground at its two edges and can cover the marks on top of it

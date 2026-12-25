@@ -18,6 +18,17 @@ describe("a flight of stairs", () => {
     expect(bounds.max.y).toBeLessThan(5);
   });
 
+  it("takes the number of risers counted in a photo", () => {
+    const countOf = (risers?: number): number => {
+      const kit = createMeshKit<FacadeMaterial>(new Set());
+      addStairFlight(kit, { ...flightTo("south"), from: 3.5, ...(risers === undefined ? {} : { risers }) }, LOOK);
+      const position = kit.build().get("steel")?.getAttribute("position");
+      return new Set(Array.from({ length: position?.count ?? 0 }, (_, index) => position?.getY(index).toFixed(3))).size / 2;
+    };
+    expect(countOf()).toBe(2);
+    expect(countOf(4)).toBe(3);
+  });
+
   it.each([["south", [0.8, 0.1], [0.8, 3.9]], ["north", [0.8, 3.9], [0.8, 0.1]], ["east", [0.1, 0.8], [3.9, 0.8]], ["west", [3.9, 0.8], [0.1, 0.8]]] as const)("can be walked down towards the %s", (down, [highX, highZ], [lowX, lowZ]) => {
     const deck = flightDeck(flightTo(down));
     expect(heightOnDeck(deck, highX, highZ)).toBeCloseTo(4.95, 1);

@@ -125,6 +125,8 @@ It automatically measures the length of the four sides, the ground height differ
 | Measure a building: laser shadow map, height map and aerial, same scale with coordinates | `pnpm building:scan <school> <place> <folder>`, about 2 seconds |
 | Read the numbers of a piece of the laser scan: height per cell, where the roof edge is | `pnpm scan:slice <school> <west,north,east,south> <low,high> [cell size in meters]`, about 1 second; only looks at points between the two heights |
 | Braces on a wall, truss web members | `strut.ts`: `addStrut`, given two end points |
+| Pipe rail with two or three bars along any path, level or on a slope; `postsApart` for pickets | `addPipeRail` in `src/architecture/pipeRail.ts` |
+| What a walker bumps into at a raised bed with plants in it | `bedRims` in `src/architecture/yardFurniture.ts` |
 | Handrail going down along steps | `addStepRail` in `src/architecture/stepRail.ts` |
 | Brick wall framed by concrete columns and beams, one window band per bay | `addFramedWall` in `src/architecture/framedWall.ts`; `isBlank` is an end wall without windows |
 | Grandstand: steps, aisles, entrance gaps, padding at the field edge | `grandstand.ts`: `openings`, `aisles`, `face` of `addSeating` |
