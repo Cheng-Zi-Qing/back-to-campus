@@ -58,12 +58,28 @@ export const BRICK_ROAD_GLSL = /* glsl */ `
     return min(fromMiddle.x, fromMiddle.y);
   }
 
-  vec3 brickRoad(vec2 spot, float pixel) {
-    float isSharp = 1.0 - smoothstep(0.25, 0.8, pixel / BRICK_METERS.x);
-    float dice = mix(0.5, spotHash(floor(brickSpot(spot))), isSharp);
+  float brickSharpness(float pixel) {
+    return 1.0 - smoothstep(0.25, 0.8, pixel / BRICK_METERS.x);
+  }
+
+  float brickDice(vec2 spot, float isSharp) {
+    return mix(0.5, spotHash(floor(brickSpot(spot))), isSharp);
+  }
+
+  float brickWear(vec2 spot, float isSharp) {
     float worn = spotNoise(spot / 2.3) * 0.6 + spotNoise(spot / 0.7 + 5.0) * 0.4;
     float joint = mix(0.93, mix(0.5, 1.0, smoothstep(BRICK_JOINT * 0.5, BRICK_JOINT * 1.5, brickEdge(spot))), isSharp);
-    return BRICK_ROAD * mix(BURNT_BRICK, RED_BRICK, smoothstep(0.1, 0.6, dice)) * mix(0.88, 1.1, worn) * joint;
+    return mix(0.88, 1.1, worn) * joint;
+  }
+
+  vec3 brickRoad(vec2 spot, float pixel) {
+    float isSharp = brickSharpness(pixel);
+    return BRICK_ROAD * mix(BURNT_BRICK, RED_BRICK, smoothstep(0.1, 0.6, brickDice(spot, isSharp))) * brickWear(spot, isSharp);
+  }
+
+  vec3 patternedBricks(vec3 tone, vec2 spot, float pixel) {
+    float isSharp = brickSharpness(pixel);
+    return tone * mix(0.84, 1.16, brickDice(spot, isSharp)) * brickWear(spot, isSharp);
   }
 
   float brickHeight(vec2 spot, float pixel) {

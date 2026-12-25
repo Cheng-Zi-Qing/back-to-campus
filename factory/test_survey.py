@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from survey import bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, poured_lots, tarred_part, under_stands, unmarked_deck_heights, with_measured_paths, with_measured_streets, with_shared_ends, with_usual_surface
+from survey import brick_patterns, bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, poured_lots, tarred_part, under_stands, unmarked_deck_heights, with_measured_paths, with_measured_streets, with_shared_ends, with_usual_surface
 
 
 class PavedAreaTest(unittest.TestCase):
@@ -127,6 +127,16 @@ class PaintedStalls(unittest.TestCase):
     def test_the_look_of_a_row_is_published_with_it(self):
         row = {"start": [1, 2], "step": [0, -8], "depth": [2.4, 0], "stalls": 1, "look": "accessible"}
         self.assertEqual(painted_stalls([{**row, "evidence": "photo"}]), [row])
+
+
+class BrickPatterns(unittest.TestCase):
+    def test_a_pattern_is_published_without_its_evidence(self):
+        layers = [{"ring": [[0, 0], [1, 0], [1, 1]], "color": "red"}]
+        school = {"brickPatterns": {"colors": {"red": "#a05050"}, "areas": [{"evidence": "aerial", "layers": layers}]}}
+        self.assertEqual(brick_patterns(school), {"brickPatterns": {"colors": {"red": "#a05050"}, "areas": [{"layers": layers}]}})
+
+    def test_a_school_without_patterns_publishes_none(self):
+        self.assertEqual(brick_patterns({}), {})
 
 
 class BridgeLooksTest(unittest.TestCase):

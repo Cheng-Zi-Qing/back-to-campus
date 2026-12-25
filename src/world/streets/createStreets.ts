@@ -4,6 +4,7 @@ import type { Surface } from "../../assets/materials/loadSurface";
 import { requirePresent } from "../../invariant";
 import { groupIntoChunks, reachOfChunk } from "../chunks";
 import type { Piece } from "../growth";
+import { trimmedAtBricks } from "../brickPatterns";
 import type { HeightGrid } from "../heightGrid";
 import type { MapSummary } from "../mapPackage";
 import { middleOf } from "../rings";
@@ -35,8 +36,10 @@ type Sheet = { positions: number[]; normals: number[]; colors: number[] };
 type Chunk = { kerb: Sheet; verge: Sheet; paint: Sheet; joint: Sheet };
 type StreetGround = Readonly<{ terrain: HeightGrid; groundMaterial: Material; concrete: Surface }>;
 
-export function createStreets({ kerbs, ramps, lines, stalls }: MapSummary, { terrain, groundMaterial, concrete }: StreetGround): Piece[] {
+export function createStreets({ kerbs, ramps, lines, stalls, brickPatterns }: MapSummary, { terrain, groundMaterial, concrete }: StreetGround): Piece[] {
   const heightAt = drapedHeight(terrain);
+  const trimmed = trimmedAtBricks(brickPatterns);
+  const offBricks = <Line extends Readonly<{ points: Ring }>>(drawn: readonly Line[]): Line[] => drawn.flatMap((line) => trimmed(line.points).map((points) => ({ ...line, points })));
   const rampIndex = indexRamps(ramps);
   const materials = { kerb: kerbMaterial(concrete), verge: groundMaterial, paint: paintMaterial(), joint: jointMaterial() };
   const piecesOf = <Item>(items: readonly Item[], pointsOf: (item: Item) => Ring, add: (item: Item, chunkAt: ChunkAt) => void): Piece[] =>
@@ -47,8 +50,8 @@ export function createStreets({ kerbs, ramps, lines, stalls }: MapSummary, { ter
     } }));
   return [
     ...piecesOf(kerbs, (kerb) => kerb, (kerb, chunkAt) => addKerb(planKerb(kerb, rampIndex), heightAt, chunkAt)),
-    ...piecesOf([...planMarkings(lines), ...planStalls(stalls)], ({ points }) => points, (stripe, chunkAt) => addStripe(stripe, heightAt, chunkAt)),
-    ...piecesOf(planJoints(lines), ({ points }) => points, (joint, chunkAt) => addJoint(joint, heightAt, chunkAt)),
+    ...piecesOf([...offBricks(planMarkings(lines)), ...planStalls(stalls)], ({ points }) => points, (stripe, chunkAt) => addStripe(stripe, heightAt, chunkAt)),
+    ...piecesOf(offBricks(planJoints(lines)), ({ points }) => points, (joint, chunkAt) => addJoint(joint, heightAt, chunkAt)),
   ];
 }
 

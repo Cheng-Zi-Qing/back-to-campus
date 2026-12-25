@@ -276,6 +276,14 @@ def painted_stalls(rows):
     return [{name: value for name, value in row.items() if name != "evidence"} for row in rows]
 
 
+def brick_patterns(school):
+    patterns = school.get("brickPatterns")
+    if patterns is None:
+        return {}
+    areas = [{name: value for name, value in area.items() if name != "evidence"} for area in patterns["areas"]]
+    return {"brickPatterns": {"colors": patterns["colors"], "areas": areas}}
+
+
 def paved_rings(school, surface):
     return [area["ring"] for area in school.get("pavedAreas", []) if area.get("surface", "concrete") == surface]
 
@@ -652,6 +660,7 @@ def main(school_id):
     summary = {"id": school["id"], "name": school["name"], "signColors": school["signColors"], "water": school["water"], "terrainCuts": [cut["ring"] for cut in school.get("terrainCuts", [])],
                "aerialMeters": aerial_bounds(site, scope["dataBounds"], school), "areaMeters": scope["areaMeters"], "places": views, "grounds": named_grounds(features, school.get("grounds", [])), "waterLevel": round(water_level, 2), "buildings": buildings,
                "trees": trees, "lines": lines, "rails": rails, "entrances": entrances_in(osm["elements"], site.local), "kerbs": plan["kerbs"], "ramps": plan["ramps"], "stalls": plan["stalls"] + painted_stalls(school.get("paintedStalls", [])), "rocks": plan["rocks"], "quays": plan["quays"], "retainingWalls": retaining_walls,
+               **brick_patterns(school),
                "lots": [[[round(x, 2), round(z, 2)] for x, z in ring[:-1]] for ring in parking]}
     (out / "map.json").write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")))
     print("buildings", len(buildings), "trees", len(trees), Counter((t["species"], t["isMapped"]) for t in trees), "lines", len(lines), "rails", len(rails), "water", water_level)
