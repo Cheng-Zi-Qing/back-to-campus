@@ -65,6 +65,10 @@ export const boxOutline = (toRight: number, up: number, width: number, height: n
   [toRight - width / 2, up], [toRight - width / 2, up + height], [toRight + width / 2, up + height], [toRight + width / 2, up],
 ];
 
+export function partOf(frame: DeckFrame, from: number, to: number): DeckFrame {
+  return { length: to - from, rows: stretch(frame, from, to).map((section) => ({ ...section, along: section.along - from })), sectionAt: (along) => ({ ...frame.sectionAt(from + along), along }) };
+}
+
 export function stretch(frame: DeckFrame, from: number, to: number): Section[] {
   const inside = frame.rows.filter(({ along }) => along > from && along < to);
   return [frame.sectionAt(from), ...inside, frame.sectionAt(to)];

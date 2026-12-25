@@ -6,10 +6,11 @@ import { join } from "node:path";
 import { launch, openMap } from "./openMap.mjs";
 import { areaOfPlace } from "./placeArea.mjs";
 import { plainBuildings } from "./scores.mjs";
+import { entrancesOf, knownWays, openWays } from "./openWays.mjs";
 
 const MARGIN = 8;
 const CELLS_PER_METER = 2;
-const RULES = ["factory/compare_scan.py", "factory/score_scan.py", "src/inspect/inspector.ts", "src/inspect/placement.ts", "src/inspect/topView.ts", "tools/scores.mjs"];
+const RULES = ["factory/compare_scan.py", "factory/score_scan.py", "src/inspect/inspector.ts", "src/inspect/placement.ts", "src/inspect/topView.ts", "src/inspect/walkways.ts", "tools/openWays.mjs", "tools/scores.mjs"];
 const PYTHON = ["run", "-q", "--no-project", "--python", "3.12", "--with-requirements", "factory/requirements.txt", "python"];
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
 
@@ -38,6 +39,7 @@ export async function sweep(schoolId) {
     const [heights, placement] = await page.evaluate(([area, perMeter]) => [window.campusInspector.heights(area, perMeter), window.campusInspector.faults(area)], [patch, CELLS_PER_METER]);
     rows.push({ id, patch, cellsPerMeter: CELLS_PER_METER, heights, placement });
   }
+  const ways = openWays(await page.evaluate(() => window.campusInspector.walkways()), knownWays(schoolId), entrancesOf(readJson(`public/schools/${schoolId}/map.json`)));
   await browser.close();
   const folder = mkdtempSync(join(tmpdir(), "campus-score-"));
   const file = join(folder, "model.json");
@@ -46,5 +48,5 @@ export async function sweep(schoolId) {
   rmSync(folder, { recursive: true });
   const { places = {}, skipped = false } = JSON.parse(answer.trim().split("\n").at(-1));
   const rules = createHash("sha256").update(RULES.map((rule) => readFileSync(rule, "utf8")).join("\n")).digest("hex").slice(0, 12);
-  return { rules: skipped ? `${rules}-without-scan` : rules, plain: plainBuildings(readJson(`public/schools/${schoolId}/map.json`).buildings), places: Object.fromEntries(rows.map(({ id, placement }) => [id, { faults: places[id] ?? [], placement }])) };
+  return { rules: skipped ? `${rules}-without-scan` : rules, plain: plainBuildings(readJson(`public/schools/${schoolId}/map.json`).buildings), places: { ...Object.fromEntries(rows.map(({ id, placement }) => [id, { faults: places[id] ?? [], placement }])), ways: { faults: [], placement: ways } } };
 }

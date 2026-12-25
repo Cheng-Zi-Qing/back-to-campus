@@ -75,6 +75,7 @@ import { createStairs, planStairs } from "./world/stairs";
 import { createStreets } from "./world/streets/createStreets";
 import { createWalkWorld, withWater } from "./world/surface";
 import { createTrees } from "./world/trees";
+import { clearOfBridges } from "./world/treesBesideBridges";
 import { createWaterSurface } from "./world/water";
 import "./style.css";
 
@@ -127,6 +128,7 @@ const terrain = createHeightGrid(summary.areaMeters, map.terrain);
 const roofs = createHeightGrid(summary.areaMeters, map.roofs);
 const streamOf = createRandomStreams(1847);
 const visitSeed = Math.floor(performance.timeOrigin);
+const TRIED_WAYS: ReadonlySet<string> = new Set(["footway", "path", "steps", "pedestrian", "cycleway", "service"]);
 const generated = { ...summary, lines: outsideOwned(summary.lines, crafted.ownedAreas) };
 const decks = readDecks(generated, terrain);
 const stairs = createStairs(planStairs(generated, terrain.heightAt));
@@ -169,7 +171,8 @@ const ordinary = summary.buildings.filter(({ isLandmark }) => !isLandmark);
 const shopNames = createShopNames(ordinary, terrain.heightAt);
 const halls = summary.buildings.filter(({ isLandmark, id }) => isLandmark && !crafted.withOwnRoof.has(id)).map((hall) => ({ ...hall, isRoofMeasured: false }));
 await loading.show("raisingBuildings");
-const plantTrees = (wanted: Look): Promise<Group> => createTrees([...summary.trees, ...crafted.plants], { look: wanted, terrain: withFilledGround(terrain, summary.retainingWalls), streamOf, leafLight });
+const planted = clearOfBridges([...summary.trees, ...crafted.plants], [...decks, ...crafted.decks], terrain.heightAt);
+const plantTrees = (wanted: Look): Promise<Group> => createTrees(planted, { look: wanted, terrain: withFilledGround(terrain, summary.retainingWalls), streamOf, leafLight });
 const [landmarkPieces, ground, buildings, trees] = await Promise.all([
   crafted.create(summary.buildings, terrain, streamOf),
   createGround(map, { terrain, aerial }, streamOf("ground")),
@@ -327,7 +330,7 @@ const atlas = createAtlas(requirePresent(document.querySelector<HTMLDialogElemen
     const { place, street, middle } = destination;
     const own = summary.buildings.find(({ id }) => id === destination.buildingId);
     const door = own === undefined ? undefined : frontDoorOf(own, terrain.heightAt);
-    const arrival = spotBeforeSign([...signSpots, ...(door === undefined ? [] : [door])], destination, { trees: [...summary.trees, ...crafted.plants], isBlocked: isTaken });
+    const arrival = spotBeforeSign([...signSpots, ...(door === undefined ? [] : [door])], destination, { trees: planted, isBlocked: isTaken });
     if (arrival !== undefined) return walkUpTo(arrival.stand, arrival.sign);
     return place === undefined ? walkUpTo(street ?? middle, middle) : goTo(place);
   },
@@ -415,7 +418,7 @@ if (new URLSearchParams(window.location.search).has("inspect")) {
     renderer, scene, terrain: withFilledGround(terrain, summary.retainingWalls), world: walkWorld, growAround: (spot, meters) => growth.growWithin(spot, meters),
     solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), covers: [trees], decks: [...decks, ...crafted.decks],
     walls: [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).map(({ ring }) => ring), ...crafted.walls],
-    trees: summary.trees, lamps: lampSpots, signs: signSpots,
+    trees: planted, lamps: lampSpots, signs: signSpots, waterLevel: summary.waterLevel, walks: generated.lines.filter(({ kind, tunnel }) => TRIED_WAYS.has(kind) && !tunnel),
     camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); },
   }) });
 }

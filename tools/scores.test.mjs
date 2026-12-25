@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStalled, plainBuildings, scoreOf, totalOf, verdict, worseThan, worstFaults } from "./scores.mjs";
+import { WORTH_FIXING, isStalled, plainBuildings, scoreOf, totalOf, verdict, worseThan, worstFaults } from "./scores.mjs";
 
 const fault = (points) => ({ kind: "missing", x: 1, z: 2, area: 10, scanned: 3, modelled: 0, is_thin: false, points });
 const kept = (points, rules = "a") => ({ rules, places: Object.fromEntries(Object.entries(points).map(([id, value]) => [id, { faults: value === 0 ? [] : [fault(value)], placement: [] }])) });
@@ -8,6 +8,12 @@ describe("the score of a campus", () => {
   it("counts faults against the scan and faults of placement", () => {
     expect(scoreOf({ faults: [fault(100)], placement: [{}] })).toBeGreaterThan(100);
     expect(totalOf(kept({ hall: 100, library: 50 }))).toBe(150);
+  });
+
+  it("counts a way that cannot be walked as worth a round of its own", () => {
+    const blocked = { rules: "a", places: { ways: { faults: [], placement: [{ kind: "a wall across the walk", x: 1, z: 2, detail: "footway" }] } } };
+    expect(worstFaults(blocked)[0].points).toBeGreaterThanOrEqual(WORTH_FIXING);
+    expect(totalOf(blocked)).toBe(worstFaults(blocked)[0].points);
   });
 
   it("puts the worst fault of the campus first", () => {

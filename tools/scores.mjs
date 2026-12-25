@@ -1,10 +1,13 @@
 const PLACEMENT_POINTS = 60;
+const WAY_POINTS = 150;
+const WAY_KINDS = new Set(["a walk under water", "a tree grows through a bridge", "a wall across the walk", "a sudden drop", "something stands through the bridge"]);
+const placementPoints = ({ kind }) => (WAY_KINDS.has(kind) ? WAY_POINTS : PLACEMENT_POINTS);
 const NOISE = 15;
 export const WORTH_FIXING = 150;
 export const STALLED_AFTER = 2;
 
 export function scoreOf({ faults, placement }) {
-  return faults.reduce((sum, { points }) => sum + points, 0) + placement.length * PLACEMENT_POINTS;
+  return faults.reduce((sum, { points }) => sum + points, 0) + placement.reduce((sum, fault) => sum + placementPoints(fault), 0);
 }
 
 export const totalOf = ({ places }) => Object.values(places).reduce((sum, place) => sum + scoreOf(place), 0);
@@ -23,7 +26,7 @@ export function worseThan(before, now) {
 export function worstFaults({ places }) {
   return Object.entries(places).flatMap(([id, { faults, placement }]) => [
     ...faults.map((fault) => ({ id, points: fault.points, text: faultText(fault) })),
-    ...placement.map(({ kind, x, z, detail }) => ({ id, points: PLACEMENT_POINTS, text: `${kind} at ${x.toFixed(1)},${z.toFixed(1)}: ${detail}` })),
+    ...placement.map(({ kind, x, z, detail }) => ({ id, points: placementPoints({ kind }), text: `${kind} at ${x.toFixed(1)},${z.toFixed(1)}: ${detail}` })),
   ]).toSorted((a, b) => b.points - a.points);
 }
 
