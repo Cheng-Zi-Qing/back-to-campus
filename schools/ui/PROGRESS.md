@@ -37,7 +37,10 @@
 - [x] `Parklawn Residence Hall`：第 29 轮精做；门前灌木和变压器箱没放，栏杆做成了直的
 - [x] `University Services Building`：第 30 轮精做；长椅、垃圾桶、花池和砖院里的设备没放，南面一楼被挡住的开口做成深色板
 - [x] `Rienow Residence Hall`：第 31 轮精做；台阶东边小露台没做
-- [ ] Grand Ave 在 `Rienow Residence Hall` 南面的路缘比街景靠北约 4 米，在 `Slater Residence Hall` 北面靠南约 2 米，车道画得太宽，路边红砖带因此没铺；N Riverside Dr 在 `Parklawn Residence Hall` 东面的人行道比街景靠近楼约 3 米（街景反算，误差 1–2 米）：先和卫星图核对
+- [x] Grand Ave 等中间有隔离带的路：两半边各按整条路的宽度画，叠在一起盖住了隔离带和路边红砖带；第 33 轮改成按车道数和中线间距算，红砖带补上
+- [ ] S Riverside Drive 两半边挨着的地方中间是双黄线（卫星图 41.66220,-91.54195），我们没画
+- [ ] Grand Ave 隔离带实际约 6 米宽，西段是沥青面、过街处是浅黄色铺地；我们约 2 米宽，还是草地（卫星图 41.65853,-91.54478）
+- [ ] N Riverside Dr 在 `Parklawn Residence Hall` 东面的人行道比街景靠近楼约 3 米（街景反算，误差 1–2 米）：先和卫星图核对
 - [x] `Slater Residence Hall`：第 32 轮精做，和 `Rienow Residence Hall` 共用 `schools/ui/landmarks/stripTower.ts`
 - [ ] `Slater Residence Hall` 南面、S Grand Ave 东侧有一栋新的灰色玻璃楼（街景 41.65804,-91.54588 朝 120 度，2025-08），地图和激光里都没有：先查谷歌地图上的名字，再量再做
 - [ ] `Hydraulics Wind Tunnel Annex` 南面（巡查 353 第 4 张）：没有玻璃双开门；卷帘门在左，右边上下两排各两扇小窗，灰褐色粗面墙，屋顶是很缓的双坡；门前那棵是高云杉（街景 41.6555,-91.53867 朝 359 度，2019-07）
@@ -367,3 +370,4 @@
 | 2026-12-24 | 教学楼 | `University Services Building` 第一次精做：西面弧形浅色石墙、四角和中间的通高玻璃带遮阳架、东面凹槽里的门、弧形铁皮屋顶、砖砌设备院 | 长椅、垃圾桶没放；南面一楼看不全 |
 | 2026-12-24 | 宿舍 | `Rienow Residence Hall` 第一次精做：12 层红砖塔楼、14 条通高窗带带空调、两角整片玻璃、三个拱的矮房、南北两个带台阶的门和坡道 | 台阶东边小露台没做 |
 | 2026-12-24 | 宿舍 | `Slater Residence Hall` 第一次精做：和 Rienow 同款的塔楼镜像过来，北面 11 级台阶、车库、矮砖房和花坛单独做 | 南边的新楼没做；路边红砖没铺 |
+| 2026-12-24 | 道路 | 有隔离带的路（Grand Ave、Riverside Drive、N Dubuque St、Highway 6）两半边不再叠在一起，中间隔离带露出来；环岛按环道宽度画；Grand Ave 两侧红砖带补上 | 双黄线没画，隔离带偏窄 |

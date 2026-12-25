@@ -4,7 +4,12 @@ import type { PavedQuad } from "../../../src/world/brickPaving";
 
 const NORTH_ROW = { columns: [[-722.8, -719.2], [-718.4, -714.4], [-713.6, -709.5], [-708.7, -704.8]], z: [256, 259.5] } as const;
 const northRow = NORTH_ROW.columns.map(([west, east]): PavedQuad => [[west, NORTH_ROW.z[0]], [east, NORTH_ROW.z[0]], [east, NORTH_ROW.z[1]], [west, NORTH_ROW.z[1]]]);
+const streetStrip: readonly PavedQuad[] = [
+  [[-729.6, 301.4], [-727, 301.7], [-727, 305.3], [-729.6, 305]],
+  [[-723.7, 302.2], [-692.6, 306.2], [-694.5, 309.3], [-723.7, 305.7]],
+];
 export const rienowBrick: readonly PavedQuad[] = [
+  ...streetStrip,
   ...northRow,
   [[-727.8, 296.1], [-721.2, 297.7], [-725, 301.8], [-728.1, 300.8]],
 ];

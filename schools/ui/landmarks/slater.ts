@@ -9,6 +9,7 @@ import type { Opening } from "../../../src/architecture/parts";
 import { addStepRail } from "../../../src/architecture/stepRail";
 import { addBench, addLitterBin, addRaisedBed } from "../../../src/architecture/yardFurniture";
 import type { Deck } from "../../../src/world/bridges";
+import type { PavedQuad } from "../../../src/world/brickPaving";
 import type { Ring } from "../../../src/world/rings";
 import { acrossOf, addLowTop, addSteps, addStripTower, BRICK, DARK_STRIP, LEVEL, PORCH, porchDecks, RAIL, ringFrom, STONE, towerWalls } from "./stripTower";
 import type { StripTower } from "./stripTower";
@@ -38,6 +39,11 @@ export const slaterDecks: readonly Deck[] = [
 ];
 
 const PLANTER = [{ x: -723.3, z: 328.4 }, { x: -721.6, z: 326.6 }, { x: -719.6, z: 326.8 }, { x: -718.1, z: 329 }, { x: -718.1, z: 332.6 }, { x: -723.3, z: 332.6 }] as const;
+export const slaterBrick: readonly PavedQuad[] = [
+  [[-729.2, 323.4], [-726.8, 323.7], [-726.8, 326], [-729.2, 325.7]],
+  [[-720.6, 324.5], [-706.3, 326.3], [-706.6, 328.6], [-720.6, 326.4]],
+  [[-706, 326.4], [-698.4, 327.4], [-698.9, 329.5], [-706.3, 328.7]],
+];
 const shrub = (x: number, z: number, height: number) => ({ x, z, height, crownRadius: height * 0.55, species: "shrub" as const });
 export const slaterPlants = [shrub(-722.2, 330.4, 1.2), shrub(-720.6, 330.6, 1.3), shrub(-719.2, 330.9, 1.2), shrub(-721.4, 328.6, 0.9)];
 

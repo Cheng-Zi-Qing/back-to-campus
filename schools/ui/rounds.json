@@ -407,5 +407,22 @@
       "is": 87
     },
     "minutes": 37
+  },
+  {
+    "round": 33,
+    "date": "2026-12-25",
+    "did": "Divided streets no longer painted over themselves; Grand Avenue brick strips",
+    "learned": "The public map draws a divided street as two one-way lines; the usual width of a whole street must not be used for each half",
+    "filedIn": "docs/GROUND.md",
+    "score": {
+      "was": 1040,
+      "is": 1040
+    },
+    "plain": {
+      "was": 87,
+      "is": 87
+    },
+    "minutes": 17,
+    "unmeasured": "road widths are not part of the score"
   }
 ]
