@@ -1159,3 +1159,6 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Half orange and half blue make gray lilac. Keep the step from the glow to the blue narrow, or the sky beside the sun turns pale
 - If some buildings stay black, measure every wall before touching a material: nearly all of the dark ones faced away from the sunset, so the light was missing and not the color. Light thrown back from the ground lifts the walls while the ground stays dim
 - Do not edit a file while pictures are being taken: the page reloads and the picture shows the loading screen. When only the contact sheet looks broken, open the single pictures first
+
+- Before polishing the surface of a finished building, check where its windows and pilasters stand. Solve the camera of an official Street View picture from roof corners in the laser scan, then read every edge in meters: on the first crafted building the windows were 0.7 to 1 m off for weeks because each picture was compared only by eye. Panoramas uploaded by visitors are bent; use them for materials and doors, not for sizes
+- Rubble stone needs little contrast: most blocks within 5 points of lightness, a tenth of them brown and gathered in patches. Strong contrast looks like a patchwork

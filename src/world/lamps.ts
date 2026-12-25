@@ -7,7 +7,7 @@ const CAP_PROFILE = [[0.24, 3.46], [0.2, 3.54], [0.08, 3.66], [0.03, 3.72], [0.0
 
 export type Lamps = Readonly<{ group: Group; setGlow: (strength: number) => void }>;
 
-export function createLamps(positions: readonly PlanPoint[], terrain: HeightGrid): Lamps {
+export function createLamps(positions: readonly PlanPoint[], terrain: Pick<HeightGrid, "heightAt">): Lamps {
   const iron = new MeshStandardMaterial({ color: 0x15171a, roughness: 0.45, metalness: 0.5 });
   const globe = new MeshStandardMaterial({ color: 0xf3e6c8, roughness: 0.4, emissive: 0xffc27a, emissiveIntensity: 0.25 });
   const lathe = (profile: readonly (readonly [number, number])[]) => new LatheGeometry(profile.map(([radius, y]) => new Vector2(radius, y)), 10);

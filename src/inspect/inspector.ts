@@ -3,6 +3,7 @@ import type { Camera, Object3D, Scene, Vector3, WebGLRenderer } from "three";
 import type { Deck } from "../world/bridges";
 import type { HeightGrid } from "../world/heightGrid";
 import type { Ring } from "../world/rings";
+import { lampFooting } from "../world/lampFooting";
 import type { WalkWorld } from "../walk/walker";
 import { buried, deckFaults, swallowed } from "./placement";
 import type { Fault } from "./placement";
@@ -52,8 +53,9 @@ export function createInspector({ renderer, scene, terrain, world, growAround, s
     faults: ({ west, east, north, south }) => {
       const isWithin = ({ x, z }: Spot): boolean => x > west && x < east && z > north && z < south;
       const surfaces = { groundAt: terrain.heightAt, surfaceAt: world.surfaceAt, isBlocked: world.isBlocked };
+      const footings: Readonly<Record<string, typeof surfaces>> = { lamp: { ...surfaces, groundAt: lampFooting(terrain, world.surfaceAt).heightAt } };
       const standing = Object.entries({ tree: trees.filter(isWithin), lamp: lamps.filter(isWithin) });
-      return [...deckFaults(decks, surfaces), ...standing.flatMap(([what, spots]) => [...swallowed(what, spots, walls), ...buried(what, spots, surfaces)]), ...buried("sign", signs, surfaces)].filter(isWithin);
+      return [...deckFaults(decks, surfaces), ...standing.flatMap(([what, spots]) => [...swallowed(what, spots, walls), ...buried(what, spots, footings[what] ?? surfaces)]), ...buried("sign", signs, surfaces)].filter(isWithin);
     },
   };
 }
