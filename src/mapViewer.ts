@@ -178,7 +178,8 @@ const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource)
 scene.add(...builtOnce, ground.blades.mesh, trees, lamps.group, signs.group, shopNames.group);
 const grown = new Group();
 scene.add(grown, water.mesh);
-const crowd = opening === undefined || crafted.crowd === undefined ? undefined : createCrowd(crafted.crowd(), streamOf("crowd"));
+const isFilming = new URLSearchParams(window.location.search).has("film");
+const crowd = (opening === undefined && !isFilming) || crafted.crowd === undefined ? undefined : createCrowd(crafted.crowd(), streamOf("crowd"));
 if (crowd !== undefined) scene.add(crowd.mesh);
 const growth = createGrowth([...landmarkPieces, ...buildings.pieces, ...createStreets(summary, { terrain, groundMaterial: ground.material, concrete: ground.concrete })], { now: () => performance.now(), place: (built) => {
   for (const part of built) {
@@ -442,6 +443,11 @@ renderer.setAnimationLoop((now) => {
   previous = now;
   if (opening?.isPlaying()) dream(opening, Math.min(MAX_DREAM_FRAME_SECONDS, passed));
   else walk(seconds);
+  moveWorld(seconds, position);
+  growRest();
+  composer.render();
+});
+function moveWorld(seconds: number, shaded: WalkerPosition): void {
   elapsedSeconds += seconds;
   const breeze = breezeAt(elapsedSeconds, visitSeed);
   leafLight.wind.value = elapsedSeconds;
@@ -450,7 +456,7 @@ renderer.setAnimationLoop((now) => {
   atmosphere.blow(elapsedSeconds);
   drawnSky?.blow(elapsedSeconds);
   if (look === "drawn") drawnSky?.seeFrom(camera.position.y - terrain.heightAt(camera.position.x, camera.position.z));
-  atmosphere.update(new Vector3(position.x, position.y, position.z));
+  atmosphere.update(new Vector3(shaded.x, shaded.y, shaded.z));
   shafts.aim(camera, atmosphere.visibleSun, weatherOf(look)[time].glow.shafts);
   ground.blades.follow(camera.position, { seconds: elapsedSeconds, breeze, veer: veerAt(elapsedSeconds, visitSeed) });
   buildings.follow(camera.position);
@@ -461,9 +467,25 @@ renderer.setAnimationLoop((now) => {
   updateMinimap({ x: position.x, z: position.z, heading: gaze.heading });
   water.advance(seconds);
   for (const child of moving) child.updateMatrixWorld();
-  growRest();
-  composer.render();
-});
+}
+if (isFilming) {
+  const { createFilmSet } = await import("./inspect/filmSet");
+  Object.assign(window, { campusFilm: createFilmSet({
+    groundAt: (x, z) => walkWorld.surfaceAt(x, z, Number.POSITIVE_INFINITY),
+    stop: () => renderer.setAnimationLoop(null),
+    changeTime,
+    restart: () => { elapsedSeconds = 0; },
+    random: streamOf("cheers"),
+    eyelids: requirePresent(document.querySelector<HTMLElement>("#eyelids"), "#eyelids element"),
+    draw: ({ eye, heading, pitch, step, shaded }) => {
+      camera.position.set(eye.x, eye.y, eye.z);
+      camera.rotation.set(pitch, heading, 0);
+      moveWorld(step, shaded);
+      crowd?.show({ seconds: elapsedSeconds, presence: 1 });
+      composer.render();
+    },
+  }) });
+}
 if (opening === undefined) requestAnimationFrame(loading.finish);
 else {
   opening.whenTouched(loading.finish);

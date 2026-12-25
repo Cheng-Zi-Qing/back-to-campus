@@ -37,7 +37,7 @@ export async function createCheerVoice(context: AudioContext, output: AudioNode,
   return {
     follow: ({ volume: loudness, nearness }) => {
       volume.gain.setTargetAtTime(loudness * LOUDEST, context.currentTime, FOLLOW_SECONDS);
-      distance.frequency.setTargetAtTime(FAR_HERTZ * (NEAR_HERTZ / FAR_HERTZ) ** nearness, context.currentTime, FOLLOW_SECONDS);
+      distance.frequency.setTargetAtTime(cutoffAt(nearness), context.currentTime, FOLLOW_SECONDS);
     },
     stop: () => {
       for (const source of sources) source.stop();
@@ -45,6 +45,29 @@ export async function createCheerVoice(context: AudioContext, output: AudioNode,
     },
   };
 }
+
+const FILM_RATE = 48_000;
+const FILM_STEP_SECONDS = 0.05;
+export async function renderCheers(cheeringAt: (seconds: number) => Cheering, seconds: number, random: Random): Promise<AudioBuffer> {
+  const context = new OfflineAudioContext(2, Math.round(seconds * FILM_RATE), FILM_RATE);
+  const volume = new GainNode(context, { gain: 0 });
+  const distance = new BiquadFilterNode(context, { type: "lowpass", frequency: FAR_HERTZ, Q: 0.3 });
+  distance.connect(volume).connect(context.destination);
+  for (let at = 0; at <= seconds; at += FILM_STEP_SECONDS) {
+    const cheering = cheeringAt(at);
+    volume.gain.linearRampToValueAtTime(cheering.volume, at);
+    distance.frequency.linearRampToValueAtTime(cutoffAt(cheering.nearness), at);
+  }
+  const crowds = await Promise.all(EARS.map(() => renderCrowd(random)));
+  crowds.forEach((buffer, ear) => {
+    const source = new AudioBufferSourceNode(context, { buffer, loop: true });
+    source.connect(new StereoPannerNode(context, { pan: EARS[ear] ?? 0 })).connect(distance);
+    source.start();
+  });
+  return context.startRendering();
+}
+
+const cutoffAt = (nearness: number): number => FAR_HERTZ * (NEAR_HERTZ / FAR_HERTZ) ** nearness;
 
 export async function renderCrowd(random: Random): Promise<AudioBuffer> {
   const context = new OfflineAudioContext(1, LOOP_SECONDS * RATE, RATE);
