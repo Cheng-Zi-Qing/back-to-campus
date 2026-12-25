@@ -14,6 +14,8 @@ PIN_ERROR_METERS = 6.0
 TYPICAL_MISS = 6.0
 WRONG_MISS = 40.0
 BEHIND_PIXELS = 1e4
+LEAST_HEIGHT_SPREAD = 3.0
+LEAST_WIDTH_SPREAD = 5.0
 
 Place = tuple[float, float, float]
 Spot = tuple[float, float]
@@ -67,6 +69,12 @@ def stand(corners: list[Known], pin: Spot) -> tuple[Place, list[float]]:
     return eye, [round(math.hypot(*flat[index : index + 2]), 1) for index in range(0, len(flat), 2)]
 
 
+def loose_sides(corners: list[Known]) -> list[str]:
+    heights = [corner.at[1] for corner in corners]
+    width = max(math.dist((one.at[0], one.at[2]), (other.at[0], other.at[2])) for one in corners for other in corners)
+    return [side for side, is_loose in (("height", max(heights) - min(heights) < LEAST_HEIGHT_SPREAD), ("width", width < LEAST_WIDTH_SPREAD)) if is_loose]
+
+
 def on_wall(eye: Place, sight: Sight, ends: tuple[Spot, Spot], pixel: Spot) -> Spot | None:
     (left_x, left_z), (right_x, right_z) = ends
     length = math.dist(*ends)
@@ -96,6 +104,8 @@ def main(file: str) -> int:
     print("camera", [round(value, 1) for value in eye], "moved", round(math.dist((eye[0], eye[2]), record["pin"]), 1), "m from the pin")
     for corner, miss in zip(record["known"], misses, strict=True):
         print(f"  {miss:6.1f} px  {corner['at']}{'  WRONG CORNER?' if miss > WRONG_MISS else ''}")
+    for side in loose_sides(corners):
+        print(f"  SCALE NOT FIXED: the known corners hardly differ in {side}; add one far from the others, for example where the wall meets the ground")
     for wall in record["walls"]:
         print(wall["name"], "(metres from its left end, height)")
         for pixel in wall["pixels"]:

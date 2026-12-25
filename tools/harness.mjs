@@ -40,6 +40,7 @@ const steps = stepsOf({
 const next = nextTask(steps);
 for (const { name, label, isDone, state } of steps) process.stdout.write(`${isDone ? "[x]" : name === next.name ? "[>]" : "[ ]"} ${label.padEnd(28)}${state}\n`);
 process.stdout.write(`    ${"Waiting for you, or stuck".padEnd(28)}${waitingItems.length}\n    ${"Loop rounds done".padEnd(28)}${rounds.length}\n`);
+if (score?.plain !== undefined) process.stdout.write(`    ${"Still from the template".padEnd(28)}${score.plain.length} of the school's buildings\n`);
 for (const { name, todo } of dueAfter(rounds.length)) process.stdout.write(`\nDue since the last round, skip if done, ${name}: ${todo}\n`);
 if (isStalled(rounds)) process.stdout.write(`\nNo progress in the last ${STALLED_AFTER} rounds: write down what was tried, mark that item (stuck), take a different place\n`);
 if (waitingItems.length > 0) process.stdout.write(`\nPhotos the user could take: pnpm photos ${schoolId}\n`);

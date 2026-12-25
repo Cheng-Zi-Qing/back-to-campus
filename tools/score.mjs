@@ -12,6 +12,7 @@ const say = (text) => process.stdout.write(`${text}\n`);
 if (now.rules.endsWith("without-scan")) say("no laser scan on this computer: only floating and buried parts were checked");
 const isComparable = before?.rules === now.rules;
 say(`score ${totalOf(now)}, lower is better${isComparable ? `, kept score ${totalOf(before)}` : ""}`);
+if (now.plain.length > 0) say(`${now.plain.length} of the school's buildings still come from the template`);
 for (const { id, points, text } of worstFaults(now).slice(0, SHOWN)) say(`  ${String(points).padStart(5)}  ${id}  ${text}`);
 if (option === "--keep") {
   writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);

@@ -9,6 +9,8 @@ export function scoreOf({ faults, placement }) {
 
 export const totalOf = ({ places }) => Object.values(places).reduce((sum, place) => sum + scoreOf(place), 0);
 
+export const plainBuildings = (buildings) => buildings.filter(({ isUniversity, isLandmark }) => isUniversity && !isLandmark).map(({ name }) => name);
+
 export function worseThan(before, now) {
   return Object.entries(now.places).flatMap(([id, place]) => {
     const earlier = before.places[id];
@@ -36,8 +38,11 @@ export function verdict(before, now, { unmeasured }) {
   const worse = worseThan(before, now);
   if (worse.length > 0) return { refusal: `made worse: ${worse.map(({ id, was, is }) => `${id} ${was} -> ${is}`).join(", ")}` };
   const [was, is] = [totalOf(before), totalOf(now)];
-  if (is >= was && !unmeasured) return { refusal: `the score did not improve (${was} -> ${is}): keep working, or add --unmeasured "<why the score cannot show it>"` };
-  return { was, is };
+  const plain = before.plain && now.plain ? { was: before.plain.length, is: now.plain.length } : undefined;
+  if (is >= was && !hasFewerPlain(plain) && !unmeasured) return { refusal: `the score did not improve (${was} -> ${is}): keep working, or add --unmeasured "<why the score cannot show it>"` };
+  return { was, is, plain };
 }
 
-export const isStalled = (rounds) => rounds.length >= STALLED_AFTER && rounds.slice(-STALLED_AFTER).every(({ score }) => score !== undefined && score.is >= score.was);
+const hasFewerPlain = (plain) => plain !== undefined && plain.is < plain.was;
+
+export const isStalled = (rounds) => rounds.length >= STALLED_AFTER && rounds.slice(-STALLED_AFTER).every(({ score, plain }) => score !== undefined && score.is >= score.was && !hasFewerPlain(plain));
