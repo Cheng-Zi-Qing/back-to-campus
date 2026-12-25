@@ -77,16 +77,18 @@ const SKY_FRAGMENT = /* glsl */ `
 
 const fiveColors = (): Color[] => Array.from({ length: 5 }, () => new Color());
 
-export type DrawnSky = Readonly<{ setTime: (time: TimeOfDay) => void; blow: (seconds: number) => void; seeFrom: (height: number) => void }>;
+export type DrawnSky = Readonly<{ setTime: (time: TimeOfDay) => void; show: (isShown: boolean) => void; blow: (seconds: number) => void; seeFrom: (height: number) => void }>;
 
 const CLEARER_EVERY = 120;
 export const hazeSeenFrom = (density: number, height: number): number => density / (1 + Math.max(0, height) / CLEARER_EVERY);
 
 export function createDrawnSky(scene: Scene, { sunDirection, clouds, visitSeed }: Readonly<{ sunDirection: Vector3; clouds: Texture; visitSeed: number }>): DrawnSky {
   const uniforms = { uPanorama: { value: clouds }, uTurn: { value: 0 }, uDrift: { value: 0 }, uTop: { value: new Color() }, uLow: { value: new Color() }, uCloud: { value: new Color() }, uCloudShade: { value: new Color() }, uGlow: { value: new Color() }, uSunColor: { value: new Color() }, uGlowReach: { value: 0 }, uLowSun: { value: 0 }, uLit: { value: fiveColors() }, uShaded: { value: fiveColors() }, uSun: { value: sunDirection }, uBrightness: { value: 1 } };
-  scene.add(createSkyDome({ name: "DrawnSky", fragmentShader: SKY_FRAGMENT, uniforms }));
+  const dome = createSkyDome({ name: "DrawnSky", fragmentShader: SKY_FRAGMENT, uniforms });
+  scene.add(dome);
   let nearGround = 0;
   return {
+    show: (isShown) => { dome.visible = isShown; },
     seeFrom: (height) => { if (scene.fog instanceof FogExp2) scene.fog.density = hazeSeenFrom(nearGround, height); },
     blow: (seconds) => { uniforms.uDrift.value = driftOnArrival(visitSeed) + roamingDrift(seconds); },
     setTime: (time) => {

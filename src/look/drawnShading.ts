@@ -1,11 +1,10 @@
 import { ShaderChunk } from "three";
 import { InvariantError } from "../invariant";
 
-type ChunkName = "common" | "map_fragment" | "normal_fragment_maps" | "lights_physical_pars_fragment";
+type ChunkName = "map_fragment" | "normal_fragment_maps" | "lights_physical_pars_fragment";
 type Change = readonly [from: string, to: string];
 
 const CHANGES: Readonly<Record<ChunkName, readonly Change[]>> = {
-  common: [["#define PI ", "#define DRAWN\n#define PI "]],
   map_fragment: [[
     "vec4 sampledDiffuseColor = texture2D( map, vMapUv );",
     `#ifdef USE_NORMALMAP
@@ -24,16 +23,15 @@ const CHANGES: Readonly<Record<ChunkName, readonly Change[]>> = {
 export function drawnChunks(chunks: Readonly<Record<ChunkName, string>>): Readonly<Record<ChunkName, string>> {
   const changed = (name: ChunkName): string => CHANGES[name].reduce((code, [from, to]) => {
     if (!code.includes(from)) throw new InvariantError(`shader ${name} no longer contains: ${from}`);
-    return code.replace(from, to);
+    return code.replace(from, `\n#ifdef DRAWN\n${to}\n#else\n${from}\n#endif\n`);
   }, chunks[name]);
   return {
-    common: changed("common"),
     map_fragment: changed("map_fragment"),
     normal_fragment_maps: changed("normal_fragment_maps"),
     lights_physical_pars_fragment: changed("lights_physical_pars_fragment"),
   };
 }
 
-export function installDrawnShading(): void {
+export function allowDrawnShading(): void {
   Object.assign(ShaderChunk, drawnChunks(ShaderChunk));
 }

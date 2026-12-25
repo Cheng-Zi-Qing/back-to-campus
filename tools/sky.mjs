@@ -6,7 +6,7 @@ const [schoolId] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm sky <school>");
 const MOMENTS = Array.from({ length: 24 }, (_, index) => index * 94);
 const HIGH_METERS = 60;
-const RISE_MS = 15_000;
+const RISE_MS = 40_000;
 const percent = (share) => `${Math.round(share * 100)}%`;
 
 const browser = await launch();

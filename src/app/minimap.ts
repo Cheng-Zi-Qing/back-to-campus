@@ -9,13 +9,17 @@ const SEEN_METERS = 300;
 const REDRAW_METERS = 0.4;
 const REDRAW_RADIANS = 0.02;
 
-export function createMinimap(button: HTMLElement, { draw, style }: CampusDrawing, { destinations, grounds }: Readonly<{ destinations: readonly Destination[]; grounds: readonly NamedGround[] }>): (standing: Standing) => void {
+export function createMinimap(button: HTMLElement, drawingNow: () => CampusDrawing, { destinations, grounds }: Readonly<{ destinations: readonly Destination[]; grounds: readonly NamedGround[] }>): (standing: Standing) => void {
   const canvas = requirePresent(button.querySelector("canvas"), "minimap canvas");
   const nearby = requirePresent(button.querySelector("#nearby"), "nearby label");
   let shown: Standing | undefined;
+  let shownDrawing: CampusDrawing | undefined;
   return (standing) => {
-    if (shown !== undefined && Math.hypot(shown.x - standing.x, shown.z - standing.z) < REDRAW_METERS && Math.abs(shown.heading - standing.heading) < REDRAW_RADIANS) return;
+    const drawing = drawingNow();
+    if (shown !== undefined && drawing === shownDrawing && Math.hypot(shown.x - standing.x, shown.z - standing.z) < REDRAW_METERS && Math.abs(shown.heading - standing.heading) < REDRAW_RADIANS) return;
     shown = standing;
+    shownDrawing = drawing;
+    const { draw, style } = drawing;
     const { context, size } = fitCanvas(canvas);
     draw(context, { x: standing.x, z: standing.z, scale: size.width / SEEN_METERS }, size);
     drawArrow(context, { left: size.width / 2, top: size.height / 2, heading: standing.heading, style });

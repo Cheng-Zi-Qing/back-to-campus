@@ -211,3 +211,7 @@ Put them in `schools/<school>/`; the page works without them.
 ## The dream at the start
 
 A school's `landmarks` may give `start` (where the eyes open) and `crowd` (one shirt per taken seat). While the picture is blurred the seats are full and cheering; the crowd leaves before the picture is clear. Times are in `src/app/opening.ts` and `src/app/dream.ts`. Browsers allow no sound before the first click, so the page waits for one. Replay with `&opening`
+
+## The two looks
+
+Both looks live in one page, so that a switch needs no new loading. Shaders hold both versions behind `#ifdef DRAWN`; `dressIn` (`src/look/dressing.ts`) turns the define on or off for every material below an object. Anything added to the scene later must be dressed too, or it keeps the realistic look. Trees, the painted sky and the map drawing exist once per look and are made at the first switch.
