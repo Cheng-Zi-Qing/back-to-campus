@@ -1,4 +1,4 @@
-import { Raycaster, Vector3 } from "three";
+import { Color, LOD, Raycaster, Vector3 } from "three";
 import type { Material, Object3D } from "three";
 import type { Deck, DeckPoint } from "../world/bridges";
 import type { WalkWorld } from "../walk/walker";
@@ -70,13 +70,18 @@ function pacesOf(points: Walk["points"]): Pace[] {
 }
 
 export function piercedDecks(decks: readonly Deck[], solids: Iterable<Object3D>): WalkFault[] {
-  const seen = [...solids];
+  const seen = [...solids].flatMap(seenFromNear);
   return decks.flatMap((deck) => {
     const lanes = ACROSS.map((share) => hitsAlong(deck, deck.width * share, seen));
     const isBridge = deck.street !== undefined || deck.kind === "rail";
     const hits = isBridge ? lanes.flat() : (lanes[0] ?? []).filter(({ along }) => lanes.every((lane) => lane.some((other) => Math.abs(other.along - along) < ONE_OBSTACLE)));
     return hits.slice(0, 1).map(({ fault }) => fault);
   });
+}
+
+function seenFromNear(part: Object3D): Object3D[] {
+  const inside = part instanceof LOD ? part.levels.slice(0, 1).map(({ object }) => object) : part.children;
+  return [...(part instanceof LOD ? [] : [part]), ...inside.flatMap(seenFromNear)];
 }
 
 function hitsAlong({ points }: Deck, side: number, solids: Object3D[]): Hit[] {
@@ -90,7 +95,7 @@ function hitsAlong({ points }: Deck, side: number, solids: Object3D[]): Hit[] {
     const [outX, outZ] = [-(to.z - from.z) / length, (to.x - from.x) / length];
     const start = new Vector3(from.x + outX * side, from.y + EYE, from.z + outZ * side);
     const ahead = new Vector3(to.x - from.x, to.y - from.y, to.z - from.z).normalize();
-    return new Raycaster(start, ahead, near, far).intersectObjects(solids, true)
+    return new Raycaster(start, ahead, near, far).intersectObjects(solids, false)
       .map(({ object, point, distance }) => ({ along: before + distance, fault: { x: point.x, z: point.z, kind: "something stands through the bridge" as const, detail: `${nameOf(object)}, ${EYE} m above the floor` } }));
   });
 }
@@ -99,5 +104,7 @@ const apart = (a: DeckPoint, b: DeckPoint): number => Math.hypot(a.x - b.x, a.z 
 
 function nameOf(part: Object3D & { material?: Material | readonly Material[] }): string {
   const material = [part.material].flat()[0] as Material | undefined;
-  return part.name || material?.name || part.parent?.name || "a part without a name";
+  return part.name || material?.name || part.parent?.name || `a part without a name (${part.type}${colorOf(material)})`;
 }
+
+const colorOf = (material: Material | undefined): string => (material !== undefined && "color" in material && material.color instanceof Color ? `, #${material.color.getHexString()}` : "");
