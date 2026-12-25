@@ -575,5 +575,22 @@
     },
     "minutes": 55,
     "unmeasured": "the score was kept in the middle of this round to register the new building (800 before the round, 806 now); the level road, the windows and the colors are proved by pnpm hollows, pnpm inspect and pictures"
+  },
+  {
+    "round": 43,
+    "date": "2026-12-25",
+    "did": "Hawkins Dr east kerb beside the hospital: pale concrete wall, long canopy with tube and posts, planter filled behind the wall, last corner of the 2015 pit levelled",
+    "learned": "Take the line of a long roadside thing from the aerial and find its ends by the heading of each end in one Street View; a raised planter ring must start behind the wall face and keep the laser scan where the scan is valid",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 806,
+      "is": 806
+    },
+    "plain": {
+      "was": 85,
+      "is": 85
+    },
+    "minutes": 25,
+    "unmeasured": "a wall, a canopy and a planter beside a road are not in the score; proved by pictures from the Street View positions, pnpm inspect and pnpm hollows"
   }
 ]

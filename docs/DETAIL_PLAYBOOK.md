@@ -1092,3 +1092,6 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Count one segment of windows in a close picture (field of view 30) and repeat it round the building; put the color boxes of `surfaces` on that close picture too, a wide picture gives bands only a few pixels high
 - Rows of windows in pale panels: one closed glass wall set back 0.25 m behind the wall line, spandrel bands on the wall line, and piers between the windows. Use material `blueGlass` for slate-blue glass
 - `pnpm inspect` reloads the page when a source file changes while it runs and then stops with "Execution context was destroyed": wait for the edit to settle and run it again
+- A long thing beside a road (wall, canopy, fence): take its line from the aerial, then find each end from one Street View by the heading of the end in the picture: the ray from the camera meets the line at the end. Check one end against the aerial; here both gave z 298 to within 2 m
+- The oblique aerial pushes a roof sideways by about 0.4 m for every meter of height, so a tower hides what stands at its foot on one side: read that side from Street View
+- A raised planter behind a wall is a `terrainGrades` ring that starts behind the wall face; a ring that starts on the wall line lifts the sidewalk in front of the wall
