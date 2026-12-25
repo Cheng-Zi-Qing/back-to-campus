@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStalled, scoreOf, totalOf, verdict, worseThan, worstFaults } from "./scores.mjs";
+import { isStalled, plainBuildings, scoreOf, totalOf, verdict, worseThan, worstFaults } from "./scores.mjs";
 
 const fault = (points) => ({ kind: "missing", x: 1, z: 2, area: 10, scanned: 3, modelled: 0, is_thin: false, points });
 const kept = (points, rules = "a") => ({ rules, places: Object.fromEntries(Object.entries(points).map(([id, value]) => [id, { faults: value === 0 ? [] : [fault(value)], placement: [] }])) });
@@ -28,6 +28,19 @@ describe("the score of a campus", () => {
     const same = kept({ hall: 100 });
     expect(verdict(same, same, {}).refusal).toContain("did not improve");
     expect(verdict(same, same, { unmeasured: "new window frames" })).toEqual({ was: 100, is: 100 });
+  });
+
+  it("counts the school's buildings that nobody has made by hand yet", () => {
+    const building = (name, isUniversity, isLandmark) => ({ name, isUniversity, isLandmark });
+    expect(plainBuildings([building("Hall", true, false), building("Library", true, true), building("Shop", false, false)])).toEqual(["Hall"]);
+  });
+
+  it("accepts a building made by hand as progress, although the score only sees volumes", () => {
+    const before = { ...kept({ hall: 100 }), plain: ["Library", "Gym"] };
+    const now = { ...kept({ hall: 100, library: 0 }), plain: ["Gym"] };
+    expect(verdict(before, now, {})).toEqual({ was: 100, is: 100, plain: { was: 2, is: 1 } });
+    expect(verdict(before, { ...now, plain: ["Library", "Gym"] }, {}).refusal).toContain("did not improve");
+    expect(isStalled([{ score: { was: 9, is: 9 } }, { score: { was: 9, is: 9 }, plain: { was: 2, is: 1 } }])).toBe(false);
   });
 
   it("refuses to compare scores that were made with different checks", () => {

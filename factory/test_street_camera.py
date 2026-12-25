@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from street_camera import Known, Sight, on_wall, project, stand
+from street_camera import Known, Sight, loose_sides, on_wall, project, stand
 
 NORTH = Sight(heading=0, pitch=6, fov=60)
 EAST = Sight(heading=80, pitch=10, fov=80)
@@ -36,6 +36,14 @@ class StreetCameraTest(unittest.TestCase):
         wrong = Known(sight=points[1].sight, pixel=(points[1].pixel[0] + 160, points[1].pixel[1]), at=points[1].at)
         _, misses = stand([points[0], wrong, *points[2:]], pin=(-196.5, -268.0))
         self.assertEqual(misses.index(max(misses)), 1)
+
+    def test_warns_when_the_known_corners_cannot_fix_the_scale(self) -> None:
+        def seen(*places: tuple[float, float, float]) -> list[Known]:
+            return [Known(sight=NORTH, pixel=project(EYE, NORTH, place), at=place) for place in places]
+
+        self.assertEqual(loose_sides(seen((-215.0, 0.0, -290.0), (-190.0, 0.0, -290.0), (-200.0, 0.0, -290.0))), ["height"])
+        self.assertEqual(loose_sides(seen((-215.0, 0.0, -290.0), (-215.0, -9.0, -290.0), (-214.0, -4.0, -290.0))), ["width"])
+        self.assertEqual(loose_sides(marked(EYE)), [])
 
     def test_refuses_too_few_corners(self) -> None:
         with self.assertRaises(ValueError):
