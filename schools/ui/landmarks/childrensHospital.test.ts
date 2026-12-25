@@ -1,3 +1,4 @@
+import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import rawMap from "../../../public/schools/ui/map.json?raw";
 import type { Building } from "../../../src/world/mapPackage";
@@ -41,6 +42,17 @@ describe("Stead Family Children's Hospital", () => {
     expect(wall.filter(({ x, z }) => !isInsideRing(asRing(crown), x, z))).toEqual([]);
     expect(wall.filter(({ x, z }) => !isInsideRing(asRing(canopy), x, z))).toEqual([]);
     expect(lobby.filter(({ x, z }) => !isInsideRing(asRing(wall), x, z))).toEqual([]);
+  });
+
+  it("bands every glass strip between the window segments with four bars to a floor", () => {
+    const bars = new Mesh(parts.get("paleMetal"), new MeshBasicMaterial({ side: DoubleSide }));
+    const { strips, framedFloors } = CHILDRENS_HOSPITAL_PLAN;
+    expect(strips.length).toBe(12);
+    for (const { x, z, outX, outZ } of strips) {
+      const down = new Raycaster(new Vector3(x + outX * 0.12, framedFloors.top - 0.02, z + outZ * 0.12), new Vector3(0, -1, 0), 0, framedFloors.top - framedFloors.bottom - 0.04);
+      const tops = new Set(down.intersectObject(bars).map(({ point }) => Math.round(point.y * 10)));
+      expect(tops.size / 2).toBeGreaterThanOrEqual(framedFloors.count * 4 - 1);
+    }
   });
 
   it("lets a walker stand under the canopy but not walk through the lobby glass", () => {
