@@ -42,6 +42,24 @@ export function rakeHeight(rake: Rake, share: number): number {
   return low.y + ((high.y - low.y) * (share - low.share)) / (high.share - low.share);
 }
 
+export type GroundFault = Readonly<{ x: number; z: number; above: number }>;
+const GROUND_SAMPLE_METERS = 1;
+
+export function groundThroughStand(block: SeatingBlock, groundAt: (x: number, z: number) => number): GroundFault[] {
+  const { lineAt, rows, stepAt, openings } = rowsOf(block);
+  return Array.from({ length: rows }, (_, row) => row).flatMap((row) => {
+    const depth = (row + 0.5) / rows;
+    const line = lineAt(depth);
+    const samples = Math.max(1, Math.round(lengthOf(line) / GROUND_SAMPLE_METERS));
+    return Array.from({ length: samples }, (_, index) => (index + 0.5) / samples).flatMap((along): GroundFault[] => {
+      const { x, z } = between(...line, along);
+      const opening = openings.find((each) => depth > each.depth[0] && depth < each.depth[1] && Math.abs(each.along - along) * lengthOf(line) < each.wide / 2);
+      const above = groundAt(x, z) - (opening?.floor ?? stepAt(row));
+      return above > 0 ? [{ x, z, above }] : [];
+    });
+  });
+}
+
 type Row = Readonly<{ level: number; spans: readonly Readonly<{ section: number; span: Span }>[]; near: Edge; far: Edge }>;
 
 function rowsOf(block: SeatingBlock) {
@@ -54,10 +72,12 @@ function rowsOf(block: SeatingBlock) {
     const half = wide / 2 / lengthOf(lineAt(row / rows));
     return [along - half, along + half];
   });
+  const sectionCount = Math.max(1, Math.round(Math.max(lengthOf(front), lengthOf(back)) / SECTION_WIDE));
+  const evenAisles = Array.from({ length: sectionCount - 1 }, (_, index) => (index + 1) / sectionCount);
   const benchRow = (row: number): Row => {
     const [near, far] = [lineAt((row + BENCH.from) / rows), lineAt((row + BENCH.to) / rows)];
-    const sections = sectionsOf(lengthOf(near), block.aisles?.((row + 0.5) / rows));
-    return { near, far, level: stepAt(row) + BENCH.high, spans: sections.flatMap((section, index) => without([section], gapsAt(row)).map((span) => ({ section: block.aisles === undefined ? 0 : index, span }))) };
+    const sections = sectionsOf(lengthOf(near), block.aisles?.((row + 0.5) / rows) ?? evenAisles);
+    return { near, far, level: stepAt(row) + BENCH.high, spans: sections.flatMap(({ number, span: whole }) => without([whole], gapsAt(row)).map((span) => ({ section: number, span }))) };
   };
   return { lineAt, rows, stepAt, openings, gapsAt, benchRows: Array.from({ length: rows }, (_, row) => benchRow(row)) };
 }
@@ -110,11 +130,22 @@ function without(spans: readonly Span[], gaps: readonly Span[]): Span[] {
   return gaps.reduce<Span[]>((left, [from, to]) => left.flatMap(([start, end]): Span[] => [[start, Math.min(end, from)], [Math.max(start, to), end]]).filter(([start, end]) => end > start), [...spans]);
 }
 
-function sectionsOf(width: number, aisles?: readonly number[]): Span[] {
+type Section = Readonly<{ number: number; span: Span }>;
+
+function sectionsOf(width: number, aisles: readonly number[]): Section[] {
   const half = AISLE_WIDE / 2 / width;
-  const count = Math.max(1, Math.round(width / SECTION_WIDE));
-  const middles = aisles === undefined ? Array.from({ length: count + 1 }, (_, index) => index / count) : [0, ...aisles, 1];
-  return without([[0, 1]], middles.map((middle) => [middle - half, middle + half]));
+  const middles = [0, ...[...aisles].sort((a, b) => a - b), 1];
+  return middles.slice(1).flatMap((to, index): Section[] => {
+    const span: Span = [Math.max(0, requirePresent(middles[index], "aisle before the section")) + half, Math.min(1, to) - half];
+    return span[1] > span[0] ? [{ number: index, span }] : [];
+  });
+}
+
+export function aislesThrough({ front, back }: Pick<SeatingBlock, "front" | "back">, spots: readonly PlanPoint[]): (depth: number) => readonly number[] {
+  return (depth) => {
+    const [from, to] = [between(front[0], back[0], depth), between(front[1], back[1], depth)];
+    return spots.map(({ x, z }) => ((x - from.x) * (to.x - from.x) + (z - from.z) * (to.z - from.z)) / lengthOf([from, to]) ** 2);
+  };
 }
 
 type OpeningPlace = Readonly<{ opening: StandOpening; lineAt: (depth: number) => Edge; profile: Rake }>;

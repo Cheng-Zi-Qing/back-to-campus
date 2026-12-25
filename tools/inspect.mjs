@@ -4,6 +4,7 @@ import { saveContactSheet } from "./contactSheet.mjs";
 import { launch, moveTo, openMap, turnTo } from "./openMap.mjs";
 import { areaOfPlace } from "./placeArea.mjs";
 import { QUESTIONS, guesses, openQuestions } from "./photoAnswers.mjs";
+import { insideViews } from "./insideViews.mjs";
 import { fourSides, streetViewLink } from "./streetView.mjs";
 import { meanColors } from "./measureColor.mjs";
 import { surfaceFaults } from "./surfaceFaults.mjs";
@@ -23,8 +24,7 @@ const spot = target.split(",").map(Number);
 const isSpot = spot.length === 3 && spot.every(Number.isFinite);
 const kept = existsSync(viewsFile) ? readJson(viewsFile) : undefined;
 const patch = findPatch();
-const comparison = kept ?? (isSpot ? undefined : { views: fourSides(inner(patch)) });
-if (kept === undefined && comparison !== undefined) writeFileSync(viewsFile, `${JSON.stringify(comparison, null, 2)}\n`);
+const sides = kept ?? (isSpot ? undefined : { views: fourSides(inner(patch)) });
 mkdirSync(folder, { recursive: true });
 
 function inner({ west, east, north, south }) {
@@ -56,6 +56,10 @@ const page = await openMap(browser, { schoolId, pose: middle, isInspected: true 
 await page.waitForFunction(() => window.campusInspector !== undefined);
 const [heights, faults] = await page.evaluate(([area, perMeter]) => [window.campusInspector.heights(area, perMeter), window.campusInspector.faults(area)], [patch, CELLS_PER_METER]);
 writeFileSync(`${folder}/model.json`, JSON.stringify({ patch, cellsPerMeter: CELLS_PER_METER, heights }));
+const known = new Set((sides?.views ?? []).map(({ name }) => name));
+const added = sides === undefined ? [] : insideViews({ patch, cellsPerMeter: CELLS_PER_METER, heights }).filter(({ name }) => !known.has(name));
+const comparison = sides && { ...sides, views: [...sides.views, ...added] };
+if (comparison !== undefined && (kept === undefined || added.length > 0)) writeFileSync(viewsFile, `${JSON.stringify(comparison, null, 2)}\n`);
 const photos = new Map((comparison?.views ?? []).map((view) => [view.name, photoOf(view)]));
 const [seen, unseen] = [true, false].map((hasPhoto) => (comparison?.views ?? []).filter(({ name }) => (photos.get(name) !== undefined) === hasPhoto));
 const surfaces = seen.length > 0 ? await savePairs(seen) : [];

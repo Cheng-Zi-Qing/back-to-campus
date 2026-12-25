@@ -5,6 +5,7 @@ import { installDrawnShading } from "./look/drawnShading";
 import { loadSkyPicture } from "./atmosphere/skyPanorama";
 import { createDrawnSky, PAINTED_CLOUDS_URL } from "./look/drawnSky";
 import { addressInLook, lookFrom, otherLook } from "./look/look";
+import { washInto } from "./look/wash";
 import { createGrowth } from "./world/growth";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
@@ -95,7 +96,8 @@ const seenKey = `back-to-campus.opening.${schoolId}`;
 const opening = shouldOpen({ search: window.location.search, hasPose: poseFromAddress() !== undefined, wasSeen: window.localStorage.getItem(seenKey) !== null, wantsStill: window.matchMedia("(prefers-reduced-motion: reduce)").matches })
   ? closeEyes({ element: requirePresent(document.querySelector<HTMLElement>("#eyelids"), "#eyelids element"), onEnd: () => window.localStorage.setItem(seenKey, "yes") })
   : undefined;
-const loading = createLoadingNote(requirePresent(document.querySelector<HTMLElement>("#loading"), "#loading element"), speaker);
+const loading = createLoadingNote(requirePresent(document.querySelector<HTMLElement>("#loading"), "#loading element"), { say: speaker.say, schoolId });
+for (const trouble of ["error", "unhandledrejection"] as const) window.addEventListener(trouble, loading.fail);
 const [map, crafted, memories] = await Promise.all([loadMapPackage(schoolId).catch(explainMissingMap), loadLandmarks(schoolId), loadMemories(schoolId)]);
 const { summary } = map;
 const nameTab = (): void => { document.title = `${summary.name} · ${speaker.say("title")}`; };
@@ -229,7 +231,7 @@ window.addEventListener("keydown", (event) => {
   held.add(event.code);
   if (event.repeat) return;
   if (isKeyOf("language", event.code)) speaker.toggle();
-  if (isKeyOf("look", event.code)) switchLook();
+  if (isKeyOf("look", event.code)) void switchLook();
   if (isKeyOf("photo", event.code)) void takePhoto();
   if (isKeyOf("sound", event.code)) toggleSound();
   if (isKeyOf("time", event.code)) void changeTime(time === "day" ? "sunset" : "day");
@@ -290,8 +292,16 @@ const openAtlas = (): void => {
   atlas.toggle({ x: position.x, z: position.z, heading: gaze.heading });
 };
 minimapButton.addEventListener("click", openAtlas);
-const switchLook = (): void => window.location.assign(addressInLook(window.location.href, otherLook(look), { x: position.x, z: position.z, heading: gaze.heading, pitch: gaze.pitch }));
-lookButton.addEventListener("click", switchLook);
+let isSwitching = false;
+async function switchLook(): Promise<void> {
+  if (isSwitching) return;
+  isSwitching = true;
+  const next = otherLook(look);
+  await washInto(next, lookButton);
+  window.location.assign(addressInLook(window.location.href, next, { x: position.x, z: position.z, heading: gaze.heading, pitch: gaze.pitch }));
+}
+window.addEventListener("pageshow", ({ persisted }) => { if (persisted) window.location.reload(); });
+lookButton.addEventListener("click", () => void switchLook());
 const soundButton = requirePresent(document.querySelector<HTMLElement>("#sound"), "#sound element");
 const sound = createCampusSound(window.localStorage);
 const showSound = (): void => {

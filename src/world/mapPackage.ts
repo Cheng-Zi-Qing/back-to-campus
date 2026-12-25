@@ -1,3 +1,4 @@
+import { fetchSteadily } from "../assets/fetchSteadily";
 import { z } from "zod";
 import { requirePresent } from "../invariant";
 import { unpackHeights } from "./packedHeights";
@@ -151,7 +152,7 @@ async function fetchHeights(address: AddressOf, file: string): Promise<(columns:
 }
 
 async function fetchFile(url: string): Promise<Response> {
-  const response = await fetch(url);
+  const response = await fetchSteadily(url);
   if (response.headers.get("content-type")?.startsWith("text/html")) throw new MapMissingError(`Map file ${url} has not been built`);
   if (!response.ok) throw new Error(`Map file ${url} failed with status ${response.status}`);
   return response;

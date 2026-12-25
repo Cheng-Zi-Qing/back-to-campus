@@ -8,7 +8,7 @@
   </head>
   <body>
     <main id="stage"></main>
-    <p id="loading" class="overlay loading" role="status" data-say="readingMap">Reading the map…</p>
+    <div id="loading" class="loading" role="status"><span class="loading-line"></span><p data-say="readingMap">Downloading the campus map and its terrain</p><small aria-hidden="true"></small></div>
     <div id="eyelids" class="eyelids" hidden></div>
     <h1 id="school" class="overlay title"></h1>
     <ul class="overlay keys">
@@ -19,8 +19,21 @@
     </ul>
     <div class="switches">
       <button id="language" class="switch switch-text" type="button" data-key="L" data-say="otherLanguage" data-say-label="switchLanguage" aria-label="Switch language">中文</button>
-      <button id="look" class="switch" type="button" data-key="P" data-say-label="drawnLook" aria-label="Adventure look">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c1.7 0 2-1.1 1.6-2.1-.5-1.3.3-2.5 1.8-2.5H17a3 3 0 0 0 3-3C20 7.6 16.4 4 12 4Z" /><path d="M8 11.5h.01M10.5 8h.01M14.5 8h.01" stroke-width="2.4" /></svg>
+      <button id="look" class="switch look-switch" type="button" data-key="P" data-say-label="drawnLook" aria-label="Adventure look">
+        <span class="lens lens-real"><svg viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="lens-sky" x2="0" y2="1"><stop stop-color="#2f66ad" /><stop offset="1" stop-color="#c9dcec" /></linearGradient>
+            <linearGradient id="lens-hill" x2="0" y2="1"><stop stop-color="#5f7d43" /><stop offset="1" stop-color="#2c4326" /></linearGradient>
+            <linearGradient id="lens-stone"><stop stop-color="#efe3c6" /><stop offset="1" stop-color="#8f8468" /></linearGradient>
+            <radialGradient id="lens-gold" cx="0.3" cy="0.3"><stop stop-color="#fff0b0" /><stop offset="0.5" stop-color="#dba62f" /><stop offset="1" stop-color="#7d5510" /></radialGradient>
+          </defs>
+          <path d="M0 0h32v32H0Z" fill="url(#lens-sky)" /><path d="M0 22q9-4 18-1t14-1v12H0Z" fill="url(#lens-hill)" />
+          <path d="M8 15.5h16V23H8Z" fill="url(#lens-stone)" /><path d="M10 17v6M13 17v6M16 17v6M19 17v6M22 17v6" stroke="#6d644f" stroke-width="0.7" /><path d="M13 11.5h6v4h-6Z" fill="url(#lens-stone)" /><path d="M12.6 11.5a3.4 4 0 0 1 6.8 0Z" fill="url(#lens-gold)" />
+        </svg></span>
+        <span class="lens lens-drawn"><svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M0 0h32v32H0Z" fill="#62bfce" /><path d="M1 11q1-4 5-3 2-4 5 0 4 0 3 4H1Z" fill="#fffaf0" /><path d="M0 22q9-4 18-1t14-1v12H0Z" fill="#8cc152" /><path d="M0 26q10-4 32-1v7H0Z" fill="#5c9c3f" />
+          <g stroke="#25414a" stroke-width="1" stroke-linejoin="round"><path d="M8 15.5h16V23H8Z" fill="#f7e2b4" /><path d="M13 11.5h6v4h-6Z" fill="#f7e2b4" /><path d="M12.4 11.5a3.6 4.2 0 0 1 7.2 0Z" fill="#f2a03d" /></g><path d="M12 18v5M16 18v5M20 18v5" stroke="#25414a" stroke-width="1" />
+        </svg></span>
       </button>
       <button id="sound" class="switch" type="button" data-key="V" data-say-label="soundOff" aria-label="Turn sound off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 3.5v-11L8 10Z" /><path class="sound-waves" d="M15 9.5a3.5 3.5 0 0 1 0 5M17.3 7a7 7 0 0 1 0 10" /><path class="sound-cross" d="m15.5 10 4 4M19.5 10l-4 4" /></svg>

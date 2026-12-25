@@ -1128,3 +1128,12 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 
 - Colors that belong to a season live together in `src/assets/materials/season.ts`: lawns, leaves of each broadleaf species, leaves on the ground, and the warm light of the drawn look on leaves. Changing one word changes them all
 - A tint tuned for one season spoils the next: the drawn look warmed all leaves for autumn and turned spring green into olive. When colors change, look at both looks and both times of day
+
+## Look at a stadium from the inside too (2025-12-25, `Kinnick Stadium` corners)
+
+- **What went wrong:** the four outer sides were compared with photos, the inside never was. The ground swelled through the corners and two green banks were missing until the user sent pictures
+- **Why:** the laser scan takes rows of seats for ground, so the terrain rises under the stands; and `pnpm inspect` only asked for the outside
+- **Now:** `groundThroughStand` in `src/architecture/grandstand.ts` reports ground above any step; flatten the bowl with a `terrainGrades` ring. `pnpm inspect` asks for the inside corners
+- **Position of a corner:** measure it on the satellite picture, with the edge of the turf and an outer wall of known position as the scale, then check against the scan. One wing was 4 m off
+- **User panoramas** (`!2e10` in the address) can have a wrong position and heading; find north from the buildings around. Prefer Google's own (`!2e0`)
+- **Aisles are fixed lines** through all rows (`aislesThrough`), not a new count for every row
