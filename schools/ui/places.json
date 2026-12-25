@@ -474,6 +474,16 @@
       }
     },
     {
+      "id": "university-services",
+      "name": "University Services Building",
+      "detail": "crafted",
+      "note": "大学行政办公楼",
+      "osm": {
+        "kind": "way",
+        "id": 116272042
+      }
+    },
+    {
       "id": "burge",
       "name": "Burge Residence Hall",
       "detail": "measured",
