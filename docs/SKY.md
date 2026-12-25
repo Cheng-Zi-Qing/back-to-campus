@@ -26,11 +26,12 @@ The limits come from the user's sunset photos, and `pnpm sky` checks them one by
 
 | What you see | What it should look like | Limit |
 |---|---|---|
-| Ground (realistic) | Backlit and very dark, only enough to make out the road; street lamps and windows are the bright things | Brightness 0.04 to 0.16 of the sky's |
+| Ground (realistic) | The blue hour: dim, but lawns, trees and walls can be made out; street lamps and windows are the bright things. A phone exposes for the sky and presses the ground black (0.00 to 0.14 in the photos); the eye does not, so the photos set the sky and the clouds, not the ground | Brightness 0.09 to 0.4 of the sky's, near-black area no more than 30% |
 | Ground (drawn look) | The look's shade has no detail, and pressed as dark as the photos it becomes solid black. Buildings and trees must be visible | Brightness 0.12 to 0.45 of the sky's, near-black area no more than a fifth |
 | Sky right at the horizon | The air is thickest, even from left to right, with no visible stripes or blocks | Brightness varies by no more than 5% |
 | Sun | Small and red, just touching the horizon | Altitude no more than 3.5 degrees |
 | Sky | Orange only as a narrow strip on the horizon, turning blue quickly upward, not pinkish or grayish | Saturation near the sun at least 0.5; reddish clear sky above 20 degrees no more than a tenth |
+| Clouds over the sunset (realistic) | Streaks lit from below: orange red low down, rose higher up, blue sky between them | 15% to 50% of the sky within 55 degrees of the sun and 5 to 35 degrees up is redder than blue (18% to 40% in seven of eight photos, 10% in one) |
 | Clouds with their backs to the sun | Cloud bodies darker than the sky, blue violet; only the edge toward the sun burns | No brighter than the sky behind (judges the drawn look only) |
 
 ## Cloud shapes may vary, the laws may not
