@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { saveContactSheet } from "./contactSheet.mjs";
-import { launch, moveTo, openMap } from "./openMap.mjs";
+import { launch, moveTo, openMap, turnTo } from "./openMap.mjs";
 import { areaOfPlace } from "./placeArea.mjs";
 import { QUESTIONS, guesses, openQuestions } from "./photoAnswers.mjs";
 import { fourSides, streetViewLink } from "./streetView.mjs";
@@ -64,8 +64,7 @@ const scan = JSON.parse(execFileSync("uv", [...PYTHON, "factory/compare_scan.py"
 
 async function savePairs(views) {
   await page.addStyleTag({ content: "body>*:not(#stage):not(canvas){visibility:hidden!important}#stage,#stage *{visibility:visible!important}" });
-  await page.keyboard.press("KeyT");
-  await page.waitForFunction(() => document.body.dataset.lighting === "day");
+  await turnTo(page, "day");
   const shots = [];
   const measured = [];
   for (const view of views) {

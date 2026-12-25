@@ -70,6 +70,11 @@ body {
 body[data-view="sunset"] .overlay { opacity: 0; }
 .credit { right: 1rem; bottom: 0.6rem; margin: 0; font-size: 11px; opacity: 0.7; }
 
+.eyelids { position: fixed; inset: 0; z-index: 5; overflow: hidden; --open: 0; --blur: 1; --glare: 1; backdrop-filter: blur(calc(var(--blur) * 14px)) brightness(calc(1 + var(--glare) * 0.9)); }
+.eyelids[hidden] { display: none; }
+.eyelids::before { content: ""; position: absolute; inset: -5%; background: radial-gradient(ellipse 95vmax calc(var(--open) * 130vh + 1px) at 50% calc(50% - (1 - min(1, var(--open) * 50)) * 100vh), transparent 72%, #050305 100%); }
+.eyelids p { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 22px; letter-spacing: 0.1em; color: #f2d9a0; opacity: calc(1 - var(--open) * 5); }
+body[data-opening] > *:not(#stage, #eyelids) { visibility: hidden; }
 .loading { inset: 0; display: grid; place-items: center; margin: 0; font-size: 20px; letter-spacing: 0.08em; }
 
 .switches { position: fixed; top: 24px; right: 236px; display: flex; gap: 10px; }

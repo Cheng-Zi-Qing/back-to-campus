@@ -21,3 +21,8 @@ export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID 
 }
 
 export const moveTo = (page, pose) => page.evaluate((hash) => { window.location.hash = hash; }, pose);
+
+export async function turnTo(page, time) {
+  if (await page.evaluate((wanted) => document.body.dataset.lighting !== wanted, time)) await page.keyboard.press("KeyT");
+  await page.waitForFunction((wanted) => document.body.dataset.lighting === wanted, time);
+}

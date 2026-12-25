@@ -1,6 +1,6 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { saveContactSheet } from "./contactSheet.mjs";
-import { launch, moveTo, openMap } from "./openMap.mjs";
+import { launch, moveTo, openMap, turnTo } from "./openMap.mjs";
 import { isInside } from "./patrolViews.mjs";
 import { halvesOf, schoolViews, viewOf } from "./schoolViews.mjs";
 
@@ -38,10 +38,7 @@ async function shootLook(look, half) {
   if (ZOOM !== 1) await page.setViewportSize({ width: ZOOM * width, height: ZOOM * height });
   const shots = [];
   for (const time of times) {
-    if (time === "day") {
-      await page.keyboard.press("KeyT");
-      await page.waitForFunction(() => document.body.dataset.lighting === "day");
-    }
+    await turnTo(page, time);
     for (const { name, pose, flyMs = 0 } of half) {
       await moveTo(page, pose);
       if (flyMs > 0) await flyUp(page, flyMs);
