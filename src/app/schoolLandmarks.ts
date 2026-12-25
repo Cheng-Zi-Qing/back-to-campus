@@ -3,6 +3,7 @@ import type { PlanPoint } from "../architecture/parts";
 import type { RandomStreams } from "../random";
 import type { Deck } from "../world/bridges";
 import type { Piece } from "../world/growth";
+import type { FloodBank } from "../world/floodlights";
 import type { HeightGrid } from "../world/heightGrid";
 import type { Building, MapSummary } from "../world/mapPackage";
 import type { Ring } from "../world/rings";
@@ -19,6 +20,7 @@ export type SchoolLandmarks = Readonly<{
   withOwnRoof: ReadonlySet<number>;
   withOwnWalls: ReadonlySet<number>;
   start?: StartPose;
+  floodlights?: readonly FloodBank[];
   crowd?: () => readonly Shirt[];
 }>;
 type LandmarkModules = Readonly<Record<string, () => Promise<SchoolLandmarks>>>;

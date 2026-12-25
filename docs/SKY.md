@@ -62,7 +62,7 @@ For anything newly added that the wind moves, write its direction into `src/atmo
 1. First run `pnpm sky <school>` (about 35 seconds). If it does not report the fault the user described, first add a check that does
 2. Change the numbers in `weather.ts` (the drawn look keeps its own light in `drawn.ownLight`); if that is not enough, change the shader (drawn look `src/look/drawnSky.ts`, realistic `src/atmosphere/photographedSky.ts`)
 3. Look at pictures: toward the sun, away from it, both sides, looking up, looking down from the air, on both clear day and sunset
-4. Run `pnpm sky` again, `pnpm facades` (about a minute) after changing light, and `pnpm wind` too if you touched the wind; it is done only when they pass
+4. Run `pnpm sky` again, `pnpm facades` (about a minute) and `pnpm floodlights` after changing light, and `pnpm wind` too if you touched the wind; it is done only when they pass
 
 ## Known deviations
 
@@ -70,3 +70,7 @@ For anything newly added that the wind moves, write its direction into `src/atmo
 - Light and dark on clear-day clouds in the drawn look also come from a photo. The clouds keep drifting one way, and after drifting far the bright side no longer faces the sun squarely. The clear-day sun is high, so it hardly shows; to be more accurate, recompute by sun direction as for sunset
 - The clouds are one whole sky picture rotating around the viewer, not translating. Looking toward the sun, it agrees with the wind direction; with your back to the sun, clouds move the opposite way
 - At sunset the light on the ground is 2 degrees higher than the sun you see, so that shadows do not stretch across the whole street
+
+## Floodlights
+
+A school gives its stadium lights as `floodlights` in its landmarks: where a bank of lamps hangs, what it aims at and how far it reaches. Join neighbouring banks into one light, because each one costs time on every surface of the campus; two opposite ones are enough for a stadium. They cast no shadows, so end the reach before the street outside. Lamp faces use the material `floodLamp` and glow together with the light. Only light masts that a photo or a source shows.

@@ -2,6 +2,7 @@ import { DoubleSide, MeshStandardMaterial } from "three";
 import type { Material } from "three";
 import type { FacadeMaterial } from "./facade";
 import { createWindowGlass } from "./windowGlass";
+import { FLOOD_LAMP } from "../world/floodlights";
 import { ROOM_SURFACE } from "./windowLights";
 
 type StoneWork = "coursedLimestone" | "steelSheet" | "mirrorSteel" | "copperSheet" | "umberBrick" | "smoothStone" | "agedStone" | "sash" | "glass" | "blind" | "brick" | "brownBrick" | "shingleSteel" | "cypress" | "glassBlock" | "buffStone" | "boardConcrete" | "castStone" | "ironspotBrick" | "salmonBrick" | "studdedBrick" | "terracottaPanel" | "perforatedSteel" | "sandPanel" | "slatePanel" | "charcoalTile" | "formedConcrete" | "limestonePanel" | "graniteSlab" | "tealPanel" | "bronzePanel" | "scoredBlock" | "rosePanel" | "redPanel" | "slateRoof" | "greenShingle" | "woodShingle" | "rubbleStone" | "patinaPanel" | "taupePanel" | "buffBrick" | "taupeBrick" | "redSandstone" | "zincPanel" | "paleChannelGlass" | "castPanel";
@@ -52,6 +53,7 @@ export function facadeMaterials({ coursedLimestone, steelSheet, mirrorSteel, cop
     amberGlass: new MeshStandardMaterial({ name: ROOM_SURFACE, color: 0x8a5a20, roughness: 0.1, metalness: 0.3, emissive: 0xd08a2c, emissiveIntensity: 0.07 }),
     wineGlass: new MeshStandardMaterial({ name: ROOM_SURFACE, color: 0x4a1526, roughness: 0.12, metalness: 0.1, emissive: 0x7a2038, emissiveIntensity: 0.12 }),
     paleMetal: new MeshStandardMaterial({ color: 0xd4d7d8, roughness: 0.6, metalness: 0.1, side: DoubleSide }),
+    floodLamp: new MeshStandardMaterial({ name: FLOOD_LAMP, color: 0xd7dcdc, roughness: 0.35, metalness: 0.2, emissive: 0xf4f6ff, emissiveIntensity: 0 }),
     steel: new MeshStandardMaterial({ color: 0xaeb5b4, roughness: 0.45, metalness: 0.4 }),
     groundFacingGlass: createWindowGlass({ color: 0x1d2a2c, ior: 1.3 }),
     curtainGlass: createWindowGlass({ color: 0x24424a }),
