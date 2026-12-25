@@ -200,3 +200,10 @@ When confirming the document the user did not answer the following four separate
 2. **Platform**: version 1 is computer keyboard only
 3. **Sound effects and music**: not in version 1
 4. **Project location**: `~/Workspace/back-to-campus`
+
+## Pictures a school can add
+
+Put them in `schools/<school>/`; the page works without them.
+
+- `look-real.webp` and `look-drawn.webp`: the same view of the school's best-known building in both looks, square, 224 pixels. They become the cards in the lower right that switch the look
+- `logo.svg`: shown while loading. Only with permission from its owner
