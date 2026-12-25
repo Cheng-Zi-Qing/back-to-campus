@@ -29,3 +29,10 @@ export const siteConfig = (name, folder) => ({
   durable_objects: { bindings: [{ name: "VISITS", class_name: "VisitCounter" }] },
   migrations: [{ tag: "v1", new_sqlite_classes: ["VisitCounter"] }],
 });
+
+const SITE_TOKEN = /^[0-9a-f]{32}$/;
+export function withAnalytics(page, token) {
+  if (token === undefined) return page;
+  if (!SITE_TOKEN.test(token)) throw new Error("analyticsToken in school.json is not a Cloudflare Web Analytics site token");
+  return page.replace("</body>", `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token })}'></script></body>`);
+}

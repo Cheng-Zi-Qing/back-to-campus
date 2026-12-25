@@ -216,6 +216,8 @@ A school's `landmarks` may give `start` (where the eyes open) and `crowd` (one s
 
 `site/worker.mjs` keeps one number per site, nothing about who came. A browser counts once. `pnpm site <school> try` runs the finished site with its counter at http://localhost:5313; the dev server has no counter, so the line stays empty there.
 
+For charts of visits, countries and devices, add the site to Cloudflare Web Analytics and put the token of its snippet into `school.json` as `analyticsToken`. The token is public. Only `pnpm site <school> live` loads it.
+
 ## The two looks
 
 Both looks live in one page, so that a switch needs no new loading. Shaders hold both versions behind `#ifdef DRAWN`; `dressIn` (`src/look/dressing.ts`) turns the define on or off for every material below an object. Anything added to the scene later must be dressed too, or it keeps the realistic look. Trees, the painted sky and the map drawing exist once per look and are made at the first switch.
