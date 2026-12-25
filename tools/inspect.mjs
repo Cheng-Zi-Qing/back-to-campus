@@ -5,6 +5,8 @@ import { launch, moveTo, openMap } from "./openMap.mjs";
 import { areaOfPlace } from "./placeArea.mjs";
 import { QUESTIONS, guesses, openQuestions } from "./photoAnswers.mjs";
 import { fourSides, streetViewLink } from "./streetView.mjs";
+import { meanColors } from "./measureColor.mjs";
+import { surfaceFaults } from "./surfaceFaults.mjs";
 
 const [schoolId, target, folder] = process.argv.slice(2);
 if (!schoolId || !target || !folder) throw new Error('usage: pnpm inspect <school> <place id, or x,z,meters> <folder outside the project>');
@@ -56,7 +58,7 @@ const [heights, faults] = await page.evaluate(([area, perMeter]) => [window.camp
 writeFileSync(`${folder}/model.json`, JSON.stringify({ patch, cellsPerMeter: CELLS_PER_METER, heights }));
 const photos = new Map((comparison?.views ?? []).map((view) => [view.name, photoOf(view)]));
 const [seen, unseen] = [true, false].map((hasPhoto) => (comparison?.views ?? []).filter(({ name }) => (photos.get(name) !== undefined) === hasPhoto));
-if (seen.length > 0) await savePairs(seen);
+const surfaces = seen.length > 0 ? await savePairs(seen) : [];
 await browser.close();
 const scan = JSON.parse(execFileSync("uv", [...PYTHON, "factory/compare_scan.py", schoolId, `${folder}/model.json`, folder], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" } }).toString().trim().split("\n").at(-1));
 
@@ -65,12 +67,24 @@ async function savePairs(views) {
   await page.keyboard.press("KeyT");
   await page.waitForFunction(() => document.body.dataset.lighting === "day");
   const shots = [];
+  const measured = [];
   for (const view of views) {
     await moveTo(page, [view.x, view.z, view.heading, view.pitch].join(","));
     await page.waitForTimeout(SETTLE_MS);
-    shots.push({ label: `${view.name}: photo`, image: photos.get(view.name) }, { label: `${view.name}: ours`, image: await page.screenshot() });
+    const ours = await page.screenshot();
+    shots.push({ label: `${view.name}: photo`, image: photos.get(view.name) }, { label: `${view.name}: ours`, image: ours });
+    measured.push(...(await measureSurfaces(view, ours)));
   }
   await saveContactSheet(browser, shots, `${folder}/pairs.jpg`);
+  return measured;
+}
+
+async function measureSurfaces(view, ours) {
+  const parts = view.surfaces ?? [];
+  if (parts.length === 0) return [{ view: view.name, name: "walls, glass, roof, ground" }];
+  const inPhoto = await meanColors(browser, photos.get(view.name), parts.map(({ photo }) => photo));
+  const inOurs = await meanColors(browser, ours, parts.map((part) => part.ours));
+  return parts.map(({ name, isOtherLight }, index) => ({ view: view.name, name, isOtherLight, seen: inPhoto[index], ours: inOurs[index] }));
 }
 
 say(`1. Compared with the laser scan${scan.skipped ? `: NOT CHECKED, ${scan.skipped}` : `, numbers as in ${folder}/scan.jpg (scan, ours, aerial)`}`);
@@ -85,7 +99,12 @@ for (const key of new Set(open.filter(({ state }) => state === "not answered").m
 for (const { view, key, state } of open) say(`  ${view}, ${key}: ${state}`);
 for (const { view, key, state } of guesses({ views: seen })) say(`  ${view}, ${key}: ${state}`);
 
+const offColor = surfaceFaults(surfaces);
+say(`4. Colors of the surfaces measured in the photo and in ours, boxes in "surfaces" of ${viewsFile}`);
+for (const { view, name, seen: inPhoto, ours } of surfaces.filter(({ seen: inPhoto }) => inPhoto !== undefined)) say(`  ${view}, ${name}: photo ${inPhoto}, ours ${ours}`);
+for (const { view, name, detail } of offColor) say(`  FAULT ${view}, ${name}: ${detail}`);
+
 const unexplained = differences.filter(({ reason }) => reason === null).length;
-const isPassed = !scan.skipped && comparison !== undefined && unexplained + faults.length + open.length + unseen.length === 0;
-say(isPassed ? "PASSED" : `NOT PASSED: ${unexplained} differences without a reason, ${faults.length} placement faults, ${open.length} photo questions open, ${unseen.length} sides without a photo`);
+const isPassed = !scan.skipped && comparison !== undefined && unexplained + faults.length + open.length + unseen.length + offColor.length === 0;
+say(isPassed ? "PASSED" : `NOT PASSED: ${unexplained} differences without a reason, ${faults.length} placement faults, ${open.length} photo questions open, ${unseen.length} sides without a photo, ${offColor.length} surfaces off color or not measured`);
 process.exitCode = isPassed ? 0 : 1;
