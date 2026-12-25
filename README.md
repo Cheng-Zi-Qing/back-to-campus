@@ -77,7 +77,7 @@ pnpm install
 
 The school has to be in the United States, because the heights come from a public US laser survey. The first download is large; if it stops, tell the agent to continue.
 
-This repository holds the harness only. Your school (`schools/`), its map and its photos stay on your computer; git ignores them, so keep your own backup.
+This repository holds the harness only. Your school (`schools/`), its map and its photos stay on your computer; git ignores them. To keep a history of your school, make the folder `schools/<school>` a repository of its own.
 
 ## Status
 

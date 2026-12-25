@@ -91,6 +91,17 @@ The browser reads only the finished output in `public/schools/<school>/`; raw da
 
 To update the finished output: after regenerating and passing `pnpm check`, pack `public/schools/<school>`, release it under a new number, then change `readyMap`. Do not overwrite the old one, or the checksum in old versions no longer matches. Before uploading, check that all text in the finished output is already public in `places.json`.
 
+## A school in its own repository (2026-12-25)
+
+The harness ignores `schools/`. To keep the history of a school and to put it online with every push, make `schools/<school>` a git repository of its own, private if you like:
+
+1. Look for private notes, photos and e-mail addresses in the folder before the first push
+2. Attach the finished map to a release of that repository and point `readyMap` in `school.json` to it. Push the release first and the code after it, or the first run finds no map
+3. Write the commit of the harness to build with into `framework.txt`, so that a change in the harness goes online only when the school asks for it
+4. Let a workflow check out both, run `pnpm school <school>`, the checks and `pnpm site <school> live`. The upload needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets. `private/` is not there, so `pnpm site` cannot look for private notes in that run: they must never be committed
+
+A round that changes both the harness and the school is two commits: first the harness, then the school with the new `framework.txt`.
+
 ## What to prepare for another school (from round 89)
 
 1. `pnpm school:new <id> "<full name>" <latitude> <longitude>`: automatically checks for laser scan, aerial and elevation, and writes `school.json` and `places.json`. Water and sign colors are placeholders, to be changed against photos
