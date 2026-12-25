@@ -10,12 +10,11 @@ export function unprovenSigns(shown, records) {
 }
 
 export function goldenFaults(cases, shown) {
-  const signOf = new Map(shown.map((sign) => [sign.building, sign]));
   return cases.flatMap(({ building, name, answer, at }) => {
-    const sign = signOf.get(building);
-    if (answer !== "standing") return sign === undefined ? [] : [`${name}: a sign is shown, but ${answer === "none" ? "none was seen" : "nobody could tell whether there is one"}`];
-    if (sign === undefined) return [`${name}: the sign seen there is missing`];
-    const meters = Math.hypot(sign.x - at[0], sign.z - at[1]);
+    const signs = shown.filter((sign) => sign.building === building);
+    if (answer !== "standing") return signs.length === 0 ? [] : [`${name}: a sign is shown, but ${answer === "none" ? "none was seen" : "nobody could tell whether there is one"}`];
+    if (signs.length === 0) return [`${name}: the sign seen there is missing`];
+    const meters = Math.min(...signs.map(({ x, z }) => Math.hypot(x - at[0], z - at[1])));
     return meters > SAME_SPOT_METERS ? [`${name}: the sign stands ${Math.round(meters)} m from where it was seen`] : [];
   });
 }
