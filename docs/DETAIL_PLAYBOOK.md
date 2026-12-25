@@ -1184,6 +1184,18 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Ask the laser for the ground line in front of a wall and a stair before trusting a position read from one photo: both stood two meters too far out, on top of the mapped sidewalk, and `pnpm walkways` reported exactly that
 - A low wall with a raised lawn behind it is a retaining wall, not an ornament: register it in `retainingWalls`, then the lawn, the trees and the sign behind it stand at the right height
 
+## A tall dormitory with glass towers, and the stairs beside it (2026-12-25)
+
+- Window frames that break into dashes far away are fighting with the glass for depth, not too thin. One step of depth is distance squared / 3.4 million meters: 3 cm at 320 m, just the 3 cm a frame stands in front of its glass. `createWindowGlass` pushes the glass back by 4 steps, `stackedDepth.test.ts` guards it. Any other sheet a few centimeters in front of another needs the same, or a real gap
+- The number before `y` in a Street View address is the **vertical** field of view. Read as horizontal, every distance comes out twice as long
+- Measure a turned building in its own frame (origin at its center, axes along its walls). A wall is then one number and repeated windows line up at once; `createTurnedSite` turns the finished model
+- Where a face shows no corner the scan knows, solve three panoramas together with shared unknown windows: one camera alone was off by up to 1 m, together they missed by 4 pixels
+- A depth push for glass must not grow with the slope of the view (`polygonOffsetFactor` 0): seen from the side it pushed door panes behind their solid frame and doors turned into black boards
+- Compare from the solved camera of the owner's photo as well. From one spot across the river the wrong color of the tower tops and of the skybridge was plain at once, after eight close views had missed it
+- A `terrainGrades` ring also pulls down the ground about 2 m outside it. Drawn to the edge of a terrace it left a ditch 1 m deep across the footway beside it: end the ring 2 m inside the wall and run `pnpm walkways <school>` after the rebuild
+- Before calling a wall unseen, search for pictures as well (`docs/PHOTOS.md`): the owner's own page about the building had a 4032 pixel photo of courts that no panorama shows. Solve its camera from roof corners like that of a panorama, with the focal length as one more unknown. It also showed that windows copied from memory of the neighboring wall were 0.11 m off per column
+- A scanned ground that climbs toward a garage or a tall wall is smeared by the scan. If the pavement in Street View is level, flatten it with `terrainGrades`
+
 ## A dormitory on a slope, with a dock, terraces and outside stairs (2026-12-25)
 
 - Compare the outline on the public map with the laser scan before the first wall: the dining wing of the first such building was up to 4 m off. When you correct it with `outlines` in `school.json`, a mapped driveway may stop short of the new wall, and `building:check` then says "0 of 0 mapped ways in". That is not a pass; write a test for the doors of the dock

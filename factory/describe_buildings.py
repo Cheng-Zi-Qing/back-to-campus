@@ -271,7 +271,7 @@ def describe(summary, tags, school, layers):
             "type": kind,
             **(flat_roof(building) if kind == "canopy" else {}),
             "pillars": pillars_of(building["ring"], lines, kind),
-            "gates": find_gates({**building, "type": kind}, lines),
+            "gates": find_gates({**building, "type": kind, "knownGates": school.get("knownGates", {}).get(name, {}).get("spots", [])}, lines),
             "doors": doors_of({**building, "type": kind}, name, school, lambda known: find_doors(known, lines, summary.get("entrances", []), street)),
             "street": street,
             "roofColor": roof_color(layers["aerial"][photo][covered]) if covered.any() else None,

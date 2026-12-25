@@ -46,7 +46,7 @@ When several buildings wait, give each one to its own agent; the main agent does
 3. Neighbors that touch (a skywalk, a shared terrace) go to one agent
 4. The main agent opens Street View itself and compares every side with the new pictures before accepting; what does not match goes back to the same agent with the picture named
 5. Heavy work waits its turn by itself: one browser and one map build at a time on the whole computer. Never start `factory/survey.py` directly, use `pnpm school <school> --rebuild`, and put all changes to the map into one rebuild. When pages take a minute to open, look at `uptime` before looking for a fault in the model
-6. Accepted branches are merged one at a time, with `pnpm check` after the last one and `pnpm inspect` for every building again, since two correct buildings can still collide
+6. Accepted branches are merged one at a time: `git merge building/<place>` here, `pnpm join <school> <place>` for the school, one map rebuild, `pnpm check` after the last one and `pnpm inspect` for every building again, since two correct buildings can still collide
 
 ## When something does not work
 

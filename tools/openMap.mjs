@@ -2,7 +2,7 @@ import { chromium } from "playwright-core";
 import { takeTurn } from "./browserTurn.mjs";
 
 const MAP_URL = process.env.MAP_URL ?? "http://localhost:5199/map.html";
-const READY_MS = 60_000;
+const READY_MS = 180_000;
 const DRAWING_FAILURE = /Shader Error|Context Lost/i;
 
 export const LAUNCH_ARGS = ["--use-angle=metal", "--enable-gpu", "--no-proxy-server"];

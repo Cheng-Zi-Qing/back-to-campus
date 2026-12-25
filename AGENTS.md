@@ -54,6 +54,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm harness <school>` | Show what is finished and what to do now |
 | `pnpm score <school> [--keep]` | Measure every hand-made place against the laser scan in half a minute: worst faults first, and what became worse |
 | `pnpm round <school> "<done>" "<learned>" <file>` | Record a finished round with its score before and after; refuses a round that improved nothing or damaged another place |
+| `pnpm join <school> <place>` | Bring the finished desk of a building back into the school: merges its branch and joins the lists that both sides added to; stops where both changed the same thing |
 | `pnpm desk <school> <place>` | Set up a separate working folder for one building under `.claude/worktrees/`, with its own branch, map and scan, so that several agents can each make a building at the same time. Commands that open the page wait for each other by themselves |
 | `pnpm recover <school> <folder>` | End the graphics process of the test browser once, as a sleeping computer or full graphics memory does, and compare the view before and after: leaves, light and the small map must come back. Run it after changing how textures are drawn or loaded |
 | `pnpm trees <school>` | Compare every tree as drawn with the laser scan: height, and how far the crown hangs down; with `golden/leaves.json` it also looks down on up to 400 broadleaf crowns and reports leaves of another season (about 40 seconds) |
