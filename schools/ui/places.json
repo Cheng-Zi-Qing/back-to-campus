@@ -504,6 +504,16 @@
       }
     },
     {
+      "id": "wendell-johnson",
+      "name": "Wendell Johnson Speech and Hearing Center",
+      "detail": "crafted",
+      "note": "语言与听力",
+      "osm": {
+        "kind": "way",
+        "id": 116181510
+      }
+    },
+    {
       "id": "burge",
       "name": "Burge Residence Hall",
       "detail": "measured",

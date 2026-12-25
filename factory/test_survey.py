@@ -1,7 +1,14 @@
 import unittest
 
 import numpy as np
-from survey import bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, painted_stalls, plain_kinds, under_stands, unmarked_deck_heights, with_measured_streets, with_shared_ends, with_usual_surface
+from survey import bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, under_stands, unmarked_deck_heights, with_measured_streets, with_shared_ends, with_usual_surface
+
+
+class PavedAreaTest(unittest.TestCase):
+    def test_an_area_is_concrete_unless_it_says_asphalt(self):
+        school = {"pavedAreas": [{"ring": "court"}, {"ring": "yard", "surface": "asphalt"}]}
+        self.assertEqual((paved_rings(school, "concrete"), paved_rings(school, "asphalt")), (["court"], ["yard"]))
+        self.assertEqual(paved_rings({}, "asphalt"), [])
 
 
 class GroundUnderStands(unittest.TestCase):

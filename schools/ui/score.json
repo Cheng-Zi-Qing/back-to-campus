@@ -13,7 +13,6 @@
   "Advancement Services Building",
   "Capitol Street Ramp - Lot 62",
   "Adler Journalism and Mass Communication Building",
-  "Wendell Johnson Speech and Hearing Center",
   "Trowbridge Hall",
   "Stanley Residence Hall",
   "Stuit Hall",
@@ -917,6 +916,10 @@
    "placement": []
   },
   "slater": {
+   "faults": [],
+   "placement": []
+  },
+  "wendell-johnson": {
    "faults": [],
    "placement": []
   },

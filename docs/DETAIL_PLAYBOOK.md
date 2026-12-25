@@ -1039,3 +1039,10 @@
 
 - 先拿激光对四面墙：两栋同款的楼，一栋可以整个南北翻过来，只差一个平移量。对上了就把楼身抽成公用件（`stripTower.ts`），用 `src/architecture/mirroredParts.ts` 的 `mirrorParts` 翻过去；它会把面的朝向一起翻正
 - 同款不等于一样：空调在哪侧、凹槽多宽、台阶几级、入口旁边的矮房，都要在街景里一处处核对，做成参数或单独写
+
+## 砖柱夹竖板的楼：`Wendell Johnson Speech and Hearing Center`（第 34 轮）
+
+- 六七十年代的教学楼常见这种墙：窗和浅色板在窄竖条里上下交替，条与条之间是砖柱。零件是 `src/architecture/pierWall.ts` 的 `addPierWall`，每条写清从哪儿起、哪几段是窗
+- 先量间距再数条数：三台相机各自量到 2.23 米，墙长除一下正好 28 格，就能确定是等分，被树挡住的那几条也有依据
+- 斜着放的楼，先把街景和激光都换到楼自己的轴线上再量，数字才整齐
+- 楼自己做了墙和门廊，要同时登记 `LANDMARKS_WITH_OWN_WALLS`，不然通用轮廓会把人挡在台阶外；`ownWalls.test.ts` 会查，它抓到了上一轮的 `Slater Residence Hall`
