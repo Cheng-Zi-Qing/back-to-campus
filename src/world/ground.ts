@@ -134,7 +134,7 @@ const FRAGMENT_HEADER = /* glsl */ `
   ${PAVING_RELIEF_GLSL}
 `;
 
-export type Ground = Readonly<{ group: Group; blades: GrassBlades; material: MeshStandardMaterial; concrete: Surface; surfaces: Texture }>;
+export type Ground = Readonly<{ group: Group; blades: GrassBlades; material: MeshStandardMaterial; concrete: Surface; surfaces: Texture; cover: Texture }>;
 
 type GroundSource = Readonly<{ terrain: HeightGrid; aerial: Texture }>;
 
@@ -173,7 +173,7 @@ export async function createGround(map: MapPackage, { terrain, aerial }: GroundS
       .replace("#include <normal_fragment_begin>", RELIEF_GLSL);
   };
   const blades = createGrassBlades({ area, coverMap, heightsCentimeters: map.terrain, aerial, aerialArea: asRectangle(map.summary.aerialMeters) }, random);
-  return { group: createTerrain(terrain, material).add(createSurroundings(terrain, material)), blades, material, concrete: sidewalk, surfaces: roadsMap };
+  return { group: createTerrain(terrain, material).add(createSurroundings(terrain, material)), blades, material, concrete: sidewalk, surfaces: roadsMap, cover: coverMap };
 }
 
 function layTexture({ lines, areaMeters }: MapPackage["summary"]): DataTexture {

@@ -8,7 +8,7 @@ describe("opening the eyes", () => {
   it("starts in the dark, looking up, and ends wide awake on the view of the place", () => {
     expect(openingAt(0)).toMatchObject({ open: 0, isOver: false });
     expect(openingAt(0).lift).toBeGreaterThan(0.3);
-    expect(openingAt(OPENING_SECONDS)).toEqual({ open: 1, blur: 0, glare: 0, lift: 0, isOver: true });
+    expect(openingAt(OPENING_SECONDS)).toEqual({ open: 1, blur: 0, glare: 0, haze: 0, lift: 0, turn: 0, roll: 0, isOver: true });
   });
 
   it("keeps the eyes shut when the clock of the first frame runs behind", () => {
@@ -19,6 +19,18 @@ describe("opening the eyes", () => {
     const opens = Array.from({ length: 200 }, (_, step) => openingAt((step / 199) * OPENING_SECONDS).open);
     const closings = opens.filter((open, step) => step > 0 && step < 199 && open < (opens[step - 1] ?? 0) && open <= (opens[step + 1] ?? 1));
     expect(closings.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("lets the eyes lose the picture once more before it becomes clear", () => {
+    const blurs = Array.from({ length: 200 }, (_, step) => openingAt((step / 199) * OPENING_SECONDS)).filter(({ open }) => open > 0.95).map(({ blur }) => blur);
+    expect(blurs.some((blur, step) => blur > (blurs[step - 1] ?? 1) + 1e-4)).toBe(true);
+    expect(blurs[0]).toBeGreaterThan(0.25);
+  });
+
+  it("shows nothing but light while the eyes first open", () => {
+    const first = Array.from({ length: 200 }, (_, step) => openingAt((step / 199) * OPENING_SECONDS)).find(({ open }) => open > 0.05);
+    expect(first?.blur).toBeGreaterThan(0.9);
+    expect(first?.haze).toBeGreaterThan(0.5);
   });
 
   it("never jumps", () => {

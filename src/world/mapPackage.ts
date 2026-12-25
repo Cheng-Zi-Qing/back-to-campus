@@ -114,7 +114,8 @@ export type Building = z.infer<typeof buildingSchema>;
 export type BuildingType = z.infer<typeof buildingTypeSchema>;
 export type FacadeStyle = z.infer<typeof facadeSchema>;
 export type MapSummary = z.infer<typeof mapSchema>;
-export type MapPackage = Readonly<{ summary: MapSummary; terrain: Int16Array; roofs: Int16Array; aerialUrl: string; groundUrl: string; roadsUrl: string }>;
+type PictureUrls = Readonly<{ aerial: string; ground: string; roads: string }>;
+export type MapPackage = Readonly<{ summary: MapSummary; terrain: Int16Array; roofs: Int16Array; aerialUrl: string; groundUrl: string; roadsUrl: string; sharpUrls?: PictureUrls }>;
 
 export class MapMissingError extends Error {}
 
@@ -128,9 +129,12 @@ export async function loadMapPackage(schoolId: string): Promise<MapPackage> {
     fetchHeights(address, "roofs.i16"),
   ]);
   const columns = summary.areaMeters.east - summary.areaMeters.west;
-  const pictures = PACKED_VERSION === undefined ? ["aerial.jpg", "ground.png", "roads.png"] as const : ["aerial.webp", "ground.webp", "roads.webp"] as const;
-  const [aerialUrl, groundUrl, roadsUrl] = [address(pictures[0]), address(pictures[1]), address(pictures[2])];
-  return { summary, terrain: terrain(columns), roofs: roofs(columns), aerialUrl, groundUrl, roadsUrl };
+  const heights = { summary, terrain: terrain(columns), roofs: roofs(columns) };
+  if (PACKED_VERSION === undefined) return { ...heights, aerialUrl: address("aerial.jpg"), groundUrl: address("ground.png"), roadsUrl: address("roads.png") };
+  return {
+    ...heights, aerialUrl: address("aerial-small.webp"), groundUrl: address("ground-small.webp"), roadsUrl: address("roads-small.webp"),
+    sharpUrls: { aerial: address("aerial.webp"), ground: address("ground.webp"), roads: address("roads.webp") },
+  };
 }
 
 type AddressOf = (file: string) => string;

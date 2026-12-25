@@ -9,7 +9,6 @@ export const KEYS = {
   up: ["Space"],
   down: ["KeyC"],
   time: ["KeyT"],
-  overhead: ["KeyM"],
   atlas: ["KeyN"],
   language: ["KeyL"],
   look: ["KeyP"],

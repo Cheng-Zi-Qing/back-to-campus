@@ -85,5 +85,5 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `LOOK=both pnpm shots <folder> both` | Same views in both looks, by day and at sunset, on one sheet |
 | `CLEAN=1 pnpm shots <folder> day "name=x,z,heading,pitch=2500" …` | Photograph the spots you name without the buttons; the last number, if given, is how many milliseconds to fly up first |
 | `pnpm patrol <school> <seed> <folder>` | Photograph ten random buildings to look for faults |
-| `map.html?school=<school>&opening` | Play the opening again: a school gives `opening` (words and what to dress up) in its `landmarks`, and it plays on a visitor's first visit without a spot in the address |
+| `map.html?school=<school>&opening` | Play the opening again: eyes open from a dream on the start spot. It plays by itself on a visitor's first visit without a spot in the address; a school chooses the spot with `start` in its `landmarks` |
 | `pnpm check` | Types, tests, bundle and data tests in one run (tests inside `schools/` run too when a school is on this computer) |
