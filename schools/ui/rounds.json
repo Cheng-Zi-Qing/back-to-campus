@@ -440,5 +440,22 @@
       "is": 86
     },
     "minutes": 28
+  },
+  {
+    "round": 35,
+    "date": "2026-12-25",
+    "did": "Retaining walls as a shared tool; walls, zigzag stairs and brick sign wall around Hillcrest Residence Hall",
+    "learned": "Straight walls on a slope get smeared by the ground grid: find drops with pnpm walls and register them",
+    "filedIn": "docs/GROUND.md",
+    "score": {
+      "was": 1040,
+      "is": 1040
+    },
+    "plain": {
+      "was": 86,
+      "is": 86
+    },
+    "minutes": 28,
+    "unmeasured": "The score compares buildings with the scan, not the ground around them; proved with pictures against Street View"
   }
 ]

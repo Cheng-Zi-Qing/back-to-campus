@@ -52,6 +52,8 @@ import { createSigns, signRings } from "./world/signs/createSigns";
 import { createShopNames } from "./world/signs/shopNames";
 import { placeSigns } from "./world/signs/placeSigns";
 import { createQuays, quayDecks } from "./world/quays";
+import { createRetainingWalls, retainingWallDecks, retainingWallRings } from "./world/retainingWalls";
+import { createRubbleTextures } from "./architecture/rubble";
 import { loadMemories, withMemories } from "./world/memories";
 import { createShoreRocks } from "./world/shoreRocks";
 import { createStairs, planStairs } from "./world/stairs";
@@ -102,7 +104,7 @@ const generated = { ...summary, lines: outsideOwned(summary.lines, crafted.owned
 const decks = readDecks(generated, terrain);
 const stairs = createStairs(planStairs(generated, terrain.heightAt));
 const signSpots = placeSigns(summary);
-const walkWorld = withWater(createWalkWorld(terrain, [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)), ...[...crafted.walls, ...signRings(signSpots)].map((ring) => ({ ring }))], [...decks, ...crafted.decks, ...quayDecks(summary.quays)]), summary.waterLevel);
+const walkWorld = withWater(createWalkWorld(terrain, [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)), ...[...crafted.walls, ...signRings(signSpots), ...retainingWallRings(summary.retainingWalls)].map((ring) => ({ ring }))], [...decks, ...crafted.decks, ...quayDecks(summary.quays), ...retainingWallDecks(summary.retainingWalls)]), summary.waterLevel);
 const signs = createSigns(signSpots, summary.signColors, terrain.heightAt);
 const aerial = await loadPicture(map.aerialUrl);
 aerial.colorSpace = SRGBColorSpace;
@@ -134,7 +136,7 @@ const [landmarkPieces, ground, buildings, trees] = await Promise.all([
   createTrees([...summary.trees, ...crafted.plants], { look, terrain, streamOf, leafLight }),
 ]);
 const water = createWaterSurface(summary, { terrain, surfaces: ground.surfaces }, streamOf("river"));
-const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource), createBridges(decks, { terrain, waterLevel: summary.waterLevel, concrete: ground.concrete }), stairs, createQuays(summary.quays, { waterLevel: summary.waterLevel, paving: ground.material, concrete: ground.concrete }), createShoreRocks(summary.rocks, { groundAt: terrain.heightAt, waterLevel: summary.waterLevel }, streamOf("shore rocks"))];
+const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource), createBridges(decks, { terrain, waterLevel: summary.waterLevel, concrete: ground.concrete }), stairs, createQuays(summary.quays, { waterLevel: summary.waterLevel, paving: ground.material, concrete: ground.concrete }), createRetainingWalls(summary.retainingWalls, { ground: ground.material, concrete: ground.concrete, stone: createRubbleTextures(streamOf("retaining wall stone")) }), createShoreRocks(summary.rocks, { groundAt: terrain.heightAt, waterLevel: summary.waterLevel }, streamOf("shore rocks"))];
 scene.add(...builtOnce, ground.blades.mesh, trees, lamps.group, signs.group, shopNames.group);
 const grown = new Group();
 scene.add(grown, water.mesh);

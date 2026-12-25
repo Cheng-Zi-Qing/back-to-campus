@@ -102,6 +102,7 @@ const mapSchema = z.object({
   lots: z.array(z.array(planPointSchema).min(3)),
   stalls: z.array(z.object({ start: planPointSchema, step: planPointSchema, depth: planPointSchema, stalls: z.number().int().positive() })),
   quays: z.array(z.array(z.tuple([z.number(), z.number(), z.number()])).min(2)),
+  retainingWalls: z.array(z.object({ look: z.enum(["stone", "concrete"]), stations: z.array(z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()])).min(2) })).default([]),
   rocks: z.array(z.tuple([z.number(), z.number(), z.number().positive()])),
   rails: z.array(z.object({ bridge: z.boolean(), points: z.array(planPointSchema), deck: deckSchema.optional(), bridgeLook: bridgeLookSchema.optional() })),
 });

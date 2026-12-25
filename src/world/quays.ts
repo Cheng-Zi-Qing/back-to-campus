@@ -4,9 +4,9 @@ import type { Surface } from "../assets/materials/loadSurface";
 import type { Deck } from "./bridges";
 
 export type Quay = readonly (readonly [x: number, top: number, z: number])[];
-type Spot = readonly [x: number, y: number, z: number];
+export type Spot = readonly [x: number, y: number, z: number];
 type Station = Readonly<{ front: Spot; back: Spot; toWater: Spot; along: number }>;
-type Vertex = Readonly<{ spot: Spot; normal: Spot; along: number }>;
+export type Vertex = Readonly<{ spot: Spot; normal: Spot; along: number }>;
 type QuayLook = Readonly<{ waterLevel: number; paving: Material; concrete: Surface }>;
 
 const OVERHANG = 0.9;
@@ -74,7 +74,7 @@ const spans = (stations: readonly Station[]) => stations.slice(1).flatMap((to, i
   return from === undefined ? [] : [[from, to] as const];
 });
 
-function sheet(quads: readonly (readonly [Vertex, Vertex, Vertex, Vertex])[]): BufferGeometry {
+export function sheet(quads: readonly (readonly [Vertex, Vertex, Vertex, Vertex])[]): BufferGeometry {
   const vertices = quads.flatMap(([a, b, c, d]) => [a, b, c, a, c, d]);
   return new BufferGeometry()
     .setAttribute("position", new Float32BufferAttribute(vertices.flatMap(({ spot }) => spot), 3))
@@ -89,7 +89,7 @@ function shadowed(geometry: BufferGeometry, material: Material): Mesh {
   return mesh;
 }
 
-function wallMaterial({ color, gain, tileMeters }: Surface, waterLevel: number): MeshStandardMaterial {
+export function wallMaterial({ color, gain, tileMeters }: Surface, waterLevel: number): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ roughness: 0.92, side: DoubleSide });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, { uStone: { value: color }, uStoneGain: { value: gain }, uWaterLevel: { value: waterLevel } });

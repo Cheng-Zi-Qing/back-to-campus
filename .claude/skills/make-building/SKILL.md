@@ -15,7 +15,7 @@ Read `docs/BUILDING.md` first and follow its order. Do not start the model befor
 5. Look for existing parts in `src/architecture/` before writing new ones, then model in `schools/<school>/landmarks/`
 6. `pnpm building:check <school> <place id> --shots <folder outside the project>` and compare each picture with its photo
 7. `pnpm inspect <school> <place id> <folder outside the project>` with `pnpm dev --port 5199` running. Open `scan.jpg` and `pairs.jpg`, fix every difference, and answer the eight questions for each photo in `references/<place id>_views.json`. For a side without a photo, search first, then give the user the printed Google Street View link and ask for a screenshot
-8. For the path to the next building, read `docs/CONNECTIONS.md` and run `pnpm links <school> "<A>" "<B>"`
+8. For the path to the next building, read `docs/CONNECTIONS.md` and run `pnpm links <school> "<A>" "<B>"`. On a slope, run `pnpm walls <school>`: a sudden drop beside the building is often a retaining wall that the ground grid smeared into grass; confirm it on Street View and register it as `docs/GROUND.md` says
 
 9. Set its `detail` to `crafted` in `places.json` and run `pnpm harness <school>` for the next task
 
