@@ -37,6 +37,7 @@
     "photos": "node tools/photos.mjs",
     "trees": "node tools/trees.mjs",
     "sky": "node tools/sky.mjs",
+    "facades": "node tools/facades.mjs",
     "names": "node tools/names.mjs",
     "signs": "node tools/signs.mjs",
     "proportions": "node tools/proportions.mjs",

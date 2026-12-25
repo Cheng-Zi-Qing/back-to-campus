@@ -26,7 +26,7 @@ For how to manage sessions and temporary files, see [SESSIONS.md](SESSIONS.md). 
 - The score covers only position, size and height, not doors, windows, colors or likeness; for those, see the photo questions of `pnpm inspect`
 - **The laser scan is not the answer key; glance at the aerial first**: a building may have been demolished or newly built, and the laser passes through glass skylights. Once you confirm the scan is out of date, write it in `scanExceptions` with the evidence; never write one just to lower the score
 - **When a whole outline is "extra" all round, suspect the tool first**: check the edges against the raw laser points before touching the model. The first scan said `Hancher Auditorium` was one ring too big; in fact the tool had dropped the points at the roof edge, and following it would have broken a correct building
-- The score ignores trees and weather: after rebuilding the map or changing tree planting, run `pnpm trees <school>`; after changing sky, light or haze, run `pnpm sky <school>`; after changing water, run `pnpm water <school>`; all must pass
+- The score ignores trees and weather: after rebuilding the map or changing tree planting, run `pnpm trees <school>`; after changing sky, light or haze, run `pnpm sky <school>` and `pnpm facades <school>`; after changing water, run `pnpm water <school>`; all must pass
 - After changing a check's rules, old and new scores cannot be compared; run `--keep` on the unfixed version first
 
 ## When to go to the user
