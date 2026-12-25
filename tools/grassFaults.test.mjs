@@ -43,6 +43,15 @@ describe("faults of the grass", () => {
   });
 });
 
+describe("a lawn that is uneven in the aerial", () => {
+  it("may be as much darker under the viewer as the aerial is there", () => {
+    const darker = patchLook(plain([78, 86, 50]));
+    const darkerBy = darker.lightness - patchLook(plain(AUTUMN_LAWN)).lightness;
+    expect(grassFaults(lawnOf({ under: darker })).join("\n")).toMatch("under the viewer");
+    expect(grassFaults(lawnOf({ under: darker, aerialSteps: [darkerBy, 0] }))).toEqual([]);
+  });
+});
+
 describe("open lawn spots", () => {
   const cellMeters = 2;
   const [columns, rows] = [300, 300];

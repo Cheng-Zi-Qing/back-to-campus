@@ -10,6 +10,7 @@ if (!schoolId) throw new Error("usage: pnpm grass <school>");
 const SPOT_COUNT = 5;
 const CANDIDATES = 14;
 const MOST_AERIAL_BLOTCH = 6;
+const MOST_AERIAL_STRIPES = 1.5;
 const CELL_METERS = 2;
 const GRASS_BELOW = 118;
 const STRIPS = 48;
@@ -20,6 +21,8 @@ const FROM_LOW = { pitch: -1.5, meters: 30, clip: { x: 0, y: 0, width: 1440, hei
 const UNDER = { left: 660 / 1440, right: 780 / 1440, top: 345 / 810, bottom: 465 / 810 };
 const EDGE = { ...UNDER, left: 879 / 1440, right: 999 / 1440 };
 const BEYOND = { ...UNDER, left: 1196 / 1440, right: 1316 / 1440 };
+const EAST_OF_VIEWER_METERS = { edge: 9, beyond: 22 };
+const RING_PATCH_METERS = 6;
 
 const base = `public/schools/${schoolId}`;
 const { areaMeters: area, aerialMeters: aerial, waterLevel, trees, buildings } = JSON.parse(await readFile(`${base}/map.json`, "utf8"));
@@ -58,10 +61,16 @@ for (const spot of spots) {
     process.stdout.write(`${at}: skipped, the aerial shows a shadow, a path or a tree here (blotch ${coarse.blotch.toFixed(1)})\n`);
     continue;
   }
+  if (fromTheAir.banding > MOST_AERIAL_STRIPES) {
+    process.stdout.write(`${at}: skipped, the aerial shows a pattern here, a sports field or painted turf (stripes ${fromTheAir.banding.toFixed(1)})\n`);
+    continue;
+  }
   judged += 1;
   const low = await pictureFrom(page, spot, FROM_LOW);
   const [under, edge, beyond] = await Promise.all([UNDER, EDGE, BEYOND].map(async (part) => patchLook(await blocksOf(page, low, BLOCKS, part))));
-  const seen = { spot, aerial: fromTheAir, down: await stripsOf(await pictureFrom(page, spot, FROM_HIGH)), under, edge, beyond };
+  const [aerialUnder, aerialEdge, aerialBeyond] = await Promise.all([0, EAST_OF_VIEWER_METERS.edge, EAST_OF_VIEWER_METERS.beyond].map(async (east) => patchLook(await blocksOf(page, aerialPicture, BLOCKS, aerialBox(aerial, { x: spot.x + east, z: spot.z }, RING_PATCH_METERS)))));
+  const aerialSteps = [aerialUnder, aerialEdge].map(({ lightness }) => lightness - aerialBeyond.lightness);
+  const seen = { spot, aerialSteps, aerial: fromTheAir, down: await stripsOf(await pictureFrom(page, spot, FROM_HIGH)), under, edge, beyond };
   const faults = grassFaults(seen);
   process.stdout.write(`${at}: aerial ${seen.aerial.color} (stripes ${seen.aerial.banding.toFixed(1)}), from above ${seen.down.color} (stripes ${seen.down.banding.toFixed(1)}); from 30 m up: under the viewer ${under.color}, where the blades end ${edge.color}, beyond ${beyond.color}\n`);
   for (const fault of faults) process.stdout.write(`  FAULT ${fault}\n`);

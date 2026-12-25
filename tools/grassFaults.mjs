@@ -25,14 +25,14 @@ export function bandingOf(blocks) {
   ]));
 }
 
-export function grassFaults({ spot, aerial, down, under, edge, beyond }) {
+export function grassFaults({ spot, aerial, down, under, edge, beyond, aerialSteps = [0, 0] }) {
   const at = `${Math.round(spot.x)},${Math.round(spot.z)}`;
-  const steps = [under, edge].map(({ lightness }) => lightness - beyond.lightness);
+  const steps = [under, edge].map(({ lightness }, index) => lightness - beyond.lightness - aerialSteps[index]);
   const worst = steps.reduce((most, step) => (Math.abs(step) > Math.abs(most) ? step : most));
   return [
     ...surfaceFaults([{ view: at, name: "lawn", seen: aerial.color, ours: down.color }]).map(({ detail }) => `${at} from above the lawn is not the color of the aerial: aerial ${detail.replace("photo ", "")}`),
     ...(down.banding > aerial.banding + MOST_EXTRA_BANDING ? [`${at} from above the lawn has mowing stripes the aerial does not show: neighboring strips differ by ${down.banding.toFixed(1)} in lightness, in the aerial by ${aerial.banding.toFixed(1)}`] : []),
-    ...(Math.abs(worst) > MOST_STEP_UNDER_VIEWER ? [`${at} the lawn changes under the viewer, where the grass blades end: under ${under.color}, at the edge of the blades ${edge.color}, beyond ${beyond.color}, a step of ${Math.abs(worst).toFixed(1)} in lightness`] : []),
+    ...(Math.abs(worst) > MOST_STEP_UNDER_VIEWER ? [`${at} the lawn changes under the viewer, where the grass blades end: under ${under.color}, at the edge of the blades ${edge.color}, beyond ${beyond.color}, a step of ${Math.abs(worst).toFixed(1)} in lightness more than the aerial has between the same places`] : []),
   ];
 }
 
