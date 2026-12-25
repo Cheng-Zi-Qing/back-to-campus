@@ -32,6 +32,7 @@
     "building:check": "node tools/buildingCheck.mjs",
     "inspect": "node tools/inspect.mjs",
     "score": "node tools/score.mjs",
+    "evidence": "node tools/evidence.mjs",
     "photos": "node tools/photos.mjs",
     "trees": "node tools/trees.mjs",
     "sky": "node tools/sky.mjs",

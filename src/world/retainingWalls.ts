@@ -19,7 +19,7 @@ const LIP = 0.08;
 const FILL_LIFT = 0.02;
 const FOOTING = 0.6;
 const DRY = -1000;
-const RAILING = { high: 1, middle: 0.5, thick: 0.05, inset: 0.15, color: 0x26272a } as const;
+const RAILING = { high: 1, middle: 0.5, thick: 0.05, inset: 0.15, color: 0xb4b9ba } as const;
 const UP: Spot = [0, 1, 0];
 
 export function createRetainingWalls(walls: readonly RetainingWall[], { ground, concrete, stone, brick }: WallLook): Group {
