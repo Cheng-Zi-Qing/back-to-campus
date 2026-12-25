@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blackShare, cloudLight, patchOf, sunsetFaults, streakedShare, warmHighShare } from "./sunsetFaults.mjs";
+import { blackShare, burningShare, cloudLight, patchOf, sunsetFaults, streakedShare, warmHighShare } from "./sunsetFaults.mjs";
 
 const real = { sky: { light: 0.2, saturation: 0.65 }, ground: { light: 0.02, saturation: 0.4 }, sunElevation: 3, warmHigh: 0, clouds: 0.8 };
 const blue = { red: 0.05, green: 0.2, blue: 0.6, degreesFromSun: 90, elevation: 40 };
@@ -36,6 +36,21 @@ describe("faults of a sunset", () => {
     expect(sunsetFaults(drawn)).toEqual([]);
     expect(sunsetFaults({ ...drawn, black: 0.6 })[0]).toMatch("cannot be made out");
     expect(blackShare([[18, 28, 50], [90, 100, 130]])).toBe(0.5);
+  });
+
+  it("asks a realistic sunset for buildings that can be made out too", () => {
+    expect(sunsetFaults({ ...real, black: 0.99 })).toEqual([expect.stringMatching("cannot be made out")]);
+    expect(sunsetFaults({ ...real, ground: { light: 0.016 } })).toEqual([expect.stringMatching("black")]);
+  });
+
+  it("wants clouds burning over the sunset, but not the whole sky", () => {
+    const low = { ...blue, degreesFromSun: 30, elevation: 15 };
+    const skyWith = (burning) => [{ samples: Array.from({ length: 100 }, (_, index) => (index < burning ? { ...low, red: 0.8, blue: 0.2 } : low)) }];
+    expect(burningShare(skyWith(30))).toBeCloseTo(0.3);
+    expect(burningShare([{ samples: [{ ...low, red: 0.8, degreesFromSun: 120 }] }])).toBeUndefined();
+    expect(sunsetFaults({ ...real, burning: 0.3 })).toEqual([]);
+    expect(sunsetFaults({ ...real, burning: 0.02 })[0]).toMatch("no clouds burn");
+    expect(sunsetFaults({ ...real, burning: 0.8 })[0]).toMatch("the whole sky burns");
   });
 
   it("finds streaks over the horizon but not level bands or an even glow", () => {

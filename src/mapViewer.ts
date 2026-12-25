@@ -20,7 +20,7 @@ import { blocksWalkers } from "./world/buildings/raised";
 import { createWindowLights } from "./architecture/windowLights";
 import { createAtmosphere } from "./atmosphere/atmosphere";
 import { breezeAt, veerAt } from "./atmosphere/breeze";
-import { WEATHER } from "./atmosphere/weather";
+import { WEATHER, weatherOf } from "./atmosphere/weather";
 import type { TimeOfDay } from "./atmosphere/weather";
 import { createCampusSound } from "./sound/campusSound";
 import { createSunShafts } from "./atmosphere/sunShafts";
@@ -228,7 +228,7 @@ async function changeTime(next: TimeOfDay): Promise<void> {
   time = next;
   if (next === "sunset") await prepareSunset();
   if (time !== next) return;
-  atmosphere.setTime(next);
+  atmosphere.setTime(next, look);
   const dimmed = look === "drawn" ? (WEATHER[next].drawn.light ?? 1) : 1;
   drawnSky?.show(look === "drawn");
   if (look === "drawn") {
@@ -236,7 +236,7 @@ async function changeTime(next: TimeOfDay): Promise<void> {
     atmosphere.dimBy(dimmed);
     drawnSky?.setTime(next);
   }
-  const { water: river, glow } = WEATHER[next];
+  const { water: river, glow } = weatherOf(look)[next];
   water.setSun({ direction: atmosphere.visibleSun, color: atmosphere.sun.color.clone().multiplyScalar(river.sunStrength), bodyLight: new Color(...river.bodyLight) });
   leafLight.color.copy(atmosphere.sun.color).multiplyScalar(glow.leaves * dimmed);
   bloom.strength = glow.bloom;
@@ -400,7 +400,7 @@ if (new URLSearchParams(window.location.search).has("inspect")) {
   const { createInspector } = await import("./inspect/inspector");
   Object.assign(window, { campusInspector: createInspector({
     renderer, scene, terrain: withFilledGround(terrain, summary.retainingWalls), world: walkWorld, growAround: (spot, meters) => growth.growWithin(spot, meters),
-    solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), decks: [...decks, ...crafted.decks],
+    solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), covers: [trees], decks: [...decks, ...crafted.decks],
     walls: [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).map(({ ring }) => ring), ...crafted.walls],
     trees: summary.trees, lamps: lampSpots, signs: signSpots,
     camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); },
@@ -451,7 +451,7 @@ renderer.setAnimationLoop((now) => {
   drawnSky?.blow(elapsedSeconds);
   if (look === "drawn") drawnSky?.seeFrom(camera.position.y - terrain.heightAt(camera.position.x, camera.position.z));
   atmosphere.update(new Vector3(position.x, position.y, position.z));
-  shafts.aim(camera, atmosphere.visibleSun, WEATHER[time].glow.shafts);
+  shafts.aim(camera, atmosphere.visibleSun, weatherOf(look)[time].glow.shafts);
   ground.blades.follow(camera.position, { seconds: elapsedSeconds, breeze, veer: veerAt(elapsedSeconds, visitSeed) });
   buildings.follow(camera.position);
   signs.follow(camera.position);

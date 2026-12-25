@@ -1151,3 +1151,11 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - In a picture with pitch 0 a post of known height gives its distance: height in meters times focal length in pixels, divided by its height in pixels. The focal length is half the picture height divided by the tangent of half the `y` angle in the address
 - The place Google gives is 1 to 4 m off. Solve all cameras and all posts together, with building corners as fixed points; a post seen from two or more places is then good to 1 or 2 m
 - When one direction from two places meets nowhere near the other, two different posts were taken for one
+
+## The blue hour, bright enough (2026-12-25)
+
+- A phone exposes for the sky, so the ground in a sunset photo is black. Take the sky and the clouds from the photos, never the ground
+- A cloud lit from below is told by its ridges: compare each spot with the photo about 5 degrees around it. Dividing red by blue finds clouds away from the sun, but beside the sun everything is reddish and the cloud turns into one flat veil
+- Half orange and half blue make gray lilac. Keep the step from the glow to the blue narrow, or the sky beside the sun turns pale
+- If some buildings stay black, measure every wall before touching a material: nearly all of the dark ones faced away from the sunset, so the light was missing and not the color. Light thrown back from the ground lifts the walls while the ground stays dim
+- Do not edit a file while pictures are being taken: the page reloads and the picture shows the loading screen. When only the contact sheet looks broken, open the single pictures first

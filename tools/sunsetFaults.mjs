@@ -1,6 +1,8 @@
-const GROUND_SHARE = { real: { darkest: 0.04, brightest: 0.16 }, drawn: { darkest: 0.12, brightest: 0.45 } };
+const GROUND_SHARE = { real: { darkest: 0.09, brightest: 0.4 }, drawn: { darkest: 0.12, brightest: 0.45 } };
 const NEARLY_BLACK = 45;
-const MOST_BLACK = { real: 1, drawn: 0.2 };
+const MOST_BLACK = { real: 0.3, drawn: 0.2 };
+const BURNING_SKY = { nearSunDegrees: 55, lowest: 5, highest: 35 };
+const BURNING_CLOUDS = { fewest: 0.15, most: 0.5 };
 const STREAK = { apart: 24, step: 2 };
 const MOST_STREAKED = 0.05;
 const PALEST_SKY = 0.5;
@@ -45,6 +47,12 @@ export function cloudLight(moments) {
   return shares.length < FEWEST_CLOUD_SAMPLES ? undefined : middleOf(shares);
 }
 
+export function burningShare(moments) {
+  const { nearSunDegrees, lowest, highest } = BURNING_SKY;
+  const nearSun = moments.flatMap(({ samples }) => samples).filter(({ degreesFromSun, elevation }) => degreesFromSun < nearSunDegrees && elevation > lowest && elevation < highest);
+  return nearSun.length === 0 ? undefined : nearSun.filter(({ red, blue }) => red > blue).length / nearSun.length;
+}
+
 export const blackShare = (pixels) => pixels.filter(([red, green, blue]) => 0.299 * red + 0.587 * green + 0.114 * blue < NEARLY_BLACK).length / pixels.length;
 
 export function streakedShare(pixels, width) {
@@ -57,7 +65,7 @@ export function streakedShare(pixels, width) {
   return between.filter((light, index) => Math.abs(light - (columns[index] + columns[index + 2 * STREAK.apart]) / 2) > STREAK.step).length / between.length;
 }
 
-export function sunsetFaults({ sky, ground, sunElevation, warmHigh, clouds, look = "real", black = 0, streaked = 0 }) {
+export function sunsetFaults({ sky, ground, sunElevation, warmHigh, clouds, burning, look = "real", black = 0, streaked = 0 }) {
   const share = ground.light / sky.light;
   const { darkest, brightest } = GROUND_SHARE[look];
   return [
@@ -67,6 +75,8 @@ export function sunsetFaults({ sky, ground, sunElevation, warmHigh, clouds, look
     sunElevation > HIGHEST_SUN_DEGREES && `the sun is still high: ${sunElevation.toFixed(1)}° up, at sunset under ${HIGHEST_SUN_DEGREES}°`,
     warmHigh > MOST_WARM_HIGH_SKY && `warm color fills the sky: ${percent(warmHigh)} of the clear sky above ${HIGH_SKY_DEGREES}° is redder than blue, it belongs to the horizon`,
     clouds !== undefined && clouds > BRIGHTEST_CLOUD && `clouds away from the sun glow: ${clouds.toFixed(2)} times as bright as the sky behind them`,
+    burning < BURNING_CLOUDS.fewest && `no clouds burn over the sunset: ${percent(burning)} of the low sky on that side is redder than blue, in the photos at least ${percent(BURNING_CLOUDS.fewest)}`,
+    burning > BURNING_CLOUDS.most && `the whole sky burns over the sunset: ${percent(burning)} of the low sky on that side is redder than blue, in the photos at most ${percent(BURNING_CLOUDS.most)}`,
     black > MOST_BLACK[look] && `buildings cannot be made out: ${percent(black)} of what stands under the sky is nearly black, at most ${percent(MOST_BLACK[look])}`,
     streaked > MOST_STREAKED && `the sky right over the horizon is streaked across ${percent(streaked)} of its width: there the air is thickest and evens everything out`,
   ].filter(Boolean);
