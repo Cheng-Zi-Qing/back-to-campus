@@ -14,6 +14,8 @@ const LAID_KINDS: ReadonlySet<string> = new Set(["footway", "path", "cycleway", 
 const [BYTE, WORD, CHANNELS] = [255, 65535, 4];
 const PLAIN: Lay = { angle: 0, slab: SLAB_METERS, phase: 0 };
 
+export const isLaidWalk = ({ kind, bridge, tunnel }: Walk): boolean => LAID_KINDS.has(kind) && !bridge && !tunnel;
+
 export function planPavingLay(lines: readonly Walk[], area: Area): PavingLay {
   const [width, depth] = [area.east - area.west, area.south - area.north];
   const cellMeters = Math.max(1, Math.ceil(Math.max(width, depth) / LARGEST_SIDE));
@@ -21,7 +23,7 @@ export function planPavingLay(lines: readonly Walk[], area: Area): PavingLay {
   const bytes = new Uint8Array(columns * rows * CHANNELS);
   const nearest = new Float32Array(columns * rows).fill(Infinity);
   for (let cell = 0; cell < columns * rows; cell++) bytes.set(encodeLay(PLAIN), cell * CHANNELS);
-  const segments = lines.filter((line) => (LAID_KINDS.has(line.kind) && !line.bridge && !line.tunnel) || isBrickRoad(line)).flatMap(({ points, width: walkWidth }) => points.slice(1).map((to, index) => ({ from: points[index] ?? to, to, walkWidth })));
+  const segments = lines.filter((line) => isLaidWalk(line) || isBrickRoad(line)).flatMap(({ points, width: walkWidth }) => points.slice(1).map((to, index) => ({ from: points[index] ?? to, to, walkWidth })));
   for (const { from, to, walkWidth } of segments) {
     const code = encodeLay(layOf(from, to, walkWidth));
     const reach = walkWidth / 2 + BESIDE;

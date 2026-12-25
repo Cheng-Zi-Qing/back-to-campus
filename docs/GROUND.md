@@ -117,7 +117,7 @@ Polish one feature at a time, write each as a general rule, try it in Iowa and v
 | Areas: road, sidewalk, grass, railway | `factory/ground_plan.py` | `done` in Iowa |
 | Edges: kerbs, street corner arcs, dropped kerbs at crossings, grass edges | `ground_plan.py`, `src/world/streets/kerbs.ts` | `done` in Iowa |
 | Markings: double yellow lines, dashed lane lines, zebra crossings, two-line crossings | `src/world/streets/planMarkings.ts` | `done` in Iowa; stop lines and parking stalls `missing` |
-| Laying: slab joints follow the path | None | Next |
+| Laying: slab joints follow the path and meet | `src/world/pavingLay.ts` | Direction `done` in Iowa; joints of neighboring walks do not meet yet, see `pnpm slabs` |
 | Retaining walls, walls, fences, hedges | None | `missing`, data downloaded |
 | Foot of walls | None | `missing`, patched building by building for now |
 | Age: cracks, patches, fallen leaves | None | `missing` |
