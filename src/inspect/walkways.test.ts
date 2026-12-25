@@ -1,10 +1,20 @@
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial } from "three";
 import { describe, expect, it } from "vitest";
+import type { Deck } from "../world/bridges";
 import { piercedDecks, walkFaults } from "./walkways";
 
 const flat = { surfaceAt: () => 0, isBlocked: () => false };
 const walk = { kind: "footway", points: [[0, 0], [20, 0]] } as const;
-const deck = { kind: "path", width: 3, points: [{ x: 0, y: 4, z: 0 }, { x: 30, y: 4, z: 0 }] } as const;
+const floor = { kind: "path", width: 3, points: [{ x: 0, y: 4, z: 0 }, { x: 30, y: 4, z: 0 }] } as const;
+const street = { kind: "footway", name: null, width: 3, points: [[0, 0], [30, 0]], bridge: true, tunnel: false } as unknown as NonNullable<Deck["street"]>;
+const deck = { ...floor, street };
+const columnAt = (x: number, z: number): Group => {
+  const column = new Mesh(new BoxGeometry(0.4, 3, 0.4), new MeshBasicMaterial({ name: "stone" }));
+  column.position.set(x, 5, z);
+  const group = new Group().add(column);
+  group.updateMatrixWorld();
+  return group;
+};
 const wallAt = (x: number, y: number): Group => {
   const wall = new Mesh(new BoxGeometry(0.3, 3, 6), new MeshBasicMaterial({ name: "brick" }));
   wall.position.set(x, y, 0);
@@ -67,6 +77,12 @@ describe("walking every mapped walk", () => {
 describe("looking along a bridge", () => {
   it("reports a wall that stands through it", () => {
     expect(piercedDecks([deck], [wallAt(12, 5)])).toMatchObject([{ detail: expect.stringContaining("brick") as string }]);
+  });
+
+  it("reports a column on a bridge, but lets a porch have columns and a rail as long as one can pass", () => {
+    expect(piercedDecks([deck], [columnAt(12, 0.9)])).toHaveLength(1);
+    expect(piercedDecks([floor], [columnAt(12, 0.9), columnAt(20, 0), columnAt(26, -0.9)])).toEqual([]);
+    expect(piercedDecks([floor], [columnAt(8, 0), wallAt(20, 5)])).toMatchObject([{ detail: expect.stringContaining("brick") as string }]);
   });
 
   it("does not mind what is under it or where it ends", () => {
