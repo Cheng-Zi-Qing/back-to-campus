@@ -125,6 +125,8 @@ It automatically measures the length of the four sides, the ground height differ
 | Measure a building: laser shadow map, height map and aerial, same scale with coordinates | `pnpm building:scan <school> <place> <folder>`, about 2 seconds |
 | Read the numbers of a piece of the laser scan: height per cell, where the roof edge is | `pnpm scan:slice <school> <west,north,east,south> <low,high> [cell size in meters]`, about 1 second; only looks at points between the two heights |
 | Braces on a wall, truss web members | `strut.ts`: `addStrut`, given two end points |
+| Pipe rail with two or three bars along any path, level or on a slope; `postsApart` for pickets | `addPipeRail` in `src/architecture/pipeRail.ts` |
+| What a walker bumps into at a raised bed with plants in it | `bedRims` in `src/architecture/yardFurniture.ts` |
 | Handrail going down along steps | `addStepRail` in `src/architecture/stepRail.ts` |
 | Brick wall framed by concrete columns and beams, one window band per bay | `addFramedWall` in `src/architecture/framedWall.ts`; `isBlank` is an end wall without windows |
 | Grandstand: steps, aisles, entrance gaps, padding at the field edge | `grandstand.ts`: `openings`, `aisles`, `face` of `addSeating` |
@@ -179,6 +181,10 @@ It automatically measures the length of the four sides, the ground height differ
 | A whole tilted roof, with glass reaching right up under it | `src/architecture/tiltedRoof.ts`: `planeThrough` fixes the slope from three laser points, `addTiltedSlab` makes the roof slab, `addGlassUnderRoof` the glass |
 | Scoop windows and boxes projecting from a wall, any side profile | `src/architecture/projectingBox.ts` `addProjectingBox`, just give the side profile |
 | Enclosed bridge: solid panels top and bottom, glass in the middle, mullions may slant | `src/architecture/enclosedBridge.ts` `addEnclosedBridge` |
+| Dormitory wing of brick piers and metal panels: ribbed bands, sliding windows, window coolers, brick foot, glazed ends | `src/architecture/panelWing.ts` `addPanelWing`; just the band is `addRibbedBand`; material `greyMetal` |
+| Door porch of a tall stone slab with a curved metal vault leaning on it | `src/architecture/vaultedPorch.ts` `addVaultedPorch` |
+| Canopy with a zigzag edge on square columns, open to walk through | `src/architecture/zigzagCanopy.ts` `addZigzagCanopy` |
+| Glass wall along any bent or curved line, with doors in it; a single glass door | `src/architecture/glazedPath.ts` `addGlazedPath`, `addSingleGlassDoor` |
 | One building with connecting corridors and bridges | list all ids in `madeOf` in `places.json`, split the model into files, example `medicalEducationWalks.ts` |
 | Building with two symmetric ends | write only one end and mirror the plan to the other with `ENDS`, example `ecksteinPlan.ts` |
 | Ribbon windows near the ground turning white | `lowestGlass: "groundFacingGlass"` of `addRibbonWalls` |

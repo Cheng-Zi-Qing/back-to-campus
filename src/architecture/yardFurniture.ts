@@ -2,7 +2,9 @@ import { CylinderGeometry, TorusGeometry } from "three";
 import { addPlane } from "./curvedBands";
 import { addBox } from "./facade";
 import type { FacadeMaterial, Kit } from "./facade";
-import { facadeFrame, placedIn, sweepGeometry } from "./parts";
+import { requirePresent } from "../invariant";
+import type { Ring } from "../world/rings";
+import { facadeFrame, offsetPath, placedIn, sweepGeometry } from "./parts";
 import type { FacadeFrame, PlanPoint } from "./parts";
 
 export type YardSpot = Readonly<{ x: number; z: number; ground: number; turn?: number }>;
@@ -73,6 +75,15 @@ export function addBikeHoop(kit: Kit, spot: YardSpot): void {
   const arch = new TorusGeometry(wide / 2, tube, 6, 14, Math.PI);
   kit.add(METAL, arch, placedIn(frame, wide / 2, spot.ground + high - wide / 2, 0));
   for (const x of [0, wide]) kit.add(METAL, new CylinderGeometry(tube, tube, high - wide / 2 + SUNK, 6), placedIn(frame, x, spot.ground + (high - wide / 2 - SUNK) / 2, 0));
+}
+
+export function bedRims(outline: readonly PlanPoint[]): Ring[] {
+  const inner = offsetPath(outline, true, -BED.thick);
+  const cornerOf = (path: readonly PlanPoint[], index: number): readonly [number, number] => {
+    const { x, z } = requirePresent(path[index % outline.length], "bed corner");
+    return [x, z];
+  };
+  return outline.map((_, index) => [cornerOf(outline, index), cornerOf(outline, index + 1), cornerOf(inner, index + 1), cornerOf(inner, index)]);
 }
 
 export function addRaisedBed(kit: Kit, { outline, ground, top, wall }: RaisedBed): void {

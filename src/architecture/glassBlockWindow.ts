@@ -22,7 +22,7 @@ function addGlassBlockWindow(kit: Kit, frame: FacadeFrame, { x, bottom, width, h
   for (const share of vents) {
     const middle = bottom + height * share;
     addBox(kit, frame, "sash", { x, bottom: middle - VENT.high / 2, top: middle + VENT.high / 2, width: VENT.width, back: -REVEAL, front: -REVEAL + 0.05 });
-    addBox(kit, frame, ventLook, { x, bottom: middle - VENT.high / 2 + VENT.frame, top: middle + VENT.high / 2 - VENT.frame, width: VENT.width - 2 * VENT.frame, back: -REVEAL, front: -REVEAL + 0.06 });
+    addBox(kit, frame, ventLook, { x, bottom: middle - VENT.high / 2 + VENT.frame, top: middle + VENT.high / 2 - VENT.frame, width: VENT.width - 2 * VENT.frame, back: -REVEAL + 0.02, front: -REVEAL + 0.1 });
   }
   if (cooler === undefined) return;
   const middle = bottom + height * cooler;

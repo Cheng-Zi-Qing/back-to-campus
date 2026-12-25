@@ -2,7 +2,8 @@ import { Box3 } from "three";
 import { describe, expect, it } from "vitest";
 import type { FacadeMaterial, Kit } from "./facade";
 import { createMeshKit } from "./meshKit";
-import { addBench, addBikeHoop, addLitterBin, addPicnicTable, addPoleLamp, addRaisedBed } from "./yardFurniture";
+import { addBench, addBikeHoop, addLitterBin, addPicnicTable, addPoleLamp, addRaisedBed, bedRims } from "./yardFurniture";
+import { isInsideRing } from "../world/rings";
 
 const extentOf = (add: (kit: Kit) => void): readonly number[][] => {
   const kit = createMeshKit<FacadeMaterial>();
@@ -43,5 +44,12 @@ describe("yard furniture", () => {
   it("walls a planting bed up to its top", () => {
     const outline = [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 3 }, { x: 0, z: 3 }];
     expect(extentOf((kit) => addRaisedBed(kit, { outline, ground: 2, top: 2.6, wall: "rubbleStone" }))[1]?.[1]).toBeCloseTo(2.6);
+  });
+
+  it("stops a walker at the rim of a bed and leaves the soil free for plants", () => {
+    const rims = bedRims([{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 3 }, { x: 0, z: 3 }]);
+    const isRim = (x: number, z: number): boolean => rims.some((rim) => isInsideRing(rim, x, z));
+    expect([isRim(2, 0.15), isRim(3.85, 1.5), isRim(2, 2.85), isRim(0.15, 1.5)]).toEqual([true, true, true, true]);
+    expect([isRim(2, 1.5), isRim(1, 1), isRim(-0.2, 1.5)]).toEqual([false, false, false]);
   });
 });
