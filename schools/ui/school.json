@@ -267,7 +267,8 @@
     { "ring": [[-207, 288], [-198.4, 288], [-198.4, 336], [-207, 336]], "from": [-205.8, 0, -12.2], "to": [-198.8, 0, -13.8], "evidence": "Stanley Museum of Art 东墙外的花坡，馆方照片 1652_003；坡脚和坡顶高度由照片反推" },
     { "ring": [[-243, 311.5], [-227, 311.5], [-227, 322.3], [-243, 322.3]], "height": -15.7, "evidence": "Stanley Museum of Art 楼下的停车场入口：地面压到车库地板以下" },
     { "ring": [[-255, 311.6], [-242.3, 311.6], [-242.3, 322.1], [-255, 322.1]], "from": [-254.5, 0, -14.3], "to": [-243.5, 0, -15.3], "evidence": "Stanley Museum of Art 西面停车场车道：卫星图（2026 年查看） 是双向两车道，坡度由车库净高反推" },
-    { "ring": [[-246.6, 346.7], [-242.3, 346.7], [-242.3, 349], [-246.6, 349]], "from": [-246.6, 0, -14.4], "to": [-243.6, 0, -15.6], "evidence": "Stanley Museum of Art 西南角通往停车场的室外楼梯，谷歌街景 2025-08" }
+    { "ring": [[-246.6, 346.7], [-242.3, 346.7], [-242.3, 349], [-246.6, 349]], "from": [-246.6, 0, -14.4], "to": [-243.6, 0, -15.6], "evidence": "Stanley Museum of Art 西南角通往停车场的室外楼梯，谷歌街景 2025-08" },
+    { "ring": [[-1138.5, 301], [-1126.5, 301], [-1126.5, 327], [-1138.5, 327]], "height": 7.8, "evidence": "Hawkins Dr east sidewalk beside Stead Family Children's Hospital is level: the laser scan caught the excavation of 2015 (Street View 41.65862,-91.55001 facing 60, 2015-10, shows the building site); Street View 41.65852,-91.54990 facing 150 (2024-06) shows sidewalk, a low concrete wall and a planter" }
   ],
   "plantedAreas": [
     { "ring": [[-217, 262.4], [-201.1, 262.4], [-201.1, 267], [-217, 267]], "evidence": "Lawn with trees between the loading drive of Main Library and the bicycle racks: Google satellite picture 41.65896,-91.5384 (viewed in 2026), Street View 41.65873,-91.53840 facing 350" },
@@ -340,7 +341,8 @@
     {
       "ring": [[-24, -31], [-18.6, -31], [-18.6, 31.5], [-24, 31.5]],
       "evidence": "Old Capitol 西侧平台，激光点云 2019 是一整块平地；南端 x -20 以东铺到哪里是推测"
-    }
+    },
+    { "ring": [[-1092, 268], [-1052, 264], [-1046, 292], [-1090, 296]], "evidence": "Drop-off drive and plaza north of Stead Family Children's Hospital are paved up to the lobby glass: Street View 41.65893,-91.54915 facing 185 (2021-11)" }
   ],
   "university": {
     "also": ["Visual Arts Building", "Carver-Hawkeye Arena", "Hansen Football Performance Center", "Danforth Chapel", "Shambaugh House", "General Hospital", "Roy J. Carver Pavilion", "Pappajohn Pavilion", "Stead Family Children's Hospital", "Pomerantz Family Pavilion", "UI Health Care Medical Center Downtown", "UI Health Care Iowa City Jefferson Street"],

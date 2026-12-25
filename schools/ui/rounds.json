@@ -558,5 +558,22 @@
     },
     "minutes": 36,
     "unmeasured": "the score does not see materials and colors; pnpm inspect ui kinnick compares the colors with Street View and passes"
+  },
+  {
+    "round": 42,
+    "date": "2026-12-25",
+    "did": "Hawkins Dr levelled where the laser scan caught the 2015 building site; Stead Family Children's Hospital made by hand from Street View: oval tower on the laser roof edge, pale panels, slate-blue glass, canopy ring, drop-off canopy, main doors",
+    "learned": "The laser outline of a tower with an overhanging crown is the crown edge, and a pit beside a building younger than the scan is its building site",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 806,
+      "is": 806
+    },
+    "plain": {
+      "was": 85,
+      "is": 85
+    },
+    "minutes": 55,
+    "unmeasured": "the score was kept in the middle of this round to register the new building (800 before the round, 806 now); the level road, the windows and the colors are proved by pnpm hollows, pnpm inspect and pictures"
   }
 ]

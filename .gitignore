@@ -4,6 +4,7 @@ dist
 __pycache__
 .env*
 .claude/settings.local.json
+.claude/worktrees/
 data/raw
 data/preview
 docs/reference

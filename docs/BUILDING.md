@@ -110,12 +110,14 @@ It automatically measures the length of the four sides, the ground height differ
 | Windows with vertical louvers, fluted panels | `addLouveredWindow`, `addFluting` |
 | Glass curtain walls, glass doors | `addCurtain`, `addGlassDoors` |
 | A large recessed entrance: slanted walls, overhanging second-floor glass, glass doors | `addRecessedEntrance`, `recessOutline` |
+| Oval tower: crown ring, floors of windows between piers, full-height glass strips, canopy ring, all following one smoothed outline | example `schools/ui/landmarks/childrensHospital.ts` (`spotsAt` places things by distance along the outline) |
 | Stacked curved cantilevered slabs, downlights under the eaves, curved glass ribbons, round columns | `curvedBands.ts`: `smoothOutline`, `addBand`, `addDownlights`, `addGlassRibbon`, `addRoundColumns` |
 | A hall with crossing gables: roof, sloped-top glass walls, brick piers, diamond lattice panels | `crossGableHall.ts`: `addCrossGableRoof`, `addGableWall`, `addPier`, `addDiamondScreen` |
 | Large gabled shed (practice hall, warehouse) with a ridge skylight | `gabledShed.ts`: `addGabledShed`, `shedCorners` |
 | Grouped windows wrapped in a stone frame | `framedWindow.ts`: `addFramedWindow` |
 | Exposed space frame (square-grid top chords with slanted legs) | `spaceFrame.ts`: `addSpaceFrame`, `turnedGrid`; material `rustSteel` |
 | Glass block, channel glass | materials `glassBlock`, `channelGlass` |
+| Slate-blue, smoke-gray and silver glass | materials `blueGlass`, `smokeGlass`, `silverGlass` |
 | Measure a building: laser shadow map, height map and aerial, same scale with coordinates | `pnpm building:scan <school> <place> <folder>`, about 2 seconds |
 | Read the numbers of a piece of the laser scan: height per cell, where the roof edge is | `pnpm scan:slice <school> <west,north,east,south> <low,high> [cell size in meters]`, about 1 second; only looks at points between the two heights |
 | Braces on a wall, truss web members | `strut.ts`: `addStrut`, given two end points |

@@ -55,7 +55,6 @@
   "Jefferson Building",
   "Plaza Centre One",
   "Latino Native American Cultural Center",
-  "Stead Family Children's Hospital",
   "Petersen Residence Hall",
   "General Hospital",
   "Roy J. Carver Pavilion",
@@ -1044,6 +1043,31 @@
   },
   "pappajohn": {
    "faults": [],
+   "placement": []
+  },
+  "childrens-hospital": {
+   "faults": [
+    {
+     "kind": "extra",
+     "x": -1032.5,
+     "z": 324.5,
+     "area": 12,
+     "scanned": 32.3,
+     "modelled": 40.1,
+     "is_thin": true,
+     "points": 4
+    },
+    {
+     "kind": "extra",
+     "x": -1035.5,
+     "z": 287.5,
+     "area": 14,
+     "scanned": 32.3,
+     "modelled": 36.4,
+     "is_thin": true,
+     "points": 2
+    }
+   ],
    "placement": []
   },
   "footbridge": {
