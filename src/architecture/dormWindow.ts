@@ -10,7 +10,7 @@ export type DormWall = Readonly<{ foot: number; top: number; wall: FacadeMateria
 const REVEAL = 0.12;
 const FRAME = { edge: 0.11, middle: 0.09, bar: 0.06, deep: 0.05 } as const;
 const SILL = { high: 0.07, past: 0.05, front: 0.05 } as const;
-const COOLER = { wide: 0.72, high: 0.42, out: 0.3, inset: 0.06 } as const;
+const COOLER = { wide: 0.72, high: 0.42, out: 0.3, inset: 0.06, grille: 0.025 } as const;
 
 export function addDormWall(kit: Kit, frame: FacadeFrame, { foot, top, wall, windows }: DormWall): void {
   const openings = windows.map(({ x, sill, width, height }) => ({ x, bottom: sill, width, height }));
@@ -39,5 +39,5 @@ function addCooler(kit: Kit, frame: FacadeFrame, { x, sill, width, height, coole
   const middle = x + (cooler.side === "left" ? -1 : 1) * (width / 2 - COOLER.inset - COOLER.wide / 2);
   const bottom = cooler.at === "top" ? sill + height - COOLER.inset - COOLER.high : sill + COOLER.inset;
   addBox(kit, frame, "lightMetal", { x: middle, bottom, top: bottom + COOLER.high, width: COOLER.wide, back: -REVEAL, front: COOLER.out });
-  addBox(kit, frame, "fin", { x: middle, bottom: bottom + 0.05, top: bottom + COOLER.high - 0.05, width: COOLER.wide - 0.12, back: COOLER.out, front: COOLER.out + 0.01 });
+  addBox(kit, frame, "fin", { x: middle, bottom: bottom + 0.05, top: bottom + COOLER.high - 0.05, width: COOLER.wide - 0.12, back: COOLER.out, front: COOLER.out + COOLER.grille });
 }
