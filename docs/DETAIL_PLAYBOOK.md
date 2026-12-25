@@ -1172,6 +1172,18 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A default surface for "nobody mapped it" hides how much is guessed: 1079 of 1119 drives had it
 - Save the inputs of one slow step and try the rule on them; a full rebuild takes 3 minutes, the ground alone about 1
 
+## Dormitory tower with a round lobby (2026-12-25, Stanley Residence Hall)
+
+- Old notes that say "no photo of this side" are worth testing again: the walks around the building had official Street View pictures of three of the four sides
+- Solve the camera even when Google gives a position: here it was off by 5 m on one walk and 9 m on another. A camera that is solved from two corners of the roof puts window columns within 0.2 m
+- Count the windows storey by storey. The top two storeys had narrower windows in pairs with another spacing, and repeating the lower storeys would have been wrong
+- A mapped way in is not proof of a door: the walk that ends at the wall on the public map goes under a bridge in the photo, and the door drawn for it was invented
+- Laser ground read as the lowest height in cells of half a meter shows walls, docks and flights of steps at once: a column where the number jumps is a wall, two jumps with a flat between them are two flights
+- A sign with its base behind a low wall is right, a sign standing in the wall is not. `pnpm signs` now shoots rays at the lettering and through the body; the same command finds low walls with open corners
+- Look once more from straight in front with a narrow field of view: a door "hidden by the canopy in every picture" was visible between the canopy and the stair, and a chimney nobody had listed stood behind the tower
+- Ask the laser for the ground line in front of a wall and a stair before trusting a position read from one photo: both stood two meters too far out, on top of the mapped sidewalk, and `pnpm walkways` reported exactly that
+- A low wall with a raised lawn behind it is a retaining wall, not an ornament: register it in `retainingWalls`, then the lawn, the trees and the sign behind it stand at the right height
+
 ## A dormitory on a slope, with a dock, terraces and outside stairs (2026-12-25)
 
 - Compare the outline on the public map with the laser scan before the first wall: the dining wing of the first such building was up to 4 m off. When you correct it with `outlines` in `school.json`, a mapped driveway may stop short of the new wall, and `building:check` then says "0 of 0 mapped ways in". That is not a pass; write a test for the doors of the dock

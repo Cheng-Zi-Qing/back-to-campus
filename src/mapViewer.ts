@@ -134,7 +134,7 @@ const decks = readDecks(generated, terrain);
 const stairs = createStairs(planStairs(generated, terrain.heightAt));
 const signSpots = placeSigns(summary);
 const walkWorld = withWater(createWalkWorld(terrain, [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)), ...[...crafted.walls, ...signRings(signSpots), ...retainingWallRings(summary.retainingWalls)].map((ring) => ({ ring }))], [...decks, ...crafted.decks, ...quayDecks(summary.quays), ...retainingWallDecks(summary.retainingWalls)]), summary.waterLevel);
-const signs = createSigns(signSpots, summary.signColors, terrain.heightAt);
+const signs = createSigns(signSpots, summary.signColors, withFilledGround(terrain, summary.retainingWalls).heightAt);
 const aerial = await loadPicture(map.aerialUrl);
 aerial.colorSpace = SRGBColorSpace;
 aerial.anisotropy = AERIAL_ANISOTROPY;

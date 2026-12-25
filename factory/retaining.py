@@ -54,7 +54,7 @@ def measured_wall(site, ground, wall):
     if top.mean() < foot.mean():
         return measured_wall(site, ground, {**wall, "path": wall["path"][::-1]})
     rows = np.column_stack([points[:, 0], np.minimum(foot, top), top, points[:, 1], bank, apron])
-    return {"look": wall["look"], "hasRailing": wall.get("hasRailing", False), "fill": fill_behind(wall.get("spread", SPREAD)), "stations": [[round(float(value), 2) for value in row] for row in rows]}
+    return {"look": wall["look"], "hasRailing": wall.get("hasRailing", False), "railing": wall.get("railing", "galvanized"), "fill": fill_behind(wall.get("spread", SPREAD)), "stations": [[round(float(value), 2) for value in row] for row in rows]}
 
 
 def bank_beside(site, ground, wall, points, outward):
