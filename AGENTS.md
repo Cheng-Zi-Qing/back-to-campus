@@ -74,6 +74,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm inspect <school> <place or x,z,meters> <folder>` | Compare what is drawn with the laser scan and with photos: missing or misplaced parts, floating ends, things inside walls. Measures the colors of surfaces against the photo. Gives Google Street View links for sides without a photo |
 | `pnpm evidence <school>` | List every Street View position that is only backed by an old picture, with a link; replace it with the newest date, or note that nothing newer exists |
 | `pnpm lawns <school> [<folder> [<x,z> ...]]` | List grass that the aerial does not confirm (tree crowns and shadows read as grass); runs by itself after every rebuild and fails on large pieces. With a folder, save pictures: aerial left, ours right, doubtful grass in red |
+| `pnpm hollows <school>` | List pits and humps in paved ground: spots that everything around them stands above or below by more than a kerb. A real one (a sunken court, a loading dock) goes into `knownHollows` in `school.json` with the evidence |
 | `pnpm walls <school> [<west,north,east,south> <level>]` | List sudden drops in the ground near landmarks that no retaining wall explains; with a box and a height, print the line of the wall there, ready for `retainingWalls` in `school.json` (3 seconds) |
 | `pnpm bridges <school>` | Check that both ends of every bridge meet the ground, across the whole width (1 second) |
 | `pnpm outlines <school>`, `pnpm links <school>` | Check outlines, and the paths between buildings |
