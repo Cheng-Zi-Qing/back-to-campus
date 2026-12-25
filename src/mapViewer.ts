@@ -31,6 +31,7 @@ import { isKeyOf, KEYS } from "./app/keys";
 import { clampPitch, stepFlyer } from "./walk/flyer";
 import { stepWalker } from "./walk/walker";
 import type { WalkerPosition } from "./walk/walker";
+import { DEPTH } from "./architecture/stackedDepth";
 import { outsideOwned, readDecks } from "./world/bridges";
 import { createBridges } from "./world/createBridges";
 import { createBuildings } from "./world/buildings/createBuildings";
@@ -146,7 +147,7 @@ function drawingNow(): CampusDrawing {
 
 const renderer = createRenderer(requirePresent(document.querySelector<HTMLElement>("#stage"), "#stage element"));
 const scene = new Scene();
-const camera = new PerspectiveCamera(58, 1, 0.2, 4000);
+const camera = new PerspectiveCamera(58, 1, DEPTH.near, 4000);
 camera.rotation.order = "YXZ";
 const day = await loadSkyPicture(WEATHER.day.sky.url, SRGBColorSpace);
 allowDrawnShading();

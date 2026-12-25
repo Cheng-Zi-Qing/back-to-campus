@@ -137,6 +137,12 @@ It automatically measures the length of the four sides, the ground height differ
 | Flat-roofed canopy (drop-off area, gas station) | type `canopy`, also drawn by `raised.ts`; lamps under it use `LAMP_UV` |
 | Concrete building whose wall tops fold into V shapes: raked-top walls, V walls, V walls with glass, white folded-plate roof | `foldedWall.ts`: `addRakedWall`, `addFold`, `addGlazedRake`, `addFoldCover`; material `boardConcrete` |
 | Doors of ordinary school buildings: one main door, a few side doors | automatic: `factory/doors.py` finds the positions, `src/world/buildings/sideDoors.ts` opens the doors; doors confirmed by photos or text go in `knownDoors` in the school config |
+| Vehicle entrances of garages and docks | automatic where a mapped driveway reaches the wall (`factory/gates.py`); an entrance seen in Street View where the map has no driveway goes in `knownGates` in the school config |
+| Walls patched from several bricks and stones with many openings; openings that touch become one | `src/architecture/patchworkWall.ts` `addPatchworkWall` |
+| Glass divided by bars at measured places, not evenly | `src/architecture/glassGrid.ts` `addGlassGrid` |
+| Ramps, stair cheeks, walls with a sloping top | `src/architecture/profileSolid.ts` `addProfileSolid` |
+| Slim railing along any path, level or sloping | `src/architecture/pathRail.ts` `addPathRail` |
+| Clumps of tall ornamental grass | `src/architecture/tallGrass.ts` `addTallGrass` |
 | A row of arches: open, sealed or glazed | `src/architecture/arcade.ts` `addArcade` |
 | Terracotta or metal screen | `src/architecture/piercedScreen.ts` `addPiercedScreen` |
 | Flat-roofed block with parapet and coping stones | `src/architecture/parapetBlock.ts` `addParapetBlock` |

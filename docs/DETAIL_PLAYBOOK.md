@@ -1171,3 +1171,12 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Two facts packed into one channel of a picture blend at their border and show a third one: a line of slabs appeared between tar and road. Put the values so that a blend passes quickly through the wrong one, and let one side reach under its neighbor
 - A default surface for "nobody mapped it" hides how much is guessed: 1079 of 1119 drives had it
 - Save the inputs of one slow step and try the rule on them; a full rebuild takes 3 minutes, the ground alone about 1
+
+## A tall dormitory with glass towers, and the stairs beside it (2026-12-25)
+
+- Window frames that break into dashes far away are fighting with the glass for depth, not too thin. One step of depth is distance squared / 3.4 million meters: 3 cm at 320 m, just the 3 cm a frame stands in front of its glass. `createWindowGlass` pushes the glass back by 4 steps, `stackedDepth.test.ts` guards it. Any other sheet a few centimeters in front of another needs the same, or a real gap
+- The number before `y` in a Street View address is the **vertical** field of view. Read as horizontal, every distance comes out twice as long
+- Measure a turned building in its own frame (origin at its center, axes along its walls). A wall is then one number and repeated windows line up at once; `createTurnedSite` turns the finished model
+- Where a face shows no corner the scan knows, solve three panoramas together with shared unknown windows: one camera alone was off by up to 1 m, together they missed by 4 pixels
+- Before calling a wall unseen, work out by angles whether a parapet hides it and from how far away it would show
+- A scanned ground that climbs toward a garage or a tall wall is smeared by the scan. If the pavement in Street View is level, flatten it with `terrainGrades`

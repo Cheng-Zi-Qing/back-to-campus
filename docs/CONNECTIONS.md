@@ -55,6 +55,15 @@ The example is `Stanley Residence Hall` and `Burge Residence Hall`. The user sai
 | Still dark after changing to concrete | not a wrong type; the generic concrete path color was too dark: in photos the brightness ratio of road to sidewalk was 0.87 to 1.08, on screen it was 0.70 to 0.74 | colors in `ground.ts`, plus dark joint filler | compare colors by "the ratio of two materials in the same picture", not by absolute value |
 | Several buildings matched the aerial but were 2 meters off the laser scan | tall buildings lean in aerials | `roof_alignment.py` moves them automatically to under the laser roof | when two data sets disagree, first ask which one would be systematically biased |
 
+### Walk every way in a test
+
+For a crafted building with its own decks, write one test in `schools/<school>/tests/` that walks every way to every door, there and back, with `walkRoute` (`src/world/walkRoute.ts`): it reports a wall across the way, a drop and a rise, with their coordinates. `pnpm bridges` sees only the bridges of the public map. `schools/ui/tests/catlettWalks.test.mjs` is the model.
+
+- A stair and its landings are **one** deck line. A deck reaches half its width past each end, so a landing made as a deck of its own hangs over the first steps
+- A bridge line on the map is not always an open bridge. Compare its scanned heights with the ground at both ends: 3 to 4 m too high at an end means that they are the roof of a closed bridge, and the floor is a storey lower
+- A short bridge line beside a parking ramp is mostly a link from a stair landing to one floor of the ramp. The landings of the stair in the scan tell which floor
+- Steps on the map lie on the ground. When the scan is 2 m or more above the ground there, it is a raised stair and has to be crafted; take the mapped lines out with `ownedAreas`
+
 ### Bridges
 
 1. Run `pnpm bridges <school>`: every bridge end must meet the ground across the whole width; it sorts by "height difference times road width", so start from the first
