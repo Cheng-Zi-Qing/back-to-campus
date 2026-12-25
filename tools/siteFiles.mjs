@@ -18,4 +18,4 @@ export function privateNotes(memories, places) {
   return memories.map(({ note }) => note).filter((note) => note?.length >= SHORTEST_NOTE && !published.has(note));
 }
 
-export const siteName = (schoolId, where) => `back-to-campus-${schoolId}${where === "preview" ? "-preview" : ""}`;
+export const siteName = (schoolId, where) => `${schoolId}${where === "preview" ? "-preview" : ""}`;
