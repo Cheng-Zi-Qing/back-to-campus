@@ -32,7 +32,7 @@ import { IATL_ID, iatlWalls } from "./iatlPlan";
 import { kerbWalls } from "./iatlStreet";
 import { rienowBrick, rienowPlants } from "./rienowYard";
 import { createBrickPaving } from "../../../src/world/brickPaving";
-import { buildSlater, SLATER_ID, slaterDecks, slaterPlants, slaterWalls } from "./slater";
+import { buildSlater, SLATER_ID, slaterBrick, slaterDecks, slaterPlants, slaterWalls } from "./slater";
 import { buildRienow, RIENOW_ID, rienowDecks, rienowWalls } from "./rienow";
 import { buildParklawn, PARKLAWN_ID, parklawnPlants, parklawnWalls } from "./parklawn";
 import { buildUniversityServices, UNIVERSITY_SERVICES_ID, universityServicesPlants, universityServicesWalls } from "./universityServices";
@@ -164,7 +164,7 @@ async function createLandmarks(buildings: readonly Building[], terrain: HeightGr
     ...pieceAt(OLD_MEDICAL_EDUCATION_ID, () => [createParts(buildOldMedicalEducation(), facade)]),
     ...pieceAt(IATL_ID, () => buildIatl().map((parts) => createParts(parts, facade))),
     ...pieceAt(UNIVERSITY_SERVICES_ID, () => [createParts(buildUniversityServices(), facade)]),
-    ...pieceAt(SLATER_ID, () => buildSlater().map((parts) => createParts(parts, facade))),
+    ...pieceAt(SLATER_ID, () => [...buildSlater().map((parts) => createParts(parts, facade)), createBrickPaving(slaterBrick, terrain, brick)]),
     ...pieceAt(RIENOW_ID, () => [createParts(buildRienow(), facade), createBrickPaving(rienowBrick, terrain, brick)]),
     ...pieceAt(PARKLAWN_ID, () => [createParts(buildParklawn(), facade)]),
     ...pieceAt(CAMBUS_ID, () => [createParts(buildCambus(), facade)]),

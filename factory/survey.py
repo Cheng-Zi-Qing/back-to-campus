@@ -12,6 +12,7 @@ from scipy.spatial import cKDTree
 
 import describe_buildings
 from alignment import aerial_bounds, source_offset
+from carriageways import with_room_between, width_of_lanes
 from ground_plan import (REACH, ROAD_KINDS, STREET_KINDS, WALK_KINDS, Canvas, encode_distance, even_verge, kerb_lines, line_field, mask_field, ramp_points, without_grass_scraps, without_potholes,
                          ring_field, round_corners, see_through_canopy)
 from aerial_colors import levels_of, streets_of, without_haze
@@ -54,7 +55,6 @@ EVERGREEN_TAPER = 0.4
 MIN_PAVED_AREA = 80
 MASK_PER_METER = 2
 CROWN_REACH = 2.2
-LANE_WIDTH, SHOULDERS = 3.3, 1.0
 WIDEST_LANE = 8.0
 RAIL_BED = 4
 HEIGHT_BITS, HEIGHT_OFFSET = 24, 8000
@@ -251,6 +251,8 @@ def painted_stalls(rows):
 
 def line_width(line):
     lanes = line["lanes"] or 0
+    if line.get("junction") == "roundabout" and line["kind"] in STREET_KINDS:
+        return width_of_lanes(lanes)
     try:
         tagged = float(line["width"])
     except (TypeError, ValueError):
@@ -258,7 +260,7 @@ def line_width(line):
     if tagged <= max(lanes, 2) * WIDEST_LANE:
         return tagged
     if line["kind"] in STREET_KINDS and lanes > 2:
-        return lanes * LANE_WIDTH + SHOULDERS
+        return width_of_lanes(lanes)
     return ROAD_WIDTHS.get(line["kind"].removesuffix("_link"), 2.4)
 
 
@@ -541,7 +543,7 @@ def main(school_id):
 
     looks = bridge_looks(school.get("bridgeLooks", []), features)
     lines = [{"kind": t["highway"], "bridge": t.get("bridge") == "yes", "surface": t.get("surface"), "width": t.get("width"),
-              "footway": t.get("footway"), "lanes": lane_count(t), "oneway": t.get("oneway") in ("yes", "-1"), "crossing": crossing_marks(t), "name": t.get("name"), "tunnel": "tunnel" in t or t.get("indoor") == "yes",
+              "footway": t.get("footway"), "lanes": lane_count(t), "junction": t.get("junction"), "oneway": t.get("oneway") in ("yes", "-1") or t.get("junction") == "roundabout", "crossing": crossing_marks(t), "name": t.get("name"), "tunnel": "tunnel" in t or t.get("indoor") == "yes",
               "points": [[round(x, 2), round(z, 2)] for x, z in r], **looks.get(way, {})} for way, t, r in features if "highway" in t]
     rails = [{"bridge": t.get("bridge") == "yes", "points": [[round(x, 2), round(z, 2)] for x, z in r], **looks.get(way, {})} for way, t, r in features if "railway" in t]
     decks = cloud[kind == BRIDGE]
@@ -559,6 +561,8 @@ def main(school_id):
     covers = {"canopy": ndimage.binary_opening((canopy > 3) & ~near_building), "parking": parking, "colors": colors, "trees": trees, "lines": lines, "rails": rails, "hidden": built | river, "water": river, "untouched": untouched, "shaped": ground, "waterLevel": water_level, "built": built, "beaches": site.raster(beaches, MASK_PER_METER), "rockShores": school["sources"].get("rockShores"), "plazas": [area["ring"] for area in school.get("pavedAreas", [])], "beds": [area["ring"] for area in school.get("plantedAreas", [])]}
     for line in lines:
         line["width"] = measured_width(line, school.get("stepWidths", [])) or line_width(line)
+    lines = with_room_between(lines)
+    covers = {**covers, "lines": lines}
     plan = classify_ground(site, planted, covers)
     trees = off_the_road(Canvas(site.west, site.north, site.width, site.depth), trees, plan["planting"])
     plan["cover"].save(out / "ground.png")
