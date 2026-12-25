@@ -5,13 +5,13 @@ import { placedIn } from "./parts";
 import type { FacadeFrame } from "./parts";
 
 export type ArchCrown = "low" | "round" | "point";
-export type LowArch = Readonly<{ x: number; width: number; sill: number; springing: number; rise: number; panes: readonly [columns: number, rows: number]; crown?: ArchCrown; isOpen?: boolean; trim?: FacadeMaterial }>;
+export type LowArch = Readonly<{ x: number; width: number; sill: number; springing: number; rise: number; panes: readonly [columns: number, rows: number]; crown?: ArchCrown; isOpen?: boolean; trim?: FacadeMaterial; bars?: FacadeMaterial }>;
 export type LowArchWall = Readonly<{ bottom: number; top: number; depth: number; wall: FacadeMaterial; trim: FacadeMaterial; arches: readonly LowArch[] }>;
 const SURROUND = { wide: 0.24, front: 0.07 } as const;
 const BAR = 0.07;
 const GLASS_THICK = 0.03;
 
-function trace<Line extends Path>(line: Line, { x, width, sill, springing, rise, crown = "low" }: Omit<LowArch, "panes" | "trim">): Line {
+function trace<Line extends Path>(line: Line, { x, width, sill, springing, rise, crown = "low" }: Omit<LowArch, "panes" | "trim" | "bars">): Line {
   line.moveTo(x - width / 2, sill).lineTo(x + width / 2, sill).lineTo(x + width / 2, springing);
   if (crown === "round") line.absellipse(x, springing, width / 2, rise, 0, Math.PI, false);
   else if (crown === "point") line.lineTo(x, springing + rise).lineTo(x - width / 2, springing);
@@ -44,15 +44,15 @@ function addSurround(kit: Kit, frame: FacadeFrame, { arch, trim, depth }: Readon
 }
 
 function addPanes(kit: Kit, frame: FacadeFrame, { arch, depth }: Readonly<{ arch: LowArch; depth: number }>): void {
-  const { x, width, sill, springing, rise, panes: [columns, rows], crown = "low" } = arch;
+  const { x, width, sill, springing, rise, panes: [columns, rows], crown = "low", bars = "sash" } = arch;
   const back = -depth * 0.8;
   kit.add("curtainGlass", new ExtrudeGeometry(trace(new Shape(), arch), { depth: GLASS_THICK, bevelEnabled: false }), placedIn(frame, 0, 0, back));
   for (let column = 0; column <= columns; column++) {
     const share = column / columns;
-    addBox(kit, frame, "sash", { x: x + (share - 0.5) * (width - BAR), bottom: sill, top: springing + rise * CROWN_SHARE[crown](2 * share - 1), width: BAR, back, front: back + BAR });
+    addBox(kit, frame, bars, { x: x + (share - 0.5) * (width - BAR), bottom: sill, top: springing + rise * CROWN_SHARE[crown](2 * share - 1), width: BAR, back, front: back + BAR });
   }
   for (let row = 0; row <= rows; row++) {
     const y = sill + (row * (springing - sill)) / rows;
-    addBox(kit, frame, "sash", { x, bottom: y, top: y + BAR, width, back, front: back + BAR });
+    addBox(kit, frame, bars, { x, bottom: y, top: y + BAR, width, back, front: back + BAR });
   }
 }

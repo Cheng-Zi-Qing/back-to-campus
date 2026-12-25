@@ -1230,3 +1230,10 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 
 - The laser looks down and sees only the upper deck. A spiral ramp that dives under itself got the height of the upper turn (3.7 m of climb in 3.4 m of way), and a riverside trail under a railway bridge got the height of the rails. `factory/stacked_decks.py`: where two decks cross on the plan, the covered part keeps the slope between the heights seen on both sides; with nothing seen outside, it has no height and lies on the ground
 - "A walk under water" four times, four causes: beyond the edge of the ground, a drive that was not raised like the walks, a borrowed bridge height, and a walk that slides down the bank beside a bridge end instead of meeting it (a real gap of 1.7 m). Look at the aerial first: none of the four was in the river
+
+## A side that was "guessed, no photo" (2026-12-25, Iowa Memorial Union)
+
+- The walk check named a stone wall across a raised walk. In truth it was a glass vestibule with doors on both sides, on a side marked "no photo" months of work ago. Before believing such a mark, open Street View on the **walks** around the building, not only on the streets
+- One view square to a wall gives every window: pixels between centers divided by the known length between two corners from the laser scan. Two parallel planes (the vestibule and the wall behind it) check each other
+- A fault list that is mostly false hides the true one. Four of nine "something stands through the bridge" were porch columns; with those gone, the real one was looked at the same day
+

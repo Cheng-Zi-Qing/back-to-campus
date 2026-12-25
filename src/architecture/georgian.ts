@@ -42,16 +42,16 @@ export function addUrn(kit: Kit, { x, y, z }: Readonly<{ x: number; y: number; z
   kit.add(stone, turned(URN.map(([wide, share]) => [wide * height, share * height] as const), 20), new Matrix4().makeTranslation(x, y, z));
 }
 
-export type WoodRailing = Readonly<{ left: number; right: number; floor: number; height: number; material: FacadeMaterial }>;
+export type WoodRailing = Readonly<{ left: number; right: number; floor: number; height: number; material: FacadeMaterial; every?: number; post?: number; picket?: number }>;
 const RAILING = { post: 0.18, every: 2, picket: 0.05, spacing: 0.15, cap: 0.08, inset: 0.12 } as const;
 
-export function addWoodRailing(kit: Kit, frame: FacadeFrame, { left, right, floor, height, material }: WoodRailing): void {
+export function addWoodRailing(kit: Kit, frame: FacadeFrame, { left, right, floor, height, material, every = RAILING.every, post = RAILING.post, picket = RAILING.picket }: WoodRailing): void {
   const length = right - left;
   const bar = (x: number, width: number, [bottom, top]: readonly [number, number]): void =>
     addBox(kit, frame, material, { x, bottom, top, width, back: -RAILING.inset - width / 2, front: width / 2 - RAILING.inset });
-  const spans = Math.max(1, Math.round(length / RAILING.every));
-  for (let index = 0; index <= spans; index++) bar(left + RAILING.post / 2 + ((length - RAILING.post) * index) / spans, RAILING.post, [floor, floor + height + RAILING.cap]);
+  const spans = Math.max(1, Math.round(length / every));
+  for (let index = 0; index <= spans; index++) bar(left + post / 2 + ((length - post) * index) / spans, post, [floor, floor + height + RAILING.cap]);
   const pickets = Math.round(length / RAILING.spacing);
-  for (let index = 1; index < pickets; index++) bar(left + (length * index) / pickets, RAILING.picket, [floor + 0.1, floor + height - 0.06]);
+  for (let index = 1; index < pickets; index++) bar(left + (length * index) / pickets, picket, [floor + 0.1, floor + height - 0.06]);
   for (const [bottom, top] of [[0.08, 0.15], [height - 0.08, height]] as const) addBox(kit, frame, material, { x: (left + right) / 2, bottom: floor + bottom, top: floor + top, width: length, back: -RAILING.inset - 0.05, front: 0.05 - RAILING.inset });
 }
