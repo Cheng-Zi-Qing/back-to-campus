@@ -1,74 +1,74 @@
-# Chemistry Building：照片对照清单
+# Chemistry Building: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model until this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 东面：P1 学校楼宇目录照片 `data/raw/facades/ui/0003.jpg`（年份、作者未注明，只用来对照）
-- 南面：没有照片
-- 西面：没有照片
-- 北面：没有照片
-- 高度：L1 激光点云；A1 航拍
+Photos (at least one for every side; state the year, author and license):
+- East side: P1 photo from the university building directory `data/raw/facades/ui/0003.jpg` (year and author not stated, only for comparison)
+- South side: no photo
+- West side: no photo
+- North side: no photo
+- Heights: L1 laser point cloud; A1 aerial
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664452,-91.536138&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664180,-91.536138&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663908,-91.536138&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663601,-91.537051&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663601,-91.536772&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663601,-91.536492&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664452,-91.537406&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664180,-91.537406&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663908,-91.537406&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664759,-91.537051&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664759,-91.536772&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664759,-91.536492&heading=180&pitch=8>
+Google Street View (ask the user to open and screenshot; only for comparison and measuring, not downloaded, not put in the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664452,-91.536138&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664180,-91.536138&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663908,-91.536138&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663601,-91.537051&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663601,-91.536772&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663601,-91.536492&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664452,-91.537406&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664180,-91.537406&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663908,-91.537406&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664759,-91.537051&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664759,-91.536772&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.664759,-91.536492&heading=180&pitch=8>
 
-地址：251 North Capital Street；建成年份：未知；屋顶 15.0 米
+Address: 251 North Capital Street; Year built: unknown; roof 15.0 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 1.6 米
-- 1.6 到 10.5 米
-- 10.5 到 15.1 米
-- 15.1 到 18.5 米
-- 15.1 到 18.6 米
+Segments measured by the laser scan (overhangs and doorways do not show):
+- Bottom segment up to 1.6 m
+- 1.6 to 10.5 m
+- 10.5 to 15.1 m
+- 15.1 to 18.5 m
+- 15.1 to 18.6 m
 
-## 东面
+## East side
 
-实测：长 100.7 米；北端地面 0.7，南端地面 0.1，两端相差 0.6 米；露出约 4 层和 4 层
+Measured: 100.7 m long; ground at the north end 0.7, at the south end 0.1, the two ends differ by 0.6 m; about 4 and 4 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 砖女儿墙、石压顶、石檐口 | P1、L1 | 已做 | |
-| 中段正上方四根白石方柱和石墙 | P1 | 已做 | 柱面凹板没做 |
-| 石横梁和挑出的檐口 | P1 | 已做 | |
-| 四根叶形柱头的圆柱 | P1 | 简化 | 叶子是椭球 |
-| 三扇灰门，中门门头窗上有 CHEMISTRY | P1 | 已做 | |
-| 门上山花：两侧三角，中间弧形带徽章 | P1 | 简化 | 徽章是方块 |
-| 两侧拱窗和圆窗 | P1 | 已做 | 拱窗上部放射窗格没做 |
-| 转角白石块 | P1 | 已做 | |
-| 每边 14 列窗，一二层之间有石板 | P1 | 已做 | |
-| 门前花盆 | P1 | 简化 | 没有花 |
-| 坡道栏杆、长椅、自行车架 | P1 | 没做 | |
+| Brick parapet, stone coping, stone cornice | P1, L1 | done | |
+| Four square white stone columns and stone wall right above the middle section | P1 | done | Recessed panels on the column faces not made |
+| Stone lintel beam and projecting cornice | P1 | done | |
+| Four round columns with leaf capitals | P1 | simplified | Leaves are ellipsoids |
+| Three gray doors, CHEMISTRY on the transom window of the middle door | P1 | done | |
+| Pediments over the doors: triangles at the sides, a segmental one with a medallion in the middle | P1 | simplified | Medallion is a block |
+| Arched windows and round windows on both sides | P1 | done | Radiating tracery at the top of the arched windows not made |
+| White stone quoins | P1 | done | |
+| 14 columns of windows on each side, stone panels between the first and second floors | P1 | done | |
+| Flower pots in front of the door | P1 | simplified | No flowers |
+| Ramp railing, benches, bike racks | P1 | missing | |
 
-## 南面
+## South side
 
-实测：长 77.3 米；西端地面 -9.9，东端地面 -0.3，两端相差 9.7 米；露出约 7 层和 4 层
+Measured: 77.3 m long; ground at the west end -9.9, at the east end -0.3, the two ends differ by 9.7 m; about 7 and 4 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 东翼端墙：同东面的窗框和转角石 | P1 只见转角 | 推测 | 要照片 |
-| 院子和两翼的高低 | L1、A1 | 已做 | |
-| 院子里通往门口的步道 | A1 | 没做 | 要照片 |
+| East wing end wall: window frames and quoins like the east side | P1 shows only the corner | guessed | needs a photo |
+| Courtyard and the heights of the two wings | L1, A1 | done | |
+| Walkway in the courtyard leading to the doorway | A1 | missing | needs a photo |
 
-## 西面
+## West side
 
-实测：长 100.7 米；北端地面 -11.5，南端地面 -10.1，两端相差 1.3 米；露出约 7 层和 7 层
+Measured: 100.7 m long; ground at the north end -11.5, at the south end -10.1, the two ends differ by 1.3 m; about 7 and 7 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 低矮的平顶一层 | L1、A1 | 已做 | |
-| 主楼各段高度 | L1 | 已做 | |
-| 窗和门 | 无照片 | 推测 | 要照片 |
-| 屋顶设备 | A1、L1 | 简化 | 三个金属箱 |
+| Low flat-roofed single storey | L1, A1 | done | |
+| Heights of the main building sections | L1 | done | |
+| Windows and doors | no photo | guessed | needs a photo |
+| Roof equipment | A1, L1 | simplified | Three metal boxes |
 
-## 北面
+## North side
 
-实测：长 77.3 米；西端地面 -11.4，东端地面 0.0，两端相差 11.4 米；露出约 7 层和 4 层
+Measured: 77.3 m long; ground at the west end -11.4, at the east end 0.0, the two ends differ by 11.4 m; about 7 and 4 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 东翼端墙：同东面的窗框和转角石 | P1 只见转角 | 推测 | 要照片 |
-| 北院和西北翼的高低 | L1、A1 | 已做 | |
-| 西北翼的窗 | 无照片 | 推测 | 要照片 |
+| East wing end wall: window frames and quoins like the east side | P1 shows only the corner | guessed | needs a photo |
+| Heights of the north courtyard and northwest wing | L1, A1 | done | |
+| Windows of the northwest wing | no photo | guessed | needs a photo |

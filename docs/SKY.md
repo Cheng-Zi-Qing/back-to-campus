@@ -43,7 +43,7 @@ The limits come from the user's sunset photos, and `pnpm sky` checks them one by
 
 ## There is only one wind
 
-The wind direction is written only in `WIND_TOWARD` in `src/atmosphere/prevailingWind.ts`; it now blows from slightly north of west (`推测` (guessed), that day's weather records were not checked). Grass, trees, water, clouds and wind sound all follow it.
+The wind direction is written only in `WIND_TOWARD` in `src/atmosphere/prevailingWind.ts`; it now blows from slightly north of west (`guessed`, that day's weather records were not checked). Grass, trees, water, clouds and wind sound all follow it.
 
 | What you see or hear | The law | How to check |
 |---|---|---|

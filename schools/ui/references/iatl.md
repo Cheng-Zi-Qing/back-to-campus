@@ -1,60 +1,60 @@
-# Iowa Advanced Technology Laboratories：照片对照清单
+# Iowa Advanced Technology Laboratories: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-谷歌街景（四面都看过）：东面 41.66427,-91.53765 朝 250 度和 265 度、东南角 41.66373,-91.53769 朝 236 度和 290 度、41.66363,-91.53770 朝 270 度（2024-09）；东北角 41.66473,-91.53746 朝 225 度（2021-11）、41.66483,-91.53761 朝 185 度（2024-09）；下沉院子 41.66370,-91.53795 朝 20 度，南面 41.66373,-91.53852 朝 332、0、45 度和 41.66369,-91.53828 朝 0 度，西南角 41.66382,-91.53896 朝 50 度和 78 度，河边 41.66413,-91.53884 朝 100 度和 175 度，西北 41.66436,-91.53869 朝 130 度，北草坪 41.66463,-91.53847 朝 110 度和 165 度（都是 2015-10）；屋顶看谷歌卫星图（2026 年查看）
+Google Street View (all four sides viewed): east side 41.66427,-91.53765 facing 250 and 265, southeast corner 41.66373,-91.53769 facing 236 and 290, 41.66363,-91.53770 facing 270 (2024-09); northeast corner 41.66473,-91.53746 facing 225 (2021-11), 41.66483,-91.53761 facing 185 (2024-09); sunken court 41.66370,-91.53795 facing 20, south side 41.66373,-91.53852 facing 332, 0, 45 and 41.66369,-91.53828 facing 0, southwest corner 41.66382,-91.53896 facing 50 and 78, riverside 41.66413,-91.53884 facing 100 and 175, northwest 41.66436,-91.53869 facing 130, north lawn 41.66463,-91.53847 facing 110 and 165 (all 2015-10); roof seen in the Google satellite picture (viewed in 2026)
 
-地址：205 North Madison Street；建成年份：未知；石灰岩屋顶 5.4 米，最高的钢塔 13.6 米
+Address: 205 North Madison Street; year built: unknown; limestone roof 5.4 m, tallest steel tower 13.6 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 -6.9 米
-- -6.9 到 0.3 米
-- 0.3 到 5.1 米
-- 5.1 到 8.4 米
-- 5.1 到 8.8 米
-- 5.1 到 10.8 米
-- -6.9 到 0.4 米
+Height bands measured by the laser scan (overhangs and openings cannot be seen):
+- bottom band up to -6.9 m
+- -6.9 to 0.3 m
+- 0.3 to 5.1 m
+- 5.1 to 8.4 m
+- 5.1 to 8.8 m
+- 5.1 to 10.8 m
+- -6.9 to 0.4 m
 
-公开地图上进这栋楼的地方（每一处都要在下面的清单里有一行）：
-- 地图标的入口 (-147.2, -288.7)：弧顶南端的双开门
+Ways into this building on the public map (each one must have a row in the checklist below):
+- Entrance marked on the map (-147.2, -288.7): the double doors at the south end of the curved end
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 石灰岩长墙，一整面，没有开口 | 街景、激光 | 已做 | 石块颜色按几张不同光线的照片取中 |
-| 弧形金属屋面，中间高两头低，接缝顺着街 | 街景、激光 | 已做 |  |
-| 深褐色铜板弧墙 | 街景 | 已做 | 锈迹和水渍 |
-| 街边矮墙和横杆栏杆、消防接口、红头柱、水泥立柱 | 街景 | 已做 | 立柱做成斜顶方柱，实物是圆头 |
-| 人行道边的标识牌 | 街景 | 已做 | 用学校统一的牌子样式 |
+| Long limestone wall, one whole face, no openings | Street View, laser scan | done | the stone color is the middle value of several photos in different light |
+| Curved metal roof, high in the middle and low at both ends, seams running along the street | Street View, laser scan | done |  |
+| Dark brown curved copper-panel wall | Street View | done | rust marks and water stains |
+| Low wall and bar railing by the street, fire department connection, red-headed posts, concrete posts | Street View | done | the posts are made as square posts with sloped tops; the real ones have round heads |
+| Sign beside the sidewalk | Street View | done | uses the university's standard sign style |
 
-## 南面
+## South side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 石灰岩墙，西边低一截 | 街景、激光 | 已做 | 实物的西墙略往里斜，做成直的 |
-| 楔形钢板入口：斜顶、双开门带侧窗和上窗，西侧一扇大窗 | 街景 | 已做 | 门没有往里凹 |
-| 两道水泥墙夹着的坡道、下沉院子 | 街景、激光 | 已做 | 墙上的扶手、自行车架没做 |
-| 弧顶南端：铜板墙、双开门、旁边的百叶 | 街景 | 已做 | 门洞没有往里凹 |
-| 镜面钢体块：斜顶、八格大窗、转角弧墙 | 街景、激光 | 已做 | 弧墙用七段折线 |
-| 不锈钢长条：上下两排各四扇窗、挑出的斜顶方盒、小门 | 街景、激光 | 已做 |  |
+| Limestone wall, the west part lower | Street View, laser scan | done | the real west wall leans slightly inward; made straight |
+| Wedge-shaped steel entrance: sloped top, double doors with sidelights and a transom window, a large window on the west side | Street View | done | the door is not recessed |
+| Ramp between two concrete walls, sunken court | Street View, laser scan | done | the handrails on the walls and the bicycle racks are not made |
+| South end of the curved end: copper-panel wall, double doors, louvers beside them | Street View | done | the doorway is not recessed |
+| Mirror-finish steel volume: sloped top, large window with eight panes, curved corner wall | Street View, laser scan | done | the curved wall uses a seven-segment polyline |
+| Stainless steel strip: two rows of four windows each, projecting box with a sloped top, small door | Street View, laser scan | done |  |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 两座钢塔，13.6 米和 10.8 米，低塔朝西一扇高窗 | 街景、激光 | 已做 |  |
-| 四层钢板墙，每层两扇格子窗 | 街景 | 已做 |  |
-| 镜面体块朝西的一排玻璃门 | 街景 | 已做 |  |
-| 西南角单层方盒，三扇高窗 | 街景、激光 | 已做 |  |
-| 河边入口：弧墙、锥形屋面、圆筒、双开门、斜板雨棚 | 街景、激光 | 已做 | 斜板雨棚的四个角是目测 |
+| Two steel towers, 13.6 m and 10.8 m, one tall window facing west on the lower tower | Street View, laser scan | done |  |
+| Four-story steel-panel wall, two gridded windows per floor | Street View | done |  |
+| Row of glass doors on the west face of the mirror-finish volume | Street View | done |  |
+| Single-story box at the southwest corner, three tall windows | Street View, laser scan | done |  |
+| Riverside entrance: curved wall, conical roof, cylinder, double doors, slanted-panel canopy | Street View, laser scan | done | the four corners of the slanted-panel canopy are judged by eye |
 
-## 北面
+## North side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 石灰岩墙上五乘五格的大玻璃窗，西北角一扇小门 | 街景 | 已做 |  |
-| 两层钢板墙，每层三扇窗；后面四层，再往上两排 | 街景 | 已做 | 树挡住的最东一列按间隔排 |
-| 弧顶北端的大洞口 | 街景 | 简化 | 做成贴在墙上的深色板 |
-| 朝中间院子的几面钢板墙 | 街上看不到 | 推测 | 只做了素墙 |
-| 屋顶设备 | 激光 | 简化 | 两个方盒 |
+| Large five-by-five-pane glass window in the limestone wall, a small door at the northwest corner | Street View | done |  |
+| Two-story steel-panel wall, three windows per floor; four floors behind, two more rows above | Street View | done | the easternmost column hidden by trees is laid out by the spacing |
+| Large opening at the north end of the curved end | Street View | simplified | made as a dark panel stuck on the wall |
+| Several steel-panel walls facing the middle court | not visible from the street | guessed | only plain walls made |
+| Rooftop equipment | laser scan | simplified | two boxes |

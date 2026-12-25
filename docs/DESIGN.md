@@ -126,7 +126,7 @@ It does in turn: fetch and verify the photo, solve the camera position, check th
 | Item | Standard |
 |---|---|
 | Position | after overlaying, the main edges differ by no more than 5 centimeters |
-| Parts | every item on the checklist has a conclusion: `已做` (done), what the difference is, or why it is not done |
+| Parts | every item on the checklist has a conclusion: `done`, what the difference is, or why it is not done |
 | Relief | whether each edge sticks out or in is read from which side the highlight is on, not guessed |
 | Light and shadow | the sun direction is computed from shadows in the photo, and shadows fall in the same places |
 | Color | compare lit and shaded sides separately, not the average of a whole face |

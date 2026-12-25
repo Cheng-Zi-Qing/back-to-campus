@@ -1,77 +1,77 @@
-# Voxman Music Building：照片对照清单
+# Voxman Music Building: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 东面：P1 学校楼宇目录照片 `data/raw/facades/ui/0125.jpg`；P2 傍晚正立面；P5、P6 竖片和鳞片玻璃特写
-- 南面：P4 东南角；P7 内院
-- 西面：没有照片，只有平面图 D1
-- 北面：P3 正立面
-- P2–P7、D1：建筑师 LMN 的照片和平面图，摄影 Tim Griffith、Adam Hunter，只用来对照 <https://metalocus.es/en/news/textured-surfaces-voxman-music-building-university-iowa-lmn-architects>
-- 高度：L1 激光点云；A1 航拍
+Photos (at least one for every side, with year, author and license):
+- East side: P1 university building directory photo `data/raw/facades/ui/0125.jpg`; P2 main elevation at dusk; P5 and P6 close-ups of the fins and the scale glass
+- South side: P4 southeast corner; P7 courtyard
+- West side: no photo, only the plan D1
+- North side: P3 main elevation
+- P2–P7, D1: photos and plans of the architect LMN, photography by Tim Griffith and Adam Hunter, used only for comparison <https://metalocus.es/en/news/textured-surfaces-voxman-music-building-university-iowa-lmn-architects>
+- Heights: L1 laser point cloud; A1 aerial
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657623,-91.534644&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657401,-91.534644&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657179,-91.534644&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.656905,-91.535410&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.656905,-91.535186&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.656905,-91.534962&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657623,-91.535728&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657401,-91.535728&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657179,-91.535728&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657897,-91.535410&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657897,-91.535186&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657897,-91.534962&heading=180&pitch=8>
+Google Street View (ask the user to open them, look and take screenshots; used only for comparing and measuring, not downloaded, not put into the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657623,-91.534644&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657401,-91.534644&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657179,-91.534644&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.656905,-91.535410&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.656905,-91.535186&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.656905,-91.534962&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657623,-91.535728&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657401,-91.535728&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657179,-91.535728&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657897,-91.535410&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657897,-91.535186&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.657897,-91.534962&heading=180&pitch=8>
 
-地址：93 East Burlington Street；建成年份：未知；屋顶 23.2 米
+Address: 93 East Burlington Street; year built: unknown; roof 23.2 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 13.6 米
-- 13.6 到 19.0 米
-- 19.0 到 23.2 米
-- 23.2 到 27.4 米
-- 23.2 到 27.6 米
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to 13.6 m
+- 13.6 to 19.0 m
+- 19.0 to 23.2 m
+- 23.2 to 27.4 m
+- 23.2 to 27.6 m
 
-## 东面
+## East side
 
-实测：长 82.4 米；北端地面 -1.9，南端地面 -2.2，两端相差 0.3 米；露出约 7 层和 7 层
+Measured: length 82.4 m; ground -1.9 at the north end, -2.2 at the south end, 0.3 m difference between the ends; about 7 and 7 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 四、五层陶板墙，1.47 米一排横缝 | P1、P2 | 已做 | |
-| 错开排的窗，旁边和上下是竖片 | P2、P5 | 已做 | z 451 以南的窗位是推测；竖片没有扭转 |
-| 五层八道窄窗 | P2 | 已做 | |
-| 北段落地玻璃大厅：楼梯、白柱、回廊 | P1、P2 | 简化 | 室内只有大块 |
-| 中段鳞片玻璃鼓肚 | P2、P6 | 已做 | |
-| 玻璃里的红色演奏厅 | P2 | 简化 | 墙面没有立体花纹 |
-| 浅色石板底座、九道窄缝窗、方窗、凹进的门 | P2 | 简化 | 门没有凹进去 |
-| 沿楼梯斜下去的矮墙 | P2 | 已做 | |
-| 街角指示牌 | P1 | 已做 | |
+| Terracotta panel wall of the fourth and fifth floors, horizontal seams every 1.47 m | P1, P2 | done | |
+| Windows in staggered rows, with fins beside, above and below | P2, P5 | done | The window positions south of z 451 are guessed; the fins are not twisted |
+| Eight narrow windows on the fifth floor | P2 | done | |
+| Glazed hall on the north section: stair, white columns, galleries | P1, P2 | simplified | Only the large masses indoors |
+| Bulge of scale glass in the middle section | P2, P6 | done | |
+| Red recital hall inside the glass | P2 | simplified | The wall has no three-dimensional pattern |
+| Base of light stone slabs, nine slot windows, square window, recessed door | P2 | simplified | The door is not recessed |
+| Low wall sloping down along the stair | P2 | done | |
+| Signpost at the street corner | P1 | done | |
 
-## 南面
+## South side
 
-实测：长 62.0 米；西端地面 -4.8，东端地面 -2.2，两端相差 2.6 米；露出约 8 层和 7 层
+Measured: length 62.0 m; ground -4.8 at the west end, -2.2 at the east end, 2.6 m difference between the ends; about 8 and 7 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 东翼端墙：两排小窗、一扇大窗 | P4 | 已做 | 窗宽是目测 |
-| 两翼之间的内院，平台和退台 | A1、L1、P7 | 已做 | 长椅、花箱没做 |
-| 内院尽头的玻璃墙和挑出的白屋顶 | P7 | 已做 | |
-| 西翼端墙 | 无照片 | 推测 | 要照片 |
-| 音乐厅后墙的装卸口 | 公开地图有一条车道通到 (59, 432.5) 的墙 | 推测 | 卷帘门的宽、高和颜色要照片 |
+| End wall of the east wing: two rows of small windows, one large window | P4 | done | The window widths are judged by eye |
+| Courtyard between the two wings, platforms and setback terraces | A1, L1, P7 | done | Benches and planters are not made |
+| Glass wall at the end of the courtyard and the projecting white roof | P7 | done | |
+| End wall of the west wing | No photo | guessed | Needs a photo |
+| Loading bay on the back wall of the concert hall | The public map has a driveway reaching the wall at (59, 432.5) | guessed | The width, height and color of the roller door: needs a photo |
 
-## 西面
+## West side
 
-实测：长 82.4 米；北端地面 -4.4，南端地面 -4.8，两端相差 0.4 米；露出约 8 层和 8 层
+Measured: length 82.4 m; ground -4.4 at the north end, -4.8 at the south end, 0.4 m difference between the ends; about 8 and 8 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 西翼的窗 | 只有平面图 D1 | 推测 | 要照片 |
-| 音乐厅后面的高墙 | L1、D1 | 推测 | 平面图上没有窗，材料是推测 |
-| 屋顶设备间 | A1、L1 | 已做 | |
+| Windows of the west wing | Only the plan D1 | guessed | Needs a photo |
+| Tall wall behind the concert hall | L1, D1 | guessed | The plan shows no windows, the material is guessed |
+| Rooftop plant room | A1, L1 | done | |
 
-## 北面
+## North side
 
-实测：长 62.0 米；西端地面 -4.4，东端地面 -1.9，两端相差 2.4 米；露出约 8 层和 7 层
+Measured: length 62.0 m; ground -4.4 at the west end, -1.9 at the east end, 2.4 m difference between the ends; about 8 and 7 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 音乐厅 18 块斜挂陶板，下沿参差 | P3 | 已做 | |
-| 板缝里的窄窗和顶上的小灯 | P3 | 已做 | |
-| 音乐厅下面凹进去的玻璃和石板底层 | P3 | 已做 | |
-| 街角玻璃大厅、两道门、雨棚 | P1、P3 | 已做 | |
-| 街角四、五层的窗和竖片 | P3 | 已做 | |
-| 门前花坛、红砖边带 | P3 | 没做 | |
+| 18 obliquely hung terracotta panels of the concert hall, uneven lower edges | P3 | done | |
+| Narrow windows in the panel joints and small lamps on top | P3 | done | |
+| Recessed glazing and stone-slab ground floor under the concert hall | P3 | done | |
+| Glazed hall at the street corner, two doors, canopy | P1, P3 | done | |
+| Windows and fins of the fourth and fifth floors at the street corner | P3 | done | |
+| Flower beds in front of the entrance, red brick border | P3 | missing | |

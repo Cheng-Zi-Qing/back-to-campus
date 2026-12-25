@@ -1,67 +1,67 @@
-# Visual Arts Building：照片对照清单
+# Visual Arts Building: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 注意：楼转了约 45 度。下面「东」指临街的东北面，「南」指草坪一侧的东南面，「西」指沟谷一侧的西南面，「北」指后院的西北面
-- 东面：P2 Bluffton 大学 5945–5965（Mary Ann Sullivan，2017，可用于个人和教育） <http://www.bluffton.edu/~sullivanm/iowa/iowacity/holl/holl2.html>
-- 南面：P1 学校楼宇目录照片 `data/raw/facades/ui/0090.jpg`；P3 傍晚正立面，Iwan Baan <https://www.architecturalrecord.com/articles/11969-visual-arts-building-at-the-university-of-iowa>
-- 西面：P4 Bluffton 大学 5999–6012 <http://www.bluffton.edu/~sullivanm/iowa/iowacity/holl/holl.html>；P3 的西南角傍晚照片
-- 北面：没有照片，只有平面图 D1
-- D1：四层平面图，Steven Holl Architects，刊于 Architectural Record（同 P3 链接）；L1 激光点云；A1 航拍
+Photos (at least one for every side, with year, author and license):
+- Note: the building is turned about 45 degrees. Below, "east" means the northeast face on the street, "south" the southeast face on the lawn side, "west" the southwest face on the ravine side, "north" the northwest face in the back yard
+- East side: P2 Bluffton University 5945–5965 (Mary Ann Sullivan, in 2017, usable for personal and educational purposes) <http://www.bluffton.edu/~sullivanm/iowa/iowacity/holl/holl2.html>
+- South side: P1 university building directory photo `data/raw/facades/ui/0090.jpg`; P3 main elevation at dusk, Iwan Baan <https://www.architecturalrecord.com/articles/11969-visual-arts-building-at-the-university-of-iowa>
+- West side: P4 Bluffton University 5999–6012 <http://www.bluffton.edu/~sullivanm/iowa/iowacity/holl/holl.html>; the dusk photo of the southwest corner in P3
+- North side: no photo, only the plan D1
+- D1: four floor plans, Steven Holl Architects, published in Architectural Record (same link as P3); L1 laser point cloud; A1 aerial
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666399,-91.540977&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666176,-91.540977&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665952,-91.540977&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665677,-91.541954&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665677,-91.541651&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665677,-91.541348&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666399,-91.542325&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666176,-91.542325&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665952,-91.542325&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666674,-91.541954&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666674,-91.541651&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666674,-91.541348&heading=180&pitch=8>
+Google Street View (ask the user to open them, look and take screenshots; used only for comparing and measuring, not downloaded, not put into the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666399,-91.540977&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666176,-91.540977&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665952,-91.540977&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665677,-91.541954&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665677,-91.541651&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665677,-91.541348&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666399,-91.542325&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666176,-91.542325&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665952,-91.542325&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666674,-91.541954&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666674,-91.541651&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666674,-91.541348&heading=180&pitch=8>
 
-地址：107 River Street；建成年份：未知；屋顶 8.2 米
+Address: 107 River Street; year built: unknown; roof 8.2 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 8.3 米
-- 8.3 到 13.0 米
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to 8.3 m
+- 8.3 to 13.0 m
 
-## 东面
+## East side
 
-实测：长 82.8 米；北端地面 -10.4，南端地面 -14.3，两端相差 3.9 米；露出约 5 层和 6 层
+Measured: length 82.8 m; ground -10.4 at the north end, -14.3 at the south end, 3.9 m difference between the ends; about 5 and 6 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 四层轮廓逐层错开，锌板，1 米一排横缝 | D1、P2 | 已做 |  |
-| 大小不一的深色窗 | P2 | 已做 | 位置是目测，误差约 1 米 |
-| 三个弧形采光井，浅绿槽形玻璃，露台玻璃栏板 | D1、P2 | 已做 | 井里的门没做 |
-| 临街大门 | P2 | 已做 |  |
+| Four storey outlines, each offset from the next, zinc panels, horizontal seams every 1 m | D1, P2 | done |  |
+| Dark windows of varying sizes | P2 | done | Positions judged by eye, error about 1 m |
+| Three curved light wells, pale green channel glass, glass balustrade on the terrace | D1, P2 | done | The doors in the wells are not made |
+| Main door on the street | P2 | done |  |
 
-## 南面
+## South side
 
-实测：长 83.9 米；西端地面 -14.4，东端地面 -14.2，两端相差 0.2 米；露出约 6 层和 6 层
+Measured: length 83.9 m; ground -14.4 at the west end, -14.2 at the east end, 0.2 m difference between the ends; about 6 and 6 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 不锈钢穿孔板，层层进出 | P1、D1 | 已做 | 穿孔是贴图 |
-| 穿孔板后面的窗，傍晚透光 | P3 | 已做 |  |
-| 左侧大采光井、右侧小采光井 | P1、D1 | 已做 | 露台门没做 |
-| 凹进去的大门，右侧槽形玻璃墙 | P1 | 已做 |  |
-| 左下角落地大窗 | P1、P3 | 已做 |  |
-| 门前石雕、灯柱、指示牌 | P1 | 简化 | 只有指示牌 |
+| Perforated stainless steel panels, stepping in and out storey by storey | P1, D1 | done | The perforations are a texture |
+| Windows behind the perforated panels, lit through at dusk | P3 | done |  |
+| Large light well on the left, small light well on the right | P1, D1 | done | The terrace doors are not made |
+| Recessed main entrance, channel glass wall on the right | P1 | done |  |
+| Large floor-to-ceiling window at the lower left | P1, P3 | done |  |
+| Stone sculpture, lamp posts and signpost in front of the door | P1 | simplified | Only the signpost |
 
-## 西面
+## West side
 
-实测：长 82.8 米；北端地面 -3.2，南端地面 -14.0，两端相差 10.8 米；露出约 3 层和 6 层
+Measured: length 82.8 m; ground -3.2 at the north end, -14.0 at the south end, 10.8 m difference between the ends; about 3 and 6 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 两个弧形采光井 | D1、P4 | 已做 |  |
-| 斜着的大门 | D1、P4 | 已做 | 门前台阶和栏杆没做 |
-| 沿墙往上的室外楼梯 | D1、P4 | 没做 |  |
+| Two curved light wells | D1, P4 | done |  |
+| Slanted main door | D1, P4 | done | The steps and railing in front of the door are not made |
+| Outside stair going up along the wall | D1, P4 | missing |  |
 
-## 北面
+## North side
 
-实测：长 83.9 米；西端地面 -2.9，东端地面 -9.6，两端相差 6.6 米；露出约 3 层和 5 层
+Measured: length 83.9 m; ground -2.9 at the west end, -9.6 at the east end, 6.6 m difference between the ends; about 3 and 5 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 墙和采光井的轮廓 | D1 | 推测 | 没有照片，没画窗 |
-| 后院的窑和设备 | D1、A1 | 没做 |  |
-| 屋顶设备间和大天窗 | L1、A1 | 简化 | 天窗应是斜面 |
+| Outline of the wall and light wells | D1 | guessed | No photo, no windows drawn |
+| Kilns and equipment of the back yard | D1, A1 | missing |  |
+| Rooftop plant room and large skylight windows | L1, A1 | simplified | The skylights should be sloped |

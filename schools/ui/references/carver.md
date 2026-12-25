@@ -1,46 +1,46 @@
-# Carver-Hawkeye Arena：照片对照清单
+# Carver-Hawkeye Arena: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model until this is filled in.
 
-照片（有版权，只用来对照，不放进项目）：
-- 屋顶和南面、东面：`c1`、`c2`、`c3` 航拍
-- 北面加建和西北入口：建筑师 <https://neumannmonson.com/carver>、幕墙公司 <https://www.archwall.com/carver-hawkeye-arena.html>
-- 西面长边：没有近照
+Photos (copyrighted, only for comparison, not put in the project):
+- Roof, south side and east side: `c1`, `c2`, `c3` aerials
+- North addition and northwest entrance: architect <https://neumannmonson.com/carver>, curtain wall company <https://www.archwall.com/carver-hawkeye-arena.html>
+- West long side: no close-up
 
-高度来自原始激光（`factory/building_scan.py`）：檐口 10.1 米，屋面中心 12.4 米；钢架上弦边上 17.5 米、中心 19.4 米，方格 9.1 米，转 20.3 度；转角玻璃砖体 7.9 米；加建 7.5、9.1、10.0、11.9 米四级；南面和西面地面 4.8 米，北面低到负 8 米。
+Heights come from the raw laser data (`factory/building_scan.py`): eaves 10.1 m, roof center 12.4 m; steel frame top chord 17.5 m at the edge and 19.4 m at the center, grid 9.1 m, turned 20.3 degrees; corner glass block volume 7.9 m; addition in four levels of 7.5, 9.1, 10.0, 11.9 m; ground on the south and west sides 4.8 m, the north side drops to minus 8 m.
 
-## 屋顶
+## Roof
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 外露钢架：上弦方格加斜腿 | 激光、c1、c3 | 已做 | 红色的脚座没做 |
-| 浅色屋面，从中心缓缓降到檐口 | 激光、c1 | 已做 |  |
-| 八个深棕色机房 | 激光、c1 | 已做 |  |
-| 中间两个尖顶天窗 | 激光、c1 | 已做 | 做成四棱锥 |
+| Exposed steel frame: top chord grid with slanted legs | laser scan, c1, c3 | done | Red footings not made |
+| Light-colored roof, gently falling from the center to the eaves | laser scan, c1 | done |  |
+| Eight dark brown plant rooms | laser scan, c1 | done |  |
+| Two pointed skylight windows in the middle | laser scan, c1 | done | Made as square pyramids |
 
-## 南面和东面
+## South side and East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 深棕色厚檐口 | c1、c3 | 已做 |  |
-| 檐下退进的玻璃墙 | c1、c3 | 已做 |  |
-| 转角的弧形玻璃砖体，浅色顶、深色边、混凝土底座 | 激光、c3 | 已做 |  |
-| 南入口一排深色门 | c3 | 已做 | 门上的字 |
-| 东侧混凝土平台和台阶 | 激光、c1、c2 | 简化 | 走不上去，栏杆没做 |
+| Thick dark brown cornice | c1, c3 | done |  |
+| Recessed glass wall under the eaves | c1, c3 | done |  |
+| Curved glass block volume at the corner, light top, dark edge, concrete base | laser scan, c3 | done |  |
+| Row of dark doors at the south entrance | c3 | done | Lettering on the doors |
+| Concrete platform and steps on the east side | laser scan, c1, c2 | simplified | Cannot be walked up, railing not made |
 
-## 北面加建
+## North side addition
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 三层弧形玻璃幕墙，每层一条浅色窗下带 | 建筑师照片 | 已做 |  |
-| 架空的底层和圆柱 | 建筑师照片 | 已做 | 柱子位置是推测 |
-| 高出一级的玻璃中庭 | 激光、建筑师照片 | 已做 |  |
-| 东北角的弧形露台 | 激光、c2 | 简化 | 桌椅没做 |
+| Three-storey curved glass curtain wall, a light band under the windows on each floor | architect photo | done |  |
+| Raised ground floor and round columns | architect photo | done | Column positions are guessed |
+| Glass atrium one level higher | laser scan, architect photo | done |  |
+| Curved terrace at the northeast corner | laser scan, c2 | simplified | Tables and chairs not made |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 西北入口：玻璃门厅 | 建筑师照片 | 已做 | 斜挑的雨篷 |
-| 练习馆发绿光的槽形玻璃墙 | 建筑师照片 | 已做 | 西侧长墙是推测 |
-| 主馆西边的玻璃和门 | 没有照片 | 推测 | 等街景 |
+| Northwest entrance: glass vestibule | architect photo | done | Slanted projecting canopy |
+| Green-glowing channel glass wall of the practice facility | architect photo | done | The long wall on the west side is guessed |
+| Glass and doors west of the main arena | no photo | guessed | needs a photo (waiting for Street View) |

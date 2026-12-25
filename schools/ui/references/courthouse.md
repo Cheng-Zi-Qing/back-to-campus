@@ -1,46 +1,46 @@
-# Johnson County Courthouse：照片对照清单
+# Johnson County Courthouse: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model until this is filled in.
 
-照片：Wikimedia Commons 的 <https://commons.wikimedia.org/wiki/Category:Johnson_County_Courthouse_(Iowa)>，多数是 w_lemay 2024 年拍的。东面 `v1`、`v10`，东南角 `v9`，塔 `v2`，山墙面和塔 `v19`。
-文字：国家史迹名录登记表 <https://npgallery.nps.gov/NRHP/GetAsset/NRHP/75000692_text>（1901 年落成，Berea 砂岩，石板屋顶，绿色铜顶）。
+Photos: Wikimedia Commons <https://commons.wikimedia.org/wiki/Category:Johnson_County_Courthouse_(Iowa)>, most taken by w_lemay in 2024. East side `v1`, `v10`, southeast corner `v9`, tower `v2`, gable side and tower `v19`.
+Text: National Register of Historic Places registration form <https://npgallery.nps.gov/NRHP/GetAsset/NRHP/75000692_text> (completed 1901, Berea sandstone, slate roof, green copper tops).
 
-高度来自原始激光：地面 0.4 米，檐口 12.4 米，主屋脊 19.4 米，两端山墙 18.7 米，圆楼锥顶 17.9 米，东面小山墙 20.8 米，塔檐 30.3 米，塔尖约 36 米，旗杆 42 米。
+Heights come from the raw laser data: ground 0.4 m, eaves 12.4 m, main ridge 19.4 m, gables at both ends 18.7 m, round tower cone tops 17.9 m, small east gable 20.8 m, tower eaves 30.3 m, spire tip about 36 m, flagpole 42 m.
 
-## 塔
+## Tower
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 旗杆 | 激光、v1 | 已做 | 旗没做 |
-| 四坡尖顶和四面的铜边小山墙 | 激光、v2、v19 | 已做 |  |
-| 四角圆柱，绿铜尖帽 | v2、v19 | 已做 |  |
-| 敞廊：三个深洞、铜柱、铜栏杆 | v2 | 已做 | 铜托座没做 |
-| 一排小窗 | v19 | 已做 |  |
+| Flagpole | laser scan, v1 | done | Flag not made |
+| Four-sided pointed roof and small copper-edged gables on all four sides | laser scan, v2, v19 | done |  |
+| Round columns at the four corners, green copper pointed caps | v2, v19 | done |  |
+| Loggia: three deep openings, copper columns, copper railing | v2 | done | Copper brackets not made |
+| Row of small windows | v19 | done |  |
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 两座圆楼，石板锥顶、铜尖 | 激光、v1 | 已做 |  |
-| 圆楼二层窗上的拱和雕花带 | v2、v5 | 简化 | 只做了拱，没有雕花 |
-| 中间尖山墙和一对窗 | v1、v2 | 已做 | 雕花没做 |
-| 三排三列小窗和石栏杆 | v10 | 已做 |  |
-| 大圆拱门、玻璃门 | v10 | 已做 | 拱圈雕花没做 |
-| 门前台阶 | v1、v10 | 已做 | 扶手没做 |
-| 两翼每层四扇窗、托檐石、地下室窗 | v1 | 已做 |  |
+| Two round towers, slate cone roofs, copper tips | laser scan, v1 | done |  |
+| Arches and carved band over the second-floor windows of the round towers | v2, v5 | simplified | Only the arches made, no carving |
+| Pointed middle gable and a pair of windows | v1, v2 | done | Carving not made |
+| Three rows of three small windows and stone balustrade | v10 | done |  |
+| Large round-arched doorway, glass doors | v10 | done | Carving on the arch ring not made |
+| Steps in front of the door | v1, v10 | done | Handrails not made |
+| Four windows per floor on the two wings, corbels, basement windows | v1 | done |  |
 
-## 南面
+## South side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 山墙：半圆窗，每层四扇窄窗 | v9、v19 | 已做 |  |
-| 两侧转角，每层两扇窗 | v9、v19 | 已做 |  |
-| 底层拱门 | v9、v19 | 简化 | 做成平顶门 |
+| Gable: semicircular window, four narrow windows per floor | v9, v19 | done |  |
+| Corners on both sides, two windows per floor | v9, v19 | done |  |
+| Ground-floor arched door | v9, v19 | simplified | Made as a flat-headed door |
 
-## 北面和西面
+## North side and West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 北面照南面对称 | 激光证明体块对称；开窗是推测 | 推测 | 等街景 |
-| 西面两座矮圆楼和四坡顶 | 激光 | 已做 |  |
-| 西面开窗、一层的附属房 | 激光有体块，开窗没有照片 | 推测 | 等街景 |
+| North side mirrors the south side | laser scan proves the massing is symmetrical; the windows are guessed | guessed | needs a photo (waiting for Street View) |
+| Two low round towers and hipped roof on the west side | laser scan | done |  |
+| West side windows, single-storey annex | massing in the laser scan, no photo of the windows | guessed | needs a photo (waiting for Street View) |

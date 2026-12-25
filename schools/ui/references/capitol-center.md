@@ -1,69 +1,69 @@
-# University Capitol Center：照片对照清单
+# University Capitol Center: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model until this is filled in.
 
-照片（只用来对照，版权归原作者，不放进游戏）：
-- 东面（临街，Clinton Street）：C1 学校设施页 <https://facilities.uiowa.edu/sites/facilities.uiowa.edu/files/building_images/0072.jpg>；C2 校报 2022 <https://dailyiowan.com/wp-content/uploads/2022/01/oldcap.jpg>；C3 校报 2025；C4 Gazette，步行街一侧斜视
-- 西面（Capitol Street）：G1 谷歌街景 2024 年 6 月，333 S Capitol St 往北看；G2 同上，103 S Capitol St，`International Programs` 的门；G3 同一处往南看；D1 学校航拍 2018
-- P1 学校的楼层平面图 <https://international.uiowa.edu/sites/international.uiowa.edu/files/2022-08/UCC%20Map%20flyer.pdf>：西门的位置、宽度、退进去多深，都从这里量
-- R1 屋顶激光高度
-- 南面：没有
-- 北面：没有
+Photos (only for comparison, copyright stays with the authors, not put in the game):
+- East side (street side, Clinton Street): C1 university facilities page <https://facilities.uiowa.edu/sites/facilities.uiowa.edu/files/building_images/0072.jpg>; C2 campus newspaper in 2022 <https://dailyiowan.com/wp-content/uploads/2022/01/oldcap.jpg>; C3 campus newspaper in 2025; C4 Gazette, angled view from the pedestrian mall side
+- West side (Capitol Street): G1 Google Street View 2024-06, 333 S Capitol St looking north; G2 as above, 103 S Capitol St, the `International Programs` door; G3 the same spot looking south; D1 university aerial in 2018
+- P1 university floor plan <https://international.uiowa.edu/sites/international.uiowa.edu/files/2022-08/UCC%20Map%20flyer.pdf>: the position, width and recess depth of the west door are all measured from it
+- R1 roof laser height
+- South side: none
+- North side: none
 
-注意：临街的门和朝工院的门不是一扇，要做的是朝工院的那扇。
+Note: the street door and the door facing the engineering building (`Seamans Center`) are not the same one; the one to make is the one facing the engineering building.
 
-地址：200 South Capitol Street（学校用）；201 South Clinton Street（商场用）；建成年份：1981；屋顶 8.0 米
+Address: 200 South Capitol Street (used by the university); 201 South Clinton Street (used by the mall); Year built: 1981; roof 8.0 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 8.0 米
-- 8.0 到 12.7 米
+Segments measured by the laser scan (overhangs and doorways do not show):
+- Bottom segment up to 8.0 m
+- 8.0 to 12.7 m
 
-## 西面（Capitol Street，朝工院，两扇门）
+## West side (Capitol Street, facing the engineering building (`Seamans Center`), two doors)
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 南门：凹进约 8.6 米的门洞，左侧斜砖墙 | G1、P1 | 已做 |  |
-| 南门：二层玻璃、黑色金属板、三组玻璃门 | P1、C2 | 推测 | 街景角度看不到里面，样式照搬东门 |
-| 南门右边墙上的蓝字 OLD CAPITOL MALL | G1 | 简化 | 平面字，没有厚度 |
-| 南门左边高出一截的深色金属墙 | G1、D1 | 已做 |  |
-| 二层成排的三格窗，间距 3.23 米 | G1 | 已做 |  |
-| 屋顶边的竖纹金属板 | G1 | 已做 |  |
-| 深灰卷材屋面、三条玻璃天窗、设备箱 | 航拍 2019、R1 | 简化 | 天窗高度推测（激光穿过玻璃），设备箱只放了主要九个 |
-| 南段四个装卸口：金属墙、卷帘门、百叶、车道 | G1 | 简化 | 台阶、护栏、标牌、监控没做 |
-| 南门以北的砖柱和凹槽 | G1 | 已做 | 远处看不清，深度照南段 |
-| 绿色配电箱、石块矮墙 | G1 | 简化 | 数量和位置估的 |
-| 门前小广场、矮桩、双头方灯 | D1 | 已做 | 矮桩数量估的，灯晚上不亮 |
-| 北门：浅色石柱、两层玻璃、双开门 | G2 | 已做 | 石柱上的水渍没做 |
-| 北门：棕色雨棚和白字 THE UNIVERSITY OF IOWA | G2 | 已做 |  |
-| 北门：门旁黑金色楼名牌 | G2 | 简化 | 上半截金色没做 |
-| 凸出的深色大窗和下面的落地窗 | G2 | 已做 |  |
-| 金色 IOWA 挂旗 | G2、G3 | 已做 | |
-| 北门以南：对称的第二个凸窗和落地窗 | G3 | 已做 | 按门的中线对称 |
-| z 201 到 209 的凹口：上半截深色金属板 | G3 | 简化 | 里面的小门没做 |
-| 停车计时器、路牌、消防栓 | G2 | 没做 |  |
+| South door: doorway recessed about 8.6 m, slanted brick wall on the left | G1, P1 | done |  |
+| South door: second-floor glass, black metal panel, three sets of glass doors | P1, C2 | guessed | The inside cannot be seen from the Street View angle; style copied from the east door |
+| Blue lettering OLD CAPITOL MALL on the wall right of the south door | G1 | simplified | Flat letters, no thickness |
+| Taller dark metal wall left of the south door | G1, D1 | done |  |
+| Row of three-pane windows on the second floor, spacing 3.23 m | G1 | done |  |
+| Vertically ribbed metal panel along the roof edge | G1 | done |  |
+| Dark gray membrane roof, three glass skylight windows, equipment boxes | aerial in 2019, R1 | simplified | Skylight height guessed (the laser passes through glass); only the nine main equipment boxes placed |
+| Four loading bays in the south part: metal wall, roll-up doors, louvres, driveway | G1 | simplified | Steps, guardrail, signs and security cameras not made |
+| Brick piers and grooves north of the south door | G1 | done | Not clear from far off; depth follows the south part |
+| Green electrical boxes, low stone block wall | G1 | simplified | Number and positions estimated |
+| Small plaza in front of the door, short posts, twin-head square lamps | D1 | done | Number of short posts estimated; lamps do not light at night |
+| North door: light stone columns, two-storey glass, double doors | G2 | done | Water stains on the stone columns not made |
+| North door: brown canopy and white lettering THE UNIVERSITY OF IOWA | G2 | done |  |
+| North door: black and gold building name plaque beside the door | G2 | simplified | Gold of the upper half not made |
+| Projecting large dark window and floor-to-ceiling window below | G2 | done |  |
+| Gold IOWA hanging banner | G2, G3 | done | |
+| South of the north door: a symmetrical second bay window and floor-to-ceiling window | G3 | done | Mirrored about the door's center line |
+| Recess from z 201 to 209: dark metal panel on the upper half | G3 | simplified | Small door inside not made |
+| Parking meters, road signs, fire hydrant | G2 | missing |  |
 
-## 东面（Clinton Street，临街）
+## East side (Clinton Street, street side)
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 门洞、斜墙、二层玻璃、玻璃门 | C1、C2、C4、P1 | 已做 |  |
-| 蓝色 OLD CAPITOL MALL 字 | C2 | 简化 | 平面字，没有厚度；其他店的招牌没做 |
-| 转角店面：黑色金属顶、红雨棚 | C2、C4 | 已做 |  |
-| 北段二层成排的窗、顶上金属板 | C1 | 简化 | 凸窗没做，窗距估的 |
-| 北段底层店面和雨棚 | C1 | 简化 | 统一红色，照片里有红白条和黑色 |
-| 南段两层大窗 | C1 | 简化 | 浅灰金属板没做 |
-| 花池、扶手、坡道 | C1、C4 | 没做 |  |
+| Doorway, slanted wall, second-floor glass, glass doors | C1, C2, C4, P1 | done |  |
+| Blue OLD CAPITOL MALL lettering | C2 | simplified | Flat letters, no thickness; other shops' signs not made |
+| Corner shopfront: black metal top, red awning | C2, C4 | done |  |
+| Row of second-floor windows in the north part, metal panel on top | C1 | simplified | Bay windows not made, window spacing estimated |
+| Ground-floor shopfront and awning in the north part | C1 | simplified | All in red; the photo has red-and-white stripes and black |
+| Two storeys of large windows in the south part | C1 | simplified | Light gray metal panel not made |
+| Flower beds, handrails, ramp | C1, C4 | missing |  |
 
-## 南面（停车楼一侧）
+## South side (parking garage side)
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 砖墙 | 没有照片 | 推测 |  |
-| 和停车楼相连的电梯塔 | 维基百科文字 | 没做 |  |
+| Brick wall | no photo | guessed |  |
+| Elevator tower joined to the parking garage | Wikipedia text | missing |  |
 
-## 北面（Washington Street）
+## North side (Washington Street)
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 砖墙 | 没有照片 | 推测 |  |
-| 玻璃门 | P1 | 推测 | 位置有平面图，样式是猜的 |
+| Brick wall | no photo | guessed |  |
+| Glass door | P1 | guessed | Position from the floor plan, style is guessed |

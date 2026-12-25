@@ -29,6 +29,6 @@ describe("nothing made by hand escapes the checks", () => {
     expect(areaOfPlace({ osm: { id: 1 } }, buildings, 1)).toBeUndefined();
   });
   it("counts guessed doors and windows, not other guesses", () => {
-    expect(guessedOpenings([{ part: "砖墙、窗和三个入口", state: "推测" }, { part: "记分牌", state: "推测" }, { part: "窗", state: "已做" }])).toHaveLength(1);
+    expect(guessedOpenings([{ part: "Brick wall, windows and three entrances", state: "guessed" }, { part: "Scoreboard in the architrave", state: "guessed" }, { part: "Window", state: "done" }])).toHaveLength(1);
   });
 });

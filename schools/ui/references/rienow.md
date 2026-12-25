@@ -1,61 +1,61 @@
-# Rienow Residence Hall：照片对照清单
+# Rienow Residence Hall: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-谷歌街景：南面 41.65848,-91.54524 朝 5 和 10 度、东南 41.65843,-91.54474 朝 322 度、南门 41.65857,-91.54492 朝 350 度（2025-08）；北面 41.65917,-91.54524 朝 145 和 180 度、北门 41.65914,-91.54495 朝 180 度、东北 41.65913,-91.54469 朝 230 度、西北 41.65915,-91.54578 朝 135 度、东面 41.65906,-91.54445 朝 270 度（2015-10）；屋顶看谷歌卫星图（2026 年查看）
+Google Street View: south side 41.65848,-91.54524 facing 5 and 10, southeast 41.65843,-91.54474 facing 322, south door 41.65857,-91.54492 facing 350 (2025-08); north side 41.65917,-91.54524 facing 145 and 180, north door 41.65914,-91.54495 facing 180, northeast 41.65913,-91.54469 facing 230, northwest 41.65915,-91.54578 facing 135, east side 41.65906,-91.54445 facing 270 (2015-10); for the roof see the Google satellite picture (viewed in 2026)
 
-位置：塔楼四角用激光；南边矮房被塔楼挡住，激光没扫到，用两张街景的视线交点定西南角（-742.1, 285.2），比公开地图往西 3 米
+Position: the four tower corners come from the laser scan; the low block to the south is shielded by the tower and was not reached by the laser, so its southwest corner (-742.1, 285.2) is fixed by the intersection of sight lines from two Street View pictures, 3 m west of the public map
 
-地址：320 Grand Avenue；建成年份：1966；屋顶 37.5 米
+Address: 320 Grand Avenue; year built: 1966; roof 37.5 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 8.4 米
-- 8.4 到 23.8 米
-- 23.8 到 33.7 米
-- 33.7 到 37.5 米
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to 8.4 m
+- 8.4 to 23.8 m
+- 23.8 to 33.7 m
+- 33.7 to 37.5 m
 
-公开地图上进这栋楼的地方（每一处都要在下面的清单里有一行）：
-- 车道通到墙：要有车库门或真的门洞 (-740.0, 284.6)
-- 步道通到墙：要有门 (-730.0, 283.9)
+Places on the public map that lead into this building (each one must have a row in the checklist below):
+- A driveway reaches the wall: there must be a garage door or a real doorway (-740.0, 284.6)
+- A footpath reaches the wall: there must be a door (-730.0, 283.9)
 
-## 东面
+## East side
 
-实测：长 23.0 米；北端地面 4.6，南端地面 3.4，两端相差 1.2 米；露出约 9 层和 9 层
+Measured: length 23.0 m; ground 4.6 at the north end, 3.4 at the south end, 1.2 m difference between the ends; about 9 and 9 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 正中一条通高窗带，每层两台空调 | 街景反算 | 已做 |  |
-| 矮房浅色墙面，三个扁圆拱里是整片玻璃 | 街景反算、激光 | 已做 | 玻璃分格是按比例估的 |
-| 北边一排四块红砖铺地，拱外面是种植地 | 卫星图（2026 年查看） | 已做 | 地里几排浅色的东西看不清是什么，没画；2015 年街景里的野餐桌和垃圾箱现在没有了 |
+| One full-height window strip in the center, two air conditioners per storey | Solved backward from Street View | done |  |
+| Light-colored walls of the low block, solid glass in three flat round arches | Solved backward from Street View, laser scan | done | The glass divisions are estimated by proportion |
+| A row of four red brick pavings on the north, planting soil outside the arches | Satellite picture (viewed in 2026) | done | Several rows of light things in the soil cannot be made out and are not drawn; the picnic tables and trash bins in Street View in 2015 are gone now |
 
-## 南面
+## South side
 
-实测：长 65.0 米；西端地面 3.8，东端地面 3.3，两端相差 0.5 米；露出约 9 层和 10 层
+Measured: length 65.0 m; ground 3.8 at the west end, 3.3 at the east end, 0.5 m difference between the ends; about 9 and 10 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 红砖墙上 7 条通高窗带，浅色竖边；前 6 条每层两台空调，第 7 条没有 | 两张街景反算，互相差不到 0.5 米 | 已做 |  |
-| 东南角退进 1 米的整片玻璃 | 街景、激光 | 已做 |  |
-| 塔楼东头高出一截，南北各一排深色窗 | 激光、街景 | 已做 |  |
-| 矮房：凸出的石框窗、玻璃门、下面的卷帘门 | 街景反算 | 已做 |  |
-| 七级台阶、扶手、左边一段段降低的砖墙 | 街景、激光 | 已做 | 扶手做成直的 |
-| 红砖铺地、矮石花坛、两张长椅、垃圾箱、楼牌 | 街景反算 | 已做 | 楼牌误差约 1 米；台阶东边小露台和桌椅没做；路边红砖带的位置照卫星图换算，误差约 1 米 |
+| 7 full-height window strips on the red brick wall, light vertical edges; the first 6 have two air conditioners per storey, the 7th has none | Solved backward from two Street View pictures, which differ by under 0.5 m | done |  |
+| Solid glass at the southeast corner, set back 1 m | Street View, laser scan | done |  |
+| The east end of the tower rises higher, with a row of dark windows on the south and on the north | Laser scan, Street View | done |  |
+| Low block: projecting stone-framed windows, glass door, roller door below | Solved backward from Street View | done |  |
+| Seven steps, handrail, brick wall on the left stepping down in sections | Street View, laser scan | done | The handrail is made straight |
+| Red brick paving, low stone flower bed, two benches, trash bin, building sign | Solved backward from Street View | done | Building sign error about 1 m; the small terrace and the tables and chairs east of the steps are not made; the position of the red brick strip by the road is converted from the satellite picture, error about 1 m |
 
-## 西面
+## West side
 
-实测：长 23.0 米；北端地面 4.7，南端地面 3.8，两端相差 0.9 米；露出约 9 层和 9 层
+Measured: length 23.0 m; ground 4.7 at the north end, 3.8 at the south end, 0.9 m difference between the ends; about 9 and 9 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 整面实砖墙，中间一道 3 米宽的凹槽 | 街景、激光 | 已做 |  |
+| Solid brick wall with a 3 m wide recess in the middle | Street View, laser scan | done |  |
 
-## 北面
+## North side
 
-实测：长 65.0 米；西端地面 4.8，东端地面 4.6，两端相差 0.2 米；露出约 9 层和 9 层
+Measured: length 65.0 m; ground 4.8 at the west end, 4.6 at the east end, 0.2 m difference between the ends; about 9 and 9 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 7 条通高窗带：最东一条只有一侧有空调，第 4 条没有 | 街景反算 | 已做 | 西边几条的左右误差约 0.5 米 |
-| 东北角退进 1 米的整片玻璃 | 街景、激光 | 已做 |  |
-| 长雨篷，凹进去的玻璃墙和双开门 | 街景、激光 | 已做 |  |
-| 五级台阶、砖砌平台、扶手，往西的长坡道 | 街景、激光 | 已做 |  |
+| 7 full-height window strips: the easternmost has air conditioners on one side only, the 4th has none | Solved backward from Street View | done | Left-right error of the few strips on the west is about 0.5 m |
+| Solid glass at the northeast corner, set back 1 m | Street View, laser scan | done |  |
+| Long canopy, recessed glass wall and double door | Street View, laser scan | done |  |
+| Five steps, brick platform, handrail, long ramp to the west | Street View, laser scan | done |  |

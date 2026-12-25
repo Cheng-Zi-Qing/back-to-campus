@@ -1,53 +1,53 @@
-# Hansen Football Performance Center：照片对照清单
+# Hansen Football Performance Center: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片（建筑师 Substance Architecture 的作品页，<https://substancearchitecture.com>）：
-- 东面：`h1` 傍晚从北往南斜看整面、`h4` 白天从东南角看
-- 南面：`h4` 的左半边
-- 西面、北面：没有；体块和屋顶用激光、航拍和轴测图 `h6`
-- 室内：`h2`、`h3`、`h5`，只用来判断玻璃后面是什么
+Photos (project page of the architect, Substance Architecture, <https://substancearchitecture.com>):
+- East side: `h1` the whole side seen at an angle from north to south in the evening, `h4` seen from the southeast corner by day
+- South side: the left half of `h4`
+- West side, north side: none; volumes and roofs use the laser scan, aerial and the axonometric drawing `h6`
+- Interior: `h2`, `h3`, `h5`, used only to judge what is behind the glass
 
-照片有版权，只用来对照，不放进项目。球队标志是商标，不画。
+The photos are copyrighted; they are used only for comparison and are not put into the project. The team logo is a trademark and is not drawn.
 
-高度来自原始激光：训练馆檐口 22.8 米、屋脊 32.0 米；砖楼屋面 18.2 到 19.2 米、女儿墙 19.7 米；中间高起的长条 22.5 米；大厅屋顶 22.3 米；地面约 8.9 米。
+Heights come from the raw laser scan: practice hall eaves 22.8 m, ridge 32.0 m; brick building roof deck 18.2 to 19.2 m, parapet 19.7 m; the raised strip in the middle 22.5 m; lobby roof 22.3 m; ground about 8.9 m.
 
-2021-11 的谷歌街景（四面都看过）：东墙 41.65965,-91.55390 朝 215 度、41.65943,-91.55388 朝 242 度；大厅 41.65910,-91.55365 朝 242 度（2015-10）；南面 41.65890,-91.55335 朝 275 度；西南面 41.65942,-91.55535 朝 30 度、41.65869,-91.55427 朝 45 度和 85 度；北端 41.66036,-91.55462 朝 235 度。窗和门的位置用 `pnpm photo:wall` 量。
+Google Street View in 2021-11 (all four sides viewed): east wall 41.65965,-91.55390 facing 215, 41.65943,-91.55388 facing 242; lobby 41.65910,-91.55365 facing 242 (2015-10); south side 41.65890,-91.55335 facing 275; southwest side 41.65942,-91.55535 facing 30, 41.65869,-91.55427 facing 45 and 85; north end 41.66036,-91.55462 facing 235. Window and door positions are measured with `pnpm photo:wall`.
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 大厅的银色薄挑檐 | 激光、街景 | 已做 | 檐底木色灯带 |
-| 二层通高的深色玻璃，前面是 `IOWA FOOTBALL` | 街景 | 已做 | 玻璃上的球队图案不画 |
-| 一层半透明的白色玻璃，靠转角砖楼的深色入口 | 街景 | 已做 | 入口上方的小字 |
-| 长砖墙 153.6 米，砖缝每 7.7 米一道，缝下段是深色竖槽 | 激光、街景 | 已做 | 夹在红砖里的近黑色砖 |
-| 南段石框高窗：一扇窄的、四扇六格、一扇三格 | 街景 | 已做 |  |
-| 中段四扇深窗，中间一条磨砂玻璃 | 街景 | 已做 |  |
-| 两个通高玻璃开间，各有一对双开门 | 街景 | 已做 |  |
-| 北段四扇石框百叶窗，再往北是整面砖墙 | 街景 | 已做 |  |
+| Thin silver projecting eave of the lobby | laser scan, Street View | done | the wood-colored light strips under the eave |
+| Two-story dark glass, with `IOWA FOOTBALL` in front | Street View | done | the team graphics on the glass are not drawn |
+| Translucent white glass on the first floor, dark entrance next to the corner brick building | Street View | done | the small lettering above the entrance |
+| Long brick wall 153.6 m, a joint every 7.7 m, the lower part of each joint a dark vertical slot | laser scan, Street View | done | the near-black bricks mixed into the red brick |
+| Tall stone-framed windows in the south stretch: one narrow, four with six panes, one with three | Street View | done |  |
+| Four deep windows in the middle stretch, a strip of frosted glass across the middle | Street View | done |  |
+| Two full-height glass bays, each with a pair of double doors | Street View | done |  |
+| Four stone-framed louvered windows in the north stretch, then plain brick wall further north | Street View | done |  |
 
-## 南面
+## South side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 转角砖楼和转过墙角的石框窗 | 激光、街景 | 已做 |  |
-| 浅色石框，里面是一排九格深窗，右边一块石牌 | 街景 | 已做 | 实物的窗往里缩约 2 米，模型是石框往外凸；石牌上的字 |
-| 墙前三排矮灌木，绕过东南角 | 街景 | 已做 | 观赏草用灌木代替，品种是推测 |
+| Corner brick building and the stone-framed window wrapping the corner | laser scan, Street View | done |  |
+| Light stone frame holding a row of nine-pane deep windows, a stone plaque to the right | Street View | done | the real windows are set back about 2 m, the model has the stone frame projecting; the lettering on the plaque |
+| Three rows of low shrubs in front of the wall, wrapping the southeast corner | Street View | done | ornamental grasses are replaced by shrubs; the species is guessed |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 训练馆的双坡屋顶和屋脊上四个方形天窗 | 激光、航拍 | 已做 | 天窗侧面材料是推测 |
-| 训练馆灰色金属墙、檐下透光带、外露钢柱 | 街景 | 已做 | 每跨一盏小壁灯 |
-| 西翼灰色金属墙、透光带（一跨是透明玻璃）、三扇金属门 | 街景 | 已做 |  |
-| 西翼南端悬挑的一段，下面是卸货口 | 街景 | 已做 | 垃圾箱、挡土墙和栏杆不做 |
-| 浅色楼梯间和三组百叶 | 街景 | 已做 |  |
+| Gable roof of the practice hall and four square roof windows (skylights) on the ridge | laser scan, aerial | done | the material of the skylight sides is guessed |
+| Gray metal wall of the practice hall, translucent band under the eave, exposed steel columns | Street View | done | one small wall lamp per bay |
+| Gray metal wall of the west wing, translucent band (one bay is clear glass), three metal doors | Street View | done |  |
+| Cantilevered stretch at the south end of the west wing, loading dock below | Street View | done | dumpsters, retaining wall and railing are not made |
+| Light-colored stair tower and three sets of louvers | Street View | done |  |
 
-## 北面
+## North side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 训练馆北墙：灰色金属墙、透光带、每跨一条低百叶 | 激光、街景 | 已做 |  |
-| 砖楼北端：砖墙、深色格栅、金属盒子和两处门 | 街景 | 已做 | 门的式样看不清，是推测 |
+| North wall of the practice hall: gray metal wall, translucent band, one low louver per bay | laser scan, Street View | done |  |
+| North end of the brick building: brick wall, dark grilles, metal boxes and two doors | Street View | done | the style of the doors cannot be made out and is guessed |

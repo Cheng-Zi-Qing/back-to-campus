@@ -1,61 +1,61 @@
-# University Services Building：照片对照清单
+# University Services Building: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-谷歌街景（2024-07，除非另写）：东面 41.65398,-91.53623、41.65407,-91.53623、41.65425,-91.53623 朝 270 度；东北角 41.65442,-91.53636 朝 205 度（2021-10）；北面 41.65444,-91.53670 朝 180 度；西北角 41.65444,-91.53704 朝 135 度、41.65444,-91.53692 朝 165 度；西面 41.65408,-91.53786 朝 90 度（2015-10，隔着停车场）；南面 41.65371,-91.53623 朝 307 度、41.65353,-91.53623 朝 320 度；屋顶看谷歌卫星图（2026 年查看）
+Google Street View (2024-07 unless noted): east side 41.65398,-91.53623, 41.65407,-91.53623, 41.65425,-91.53623 facing 270; northeast corner 41.65442,-91.53636 facing 205 (2021-10); north side 41.65444,-91.53670 facing 180; northwest corner 41.65444,-91.53704 facing 135, 41.65444,-91.53692 facing 165; west side 41.65408,-91.53786 facing 90 (2015-10, across the parking lot); south side 41.65371,-91.53623 facing 307, 41.65353,-91.53623 facing 320; for the roof see the Google satellite picture (viewed in 2026)
 
-位置：公开地图的轮廓比激光偏东南约 1.5 米，以激光为准。北面的竖向尺寸按激光的女儿墙和地面缩小 8%，和层高 4.4 米、窗距 3.7 米对得上
+Position: the public map outline is about 1.5 m southeast of the laser scan; the laser scan is taken as correct. The vertical sizes of the north side are scaled down 8% to the laser parapet and ground, which agrees with a 4.4 m storey height and 3.7 m window spacing
 
-地址：1 West Prentiss Street；建成年份：未知；屋顶 -0.3 米
+Address: 1 West Prentiss Street; year built: unknown; roof -0.3 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 -0.4 米
-- -0.4 到 3.7 米
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to -0.4 m
+- -0.4 to 3.7 m
 
-公开地图上进这栋楼的地方（每一处都要在下面的清单里有一行）：
-- 地图上没有，要从照片里找
+Places on the public map that lead into this building (each one must have a row in the checklist below):
+- Not on the map, look for them in the photos
 
-## 东面
+## East side
 
-实测：长 50.3 米；北端地面 -13.5，南端地面 -13.8，两端相差 0.3 米；露出约 4 层和 4 层
+Measured: length 50.3 m; ground -13.5 at the north end, -13.8 at the south end, 0.3 m difference between the ends; about 4 and 4 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 弧形铁皮屋顶、深色檐面，南端围着露天设备坑 | 激光、街景、卫星图 | 已做 | 百叶没做 |
-| 砖墙上两层各 8 扇窗，窗下浅色石带，一楼只有北半边 2 扇窗 | 街景反算，两张互相核对 | 已做 |  |
-| 正中 2.4 米宽的凹槽：通高玻璃、浅色雨篷、双开玻璃门 | 街景 | 已做 |  |
-| 南北两角凹进的通高玻璃，三道遮阳架 | 街景、激光 | 已做 | 玻璃分格是按比例估的 |
-| 黄色毛石基座、门外张开的水泥地、黑色楼牌 | 街景 | 已做 |  |
-| 长椅、单人椅、垃圾桶、两丛小灌木 | 街景反算 | 已做 | 墙脚的深色护根没做 |
+| Curved metal roof, dark fascia, an open equipment pit around the south end | Laser scan, Street View, satellite picture | done | The louvers are not made |
+| Two upper storeys of 8 windows each in the brick wall, a light stone band under the windows, only 2 windows on the north half of the first floor | Solved backward from Street View, two pictures checked against each other | done |  |
+| A 2.4 m wide recess in the center: full-height glass, light-colored canopy, double glass door | Street View | done |  |
+| Recessed full-height glass at the north and south corners, three sunshade racks | Street View, laser scan | done | The glass divisions are estimated by proportion |
+| Yellow rubble stone base, flared cement ground outside the door, black building sign | Street View | done |  |
+| Bench, single chairs, trash can, two small clumps of shrubs | Solved backward from Street View | done | The dark mulch is not made |
 
-## 南面
+## South side
 
-实测：长 46.6 米；西端地面 -13.8，东端地面 -13.7，两端相差 0.2 米；露出约 4 层和 4 层
+Measured: length 46.6 m; ground -13.8 at the west end, -13.7 at the east end, 0.2 m difference between the ends; about 4 and 4 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 砖墙上两层各 7 扇窗，和北面左右镜像 | 街景反算 | 已做 |  |
-| 一楼两处深色开口，东南凹角里一处，上面有壁灯 | 街景：只看得到上沿 | 简化 | 下半截被砖院挡住，做成深色板 |
-| 砖砌设备院，毛石基座，南边三扇黑色铁栅 | 街景、激光 | 已做 | 院里的设备没做 |
-| 东边一排灌木 | 街景、激光 | 已做 |  |
+| Two upper storeys of 7 windows each in the brick wall, a left-right mirror of the north side | Solved backward from Street View | done |  |
+| Two dark openings on the first floor, one in the southeast recessed corner, with a wall lamp above | Street View: only the top edge shows | simplified | The lower half is hidden by the brick yard, made as a dark panel |
+| Brick equipment yard, rubble stone base, three black iron grilles on the south | Street View, laser scan | done | The equipment in the yard is not made |
+| A row of shrubs on the east | Street View, laser scan | done |  |
 
-## 西面
+## West side
 
-实测：长 50.3 米；北端地面 -13.9，南端地面 -13.8，两端相差 0.1 米；露出约 4 层和 4 层
+Measured: length 50.3 m; ground -13.9 at the north end, -13.8 at the south end, 0.1 m difference between the ends; about 4 and 4 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 半径 69 米的弧形浅色石墙，北段 4 列窗、南段 6 列窗，三层 | 街景反算、激光 | 已做 | 一楼的窗被树挡住大半，按西北角看到的那几扇推到全部 |
-| 中间凹进的通高玻璃、遮阳架、浅色雨篷 | 街景、激光 | 已做 |  |
-| 高出屋顶的砖片墙，两道石带 | 街景、激光 | 已做 |  |
-| 玻璃双开门，在砖片墙南边 | 街景 | 已做 | 被车挡住下半截 |
+| Curved light stone wall of radius 69 m, 4 columns of windows in the north section and 6 in the south, three storeys | Solved backward from Street View, laser scan | done | The first-floor windows are mostly hidden by trees; all of them are extrapolated from the few seen from the northwest corner |
+| Recessed full-height glass in the middle, sunshade rack, light-colored canopy | Street View, laser scan | done |  |
+| Brick slab wall rising above the roof, two stone bands | Street View, laser scan | done |  |
+| Glass double door, south of the brick slab wall | Street View | done | Lower half hidden by a car |
 
-## 北面
+## North side
 
-实测：长 46.6 米；西端地面 -13.9，东端地面 -13.5，两端相差 0.4 米；露出约 4 层和 4 层
+Measured: length 46.6 m; ground -13.9 at the west end, -13.5 at the east end, 0.4 m difference between the ends; about 4 and 4 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 砖墙三层，每层 7 扇窗，中间一竖、上面三分之一处一横 | 街景反算 | 已做 |  |
-| 窗下两道浅色石带、黄色毛石基座 | 街景 | 已做 |  |
-| 西边一段通高玻璃，三道遮阳架，再往西是石墙的端头 | 街景、激光 | 已做 |  |
+| Three storeys of brick wall, 7 windows each, with one vertical bar in the middle and one horizontal bar a third from the top | Solved backward from Street View | done |  |
+| Two light stone bands under the windows, yellow rubble stone base | Street View | done |  |
+| A stretch of full-height glass on the west, three sunshade racks, further west the end of the stone wall | Street View, laser scan | done |  |

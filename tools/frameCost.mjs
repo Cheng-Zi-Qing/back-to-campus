@@ -44,6 +44,6 @@ for (const pose of poses) {
     }
   }
   const middle = (values) => [...values].sort((a, b) => a - b)[Math.floor(ROUNDS / 2)];
-  process.stdout.write(`${pose}  有 ${middle(spent.withIt).toFixed(1)} 毫秒  没有 ${middle(spent.without).toFixed(1)} 毫秒  多花 ${(middle(spent.withIt) - middle(spent.without)).toFixed(1)} 毫秒\n`);
+  process.stdout.write(`${pose}  with ${middle(spent.withIt).toFixed(1)} ms  without ${middle(spent.without).toFixed(1)} ms  extra ${(middle(spent.withIt) - middle(spent.without)).toFixed(1)} ms\n`);
 }
 await browser.close();

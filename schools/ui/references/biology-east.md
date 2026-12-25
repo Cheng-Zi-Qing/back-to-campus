@@ -1,52 +1,52 @@
-# Biology Building East：照片对照清单
+# Biology Building East: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model until this is filled in.
 
-2015-10 到 2025-08 的谷歌街景（四面都看过）：南面 41.66124,-91.53265 朝 0 度和 41.66128,-91.53295 朝 42 度（2024-06）；东南 41.66124,-91.53225 朝 330 度（2024-06）；西面 41.66153,-91.53310 朝 90 度（2025-08）；西北 41.66183,-91.53312 朝 135 度（2025-08）；东面 41.66161,-91.53210 朝 265 度（2015-10）
+Google Street View from 2015-10 to 2025-08 (all four sides looked at): south side 41.66124,-91.53265 facing 0 and 41.66128,-91.53295 facing 42 (2024-06); southeast 41.66124,-91.53225 facing 330 (2024-06); west side 41.66153,-91.53310 facing 90 (2025-08); northwest 41.66183,-91.53312 facing 135 (2025-08); east side 41.66161,-91.53210 facing 265 (2015-10)
 
-地址：210 East Iowa Ave.；建成年份：未知；屋顶按激光：南半边 10.7 米，北半边 14.9 米，西北楼梯塔 17.5 米，温室屋脊约 17 米
+Address: 210 East Iowa Ave.; Year built: unknown; roof by laser scan: south half 10.7 m, north half 14.9 m, northwest stair tower 17.5 m, greenhouse ridge about 17 m
 
-## 南面
+## South side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 屋顶上一条斜面玻璃温室 | 激光、街景 | 已做 | 分格数是数画面估的 |
-| 三层绿玻璃格子墙，六开间，灰色混凝土柱和横带 | 街景、`photo:wall` | 已做 | 前面花坛里的草没做 |
-| 西南角白色金属板横带，两层带形窗，东半边往里缩的外廊 | 街景、`photo:wall` | 已做 |  |
-| 灰色金属雨篷，下面是台地、玻璃门厅和两对门、台阶和三道扶手 | 激光、街景 | 已做 | 台阶级数约数 |
-| 红砂岩墙，三道浅色横带，深灰石脚 | 街景 | 已做 |  |
-| 立在红砂岩墙前的楼牌 | 街景 | 已做 |  |
+| A sloped glass greenhouse on the roof | laser scan, Street View | done | Number of divisions estimated by counting in the picture |
+| Three-storey green glass grid wall, six bays, gray concrete columns and bands | Street View, `photo:wall` | done | Grass in the planter in front not made |
+| White metal panel band at the southwest corner, two storeys of ribbon windows, recessed outdoor gallery on the east half | Street View, `photo:wall` | done |  |
+| Gray metal canopy, below it the platform, glass entrance vestibule and two pairs of doors, steps and three handrails | laser scan, Street View | done | Number of steps is approximate |
+| Red sandstone wall, three light bands, dark gray stone base | Street View | done |  |
+| Building sign standing in front of the red sandstone wall | Street View | done |  |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 灰褐砖楼梯塔，一条通高细窗 | 激光、街景、`photo:wall` | 已做 |  |
-| 白色金属板墩子，过街连廊接在这里 | 街景 | 已做 |  |
-| 北边阶梯教室前的红砂岩矮墙 | 激光、街景 | 已做 |  |
+| Gray-brown brick stair tower, one full-height slit window | laser scan, Street View, `photo:wall` | done |  |
+| White metal panel pier, where the skybridge joins | Street View | done |  |
+| Low red sandstone wall in front of the north lecture hall | laser scan, Street View | done |  |
 
-## 北面
+## North side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 灰褐砖墙，西段三层五列方窗，东段宽窗 | 街景（西北角斜着看） | 已做 | 东段宽窗的列位误差约 1 米 |
-| 楼梯塔两条并排的通高细窗 | 街景 | 已做 |  |
-| 白色金属板的阶梯教室，屋顶往北升高 | 激光、街景 | 已做 |  |
+| Gray-brown brick wall, three storeys of five square windows on the west part, wide windows on the east part | Street View (seen at an angle from the northwest corner) | done | Column positions of the east wide windows off by about 1 m |
+| Two parallel full-height slit windows on the stair tower | Street View | done |  |
+| White metal panel lecture hall, roof rising to the north | laser scan, Street View | done |  |
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 南边白色金属板，两层窗，底层灰色混凝土板 | 街景、`photo:wall` | 已做 |  |
-| 一条通高细窗，北边整面灰褐砖墙 | 街景、`photo:wall` | 已做 |  |
+| White metal panels to the south, two storeys of windows, gray concrete panels on the ground floor | Street View, `photo:wall` | done |  |
+| One full-height slit window, solid gray-brown brick wall to the north | Street View, `photo:wall` | done |  |
 
-## 过街连廊
+## Skybridge
 
-街景 41.66183,-91.53312 朝 190 度、41.66174,-91.53312 朝 205 度、41.66142,-91.53310 朝 350 度（都是 2025-08）
+Street View 41.66183,-91.53312 facing 190, 41.66174,-91.53312 facing 205, 41.66142,-91.53310 facing 350 (all 2025-08)
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 东段：浅绿波纹钢板，屋顶微拱，5.0 到 6.2 米，三格斜撑，三扇蓝玻璃格子窗 | 激光、街景、`photo:wall` | 已做 |  |
-| 西段：深绿波纹钢板，屋顶从 9.4 斜到 6 米，三扇橙色窗、上面两扇酒红色窗 | 激光、街景、`photo:wall` | 已做 |  |
-| 接缝处向外斜挑的框，朝东墙上一扇酒红色窗 | 街景 | 已做 |  |
-| 人行道边两根格构柱、弧形托架、混凝土柱脚 | 街景、`photo:wall` | 已做 | 格条数约数 |
+| East section: pale green corrugated steel, slightly arched roof, 5.0 to 6.2 m, three bays of diagonal bracing, three blue glass grid windows | laser scan, Street View, `photo:wall` | done |  |
+| West section: dark green corrugated steel, roof sloping from 9.4 to 6 m, three orange windows with two wine-red windows above | laser scan, Street View, `photo:wall` | done |  |
+| Frame slanting outward at the joint, one wine-red window on the east-facing wall | Street View | done |  |
+| Two lattice columns beside the sidewalk, curved brackets, concrete footings | Street View, `photo:wall` | done | Number of lattice bars is approximate |

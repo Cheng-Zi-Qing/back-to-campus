@@ -1,69 +1,69 @@
-# Spence Laboratories of Psychology：照片对照清单
+# Spence Laboratories of Psychology: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 东面、南面、北面：P1 建筑师 BNIM 的外观照片，2020 年前后，Nick Merrick 摄 <https://www.bnim.com/projects/psychological-and-brain-sciences-building>
-- 东南角：P2 学校楼宇目录照片 `data/raw/facades/ui/0189.jpg`；P3 心理系网站 <https://psychology.uiowa.edu/about/facilities/pbsb>
-- 南面西段（老楼）：P4 学校楼宇目录照片，编号 0188
-- 西面：没有正面照片
-- D1 同一网页上的各层平面、总平面和剖面图；L1 激光点云；A1 航拍。照片和图纸只用来对照
+Photos (at least one for every side, with year, author and license):
+- East, south and north sides: P1 exterior photos by the architect BNIM, taken by Nick Merrick, in 2020 or so <https://www.bnim.com/projects/psychological-and-brain-sciences-building>
+- Southeast corner: P2 university building directory photo `data/raw/facades/ui/0189.jpg`; P3 psychology department website <https://psychology.uiowa.edu/about/facilities/pbsb>
+- West stretch of the south side (old building): P4 university building directory photo, number 0188
+- West side: no photo of the front
+- D1 floor plans, site plan and section drawings on the same page; L1 laser point cloud; A1 aerial. Photos and drawings are used only for comparison
 
-地图上一圈轮廓里是两栋楼：西边 1968 年的 Spence Laboratories of Psychology，东边 2020 年的新楼。地图轮廓比激光偏东约 1.7 米、偏南约 1.2 米，以激光为准。
+The one outline on the map holds two buildings: the 1968 Spence Laboratories of Psychology on the west and the new 2020 building on the east. The map outline is about 1.7 m east and 1.2 m south of the laser scan; the laser scan is taken as correct.
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661635,-91.530125&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661564,-91.530125&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661492,-91.530125&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661319,-91.531283&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661319,-91.530912&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661319,-91.530541&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661635,-91.531700&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661564,-91.531700&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661492,-91.531700&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661809,-91.531283&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661809,-91.530912&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661809,-91.530541&heading=180&pitch=8>
+Google Street View (ask the user to open them, look and take screenshots; used only for comparing and measuring, not downloaded, not put into the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661635,-91.530125&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661564,-91.530125&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661492,-91.530125&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661319,-91.531283&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661319,-91.530912&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661319,-91.530541&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661635,-91.531700&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661564,-91.531700&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661492,-91.531700&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661809,-91.531283&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661809,-91.530912&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661809,-91.530541&heading=180&pitch=8>
 
-地址：308 Iowa Avenue；建成年份：1968；屋顶 13.4 米
+Address: 308 Iowa Avenue; year built: 1968; roof 13.4 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 -3.0 米
-- -3.0 到 13.4 米
-- 13.4 到 17.0 米
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to -3.0 m
+- -3.0 to 13.4 m
+- 13.4 to 17.0 m
 
-## 东面
+## East side
 
-实测：长 26.5 米；北端地面 -9.0，南端地面 -9.2，两端相差 0.3 米；露出约 6 层和 6 层
+Measured: length 26.5 m; ground -9.0 at the north end, -9.2 at the south end, 0.3 m difference between the ends; about 6 and 6 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 北翼：转角窗、通高长窗、横条遮阳屏 | P1、L1 | 已做 |  |
-| 南翼：转角高窗、错开的窄窗 | P1 | 已做 |  |
-| 底层：玻璃大厅，往北是整片清水混凝土 | P1、P2 | 已做 |  |
-| 东边小广场和指示牌 | P1、P2、D1 | 简化 | 花坛、坐墙没做 |
+| North wing: corner windows, full-height long windows, horizontal sunscreens | P1, L1 | done |  |
+| South wing: tall corner windows, staggered narrow windows | P1 | done |  |
+| Ground floor: glass lobby, a whole stretch of exposed concrete to the north | P1, P2 | done |  |
+| Small plaza and signpost on the east | P1, P2, D1 | simplified | Flower beds and seat walls are not made |
 
-## 南面
+## South side
 
-实测：长 102.8 米；西端地面 -5.9，东端地面 -9.2，两端相差 3.3 米；露出约 5 层和 6 层
+Measured: length 102.8 m; ground -5.9 at the west end, -9.2 at the east end, 3.3 m difference between the ends; about 5 and 6 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 西段四层：下端外翘的遮阳屏加窄窗 | P1、P2、P3 | 已做 | 每一列的确切位置是推测 |
-| 架空的底层、方柱、混凝土矮墙 | P1、D1 | 已做 |  |
-| 转角玻璃楼梯间 | P1、P2 | 已做 | 里面的楼梯没做 |
-| 西门平台（-6.0 米）、东端七级台阶和扶手、西边沿老楼的缓坡、不锈钢穿孔栏板 | 激光；谷歌街景 2024-06：41.66129,-91.53094 朝 0 度，41.66128,-91.53070 朝 320 度，41.66131,-91.53125 朝 20 度；卫星图（2026 年查看） | 已做 |  |
-| 西门：第二、三根柱子之间三扇白框玻璃门 | 同上 | 已做 | 门的下半截被栏板挡住，高度按常见门高 |
-| 老楼：六道混凝土竖肋、两侧窗带、挑檐 | P4 | 已做 | 楼名小字没做 |
+| West section of four storeys: sunscreens flaring out at the bottom, with narrow windows | P1, P2, P3 | done | The exact position of each column is guessed |
+| Raised ground floor, square columns, low concrete wall | P1, D1 | done |  |
+| Glass stair hall at the corner | P1, P2 | done | The stairs inside are not made |
+| Platform of the west door (-6.0 m), seven steps and handrail at the east end, gentle slope along the old building on the west, perforated stainless steel balustrade | Laser scan; Google Street View 2024-06: 41.66129,-91.53094 facing 0, 41.66128,-91.53070 facing 320, 41.66131,-91.53125 facing 20; satellite picture (viewed in 2026) | done |  |
+| West entrance: three white-framed glass doors between the second and third columns | Same as above | done | The lower half of the doors is hidden by the balustrade; height taken from a common door height |
+| Old building: six vertical concrete fins, window strips on both sides, overhanging eaves | P4 | done | The small building-name lettering is not made |
 
-## 西面
+## West side
 
-实测：长 26.5 米；北端地面 -5.1，南端地面 -5.9，两端相差 0.8 米；露出约 5 层和 5 层
+Measured: length 26.5 m; ground -5.1 at the north end, -5.9 at the south end, 0.8 m difference between the ends; about 5 and 5 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 老楼西墙：整片浅褐色砖 | P4 | 推测 | 只看到转角 |
+| West wall of the old building: a whole face of light brown brick | P4 | guessed | Only the corner is seen |
 
-## 北面
+## North side
 
-实测：长 102.8 米；西端地面 -5.1，东端地面 -9.0，两端相差 3.9 米；露出约 5 层和 6 层
+Measured: length 102.8 m; ground -5.1 at the west end, -9.0 at the east end, 3.9 m difference between the ends; about 5 and 6 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 东半：成组的窗和遮阳屏 | P1、L1 | 已做 | 个别窗错开半米以内 |
-| 西半：窄窗，顶层没有窗 | P1 | 已做 |  |
-| 底层混凝土伸出 4.8 米，竖窗、装卸门 | P1、D1、L1 | 已做 |  |
-| 四层露台和玻璃连廊 | P1、D1、L1 | 已做 |  |
-| 老楼北墙 | P1 | 推测 | 只看到东端有竖肋，按南面排 |
+| East half: grouped windows and sunscreens | P1, L1 | done | A few windows are off by up to half a meter |
+| West half: narrow windows, none on the top storey | P1 | done |  |
+| Ground-floor concrete sticking out 4.8 m, vertical windows, loading door | P1, D1, L1 | done |  |
+| Fourth-floor terrace and glass link | P1, D1, L1 | done |  |
+| North wall of the old building | P1 | guessed | Only the fins at the east end are seen, laid out like the south side |

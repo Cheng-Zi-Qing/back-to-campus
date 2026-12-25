@@ -39,7 +39,7 @@ Windows must have real recess depth and frames, no longer a single texture. Repe
 
 The crafted list is set by two criteria: representative buildings; and buildings with unusual shapes that a recipe cannot make look right. `Main Library`, `Hillcrest Residence Hall` and `Burge Residence Hall` are suggestions; the user decides whether to keep them.
 
-Where no photo was found, the recipe is marked `推测` (guessed), and is not passed off as a reproduction.
+Where no photo was found, the recipe is marked `guessed`, and is not passed off as a reproduction.
 
 ## 4. Order
 

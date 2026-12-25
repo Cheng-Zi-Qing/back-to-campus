@@ -4,9 +4,9 @@ import { openStates, unfinishedParts } from "./world/buildingChecks";
 type PlaceRecord = Readonly<{ id: string; detail: string; osm?: unknown; madeBeforeChecklists?: boolean }>;
 const placeFiles = import.meta.glob<string>("../schools/*/places.json", { query: "?raw", import: "default", eager: true });
 const checklists = import.meta.glob<string>("../schools/*/references/*.md", { query: "?raw", import: "default", eager: true });
-const STATES = ["已做", "简化", "推测", "没做"] as const;
-const SIDES = ["东面", "南面", "西面", "北面"] as const;
-const LEFT_OUT = /^没有?(放|画|建|做)$/;
+const STATES = ["done", "simplified", "guessed", "missing"] as const;
+const SIDES = ["East side", "South side", "West side", "North side"] as const;
+const LEFT_OUT = /^not (placed|drawn|built|made)$/;
 const FEWEST_PARTS = 10;
 const LARGEST_DEBT = 5;
 const MOST_UNFINISHED = 28;
@@ -20,7 +20,7 @@ const owing = crafted.filter(({ madeBeforeChecklists }) => madeBeforeChecklists 
 const listed = crafted.filter((place) => !owing.includes(place)).map(({ id, checklist }) => [id, checklist] as const);
 
 const partRows = (text: string): string[][] =>
-  text.split("\n").filter((line) => line.startsWith("|") && !line.startsWith("|---") && !line.startsWith("| 部件"))
+  text.split("\n").filter((line) => line.startsWith("|") && !line.startsWith("|---") && !line.startsWith("| Part"))
     .map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
 
 describe("checklists of crafted buildings in every school", () => {
@@ -44,7 +44,7 @@ describe("checklists of crafted buildings in every school", () => {
     expect(rows.filter(([, evidence = "", state = ""]) => evidence === "" || !STATES.some((known) => known === state))).toEqual([]);
   });
 
-  it.each(listed)("%s calls a part that is not there 没做, not 简化", (_, text) => {
-    expect(openStates(text).filter(({ state, missing }) => state === "简化" && LEFT_OUT.test(missing))).toEqual([]);
+  it.each(listed)("%s calls a part that is not there missing, not simplified", (_, text) => {
+    expect(openStates(text).filter(({ state, missing }) => state === "simplified" && LEFT_OUT.test(missing))).toEqual([]);
   });
 });

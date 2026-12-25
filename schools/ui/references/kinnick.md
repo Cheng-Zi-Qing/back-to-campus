@@ -1,81 +1,81 @@
-# Kinnick Stadium：照片对照清单
+# Kinnick Stadium: photo checklist
 
-流程见 `docs/BUILDING.md`。
+The process is in `docs/BUILDING.md`.
 
-照片（<https://commons.wikimedia.org/wiki/Category:Kinnick_Stadium>，只用来对照，不放进项目）：
-- 西面：`Kinnick Stadium Press Box.jpg`（2007）
-- 南面：`New Kinnick scoreboard.jpg`（2005，施工快完时）
-- 场内：`Iowa "I" vs. Iowa State.jpeg`（2008）
-- 全景：`KinnickStadiumAerial.jpg`（从西南俯瞰）
-- 场内：谷歌街景 2015-10（两处机位，在草皮上）；`Mezzanine, North End Zone..jpg` 和 `Kinnick Stadium, 9-7-2019 Rutgers @ Iowa.jpg`（2019-09-07）；`2022 FB UM vs Iowa016`（2022-10-01，重建后的北看台正面）
-- 南面：谷歌街景 811 Melrose Ave，2024 年 9 月；西面停车场，2021 年 11 月
-- 东面外墙：谷歌街景，572、574、400 和 698 Hawkins Dr，2024 年 6 月
-- 北面外墙：谷歌街景，800 和 840 Evashevski Dr，2021 年 11 月
-- 俯视：谷歌卫星图。球场在两侧看台正中，北看台两翼和东西看台相接
+Photos (<https://commons.wikimedia.org/wiki/Category:Kinnick_Stadium>, used only for comparison, not put into the project):
+- West side: `Kinnick Stadium Press Box.jpg` (2007)
+- South side: `New Kinnick scoreboard.jpg` (2005, near the end of construction)
+- Inside the field: `Iowa "I" vs. Iowa State.jpeg` (2008)
+- Panorama: `KinnickStadiumAerial.jpg` (looking down from the southwest)
+- Inside the field: Google Street View 2015-10 (two camera positions, on the turf); `Mezzanine, North End Zone..jpg` and `Kinnick Stadium, 9-7-2019 Rutgers @ Iowa.jpg` (2019-09-07); `2022 FB UM vs Iowa016` (2022-10-01, front of the rebuilt north stand)
+- South side: Google Street View 811 Melrose Ave, 2024-09; west parking lot, 2021-11
+- East outer wall: Google Street View, 572, 574, 400 and 698 Hawkins Dr, 2024-06
+- North outer wall: Google Street View, 800 and 840 Evashevski Dr, 2021-11
+- Top view: Google satellite picture. The field is centered between the two side stands; the two wings of the north stand meet the east and west stands
 
-北看台 2019 年重建。**2019 年以前的照片和街景都不能当它的依据**：Evashevski Dr 东段的街景还停在 2015 年 10 月，拍的是拆掉的旧看台。
-球队标志是商标，不画。
+The north stand was rebuilt in 2019. **Photos and Street View from before 2019 cannot be used as evidence for it**: Street View on the east part of Evashevski Dr still stops at 2015-10 and shows the demolished old stand.
+The team logo is a trademark and is not drawn.
 
-高度来自原始激光（每平方米最高点）：场地 -1.05 米；东看台 -0.3 到 21 米，西看台 -0.3 到 22 米；北看台两角的平台 19 米；北看台三层，0.5 到 5.3、11.1 到 12.8、17.9 到 30 米；南看台上下两段，-0.4 到 6.9、9.6 到 20.6 米；外墙顶 23.2 米；媒体楼屋面 45 米、两端平屋顶 45 米，中段挑檐 47.6 到 49.6 米；南记分牌顶 42 米，北记分牌顶 44.2 米；外面地面约 7.9 米。
+Heights come from the raw laser scan (highest point per square meter): field -1.05 m; east stand -0.3 to 21 m, west stand -0.3 to 22 m; platforms at the two corners of the north stand 19 m; three tiers of the north stand, 0.5 to 5.3, 11.1 to 12.8, 17.9 to 30 m; lower and upper sections of the south stand, -0.4 to 6.9, 9.6 to 20.6 m; top of the outer wall 23.2 m; press box roof deck 45 m, flat roofs at both ends 45 m, projecting eave of the middle section 47.6 to 49.6 m; top of the south scoreboard 42 m, top of the north scoreboard 44.2 m; ground outside about 7.9 m.
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 看台的座位台阶、长凳和过道 | 激光、卫星图（2026 年查看） | 已做 | 过道跟着出入口的位置走 |
-| 东看台九个出入口和转角的缺口 | 激光、街景 2015-10 | 已做 | 位置和深度按激光 |
-| 外墙高度和位置 | 激光 | 已做 |  |
-| 九个大圆拱门，三个一组 | 街景 2024-06 | 已做 | 宽 4.7 米、顶 16.5 米，按街景角度换算；门洞里面是深色背板 |
-| 四处双拱壁龛和石托架 | 街景 2024-06 | 已做 |  |
-| 浅色腰线、墙头石和拱门上方的旗杆 | 街景 2024-06 | 已做 | 旗杆顶上的灯没做 |
-| 每组拱门两旁的小竖窗 | 街景 2024-06 | 已做 |  |
-| 人行道边的黑色铁栅栏 | 街景 2024-06 | 已做 | 拱门前的几扇门没有单独分出来 |
-| 圆盘灯柱 | 街景 2024-06 | 已做 | 只看清两根，其余按同样间距排 |
-| 六根高杆灯 | 激光、街景 2015-10 | 已做 | 位置和高度按激光 |
+| Seating steps, benches and aisles of the stand | laser scan, satellite picture (viewed in 2026) | done | the aisles follow the positions of the entrances |
+| Nine entrances of the east stand and the gap at the corner | laser scan, Street View 2015-10 | done | positions and depth follow the laser scan |
+| Height and position of the outer wall | laser scan | done |  |
+| Nine large round-arched doors, in groups of three | Street View 2024-06 | done | 4.7 m wide, top 16.5 m, converted from Street View angles; inside the doorways is a dark backing panel |
+| Four double-arched niches and stone brackets | Street View 2024-06 | done |  |
+| Light-colored belt course, coping stones and the flagpoles above the arched doors | Street View 2024-06 | done | the lamps on top of the flagpoles are not made |
+| Small vertical windows on both sides of each group of arched doors | Street View 2024-06 | done |  |
+| Black iron fence beside the sidewalk | Street View 2024-06 | done | the few gates in front of the arched doors are not separated out |
+| Globe lamp posts | Street View 2024-06 | done | only two can be seen clearly; the rest are laid out at the same spacing |
+| Six high-mast lights | laser scan, Street View 2015-10 | done | positions and height follow the laser scan |
 
-## 南面
+## South side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 阶梯形顶的记分牌 | 激光、2005 年照片 | 已做 | 圆形标志不画 |
-| 刻着 `KINNICK STADIUM` 的石板 | 2005 年照片 | 已做 |  |
-| 三个圆拱门 | 2005 年照片 | 已做 | 宽度按照片比例估 |
-| 两侧砖墩和石板 `IOWA`、`HAWKEYES` | 2005 年照片 | 已做 | 石板中间的校徽没画 |
-| 弯折的砖外墙和两个一组的小窗 | 街景 2024-09 | 已做 |  |
-| 墙头的旗杆和旗 | 街景 2024-09 | 已做 | 只用黑、金两色，各校的旗不画 |
-| 四根砖墩、铁门和铁栅栏 | 街景 2024-09、卫星图（2026 年查看） | 已做 | 栅栏的两端推测 |
-| 正门前两块梯形花池 | 街景 2024-09、卫星图（2026 年查看） | 已做 | 里面的两棵小树和灌木没做 |
-| 广场上的圆盘灯 | 街景 2024-09 | 已做 |  |
-| 上下两段看台和六个出入口 | 激光、街景 2015-10 | 已做 |  |
-| 东南、西南两个球员通道 | 激光、照片 2019-09-07 | 已做 |  |
+| Scoreboard with a stepped top | laser scan, photo taken in 2005 | done | the round logo is not drawn |
+| Stone slab carved `KINNICK STADIUM` | photo taken in 2005 | done |  |
+| Three round-arched doors | photo taken in 2005 | done | width estimated from photo proportions |
+| Brick piers on both sides and stone slabs `IOWA`, `HAWKEYES` | photo taken in 2005 | done | the university seal in the middle of the slabs is not drawn |
+| Angled brick outer wall and small windows in pairs | Street View 2024-09 | done |  |
+| Flagpoles and flags on top of the wall | Street View 2024-09 | done | only black and gold are used; the flags of individual schools are not drawn |
+| Four brick piers, iron gate and iron fence | Street View 2024-09, satellite picture (viewed in 2026) | done | the two ends of the fence are guessed |
+| Two trapezoid planters in front of the main door | Street View 2024-09, satellite picture (viewed in 2026) | done | the two small trees and the shrubs inside are not made |
+| Globe lamps on the plaza | Street View 2024-09 | done |  |
+| Lower and upper sections of the stand and six entrances | laser scan, Street View 2015-10 | done |  |
+| Two player passages at the southeast and southwest | laser scan, photo 2019-09-07 | done |  |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 媒体楼的挑檐和立柱 | 激光、2007 年照片 | 已做 |  |
-| 两座白色塔楼和竖条玻璃 | 2007 年照片 | 已做 | 塔楼上的圆形标志不画 |
-| 中间的大玻璃墙 | 2007 年照片 | 已做 |  |
-| 两翼的浅灰横条和小窗 | 街景 2021-11、2007 年照片 | 已做 | 两边对称，街景里都看得到 |
-| 底部砖墙、九个凹进去的门洞、雨棚和石板 | 街景 2021-11 | 已做 | 凹进 2.5 米按激光；商标不画 |
-| 朝场内的玻璃、露天贵宾座、两端塔楼和遮阳架 | 街景 2015-10，反算机位后量高度 | 已做 | 商业广告牌不画 |
+| Projecting eave and columns of the press box | laser scan, photo taken in 2007 | done |  |
+| Two white towers with vertical strips of glass | photo taken in 2007 | done | the round logo on the towers is not drawn |
+| Large glass wall in the middle | photo taken in 2007 | done |  |
+| Light gray horizontal strips and small windows on the two wings | Street View 2021-11, photo taken in 2007 | done | the two sides are symmetrical; both can be seen in Street View |
+| Brick wall at the bottom, nine recessed doorways, canopy and stone slab | Street View 2021-11 | done | the 2.5 m recess follows the laser scan; trademarks are not drawn |
+| Glass facing the field, open-air premium seats, towers and sunshade frames at both ends | Street View 2015-10, heights measured after solving the camera position backward | done | commercial billboards are not drawn |
 
-## 北面
+## North side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 北记分牌 | 激光、照片 2022-10 | 已做 | 屏幕留黑 |
-| 最上层的六个出入口和前面的横走道 | 激光、照片 2022-10 | 已做 | 每段两个 |
-| 三层看台，层间是敞开的暗空间 | 激光、照片 2019-09、2022-10 | 已做 | 边上的广告带不画 |
-| 上半部的玻璃幕墙和下沿的金属带，包到东北、西北两角 | 街景 2021-11、2024-06 | 已做 | 玻璃分格按每 2.4 米一格估 |
-| 底下缩进去的砖墙和深色圆柱 | 街景 2021-11 | 已做 | 缩进 3 米是估的；浮雕、砖墙上的竖槽没做 |
-| 两角的铁闸门和敞开的柱廊 | 街景 2021-11、2024-06 | 已做 | 每边敞开 11 米是按街景估的 |
-| 看台背后的金属背板 | 街景 2021-11 只看到下沿 | 推测 | 高度按激光 |
+| North scoreboard | laser scan, photo 2022-10 | done | the screen is left black |
+| Six entrances on the top tier and the cross walkway in front | laser scan, photo 2022-10 | done | two per section |
+| Three tiers of stands, open dark space between tiers | laser scan, photos 2019-09, 2022-10 | done | the advertising bands at the edges are not drawn |
+| Glass curtain wall on the upper half and the metal band along its lower edge, wrapping to the northeast and northwest corners | Street View 2021-11, 2024-06 | done | glass divisions estimated at one pane every 2.4 m |
+| Set-back brick wall and dark round columns below | Street View 2021-11 | done | the 3 m setback is an estimate; the reliefs and the vertical grooves in the brick wall are not made |
+| Iron gates at the two corners and the open colonnade | Street View 2021-11, 2024-06 | done | the 11 m open on each side is estimated from Street View |
+| Metal backing panel behind the stand | only the lower edge seen in Street View 2021-11 | guessed | height follows the laser scan |
 
-## 场地
+## Field
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 草皮、码线、数字和两端的字 | 航拍 | 已做 | 中场的球队标志不画 |
-| 球场四周到看台边的深绿草皮 | 卫星图 | 已做 |  |
-| 黄色球门 | 2008 年照片 | 已做 |  |
+| Turf, yard lines, numbers and the lettering at both ends | aerial | done | the team logo at midfield is not drawn |
+| Dark green turf around the field up to the edge of the stands | satellite picture | done |  |
+| Yellow goalposts | photo taken in 2008 | done |  |

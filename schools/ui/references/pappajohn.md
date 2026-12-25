@@ -1,57 +1,57 @@
-# Pappajohn Business Building：照片对照清单
+# Pappajohn Business Building: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片：
-- D：设施处目录照片（2022-05，4032×3024 原图），从东南路口拍，能看到南面和东面 <https://facilities.uiowa.edu/sites/facilities.uiowa.edu/files/building_images/0430.jpg>；用十个塔角反算出相机在 (141.6, -121.3)、离地 1.4 米，误差约 0.3 米
-- A：内院，从南面台阶上拍 <https://commons.wikimedia.org/wiki/File:Tippie-college-of-business.jpg>
-- B：南面门廊，隔马路拍 <https://commons.wikimedia.org/wiki/File:TippieExterior.jpg>
-- C：南面门廊和侧面台阶，设施处同一页的横幅照片
-- E：内院北墙正面，学院新闻里的小图 <https://tippie.uiowa.edu/news/2026/02/home-business>
+Photos:
+- D: facilities department directory photo (2022-05, 4032×3024 original), shot from the southeast intersection, shows the south and east sides <https://facilities.uiowa.edu/sites/facilities.uiowa.edu/files/building_images/0430.jpg>; solving backward from ten tower corners puts the camera at (141.6, -121.3), 1.4 m above the ground, error about 0.3 m
+- A: courtyard, shot from the south steps <https://commons.wikimedia.org/wiki/File:Tippie-college-of-business.jpg>
+- B: south porch, shot from across the road <https://commons.wikimedia.org/wiki/File:TippieExterior.jpg>
+- C: south porch and side steps, the banner photo on the same facilities department page
+- E: front of the north wall of the courtyard, a small picture in college news <https://tippie.uiowa.edu/news/2026/02/home-business>
 
-- S：谷歌街景 2024-06，机位 41.663069,-91.5345711，朝西 270°；相机位置用两座中间塔楼反算成 (133.96, 3.15, -195.0)，谷歌标的位置偏西 1.8 米
-- T：谷歌街景 2024-06，机位 41.6631577,-91.5345679，朝 242°
+- S: Google Street View 2024-06, camera point 41.663069,-91.5345711, facing west 270°; the camera position solved backward from the two middle towers is (133.96, 3.15, -195.0), and the position Google gives is 1.8 m west of it
+- T: Google Street View 2024-06, camera point 41.6631577,-91.5345679, facing 242°
 
-文字：<https://en.wikipedia.org/wiki/Pappajohn_Business_Building>（1994 年启用，仿 Pentacrest，用绿色）。
+Text: <https://en.wikipedia.org/wiki/Pappajohn_Business_Building> (opened in 1994, modeled on the Pentacrest, in green).
 
-高度来自激光：女儿墙 17.1 米，露台 16 米，小塔 22 米，两座大塔 29 米，绿屋顶屋脊 22 米；南面路边 -0.3 米，内院约 4 米，北面约 3 米。小塔位置照地图轮廓的凸角，共 15 座。
+Heights come from the laser scan: parapet 17.1 m, terrace 16 m, small towers 22 m, the two big towers 29 m, green roof ridge 22 m; south roadside -0.3 m, courtyard about 4 m, north side about 3 m. Small tower positions follow the salient corners of the map outline, 15 in all.
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 四座转角小塔：两层石板、一圈窗、浅四坡顶 | D、激光、航拍 | 已做 | 石板和窗的高度按比例估 |
-| 檐口四道横线、腰线、壁柱 | D | 已做 | 石材分缝用通用纹理 |
-| 三宽四窄的窗：下层通高、上层矮窗，绿框；车库上方两扇窄窗宽 0.92 米 | D、S | 已做 | 最外侧的窄格做成石板；真实的塔楼每边窄约 0.3 米，窄窗因此往里挪了 0.2 米 |
-| 底座：顶在 3.25 米，宽窄相间的横槽；放射形铁格窗 0.82 到 2.32 米 | D 反算 | 已做 | 之前目测成 4.3 米，窗台也跟着偏高了 0.8 米 |
-| 车库洞口：z -199.07 到 -191.57（宽 7.5 米，正对上面的大窗），顶 2.68 米；往里 0.7 米是第二层石框，净宽 6.7 米；黑色限高牌带橙色字 | S 边线对照，31 条边全部在 0.35 米内 | 已做 | 2022 年斜拍照片量的 7.95 米和位置都不对，已作废 |
-| 车库里面：深色，有立柱 | S 看得到立柱 | 推测 | 地面、灯和进深要照片 |
-| 两座灯墩（边长 0.72 米、顶 3.57 米、四道横缝）、两道挡墙、中间收费岛、五根防撞柱、两台机器、两根条纹起落杆、可移动告示牌 | S、T 两个机位交会 | 已做 | 告示牌和限高牌的字没做；机器的样式是简化的 |
-| 南侧塔楼下的深绿双扇门和门前的矮墙围井、墙外的灌木花坛 | S、T | 已做 | 门的下半截被矮墙挡住，高度是推测；灌木的棵数和位置照画面估 |
-| 大塔朝东的三角楣 | 激光、航拍 | 推测 | 照内院一面做 |
+| Four small corner towers: two storeys of stone slabs, a ring of windows, shallow hipped roof | D, laser scan, aerial | done | Heights of the slabs and windows are estimated by proportion |
+| Four horizontal lines at the cornice, belt course, pilasters | D | done | Stone joints use a generic texture |
+| Windows in a three-wide, four-narrow pattern: full-height below, short windows above, green frames; the two narrow windows above the garage are 0.92 m wide | D, S | done | The outermost narrow lights are made as stone slabs; the real towers are about 0.3 m narrower on each side, so the narrow windows are moved 0.2 m inward |
+| Base: top at 3.25 m, horizontal grooves alternating wide and narrow; radiating iron lattice windows from 0.82 to 2.32 m | Solved backward from D | done | It was earlier judged by eye as 4.3 m, which also raised the sills by 0.8 m |
+| Garage opening: z -199.07 to -191.57 (7.5 m wide, directly under the large windows above), top 2.68 m; 0.7 m inward is a second stone frame, clear width 6.7 m; black height-limit sign with orange letters | Checked against the S edge lines, all 31 edges are within 0.35 m | done | The 7.95 m measured on an oblique photo taken in 2022 and the position were both wrong, and are withdrawn |
+| Inside the garage: dark, with columns | S shows the columns | guessed | Floor, lamps and depth: needs a photo |
+| Two lamp piers (side 0.72 m, top 3.57 m, four horizontal grooves), two retaining walls, the toll island in the middle, five bollards, two machines, two striped barrier arms, a movable sign | Intersection of the two camera points S and T | done | The lettering on the sign and on the height-limit sign is not made; the style of the machines is simplified |
+| Dark green double door under the south tower, the low-walled light well in front of the door, shrubs and flower beds outside the wall | S, T | done | The lower half of the door is hidden by the low wall, so its height is guessed; the number and position of the shrubs are estimated from the picture |
+| Triangular pediment on the big tower facing east | Laser scan, aerial | guessed | Made like the courtyard side |
 
-## 南面
+## South side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 小神庙门廊：三角楣、两侧成对圆柱、高底座 | B、C、D | 已做 |  |
-| 门廊两侧的台阶、绿栏杆、灯柱 | B、C | 已做 | 照片里灯柱更多 |
-| 门廊底座里的深色门洞 | D | 已做 |  |
-| 内院三处绿色格子花架 | A、航拍 | 已做 | 花架下的绿植没做 |
-| 内院墙中间的大窗、门和小三角楣 | A、E | 已做 | 小三角楣的高度是目测 |
-| 大塔前的三角楣和四根矮柱 | E | 已做 | 圆形石饰没做 |
-| 内院的台阶、红色铺装和栏杆 | A | 没做 | 放到地面一轮 |
+| Small temple porch: pediment, paired round columns on both sides, tall base | B, C, D | done |  |
+| Steps, green railing and lamp posts on both sides of the porch | B, C | done | The photo shows more lamp posts |
+| Dark doorway in the base of the porch | D | done |  |
+| Three green lattice trellises in the courtyard | A, aerial | done | The plants under the trellises are not made |
+| Large window, door and small pediment in the middle of the courtyard wall | A, E | done | The height of the small pediment is judged by eye |
+| Pediment and four short columns in front of the big tower | E | done | The round stone ornament is not made |
+| Steps, red paving and railing of the courtyard | A | missing | left for the round on the ground |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 窗、壁柱和小塔 | 航拍、激光 | 推测 | 照东面做，要照片 |
+| Windows, pilasters and small towers | Aerial, laser scan | guessed | Made like the east side, needs a photo |
 
-## 北面
+## North side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 窗、壁柱和小塔 | 航拍、激光 | 推测 | 照南面做，要照片 |
-| 中间的门 | 地址在 Market Street、激光有门前平台 | 推测 | 要照片 |
-| 绿色坡屋顶 | A、航拍、激光 | 已做 |  |
+| Windows, pilasters and small towers | Aerial, laser scan | guessed | Made like the south side, needs a photo |
+| Door in the middle | The address is on Market Street, and the laser scan has a platform in front of the door | guessed | Needs a photo |
+| Green pitched roof | A, aerial, laser scan | done |  |

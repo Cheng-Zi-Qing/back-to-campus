@@ -1,17 +1,17 @@
-# Boyd Tower（General Hospital 的哥特塔）
+# Boyd Tower (the Gothic tower of General Hospital)
 
-- 照片：https://facilities.uiowa.edu/building/0343 （塔顶，从西侧仰拍）；主楼 https://facilities.uiowa.edu/building/0031
-- 尺寸：激光扫描，每格 1 米。塔身边长约 11 米，女儿墙顶约 46.5，角塔顶 52
-- 只做了高出屋顶的部分；楼本身仍是普通建筑
+- Photos: https://facilities.uiowa.edu/building/0343 (tower top, taken from below on the west side); main building https://facilities.uiowa.edu/building/0031
+- Size: laser scan, 1 m per cell. The tower shaft is about 11 m on a side, the top of the parapet about 46.5, the top of the turrets 52
+- Only the part above the roof was made; the building itself is still an ordinary building
 
-## 四面（照片只看得到相邻两面，另外两面按对称「推测」）
+## Four sides (the photo shows only two adjacent sides; the other two are `guessed` by symmetry)
 
-| 部件 | 依据 | 状态 | 备注 |
+| Part | Evidence | State | Note |
 |---|---|---|---|
-| 四座八角角塔、卷叶尖顶、细针 | 0343 | 已做 | 卷叶用小石块代替 |
-| 每面四个细高尖拱洞口 | 0343 | 已做 | 通透，看得到天空 |
-| 洞口上方成对小尖窗 | 0343 | 已做 | |
-| 女儿墙的假窗格 | 0343 | 已做 | |
-| 中央和四角的退阶扶壁、山尖 | 0343 | 已做 | |
-| 盾徽 | 0343 | 简化 | 没有刻图案 |
-| 下层女儿墙和石球 | 0343 | 没做 | 被周围屋顶挡住大半 |
+| Four octagonal turrets, spires with curled leaves, thin needles | 0343 | done | Small stone blocks stand in for the curled leaves |
+| Four tall thin pointed-arch openings on each side | 0343 | done | Open right through, the sky shows |
+| Pairs of small pointed windows above the openings | 0343 | done | |
+| Blind window tracery on the parapet | 0343 | done | |
+| Stepped buttresses and gablets at the middle and the four corners | 0343 | done | |
+| Shield crest | 0343 | simplified | No pattern carved |
+| Lower parapet and stone balls | 0343 | missing | Mostly hidden by the surrounding roofs |

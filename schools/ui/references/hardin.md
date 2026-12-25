@@ -1,41 +1,41 @@
-# Hardin Library for the Health Sciences：照片对照清单
+# Hardin Library for the Health Sciences: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片：学校设施处的正门照 <https://facilities.uiowa.edu/named-building/hardin-library-health-sciences>（记作 A）；1975 年 Frederick W. Kent 的两张老照片和一张立面图，只有缩略图：<https://www.iowaheritage.org/items/show/32529>、<https://www.iowaheritage.org/items/show/32530>、<https://www.iowaheritage.org/items/show/32531>（记作 K1、K2、立面图）。
-文字：<https://sah-archipedia.org/buildings/IA-01-CE302>（Skidmore, Owings and Merrill，设计人 Walter Netsch）。学校图书馆网站有建成时西面、南面的照片，从这里连不上，要用浏览器打开看。
+Photos: the university facilities department photo of the front entrance <https://facilities.uiowa.edu/named-building/hardin-library-health-sciences> (called A); two old photos by Frederick W. Kent in 1975 and one elevation drawing, thumbnails only: <https://www.iowaheritage.org/items/show/32529>, <https://www.iowaheritage.org/items/show/32530>, <https://www.iowaheritage.org/items/show/32531> (called K1, K2, elevation drawing).
+Text: <https://sah-archipedia.org/buildings/IA-01-CE302> (Skidmore, Owings and Merrill, designer Walter Netsch). The university library website has photos of the west and south sides at completion; it cannot be reached from here and has to be opened in a browser.
 
-高度来自激光：主楼 14.9 米，南块和东北块 10.9 米，西北块 7.1 米；斜切角两端 14.9 米、中间约 11 米；门前地面 6.2 米，北面路边 -1.6 米。
+Heights come from the laser scan: main block 14.9 m, south block and northeast block 10.9 m, northwest block 7.1 m; the chamfered corners are 14.9 m at both ends and about 11 m in the middle; ground at the door 6.2 m, roadside on the north -1.6 m.
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 东南斜切角：V 字墙顶、整片深色玻璃、白色折面屋顶 | A、激光 | 已做 |  |
-| 大门：混凝土横梁、中间一根柱、凹进去的玻璃门 | A、步道位置 | 已做 | 门的数量和进深是目测 |
-| 东北块外墙 | 激光 | 推测 | 有没有窗不知道 |
-| 门牌 | A | 已做 | 位置误差约 2 米 |
+| Southeast chamfered corner: V-shaped wall top, full face of dark glass, white folded roof | A, laser scan | done |  |
+| Main door: concrete lintel, one column in the middle, recessed glass doors | A, path positions | done | the number of doors and the depth are judged by eye |
+| Outer wall of the northeast block | laser scan | guessed | whether there are windows is not known |
+| Door sign | A | done | position error about 2 m |
 
-## 南面
+## South side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 主楼南墙：整面混凝土，三道横缝 | A | 已做 | 水渍没做 |
-| 南块两个斜切角：V 字混凝土墙 | A、K2、激光 | 已做 | V 字底下的一道锈色竖槽没做 |
-| 南块南墙上部的深色玻璃带 | A、K2 | 已做 | 长度是目测 |
+| South wall of the main block: full concrete face, three horizontal joints | A | done | water stains are not made |
+| Two chamfered corners of the south block: V-shaped concrete walls | A, K2, laser scan | done | the rust-colored vertical slot under the V is not made |
+| Dark glass band on the upper part of the south block's south wall | A, K2 | done | the length is judged by eye |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 西南两个斜切角 | 激光 | 推测 | 按东南角照做成玻璃 |
-| 西北块落到地面的斜玻璃尖角 | 立面图、激光、航拍 | 推测 | 玻璃分格没做 |
+| Two southwest chamfered corners | laser scan | guessed | made of glass like the southeast corner |
+| Sloping glass point of the northwest block coming down to the ground | elevation drawing, laser scan, aerial | guessed | the pane divisions are not made |
 
-## 北面
+## North side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 主楼顶层玻璃带 | 立面图 | 推测 | 立面图很小，长度是目测 |
-| 三个落地的斜玻璃尖角 | 立面图、激光、航拍 | 推测 | 玻璃分格没做 |
-| 四角折下去的小方塔 | 激光、航拍 | 简化 | 外角折下的高度约差 1 米 |
-| 屋顶上几个白色尖顶天窗 | A、激光 | 简化 | 做成四棱锥，真实形状是折板 |
+| Top-floor glass band of the main block | elevation drawing | guessed | the elevation drawing is very small; the length is judged by eye |
+| Three sloping glass points reaching the ground | elevation drawing, laser scan, aerial | guessed | the pane divisions are not made |
+| Small square towers folded down at the four corners | laser scan, aerial | simplified | the fold height at the outer corner is off by about 1 m |
+| Several white pointed roof windows (skylights) | A, laser scan | simplified | made as four-sided pyramids; the real shape is folded plates |

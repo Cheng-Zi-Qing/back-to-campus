@@ -122,7 +122,7 @@ Key points:
 
 ## `University Capitol Center`: the door with no photo (2026-12-23)
 
-- The door facing the engineering college has not a single public photo, but it is on the floor plan the university publishes. The plan gives the door's position, width and how deep it is set back; the door on the other side of the same building has a photo and the same shape, so it was used to set the style. **When no photo can be found, look for the floor plan first, then see whether the same building has a matching one**
+- The door facing the engineering building has not a single public photo, but it is on the floor plan the university publishes. The plan gives the door's position, width and how deep it is set back; the door on the other side of the same building has a photo and the same shape, so it was used to set the style. **When no photo can be found, look for the floor plan first, then see whether the same building has a matching one**
 - Converting the floor plan to meters: set the scale with two known wall corners on the outline, then check with a third corner. Measure depth from the wall the doorway is in, not from the outermost corner (the first version set it back 3 m too far because of this and was stopped by a test)
 - When the user says "this door", first confirm which side it is on. The side with the most photos is often not the side the user remembers
 - Brick on a slanted wall gets stretched. Lay flat materials along the true direction of the wall, using the `planar` list of `createMeshKit`
@@ -471,7 +471,7 @@ From the eight-petal folded-plate entrance hall of `Stanley Residence Hall`.
 
 - Buildings such as student unions and hospitals were extended phase by phase, each in a different style. First check the timeline of additions in the university history, then split the laser height map into blocks, one set of windows and cornices per phase; one window type on the whole building is sure to look wrong
 - One oblique photo is enough for two sides: use the laser-measured wall top height and ground height difference as a ruler, compute pixels per meter first, then read the top and bottom edges of each row of windows
-- Do the two visible sides window by window; for the other phases use `addWindowedBlock` to lay out windows by spacing, and mark them `推测` (guessed) on the checklist
+- Do the two visible sides window by window; for the other phases use `addWindowedBlock` to lay out windows by spacing, and mark them `guessed` on the checklist
 - Curved glass hall: take only the few projecting points on the map outline, smooth them into a curve with `smoothOutline`, and add a projecting metal edge above and below
 
 ## How to size buildings with large overhangs (2026-12-23, `Main Library`)
@@ -523,7 +523,7 @@ From the eight-petal folded-plate entrance hall of `Stanley Residence Hall`.
 ## How to measure spacing from obliquely taken photos (2026-12-23, `College of Pharmacy Building`)
 
 - A wall shrinking into the distance: first measure the heights hn and hf of the near and far ends of the wall in the photo. At the point t (0 to 1) along the photo, the actual proportion from the near end is t·hf ÷ ((1−t)·hn + t·hf)
-- The measured windows should be equally spaced (one every 6.6 m for this building), and equal spacing shows the calculation is right; fill blocked windows at the same spacing and mark them `推测`
+- The measured windows should be equally spaced (one every 6.6 m for this building), and equal spacing shows the calculation is right; fill blocked windows at the same spacing and mark them `guessed`
 - For long boards, keep the shade difference down (lightness difference within 6) and row height 0.4 m; with a large difference it looks like rubble stone from afar
 - Do not run patrol and photos at the same time: two browsers plus one scan overload the GPU, report "Shader Error", and the pictures are unusable. Rerun alone first; only if it still errors is the material broken
 
@@ -532,7 +532,7 @@ From the eight-petal folded-plate entrance hall of `Stanley Residence Hall`.
 - Find a photo taken square-on to the wall, use the height of the whole wall to get pixels per meter, then read the left and right edges of every window in meters and write them as a table by floor (`psychologyWindows.ts`). Keep the table apart from the modeling, so fixing a window only changes the table
 - Measure floor height from a photo first, then check it against the section drawing; if the two differ by less than 5%, go with the photo measurement
 - Treat a window and the sunshade above it as one group: the shade runs from the window head to the sill of the floor above
-- For a wall where you cannot make out every column, write it as "one string of 0s and 1s per floor row", and mark it `推测` (guessed)
+- For a wall where you cannot make out every column, write it as "one string of 0s and 1s per floor row", and mark it `guessed`
 - Architects' websites often have floor plans and sections; look for drawings before measuring photos, it saves a lot of working out
 - Map outlines may be old or off: compare with the laser scan, and if they are off, go by the laser scan and state the offset in the test
 - Do not tint concrete from the sidewalk texture, it turns yellowish
@@ -564,7 +564,7 @@ From the eight-petal folded-plate entrance hall of `Stanley Residence Hall`.
 
 ## Links and skybridges (2026-12-23, medical school courtyard)
 
-- Event and news photos on the college website often catch the back of a building: after finishing one, look through the other photos on the same page too; this time that filled in two walls that had been marked `推测` (guessed)
+- Event and news photos on the college website often catch the back of a building: after finishing one, look through the other photos on the same page too; this time that filled in two walls that had been marked `guessed`
 - Count repeating bays from the laser scan: print every 2 m along the direction of the gallery, and the projecting boxes show up at a fixed spacing
 - For a gallery you can walk past under, put collision only on the piers, and write a test for "walk through the opening"
 - At acceptance, work out where the photo was taken from and take a screenshot from the same position; it is done only when the two match
@@ -638,7 +638,7 @@ From the eight-petal folded-plate entrance hall of `Stanley Residence Hall`.
 
 - Ordinary generation cannot make small buildings with a spire or bell tower; there are only a few on the whole campus, so craft them directly
 - The coping of `addGablePeak` sits 0.12 m higher than the height given; when a pitched roof goes on top, lower the gable by about 0.3 m, or the brick pokes out through the roof; the brick moulding under the eaves must also be below the roof surface
-- When a building is turned 45 degrees, first state in the checklist which face `南面` (south side) refers to
+- When a building is turned 45 degrees, first state in the checklist which face `South side` refers to
 
 ## Changing small houses to match photos (2026-12-23)
 
@@ -762,7 +762,7 @@ Symptom: rows of neat bright squares in a building's shadow, or broken bright li
 - **The grain needs coarse, medium and fine**: coarse alone looks like cloud blotches, pits alone look like holes in cheese. Three layers of 31, 72 and 170 grains per meter stacked together look like stone; anything finer than a pixel must be faded out, or it flickers in the distance
 - Wet marks darken according to height above the water, with the edge broken up by the relief of the stone face
 - Steep slopes: add stones by the actual area of the slope face, not the plan area; set stones perpendicular to the slope, or they get buried in it
-- Stone size, color and wet mark height have no close-up photo and are `推测` (guessed)
+- Stone size, color and wet mark height have no close-up photo and are `guessed`
 
 ## Making the page open faster (2026-12-24)
 
@@ -875,14 +875,14 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 
 - If it has been changed once and is still said to be wrong, stop adjusting by eye and compare the pixels of every edge in the photo, one by one, with the view from the same camera position. In the first version of the garage 23 of 31 edges were wrong, by up to 3 m
 - The camera position given by Street View can be off. This time it was off by 1.8 m, and using it directly makes every dimension 9% too small. Work it back from two towers measured by the laser scan, then verify with the pavement height
-- For an edge hidden in an angled photo, writing `推测` (guessed) is not enough: that is how the south edge of the doorway went wrong. Once you move to a place where it can be seen square-on, measure it again
+- For an edge hidden in an angled photo, writing `guessed` is not enough: that is how the south edge of the doorway went wrong. Once you move to a place where it can be seen square-on, measure it again
 - For something standing in front of a wall, its distance is known only by intersecting two camera positions
 - Finding edges only by "a break between front and back" misses folds where two faces meet (side walls of a doorway, column bases), so the tool looks at changes of slope, not breaks
 - Stone color and reflection are related: with yellowish ambient light, even an accurate stone color looks yellow. Fix the sky first, then tune the stone
 
 ## Done is not the same as done well (2026-12-24, `Kinnick Stadium` redo)
 
-- The checklist of the previous version itself said `没做` (missing) and `简化` (simplified), but no check stopped it, so it was taken as done. Now `building:check` fails when a single building is named
+- The checklist of the previous version itself said `missing` and `simplified`, but no check stopped it, so it was taken as done. Now `building:check` fails when a single building is named
 - Look at the laser scan shadow image before starting: the 36 stand entrances, six high-mast lights and two passages on the south side cannot be made out in the height map, and can be counted at a glance in the shadow image
 - Do not be quick to write off the last few places a check reports as exceptions. The upper north stand reported only one small gap; unrolling the laser scan along the stand showed that a whole row of six entrances had not been made
 - Do not leave joints reaching the ground: the slits in the laser scan have a bottom. Left too deep, the "extra narrow slit" check reports it
@@ -1003,9 +1003,9 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - There has to be something to see inside, or it is empty: floor, posts and light strips on the ceiling are enough. Do not lay a separate slab for the floor, it interpenetrates with the terrain; include the inside of the building in `pavedAreas` and use the terrain directly
 - When `photo:camera` reports "WRONG CORNER?", delete that corner before trusting the height: this time the ridge corner pulled it off by 0.4 m, and it was replaced by converting with both ends aligned on the ground and eaves measured by the laser scan
 
-## Go back to `推测` (guessed) faces: `Hawkeye Indoor Track Facility` (round 28)
+## Go back to `guessed` faces: `Hawkeye Indoor Track Facility` (round 28)
 
-- Faces that had no photo when made were marked `推测` (guessed), and later, when Street View could be seen, nobody went back. Faces marked "`推测`: waiting for Street View" in the checklist are looked at first on patrol
+- Faces that had no photo when made were marked `guessed`, and later, when Street View could be seen, nobody went back. Faces marked "`guessed`: waiting for Street View" in the checklist are looked at first on patrol
 - How far the eaves overhang can be seen by reading one row of laser points every 2 m along the wall: this one overhangs 3.6 m at the gable peaks and 0.6 m at the valleys. The `prow` of `CrossGableHall` is this difference
 - For slanted concrete buttresses use `src/architecture/slopedButtress.ts`, with the collision area from `buttressRing` on the same data
 - For things like canopies that stand some distance from the wall, one Street View picture alone measures them wrong; measuring once in each of two pictures from different positions solves both the position and the overhang
@@ -1029,7 +1029,7 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - The laser cannot reach the ground on the shaded side of a tall building (it is empty in `building:scan`). For the corner of the low building use two Street View pictures instead: work out the direction of the corner in each, and the intersection of the two sight lines is the position; this time it differed from the public map by 3 m, and the intersection matched the aerial
 - For the number of floors, count air conditioners or windows first, then compare "top of first-floor window + floor height × number of floors" with the roof in the laser scan; it counts as right only when the difference is under 0.3 m
 - For top-to-bottom window bands use `src/architecture/windowStrip.ts`: first cut a full-height opening in the wall, then place windows, spandrel panels and air conditioners floor by floor. The part hidden by the low roof also has to be carried half a meter further down, or the whole lowest window disappears
-- When the checklist is stopped by a check, first ask "was the thing actually made"; do not change the wording or switch the status to get it through: this round wrote the benches and planters that had not been placed as `简化` (simplified), the previous two buildings had been merged that way too, and the checks and the things were added later
+- When the checklist is stopped by a check, first ask "was the thing actually made"; do not change the wording or switch the status to get it through: this round wrote the benches and planters that had not been placed as `simplified`, the previous two buildings had been merged that way too, and the checks and the things were added later
 - For benches, trash cans, picnic tables and stone planters use `src/architecture/yardFurniture.ts`, and for red brick paving `src/world/brickPaving.ts`; before placing them, check that the sidewalks on our map match Street View, or they end up on the road
 - When the Street View is from 2015, take another look at courtyards and roofs in the satellite picture: this round's red brick courtyard has since become a planted area, and the roof truss of `Hillcrest` is gone too
 - The "© 2026" on the Google satellite picture is the copyright year, not the capture date. The satellite picture south of `Slater` still shows demolition rubble, while the August 2025 Street View shows the new building nearly finished. When the two differ, use the Street View with a capture month to decide which came first; in the evidence write "viewed in 2026", not as the capture year

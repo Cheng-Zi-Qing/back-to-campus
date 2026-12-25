@@ -1,68 +1,68 @@
-# John W Eckstein Medical Research Building：照片对照清单
+# John W Eckstein Medical Research Building: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model until this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 北面（西北长面和东北头）：P1 学校楼宇目录照片 `data/raw/facades/ui/0401.jpg`
-- 西面（西南头）、屋顶：P2 学校 2023-07-05 无人机照片 <https://medicine.uiowa.edu/node/86>；P3 同页 2022-10-04 无人机照片
-- 东面（天桥一头）：P4 同页 2024-10-24 步道照片
-- 南面（内院）：没有照片
-- L1 激光点云；A1 航拍。照片只用来对照。地址 431 Newton Road，1988 年：<https://facilities.uiowa.edu/named-building/eckstein-medical-research-building>
+Photos (at least one for every side; state the year, author and license):
+- North side (northwest long face and northeast end): P1 photo from the university building directory `data/raw/facades/ui/0401.jpg`
+- West side (southwest end), roof: P2 university drone photo of 2023-07-05 <https://medicine.uiowa.edu/node/86>; P3 drone photo of 2022-10-04 on the same page
+- East side (skybridge end): P4 walkway photo of 2024-10-24 on the same page
+- South side (inner courtyard): no photo
+- L1 laser point cloud; A1 aerial. The photos are only for comparison. Address 431 Newton Road, 1988: <https://facilities.uiowa.edu/named-building/eckstein-medical-research-building>
 
-楼斜了 46.5 度，在转正的坐标里量和建，左右对称。主楼 29.2 米，两头塔 36 米，设备层 34 米，矮层 16.2 和 20.7 米，柱廊 12.1 米。
+The building is turned 46.5 degrees; it is measured and built in straightened coordinates, and is left-right symmetrical. Main building 29.2 m, towers at both ends 36 m, plant storey 34 m, low storeys 16.2 and 20.7 m, colonnade 12.1 m.
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661962,-91.545158&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661772,-91.545158&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661582,-91.545158&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661329,-91.545987&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661329,-91.545739&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661329,-91.545491&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661962,-91.546321&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661772,-91.546321&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661582,-91.546321&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662215,-91.545987&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662215,-91.545739&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662215,-91.545491&heading=180&pitch=8>
+Google Street View (ask the user to open and screenshot; only for comparison and measuring, not downloaded, not put in the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661962,-91.545158&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661772,-91.545158&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661582,-91.545158&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661329,-91.545987&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661329,-91.545739&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661329,-91.545491&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661962,-91.546321&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661772,-91.546321&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.661582,-91.546321&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662215,-91.545987&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662215,-91.545739&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662215,-91.545491&heading=180&pitch=8>
 
-地址：未知；建成年份：未知；屋顶 28.7 米
+Address: unknown; Year built: unknown; roof 28.7 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 16.2 米
-- 16.2 到 20.2 米
-- 20.2 到 28.8 米
-- 28.8 到 34.0 米
+Segments measured by the laser scan (overhangs and doorways do not show):
+- Bottom segment up to 16.2 m
+- 16.2 to 20.2 m
+- 20.2 to 28.8 m
+- 28.8 to 34.0 m
 
-## 东面
+## East side
 
-实测：长 70.5 米；北端地面 6.6，南端地面 5.9，两端相差 0.7 米；露出约 6 层和 6 层
+Measured: 70.5 m long; ground at the north end 6.6, at the south end 5.9, the two ends differ by 0.7 m; about 6 and 6 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 和西头对称 | P1、P4、L1 | 已做 |  |
-| 矮层墙和天桥相接 | P4 | 已做 |  |
+| Symmetrical with the west end | P1, P4, L1 | done |  |
+| Low-storey wall meets the skybridge | P4 | done |  |
 
-## 南面
+## South side
 
-实测：长 68.6 米；西端地面 7.2，东端地面 5.9，两端相差 1.3 米；露出约 6 层和 6 层
+Measured: 68.6 m long; ground at the west end 7.2, at the east end 5.9, the two ends differ by 1.3 m; about 6 and 6 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 主楼背面和内院 | L1 | 推测 | 照北面做 |
-| 照片里旁边屋顶上的红色设备间 | P2 | 已做 | 属于 `College of Medicine Administration Building`，不是这栋的 |
+| Back of the main building and inner courtyard | L1 | guessed | Made like the north side |
+| Red plant room on the neighboring roof in the photo | P2 | done | Belongs to `College of Medicine Administration Building`, not to this one |
 
-## 西面
+## West side
 
-实测：长 70.5 米；北端地面 7.1，南端地面 7.2，两端相差 0.1 米；露出约 6 层和 6 层
+Measured: 70.5 m long; ground at the north end 7.1, at the south end 7.2, the two ends differ by 0.1 m; about 6 and 6 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 玻璃尖锥门厅 | P2、P3 | 已做 | 门的位置照东头推测 |
-| 端头凸出的一段和红色拱顶 | P2、P3、L1 | 已做 |  |
-| 砖框白格子的台阶墙 | P2、P3 | 简化 | 两级做成一高一低 |
-| 矮层两排窗，顶上一条红砖线 | P2 | 已做 |  |
-| 砖亭外面带山花的大门 | P2 | 已做 | 写在 `medicineAdministration.ts` |
+| Glass pointed-cone entrance hall | P2, P3 | done | Door position guessed from the east end |
+| Projecting end section and red arched vault | P2, P3, L1 | done |  |
+| Stepped wall with brick frames and white grid | P2, P3 | simplified | The two levels made one high, one low |
+| Two rows of windows in the low storey, a red brick line along the top | P2 | done |  |
+| Large door with a pediment outside the brick pavilion | P2 | done | Written in `medicineAdministration.ts` |
 
-## 北面
+## North side
 
-实测：长 68.6 米；西端地面 7.1，东端地面 6.7，两端相差 0.4 米；露出约 6 层和 6 层
+Measured: 68.6 m long; ground at the west end 7.1, at the east end 6.7, the two ends differ by 0.4 m; about 6 and 6 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 浅灰砌块墙，每层一条窗、窗下一条红砖线 | P1、P2 | 已做 |  |
-| 两头的灰色塔 | P1、P2、L1 | 已做 |  |
-| 设备层前的红色拱顶 | P1、P2、L1 | 已做 |  |
-| 砖柱廊，顶上有采光板 | P1、P2 | 已做 | 柱距按平均排 |
-| 两头的砖亭，玻璃金字塔顶，白字楼名 | P1、P2 | 已做 |  |
+| Light gray block wall, on each floor one strip of window with a red brick line below | P1, P2 | done |  |
+| Gray towers at both ends | P1, P2, L1 | done |  |
+| Red arched vault in front of the plant storey | P1, P2, L1 | done |  |
+| Brick colonnade with skylight panels on top | P1, P2 | done | Column spacing laid out by average |
+| Brick pavilions at both ends, glass pyramid roofs, building name in white letters | P1, P2 | done |  |

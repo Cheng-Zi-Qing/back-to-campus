@@ -77,13 +77,13 @@ describe("a way in that nobody can see", () => {
 
 describe("reading a checklist", () => {
   it("lists what is still simplified, guessed or missing under its side", () => {
-    const text = "## 东面\n| 部件 | 依据 | 状态 | 还差什么 |\n|---|---|---|---|\n| 窗 | D | 已做 |  |\n| 车库入口 | D | 简化 | 只做了门洞 |\n";
-    expect(openStates(text)).toEqual([{ side: "东面", part: "车库入口", state: "简化", missing: "只做了门洞" }]);
+    const text = "## East side\n| Part (top to bottom) | Evidence | State | Still missing |\n|---|---|---|---|\n| Window | D | done |  |\n| Garage entrance | D | simplified | only the opening |\n";
+    expect(openStates(text)).toEqual([{ side: "East side", part: "Garage entrance", state: "simplified", missing: "only the opening" }]);
   });
 
   it("does not call a building finished while a part is missing, or while an opening is only roughly made or guessed", () => {
-    const row = (part: string, state: string): string => `| ${part} | D | ${state} | 说明 |\n`;
-    const text = `## 东面\n${row("铁栅栏", "没做")}${row("深色门洞", "简化")}${row("小窗", "推测")}${row("金属背板", "推测")}${row("拱门", "已做")}`;
-    expect(unfinishedParts(openStates(text)).map(({ part }) => part)).toEqual(["铁栅栏", "深色门洞", "小窗"]);
+    const row = (part: string, state: string): string => `| ${part} | D | ${state} | note |\n`;
+    const text = `## East side\n${row("Iron fence", "missing")}${row("Dark doorway", "simplified")}${row("Small windows", "guessed")}${row("Architrave", "guessed")}${row("Arch", "done")}`;
+    expect(unfinishedParts(openStates(text)).map(({ part }) => part)).toEqual(["Iron fence", "Dark doorway", "Small windows"]);
   });
 });

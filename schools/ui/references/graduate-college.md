@@ -1,50 +1,50 @@
-# Graduate College Building：照片对照清单
+# Graduate College Building: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片：
-- R：隔河拍的正面，2016 年，晚霞 <https://now.uiowa.edu/sites/now.uiowa.edu/files/2024-10/Art%20Building%202016.png>
-- W：设施处目录照片，从马路一侧看 <https://facilities.uiowa.edu/sites/facilities.uiowa.edu/files/building_images/0021.jpg>
-- E：1950 年代从里面看花格门窗 <https://now.uiowa.edu/sites/now.uiowa.edu/files/2024-10/Entrance%201950s.png>
-- F：2008 年洪水，拱窗和门牌 <https://now.uiowa.edu/sites/now.uiowa.edu/files/2024-10/Art%20building%20flood%202008.png>
+Photos:
+- R: the front, taken from across the river in 2016, at sunset <https://now.uiowa.edu/sites/now.uiowa.edu/files/2024-10/Art%20Building%202016.png>
+- W: facilities department directory photo, seen from the road side <https://facilities.uiowa.edu/sites/facilities.uiowa.edu/files/building_images/0021.jpg>
+- E: the lattice doors and windows seen from inside, 1950s <https://now.uiowa.edu/sites/now.uiowa.edu/files/2024-10/Entrance%201950s.png>
+- F: the flood in 2008, arched windows and door plaque <https://now.uiowa.edu/sites/now.uiowa.edu/files/2024-10/Art%20building%20flood%202008.png>
 
-文字：<https://now.uiowa.edu/news/2024/10/historic-art-building-center-ui-creativity>（1936 年建成，George Horner 设计；主楼加两座独立画室，用拱廊连接；门上刻字）。
+Text: <https://now.uiowa.edu/news/2024/10/historic-art-building-center-ui-creativity> (completed in 1936, designed by George Horner; a main building plus two separate studios, linked by arcades; lettering over the door).
 
-高度来自激光（相对 `Old Capitol` 门前）：河边地面 -13.3 米，马路一侧 -14.7 米；东块 -3.8，门廊 -2.2，中央大厅 1.4，南北翼 -7.4，拱廊 -9.1，画室屋脊约 -7。照片 R 按立面宽 45.7 米换算，得到的高度和激光一致。
+Heights come from the laser scan (relative to the ground at the door of `Old Capitol`): ground by the river -13.3 m, road side -14.7 m; east block -3.8, porch -2.2, central hall 1.4, north and south wings -7.4, arcades -9.1, studio ridges about -7. Scaling photo R by a facade width of 45.7 m gives heights that agree with the laser scan.
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 后面高出来的中央大厅，挑出的石檐 | R、激光 | 已做 | 檐下的小方石块没做 |
-| 白石大门：檐口、左右石墙、浅浮雕方块 | R、激光 | 已做 | 石块的分缝用通用石纹 |
-| 门上刻字 `ARS LONGA VITA BREVIS EST` | R、新闻文字 | 已做 | 字体是近似 |
-| 陶土花格：两侧竖条和上方大格窗 | R、E | 简化 | 上方大格的真实花纹是交叠的圆，这里是斜格 |
-| 门上玻璃窗和双开玻璃门 | R、E | 简化 | 玻璃上的八角形铁花没做 |
-| 左右各五扇窗，三道石线，砖框 | R | 已做 | 有两扇被树挡住，按间距补 |
-| 南北两侧矮走廊的小拱窗 | R | 已做 | 北侧照南侧推测 |
+| Central hall rising at the back, projecting stone cornice | R, laser scan | done | the small stone blocks under the cornice are not made |
+| White stone main doorway: cornice, stone walls left and right, low-relief squares | R, laser scan | done | the joints between the stones use the generic stone texture |
+| Lettering over the door `ARS LONGA VITA BREVIS EST` | R, news text | done | the typeface is an approximation |
+| Terracotta lattice: vertical strips at both sides and a large grid window above | R, E | simplified | the real pattern of the upper grid is overlapping circles; here it is a diagonal grid |
+| Glass window over the door and double glass doors | R, E | simplified | the octagonal ironwork on the glass is not made |
+| Five windows on each side, three stone lines, brick frames | R | done | two are hidden by trees and are filled in by the spacing |
+| Small arched windows of the low corridors north and south | R | done | the north side is guessed from the south side |
 
-## 南面
+## South side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 东块侧墙的两扇窗 | 无 | 推测 | 要照片 |
-| 南画室：人字屋顶，长边没有窗 | W、激光、航拍 | 推测 | 长边有没有窗不知道 |
+| Two windows in the side wall of the east block | none | guessed | needs a photo |
+| South studio: gable roof, no windows on the long side | W, laser scan, aerial | guessed | whether the long side has windows is not known |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 中央三扇高拱窗 | W | 已做 | 墙上的圆形石饰没做 |
-| 拱窗前的石台阶 | W、激光 | 简化 | 照片里是三段台阶，这里合成一段 |
-| 南北翼的盲拱和落水管 | W | 已做 | 数量按间距推算 |
-| 拱廊：两侧透空，中间一个带拱心石的门洞 | W | 已做 | 北侧照南侧推测 |
-| 画室山墙的灰色大门和半圆花窗 | W | 已做 | 北画室照南画室推测 |
-| 门牌 | F | 没做 | 看不出在哪一段墙，猜的那块已撤 |
+| Three tall arched windows in the middle | W | done | the round stone ornaments on the wall are not made |
+| Stone steps in front of the arched windows | W, laser scan | simplified | the photo shows three flights; here they are merged into one |
+| Blind arches and downpipes on the north and south wings | W | done | the count is worked out from the spacing |
+| Arcades: open on both sides, with a doorway with a keystone in the middle | W | done | the north side is guessed from the south side |
+| Gray door and half-round window in the studio gable | W | done | the north studio is guessed from the south studio |
+| Door plaque | F | missing | cannot tell which stretch of wall it is on; the guessed one has been removed |
 
-## 北面
+## North side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 东块侧墙的两扇窗 | 无 | 推测 | 要照片 |
-| 北画室，绿色铜屋顶 | W、航拍 | 已做 | 北墙没有照片 |
+| Two windows in the side wall of the east block | none | guessed | needs a photo |
+| North studio, green copper roof | W, aerial | done | there is no photo of the north wall |

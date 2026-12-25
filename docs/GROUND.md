@@ -33,7 +33,7 @@ Already in the public data but not used now (within the Iowa download area, slig
 | Flower beds | 4 |
 | Roads with a lane count | 191 |
 
-Not a single kerb is mapped, and only 663 ways have a surface material (of 3597). What is not mapped can only be inferred by rule, and is recorded as `推测` (guessed).
+Not a single kerb is mapped, and only 663 ways have a surface material (of 3597). What is not mapped can only be inferred by rule, and is recorded as `guessed`.
 
 ## 2. Six layers, built from the bottom up
 
@@ -114,16 +114,16 @@ Polish one feature at a time, write each as a general rule, try it in Iowa and v
 
 | Feature | Code | Status |
 |---|---|---|
-| Areas: road, sidewalk, grass, railway | `factory/ground_plan.py` | `已做` (done) in Iowa |
-| Edges: kerbs, street corner arcs, dropped kerbs at crossings, grass edges | `ground_plan.py`, `src/world/streets/kerbs.ts` | `已做` in Iowa |
-| Markings: double yellow lines, dashed lane lines, zebra crossings, two-line crossings | `src/world/streets/planMarkings.ts` | `已做` in Iowa; stop lines and parking stalls `没做` (missing) |
+| Areas: road, sidewalk, grass, railway | `factory/ground_plan.py` | `done` in Iowa |
+| Edges: kerbs, street corner arcs, dropped kerbs at crossings, grass edges | `ground_plan.py`, `src/world/streets/kerbs.ts` | `done` in Iowa |
+| Markings: double yellow lines, dashed lane lines, zebra crossings, two-line crossings | `src/world/streets/planMarkings.ts` | `done` in Iowa; stop lines and parking stalls `missing` |
 | Laying: slab joints follow the path | None | Next |
-| Retaining walls, walls, fences, hedges | None | `没做`, data downloaded |
-| Foot of walls | None | `没做`, patched building by building for now |
-| Age: cracks, patches, fallen leaves | None | `没做` |
-| Raising the walker when stepping onto a kerb | None | `没做`, the walker now moves at road height |
+| Retaining walls, walls, fences, hedges | None | `missing`, data downloaded |
+| Foot of walls | None | `missing`, patched building by building for now |
+| Age: cracks, patches, fallen leaves | None | `missing` |
+| Raising the walker when stepping onto a kerb | None | `missing`, the walker now moves at road height |
 
-For the sizes in section 3, a path with no mapped width takes a default by road class, and with more than 2 lanes it is computed at 3.3 m per lane; a crossing that is mapped with no style is drawn as two transverse lines. All of these count as `推测` (guessed).
+For the sizes in section 3, a path with no mapped width takes a default by road class, and with more than 2 lanes it is computed at 3.3 m per lane; a crossing that is mapped with no style is drawn as two transverse lines. All of these count as `guessed`.
 
 ## First thing for a new school: align the three data sets (2026-12-23)
 

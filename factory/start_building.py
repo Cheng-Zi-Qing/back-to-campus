@@ -8,13 +8,13 @@ import numpy as np
 from tiers import nearest_on
 
 ROOT = Path(__file__).resolve().parent.parent
-SIDES = {"东面": (1, 0), "南面": (0, 1), "西面": (-1, 0), "北面": (0, -1)}
+SIDES = {"East side": (1, 0), "South side": (0, 1), "West side": (-1, 0), "North side": (0, -1)}
 OUTSIDE = 1.5
 STOREY = 3.6
 EMPTY_ROWS = 3
 STREET_DISTANCE = 14
 VIEWS_PER_SIDE = (0.2, 0.5, 0.8)
-COMPASS_TOWARDS = {"东面": 270, "南面": 0, "西面": 90, "北面": 180}
+COMPASS_TOWARDS = {"East side": 270, "South side": 0, "West side": 90, "North side": 180}
 METERS_PER_DEGREE = 111_195
 WALKED = {"footway", "path", "steps", "pedestrian"}
 AT_WALL = 1.5
@@ -50,28 +50,28 @@ def street_views(center: dict[str, float], ring: Ring) -> str:
             latitude = center["latitude"] - z / METERS_PER_DEGREE
             longitude = center["longitude"] + x / (METERS_PER_DEGREE * math.cos(math.radians(center["latitude"])))
             links.append(f"<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint={latitude:.6f},{longitude:.6f}&heading={COMPASS_TOWARDS[name]}&pitch=8>")
-        lines.append(f"- {name}：{' '.join(links)}")
+        lines.append(f"- {name}: {' '.join(links)}")
     return "\n".join(lines)
 
 
 def side_section(name: str, length: float, levels: tuple[float, float], top: float) -> str:
-    ends = ("北端", "南端") if name in ("东面", "西面") else ("西端", "东端")
+    ends = ("north", "south") if name in ("East side", "West side") else ("west", "east")
     storeys = [max(0, round((top - level) / STOREY)) for level in levels]
-    measured = f"实测：长 {length:.1f} 米；{ends[0]}地面 {levels[0]:.1f}，{ends[1]}地面 {levels[1]:.1f}，两端相差 {abs(levels[0] - levels[1]):.1f} 米；露出约 {storeys[0]} 层和 {storeys[1]} 层"
-    rows = "\n".join("|  |  | 没做 |  |" for _ in range(EMPTY_ROWS))
-    return f"## {name}\n\n{measured}\n\n| 部件（从上到下） | 依据 | 状态 | 还差什么 |\n|---|---|---|---|\n{rows}\n"
+    measured = f"Measured: {length:.1f} m long; ground {levels[0]:.1f} at the {ends[0]} end, {levels[1]:.1f} at the {ends[1]} end, {abs(levels[0] - levels[1]):.1f} m apart; about {storeys[0]} and {storeys[1]} storeys in sight"
+    rows = "\n".join("|  |  | missing |  |" for _ in range(EMPTY_ROWS))
+    return f"## {name}\n\n{measured}\n\n| Part (top to bottom) | Evidence | State | Still missing |\n|---|---|---|---|\n{rows}\n"
 
 
 def checklist(building: dict[str, Any], heights: Any, area: dict[str, float], views: str = "", ways: str = "") -> str:
     ring, top = building["ring"], building["roof"]
-    tiers = "\n".join(f"- {tier['base']:.1f} 到 {tier['top']:.1f} 米" for tier in building["tiers"]) or "- 只有一段"
+    tiers = "\n".join(f"- {tier['base']:.1f} to {tier['top']:.1f} m" for tier in building["tiers"]) or "- one part only"
     sides = "\n".join(side_section(name, wall_of(ring, facing)["length"], ground_beside(heights, area, ring, facing), top) for name, facing in SIDES.items())
     return (
-        f"# {building['name']}：照片对照清单\n\n流程见 `docs/BUILDING.md`。没填完不写模型。\n\n"
-        "照片（每一面至少一张，写明年份、作者、许可）：\n- 东面：\n- 南面：\n- 西面：\n- 北面：\n\n"
-        f"谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：\n{views}\n\n"
-        f"地址：{building['address'] or '未知'}；建成年份：{building['year'] or '未知'}；屋顶 {top:.1f} 米\n\n"
-        f"激光测到的分段（看不出悬空和门洞）：\n- 底段到 {building['eaves']:.1f} 米\n{tiers}\n\n公开地图上进这栋楼的地方（每一处都要在下面的清单里有一行）：\n{ways}\n\n{sides}"
+        f"# {building['name']}: photo checklist\n\nSteps: `docs/BUILDING.md`. Do not write the model before this list is filled in.\n\n"
+        "Photos (at least one for each side, with year, author and license):\n- East side:\n- South side:\n- West side:\n- North side:\n\n"
+        f"Google Street View (open each link and look; for comparing and measuring only, do not download it or put it in the game):\n{views}\n\n"
+        f"Address: {building['address'] or 'unknown'}; built: {building['year'] or 'unknown'}; roof at {top:.1f} m\n\n"
+        f"Parts measured by the laser scan (it cannot show overhangs or openings):\n- lowest part up to {building['eaves']:.1f} m\n{tiers}\n\nWays into the building on the public map (each needs a row in the lists below):\n{ways}\n\n{sides}"
     )
 
 
@@ -82,28 +82,28 @@ def distance_to_ring(ring: Ring, x: float, z: float) -> float:
 def ways_in(summary: dict[str, Any], ring: Ring) -> str:
     ends = [(line["kind"], *point) for line in summary["lines"] for point in (line["points"][0], line["points"][-1])]
     found = [
-        *(("车道通到墙：要有车库门或真的门洞", x, z) for kind, x, z in ends if kind == "service"),
-        *(("步道通到墙：要有门", x, z) for kind, x, z in ends if kind in WALKED),
-        *(("地图标的入口", entrance["x"], entrance["z"]) for entrance in summary["entrances"]),
+        *(("driveway ends at the wall: needs a garage door or a real opening", x, z) for kind, x, z in ends if kind == "service"),
+        *(("walkway ends at the wall: needs a door", x, z) for kind, x, z in ends if kind in WALKED),
+        *(("entrance on the map", entrance["x"], entrance["z"]) for entrance in summary["entrances"]),
     ]
     rows = dict.fromkeys(f"- {what} ({x:.1f}, {z:.1f})" for what, x, z in found if distance_to_ring(ring, x, z) < AT_WALL)
-    return "\n".join(rows) or "- 地图上没有，要从照片里找"
+    return "\n".join(rows) or "- none on the map, look for them in the photos"
 
 
 def remembered_note(file: Path, place_id: str) -> str:
     memories = json.loads(file.read_text())["places"] if file.exists() else []
-    return next((item["note"] for item in memories if item["id"] == place_id and item.get("note")), "还没有")
+    return next((item["note"] for item in memories if item["id"] == place_id and item.get("note")), "none yet")
 
 
 def main(school_id: str, place_id: str) -> None:
     school, package = ROOT / "schools" / school_id, ROOT / "public/schools" / school_id
     target = school / "references" / f"{place_id}.md"
     if target.exists():
-        raise SystemExit(f"清单已经有了，不覆盖：{target}")
+        raise SystemExit(f"the checklist exists and is not overwritten: {target}")
     places = json.loads((school / "places.json").read_text())["places"]
     place = next((item for item in places if item["id"] == place_id and "osm" in item), None)
     if place is None:
-        raise SystemExit(f"{school_id} 的地标里没有这栋楼：{place_id}，先加进 places.json")
+        raise SystemExit(f"{school_id} has no such building among its places: {place_id}; add it to places.json first")
     summary = json.loads((package / "map.json").read_text())
     building = next(item for item in summary["buildings"] if item["id"] == place["osm"]["id"])
     area = summary["areaMeters"]
@@ -112,10 +112,10 @@ def main(school_id: str, place_id: str) -> None:
     target.parent.mkdir(exist_ok=True)
     target.write_text(checklist(building, heights, area, street_views(center, building["ring"]), ways_in(summary, building["ring"])))
     remembered = remembered_note(ROOT / "private/schools" / school_id / "memories.json", place_id)
-    sys.stdout.write(f"清单：{target}\n个人记忆（只在本机，不要写进清单）：{remembered}。还要问：平时走哪个门、里面是什么、窗外看到什么\n")
+    sys.stdout.write(f"checklist: {target}\npersonal memories (this computer only, never copy them into the checklist): {remembered}. Also ask: which door was used, what is inside, what the windows look out on\n")
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        raise SystemExit("用法：pnpm building <学校> <地标编号>")
+        raise SystemExit("usage: pnpm building <school> <place>")
     main(sys.argv[1], sys.argv[2])

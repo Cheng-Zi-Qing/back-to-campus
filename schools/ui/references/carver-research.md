@@ -1,66 +1,66 @@
-# Carver Biomedical Research Building：照片对照清单
+# Carver Biomedical Research Building: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model until this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 东面、北面：P1 学校楼宇目录照片 `data/raw/facades/ui/0455.jpg`（东北街角）
-- 东面、屋顶：P2 学校 2016-10-13 无人机照片 <https://facilities.uiowa.edu/named-building/carver-biomedical-research-building>
-- 南面、西面：没有近照，只有激光、航拍，和学院网站 2023 年的远景 <https://medicine.uiowa.edu/node/86>
-- L1 激光点云；A1 航拍。照片只用来对照
-- 隔壁 `Medical Education and Research Facility` 的照片，下一轮用：`data/raw/facades/ui/0447.jpg`、<https://classrooms.uiowa.edu/merf-1155>、<https://knutsonconstruction.com/case-study/medical-education-biomedical-research-facility>
+Photos (at least one for every side; state the year, author and license):
+- East side, north side: P1 photo from the university building directory `data/raw/facades/ui/0455.jpg` (northeast street corner)
+- East side, roof: P2 university drone photo of 2016-10-13 <https://facilities.uiowa.edu/named-building/carver-biomedical-research-building>
+- South side, west side: no close-up, only the laser scan, aerial, and a distant view on the college website in 2023 <https://medicine.uiowa.edu/node/86>
+- L1 laser point cloud; A1 aerial. The photos are only for comparison
+- Photos of the neighboring `Medical Education and Research Facility`, for the next round: `data/raw/facades/ui/0447.jpg`, <https://classrooms.uiowa.edu/merf-1155>, <https://knutsonconstruction.com/case-study/medical-education-biomedical-research-facility>
 
-楼斜了约 2.9 度，在转正的坐标里量和建。石墙和塔楼 28.5 米，屋顶设备层 33.6 米，裙房 11.8 米；街面 2.9 米，南面院子 6.9 米。
+The building is turned about 2.9 degrees; it is measured and built in straightened coordinates. Stone walls and tower 28.5 m, roof plant storey 33.6 m, podium 11.8 m; street level 2.9 m, south courtyard 6.9 m.
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663169,-91.543738&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663081,-91.543738&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662994,-91.543738&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662810,-91.544743&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662810,-91.544429&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662810,-91.544116&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663169,-91.545120&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663081,-91.545120&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662994,-91.545120&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663353,-91.544743&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663353,-91.544429&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663353,-91.544116&heading=180&pitch=8>
+Google Street View (ask the user to open and screenshot; only for comparison and measuring, not downloaded, not put in the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663169,-91.543738&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663081,-91.543738&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662994,-91.543738&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662810,-91.544743&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662810,-91.544429&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662810,-91.544116&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663169,-91.545120&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663081,-91.545120&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662994,-91.545120&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663353,-91.544743&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663353,-91.544429&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663353,-91.544116&heading=180&pitch=8>
 
-地址：285 Newton Road；建成年份：2005；屋顶 33.5 米
+Address: 285 Newton Road; Year built: 2005; roof 33.5 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 28.5 米
-- 28.5 到 33.5 米
+Segments measured by the laser scan (overhangs and doorways do not show):
+- Bottom segment up to 28.5 m
+- 28.5 to 33.5 m
 
-## 东面
+## East side
 
-实测：长 32.4 米；北端地面 3.0，南端地面 3.2，两端相差 0.2 米；露出约 8 层和 8 层
+Measured: 32.4 m long; ground at the north end 3.0, at the south end 3.2, the two ends differ by 0.2 m; about 8 and 8 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 塔楼四条玻璃带，中间夹铜绿板，窗顶有遮阳条 | P1、P2 | 已做 |  |
-| 屋檐挑出 | P1、P2 | 已做 |  |
-| 铜板裙房往外斜，下面是斜玻璃 | P1、P2 | 已做 | 斜度由照片估计 |
-| 裙房南端三条细窗 | P1、P2 | 已做 |  |
-| 裙房上的楼名 | P1 | 已做 | 字看不全，按楼名写 |
+| Four glass bands on the tower with verdigris copper panels between, sunshade strips above the windows | P1, P2 | done |  |
+| Projecting eaves | P1, P2 | done |  |
+| Copper podium slanting outward, slanted glass below | P1, P2 | done | Slope estimated from the photos |
+| Three slit windows at the south end of the podium | P1, P2 | done |  |
+| Building name on the podium | P1 | done | Not all letters visible; written from the building name |
 
-## 南面
+## South side
 
-实测：长 86.8 米；西端地面 6.8，东端地面 3.3，两端相差 3.5 米；露出约 7 层和 8 层
+Measured: 86.8 m long; ground at the west end 6.8, at the east end 3.3, the two ends differ by 3.5 m; about 7 and 8 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 石墙方窗，每扇带遮阳板 | P3：学院网站 2024 年院子照片 <https://medicine.uiowa.edu/node/86> | 已做 | 只看到东半段 |
-| 东端接 `Pappajohn Biomedical Discovery Building` 的北塔 | P2、L1 | 已做 |  |
+| Square windows in the stone wall, each with a sunshade | P3: college website courtyard photo in 2024 <https://medicine.uiowa.edu/node/86> | done | Only the east half was seen |
+| East end joins the north tower of `Pappajohn Biomedical Discovery Building` | P2, L1 | done |  |
 
-## 西面
+## West side
 
-实测：长 32.4 米；北端地面 2.7，南端地面 6.8，两端相差 4.1 米；露出约 9 层和 7 层
+Measured: 32.4 m long; ground at the north end 2.7, at the south end 6.8, the two ends differ by 4.1 m; about 9 and 7 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 石墙，中间接 `Medical Education and Research Facility` 的连楼 | L1、A1 | 已做 | 连楼两侧的窗是推测 |
+| Stone wall, joined in the middle to the link building of `Medical Education and Research Facility` | L1, A1 | done | Windows on both sides of the link building are guessed |
 
-## 北面
+## North side
 
-实测：长 86.8 米；西端地面 2.7，东端地面 3.0，两端相差 0.3 米；露出约 9 层和 8 层
+Measured: 86.8 m long; ground at the west end 2.7, at the east end 3.0, the two ends differ by 0.3 m; about 9 and 8 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 塔楼转过来约 11 米 | P1、P2 | 已做 |  |
-| 石墙四排方窗，每扇带遮阳板 | P1 | 已做 | 列数被树挡住，约 13 列 |
-| 西段石墙往外凸约 2.5 米 | P1、L1 | 已做 |  |
-| 铜板裙房沿街延伸到西段 | P1、P2、L1 | 已做 |  |
-| 街角的双扇门 | P1 | 已做 |  |
-| 西段底层 | 没有照片 | 推测 |  |
+| Tower turning the corner by about 11 m | P1, P2 | done |  |
+| Four rows of square windows in the stone wall, each with a sunshade | P1 | done | Column count hidden by trees, about 13 columns |
+| West part of the stone wall projects about 2.5 m | P1, L1 | done |  |
+| Copper podium extends along the street to the west part | P1, P2, L1 | done |  |
+| Double doors at the street corner | P1 | done |  |
+| Ground floor of the west part | no photo | guessed |  |

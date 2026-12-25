@@ -1,64 +1,64 @@
-# Beckwith Boathouse：照片对照清单
+# Beckwith Boathouse: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model until this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 南面（临河）：P1 学校楼宇目录照片 `data/raw/facades/ui/0396.jpg`（<https://facilities.uiowa.edu/building/0396>），从河对岸拍
-- 东面：P1 照片右端能看到通高玻璃的一角
-- 西面、北面：没有照片
-- L1 激光点云：主屋顶 -6.1 米，东翼升到 -5.1 米，北侧船库和露台 -10.1 米；A1 航拍图有坡道和码头
+Photos (at least one for every side; state the year, author and license):
+- South side (river side): P1 photo from the university building directory `data/raw/facades/ui/0396.jpg` (<https://facilities.uiowa.edu/building/0396>), taken from across the river
+- East side: a corner of the full-height glass shows at the right end of photo P1
+- West side, north side: no photo
+- L1 laser point cloud: main roof -6.1 m, the east wing rises to -5.1 m, the north boathouse and terrace -10.1 m; the A1 aerial picture has the ramp and docks
 
-整栋偏了约 21.6 度：「南面」指临河那面
+The whole building is turned about 21.6 degrees: "south side" means the side facing the river
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677251,-91.533944&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677132,-91.533944&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677012,-91.533944&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.676807,-91.534729&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.676807,-91.534498&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.676807,-91.534267&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677251,-91.535052&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677132,-91.535052&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677012,-91.535052&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677456,-91.534729&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677456,-91.534498&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677456,-91.534267&heading=180&pitch=8>
+Google Street View (ask the user to open and screenshot; only for comparison and measuring, not downloaded, not put in the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677251,-91.533944&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677132,-91.533944&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677012,-91.533944&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.676807,-91.534729&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.676807,-91.534498&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.676807,-91.534267&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677251,-91.535052&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677132,-91.535052&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677012,-91.535052&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677456,-91.534729&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677456,-91.534498&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.677456,-91.534267&heading=180&pitch=8>
 
-地址：1201 North Dubuque Street；建成年份：2009；屋顶 -6.1 米
+Address: 1201 North Dubuque Street; Year built: 2009; roof -6.1 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 -10.1 米
-- -10.1 到 -6.1 米
+Segments measured by the laser scan (overhangs and doorways do not show):
+- Bottom segment up to -10.1 m
+- -10.1 to -6.1 m
 
-## 东面
+## East side
 
-实测：长 44.2 米；北端地面 -16.0，南端地面 -15.4，两端相差 0.6 米；露出约 3 层和 3 层
+Measured: 44.2 m long; ground at the north end -16.0, at the south end -15.4, the two ends differ by 0.6 m; about 3 and 3 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 通高玻璃楼梯间 | P1 | 简化 | 被树挡住一半，分格照能看到的部分做 |
+| Full-height glass stairwell | P1 | simplified | Half hidden by trees, the divisions follow what can be seen |
 
-## 南面
+## South side
 
-实测：长 64.0 米；西端地面 -16.9，东端地面 -15.4，两端相差 1.5 米；露出约 3 层和 3 层
+Measured: 64.0 m long; ground at the west end -16.9, at the east end -15.4, the two ends differ by 1.5 m; about 3 and 3 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 石板底层、四扇玻璃船库门、小门、壁灯 | P1 | 已做 |  |
-| 深浅拼色红板 | P1 | 已做 |  |
-| 二层整排玻璃窗 | P1 | 已做 |  |
-| 探出的两层玻璃厅、玻璃双开门、石墙 | P1 | 已做 |  |
-| 东翼红板、底层横条窗、露台和栏杆 | P1 | 已做 |  |
-| 向东翘起的薄屋顶 | P1 | 已做 |  |
-| 浮码头和下水坡道 | P1 | 简化 | 红色箱子和停着的船没做 |
-| 墙脚的小通风口 | P1 | 没做 |  |
+| Slate ground floor, four glass boathouse doors, small door, wall lamps | P1 | done |  |
+| Red panels in mixed dark and light shades | P1 | done |  |
+| Full row of glass windows on the second floor | P1 | done |  |
+| Projecting two-storey glass hall, double glass doors, stone wall | P1 | done |  |
+| East wing red panels, ground-floor strip windows, terrace and railing | P1 | done |  |
+| Thin roof tilting up to the east | P1 | done |  |
+| Floating dock and boat ramp | P1 | simplified | Red boxes and moored boats not made |
+| Small vents at the foot of the wall | P1 | missing |  |
 
-## 西面
+## West side
 
-实测：长 44.2 米；北端地面 -16.1，南端地面 -16.9，两端相差 0.8 米；露出约 3 层和 3 层
+Measured: 44.2 m long; ground at the north end -16.1, at the south end -16.9, the two ends differ by 0.8 m; about 3 and 3 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 石板、红板、玻璃窗 | 无 | 推测 | 照临河面做 |
+| Slate, red panels, glass windows | none | guessed | Made like the river side |
 
-## 北面
+## North side
 
-实测：长 64.0 米；西端地面 -16.1，东端地面 -16.0，两端相差 0.1 米；露出约 3 层和 3 层
+Measured: 64.0 m long; ground at the west end -16.1, at the east end -16.0, the two ends differ by 0.1 m; about 3 and 3 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 单层船库和四扇门 | A1 | 推测 | 位置来自地图和航拍 |
-| 二层玻璃和东翼墙面 | 无 | 推测 | 照临河面做 |
-| 朝路的正门 | 无 | 推测 |  |
+| Single-storey boathouse and four doors | A1 | guessed | Positions from the map and aerial |
+| Second-floor glass and east wing wall | none | guessed | Made like the river side |
+| Main door facing the road | none | guessed |  |

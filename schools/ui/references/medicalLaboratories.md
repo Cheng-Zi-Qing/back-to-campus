@@ -1,45 +1,45 @@
-# Medical Laboratories 东门楼：照片对照清单
+# Medical Laboratories east gatehouse: photo checklist
 
-流程见 `docs/BUILDING.md`。只精做朝东凹进去的那道墙；楼体其他部分用普通生成。
+The procedure is in `docs/BUILDING.md`. Only the recessed wall facing east is crafted; the rest of the building uses ordinary generation.
 
-照片：
-- 东面：P1 学校楼宇目录照片 `data/raw/facades/ui/0028.jpg`（<https://facilities.uiowa.edu/building/0028>），从东往西拍
-- 南面、西面、北面：没有照片
-- L1 激光点云：两个塔楼在 z 13.5 和 z 25，塔尖 27.3 米；墙顶约 23 米；门前地坪 6.9 米；花坛 7.5 米和 9.2 米；台阶在 x -756 到 -751.5
+Photos:
+- East side: P1 university building directory photo `data/raw/facades/ui/0028.jpg` (<https://facilities.uiowa.edu/building/0028>), shot from east to west
+- South, west and north sides: no photo
+- L1 laser point cloud: the two towers are at z 13.5 and z 25, spire tips 27.3 m; top of wall about 23 m; ground in front of the door 6.9 m; flower beds 7.5 m and 9.2 m; steps from x -756 to -751.5
 
-怎么定的方位：两翼内侧各有一座室外钢楼梯，右边屋顶有米色机房，左前方有大树，只有东面三样都对得上
+How the orientation was fixed: each wing has an outside steel stair on its inner side, there is a beige plant room on the right roof and a big tree at the front left; only the east side matches all three
 
-## 东面
+## East side
 
-| 部件 | 依据 | 状态 | 备注 |
+| Part | Evidence | State | Notes |
 |---|---|---|---|
-| 两座八角石塔、铜绿洋葱顶、尖饰 | P1、L1 | 已做 | 顶上的尖拱花格简化 |
-| 两层石凸窗、下面逐层收进的托座 | P1 | 已做 |  |
-| 凸窗顶上的雕花 | P1 | 简化 | 做成起伏的石花和一面盾 |
-| 正门扁尖拱、深色木门、门上小窗 | P1 | 已做 |  |
-| 左右两个小拱门 | P1 | 简化 | 照片左边是实门，右边是玻璃门，都做成玻璃门 |
-| 刻字 MEDICAL LABORATORIES | P1 | 已做 |  |
-| 石栏杆、墩子 | P1 | 已做 | 橡果形小顶简化成圆球 |
-| 顶层封起来的红色窗洞 | P1 | 已做 |  |
-| 红砖开间、成对窗、石横线 | P1 | 已做 | 左侧被树挡住，按右侧对称做，推测 |
-| 两头带盾徽的砖墙段 | P1、L1 | 已做 |  |
-| 宽台阶、混凝土花坛 | P1、L1 | 已做 |  |
-| 室外钢楼梯 | P1、L1 | 没做 |  |
+| Two octagonal stone towers, verdigris onion domes, finials | P1, L1 | done | The pointed tracery on top is simplified |
+| Two storeys of stone bay windows, with corbels stepping in below | P1 | done |  |
+| Carving on top of the bay window | P1 | simplified | Made as a wavy stone flower and a shield |
+| Main door with a flattened pointed arch, dark wooden door, small windows above the door | P1 | done |  |
+| Two small arched doors, left and right | P1 | simplified | In the photo the left one is a solid door and the right one a glass door; both are made as glass doors |
+| Carved lettering MEDICAL LABORATORIES | P1 | done |  |
+| Stone balustrade, piers | P1 | done | The acorn-shaped knobs are simplified to balls |
+| Blocked-up red window openings on the top storey | P1 | done |  |
+| Red brick bays, paired windows, horizontal stone lines | P1 | done | The left side is hidden by trees; made symmetrical with the right side, guessed |
+| Brick wall sections with shield badges at both ends | P1, L1 | done |  |
+| Wide steps, concrete flower beds | P1, L1 | done |  |
+| Outside steel stairs | P1, L1 | missing |  |
 
-## 南面
+## South side
 
-| 部件 | 依据 | 状态 | 备注 |
+| Part | Evidence | State | Notes |
 |---|---|---|---|
-| 整面 | L1 | 推测 | 普通生成 |
+| Whole side | L1 | guessed | Ordinary generation |
 
-## 西面
+## West side
 
-| 部件 | 依据 | 状态 | 备注 |
+| Part | Evidence | State | Notes |
 |---|---|---|---|
-| 整面 | L1 | 推测 | 普通生成 |
+| Whole side | L1 | guessed | Ordinary generation |
 
-## 北面
+## North side
 
-| 部件 | 依据 | 状态 | 备注 |
+| Part | Evidence | State | Notes |
 |---|---|---|---|
-| 整面 | L1 | 推测 | 普通生成 |
+| Whole side | L1 | guessed | Ordinary generation |

@@ -1,69 +1,69 @@
-# Main Library：照片对照清单
+# Main Library: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 东面、南面：P1 学校设施页照片 0136（东南街角，夏天）；A1 航拍；L1 激光高度图
-- 西面：没有，只有 A1、L1
-- 北面：没有，只有 A1、L1。图书馆自己的网站上有建楼历史照片，但程序打不开，要用浏览器打开看
+Photos (at least one for every side, with year, author and license):
+- East side, south side: P1 university facilities page photo 0136 (southeast street corner, summer); A1 aerial; L1 laser scan height map
+- West side: none, only A1, L1
+- North side: none, only A1, L1. The library's own website has historical construction photos, but a program cannot open them; they have to be opened in a browser
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659784,-91.537723&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659521,-91.537723&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659259,-91.537723&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658958,-91.538787&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658958,-91.538451&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658958,-91.538115&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659784,-91.539179&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659521,-91.539179&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659259,-91.539179&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.660085,-91.538787&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.660085,-91.538451&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.660085,-91.538115&heading=180&pitch=8>
+Google Street View (ask the user to open and take screenshots; used only for comparison and measuring, not downloaded, not put into the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659784,-91.537723&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659521,-91.537723&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659259,-91.537723&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658958,-91.538787&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658958,-91.538451&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658958,-91.538115&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659784,-91.539179&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659521,-91.539179&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659259,-91.539179&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.660085,-91.538787&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.660085,-91.538451&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.660085,-91.538115&heading=180&pitch=8>
 
-地址：125 West Washington Street；建成年份：1951；屋顶 6.6 米
+Address: 125 West Washington Street; year built: 1951; roof 6.6 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 -1.2 米
-- -1.2 到 1.7 米
-- 1.7 到 6.6 米
-- 6.6 到 14.0 米
+Height bands measured by the laser scan (overhangs and openings cannot be seen):
+- bottom band up to -1.2 m
+- -1.2 to 1.7 m
+- 1.7 to 6.6 m
+- 6.6 to 14.0 m
 
-## 东面
+## East side
 
-实测：长 97.4 米；北端地面 -13.1，南端地面 -14.1，两端相差 1.0 米；露出约 5 层和 6 层
+Measured: 97.4 m long; ground -13.1 at the north end, -14.1 at the south end, 1.0 m difference between the ends; about 5 and 6 floors showing
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 挑出约 2 米的混凝土厚屋顶板 | P1、L1 | 已做 | 水渍没做 |
-| 顶层砖墙和一排窄缝窗，底下一条混凝土边 | P1 | 已做 |  |
-| 七间竖长窗和混凝土竖片 | P1 | 已做 | 竖片的粗细是目测 |
-| 两端实心砖墩，顶比屋檐矮一截 | P1 | 已做 |  |
-| 街边入口：玻璃、雨棚、矮砖墙 | P1 | 推测 | 被树和招牌挡住大半 |
-| 南北两块矮楼：三排石板带，窗成对 | P1 | 已做 | 成对的位置按间距排 |
-| 灰色花岗石墙脚 | P1 | 简化 | 用混凝土代替 |
-| 门前台阶、花坛 | P1 | 没做 |  |
+| Thick concrete roof slab projecting about 2 m | P1, L1 | done | water stains are not made |
+| Top-floor brick wall and a row of slit windows, a concrete edge below | P1 | done |  |
+| Seven bays of tall narrow windows and concrete fins | P1 | done | the thickness of the fins is judged by eye |
+| Solid brick piers at both ends, tops a little lower than the eave | P1 | done |  |
+| Street entrance: glass, canopy, low brick wall | P1 | guessed | mostly hidden by trees and signs |
+| Two low blocks north and south: three rows of stone slab bands, windows in pairs | P1 | done | the pair positions are laid out by the spacing |
+| Gray granite wall base | P1 | simplified | replaced by concrete |
+| Steps and flower beds before the door | P1 | missing |  |
 
-## 南面
+## South side
 
-实测：长 93.0 米；西端地面 -12.9，东端地面 -14.1，两端相差 1.2 米；露出约 5 层和 6 层
+Measured: 93.0 m long; ground -12.9 at the west end, -14.1 at the east end, 1.2 m difference between the ends; about 5 and 6 floors showing
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 南广场西沿的砖矮墙、铁栅门，下面的车库口和往西的卸货车道 | 街景 41.65890,-91.53935 朝 80 度（2019-07，沿街没有更新的）；41.65896,-91.53846 朝 270 度（2015-10，步行道没有更新的）；激光 | 已做 | 车道南墙的材料是推测；车库门扇没看清，只做成暗洞 |
-| 混凝土厚屋顶板、顶层窄缝窗 | P1、L1 | 已做 |  |
-| 一排折面大砖墩，中间是深色玻璃 | P1 | 已做 | 九个，数量按能看到的一段推的 |
-| 砖墩脚下的混凝土板和底层玻璃 | P1 | 已做 |  |
-| 底层玻璃门 | P1 | 推测 | 门的位置取正中 |
-| 矮楼南墙 | P1 | 已做 |  |
+| Low brick wall and iron gate along the west edge of the south plaza, with the garage opening below and the loading drive to the west | Street View 41.65890,-91.53935 facing 80 (2019-07, nothing newer along the street); 41.65896,-91.53846 facing 270 (2015-10, nothing newer on the walkway); laser scan | done | the material of the drive's south wall is guessed; the garage door leaf could not be seen clearly, so only a dark opening is made |
+| Thick concrete roof slab, top-floor slit windows | P1, L1 | done |  |
+| A row of large folded brick piers with dark glass between them | P1 | done | nine of them; the number is inferred from the stretch that can be seen |
+| Concrete slab at the foot of the brick piers and first-floor glass | P1 | done |  |
+| First-floor glass door | P1 | guessed | the door is placed in the middle |
+| South wall of the low block | P1 | done |  |
 
-## 西面
+## West side
 
-实测：长 97.4 米；北端地面 -13.1，南端地面 -13.0，两端相差 0.2 米；露出约 5 层和 5 层
+Measured: 97.4 m long; ground -13.1 at the north end, -13.0 at the south end, 0.2 m difference between the ends; about 5 and 5 floors showing
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 十字短臂的端墙 | L1、A1 | 推测 | 照搬东面 |
-| 南北两块矮楼 | L1、A1 | 推测 | 照搬东面 |
+| End walls of the short arms of the cross | L1, A1 | guessed | copied from the east side |
+| Two low blocks north and south | L1, A1 | guessed | copied from the east side |
 
-## 北面
+## North side
 
-实测：长 93.0 米；西端地面 -13.1，东端地面 -13.3，两端相差 0.2 米；露出约 5 层和 6 层
+Measured: 93.0 m long; ground -13.1 at the west end, -13.3 at the east end, 0.2 m difference between the ends; about 5 and 6 floors showing
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 正中凸出的入口，高一层 | L1、A1 | 推测 | 玻璃和石框没有照片 |
-| 两侧矮楼 | L1、A1 | 推测 | 照搬东面 |
-| 屋顶机房和冷却塔围挡 | P1、L1 | 已做 |  |
+| Projecting entrance in the middle, one floor higher | L1, A1 | guessed | there is no photo of the glass and stone frame |
+| Low blocks on both sides | L1, A1 | guessed | copied from the east side |
+| Rooftop machine room and cooling tower screen | P1, L1 | done |  |

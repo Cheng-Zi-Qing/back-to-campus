@@ -19,4 +19,4 @@ Read `docs/BUILDING.md` first and follow its order. Do not start the model befor
 
 9. Set its `detail` to `crafted` in `places.json` and run `pnpm harness <school>` for the next task
 
-**Done when** `pnpm building:check <school> <place id>` and `pnpm proportions <school> <place id>` say PASSED (no part still marked 没做, no door, window or way in that is only simplified or guessed), `pnpm inspect` says PASSED (or only waits for photos the user was asked for), `pnpm check` passes, and every part without a photo is marked 「推测」 and reported to the user.
+**Done when** `pnpm building:check <school> <place id>` and `pnpm proportions <school> <place id>` say PASSED (no part still marked missing, no door, window or way in that is only simplified or guessed), `pnpm inspect` says PASSED (or only waits for photos the user was asked for), `pnpm check` passes, and every part without a photo is marked 「推测」 and reported to the user.

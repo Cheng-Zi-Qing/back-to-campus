@@ -1,63 +1,63 @@
-# Wendell Johnson Speech and Hearing Center：照片对照清单
+# Wendell Johnson Speech and Hearing Center: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-谷歌街景：西面 41.66031,-91.55025 朝 65、110、20 度，41.66022,-91.55020 朝 40 度（2024-06）；西北角 41.66067,-91.55039 朝 121 度，北面 41.66087,-91.54999 朝 200 度，东北 41.66083,-91.54969 朝 190、212 度和 41.66079,-91.54965 朝 235 度，南面 41.66001,-91.54977 朝 335 度，东南 41.66026,-91.54963 朝 275、325 度（2015-10）；41.66016,-91.54931 朝 303 度（2021-11）；屋顶看谷歌卫星图（2026 年查看）和激光
+Google Street View: west side 41.66031,-91.55025 facing 65, 110, 20, 41.66022,-91.55020 facing 40 (2024-06); northwest corner 41.66067,-91.55039 facing 121, north side 41.66087,-91.54999 facing 200, northeast 41.66083,-91.54969 facing 190, 212 and 41.66079,-91.54965 facing 235, south side 41.66001,-91.54977 facing 335, southeast 41.66026,-91.54963 facing 275, 325 (2015-10); 41.66016,-91.54931 facing 303 (2021-11); for the roof see the Google satellite picture (viewed in 2026) and the laser scan
 
-量法：西、北、南三台相机用激光量到的檐口角反算，误差 2 到 5 像素；三台各自量出的竖条间距都是 2.23 米，窗高也一致。东南那台误差大，东翼南墙的窗高按檐口和地面校正过
+How it was measured: the west, north and south cameras are solved backward from the cornice corners measured by the laser scan, error 2 to 5 pixels; the vertical bar spacing measured by each of the three is 2.23 m, and the window heights agree too. The southeast one has a large error; the window heights on the south wall of the east wing were corrected by the cornice and the ground
 
-地址：250 Hawkins Drive；建成年份：未知；屋顶 15.4 米
+Address: 250 Hawkins Drive; year built: unknown; roof 15.4 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 15.5 米
-- 15.5 到 19.2 米
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to 15.5 m
+- 15.5 to 19.2 m
 
-公开地图上进这栋楼的地方（每一处都要在下面的清单里有一行）：
-- 地图上没有，要从照片里找
+Places on the public map that lead into this building (each one must have a row in the checklist below):
+- Not on the map, look for them in the photos
 
-## 东面
+## East side
 
-实测：长 67.8 米；北端地面 5.1，南端地面 7.8，两端相差 2.6 米；露出约 3 层和 2 层
+Measured: length 67.8 m; ground 5.1 at the north end, 7.8 at the south end, 2.6 m difference between the ends; about 3 and 2 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 主楼北段：竖条里上下两排窗，砖墙脚凸出一道 | 街景反算 | 已做 | 北段下半被树挡住，按西面同样的窗高 |
-| 内角的玻璃门厅，浅色厚檐板，门朝东 | 街景反算 | 已做 | 里面看不到，没做 |
-| 东翼端墙：正中一条宽窗带，浅色雨篷，双开门 | 街景反算 | 已做 | 门前灯没做 |
-| 沿墙往北下的两段台阶，浅色扶手 | 街景反算、激光 | 已做 | 扶手末端的弯头简化 |
-| 主楼南段：竖条里一排窗，墙边水泥矮沿 | 街景 | 已做 | 墙边碎石没铺 |
+| North section of the main block: two rows of windows between vertical bars, the brick wall foot projects a course | Solved backward from Street View | done | The lower half of the north section is hidden by trees; same window heights as on the west |
+| Glazed entrance hall in the inner corner, thick light-colored fascia, door facing east | Solved backward from Street View | done | The inside cannot be seen, not made |
+| End wall of the east wing: a wide window strip in the center, light-colored canopy, double door | Solved backward from Street View | done | The lamp in front of the door is not made |
+| Two flights of steps going down north along the wall, light-colored handrails | Solved backward from Street View, laser scan | done | The bends at the handrail ends are simplified |
+| South section of the main block: one row of windows between vertical bars, low concrete ledge along the wall | Street View | done | The gravel along the wall is not laid |
 
-## 南面
+## South side
 
-实测：长 49.0 米；西端地面 5.6，东端地面 7.8，两端相差 2.2 米；露出约 3 层和 2 层
+Measured: length 49.0 m; ground 5.6 at the west end, 7.8 at the east end, 2.2 m difference between the ends; about 3 and 2 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 端墙：一条竖窗带，底下白门 | 街景反算 | 已做 |  |
-| 卸货台：雨篷、红色双开门、镂空砖墙、侧台阶 | 街景反算 | 已做 | 壁灯没做 |
-| 卸货台边的矮墙和红色栏杆 | 街景 | 已做 | 垃圾箱没放 |
-| 东翼南墙：6 条竖条，上下两排窗，东头一段实墙 | 街景反算 | 已做 |  |
-| 东南草地上的镂空砖围墙 | 街景、卫星图 | 已做 | 位置照卫星图换算，误差约 1 米；里面的设备没做 |
+| End wall: one vertical window strip, white door below | Solved backward from Street View | done |  |
+| Loading dock: canopy, red double door, openwork brick wall, side steps | Solved backward from Street View | done | The wall lamps are not made |
+| Low wall and red railing beside the loading dock | Street View | done | The trash bin is not placed |
+| South wall of the east wing: 6 vertical bars, two rows of windows, a stretch of solid wall at the east end | Solved backward from Street View | done |  |
+| Openwork brick enclosure wall on the southeast lawn | Street View, satellite picture | done | Position converted from the satellite picture, error about 1 m; the equipment inside is not made |
 
-## 西面
+## West side
 
-实测：长 67.8 米；北端地面 1.2，南端地面 5.5，两端相差 4.3 米；露出约 4 层和 3 层
+Measured: length 67.8 m; ground 1.2 at the north end, 5.5 at the south end, 4.3 m difference between the ends; about 4 and 3 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 28 条等宽竖条，砖柱两边各一道细砖棱，浅色板和两排窗上下交替 | 街景反算 | 已做 |  |
-| 浅色檐口，上下各一道线脚 | 街景、激光 | 已做 |  |
-| 凹进去的正门：四扇玻璃门，浅色雨篷上两行刻字 | 街景反算 | 已做 | 字体相近，不完全一样 |
-| 北段墙脚凸出的矮砖墙 | 街景 | 已做 |  |
-| 楼牌、长椅、灌木 | 街景反算 | 已做 | 楼牌实物是横的矮牌，我们用全校统一的竖牌 |
+| 28 equal-width vertical bars, a thin brick rib on each side of the brick columns, light panels and two rows of windows alternating up and down | Solved backward from Street View | done |  |
+| Light-colored cornice, a moulding above and below | Street View, laser scan | done |  |
+| Recessed main entrance: four glass doors, two lines of lettering on the light-colored canopy | Solved backward from Street View | done | The typeface is similar, not exactly the same |
+| Low brick wall projecting at the foot of the north section | Street View | done |  |
+| Building sign, bench, shrubs | Solved backward from Street View | done | The real building sign is a low horizontal one; we use the upright sign shared across the university |
 
-## 北面
+## North side
 
-实测：长 49.0 米；西端地面 1.1，东端地面 4.8，两端相差 3.6 米；露出约 4 层和 3 层
+Measured: length 49.0 m; ground 1.1 at the west end, 4.8 at the east end, 3.6 m difference between the ends; about 4 and 3 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 端墙一条竖条，四层小窗 | 街景反算 | 已做 | 最上面一扇的高度误差约 0.5 米 |
-| 东侧退进去的竖条，两扇窗，底下白门 | 街景反算 | 已做 |  |
-| 东翼北墙：6 条竖条，每条一扇窗 | 街景反算 | 已做 |  |
-| 屋顶设备围屏，灰绿色竖条金属板 | 街景、激光 | 已做 | 围屏里两个露天井的深度没分出来 |
+| One vertical bar on the end wall, small windows on four storeys | Solved backward from Street View | done | The height of the top one is off by about 0.5 m |
+| Recessed vertical bar on the east side, two windows, white door below | Solved backward from Street View | done |  |
+| North wall of the east wing: 6 vertical bars, one window each | Solved backward from Street View | done |  |
+| Rooftop equipment screen, gray-green ribbed metal panels | Street View, laser scan | done | The depths of the two open wells inside the screen are not told apart |

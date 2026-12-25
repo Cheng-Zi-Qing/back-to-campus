@@ -1,48 +1,48 @@
-# Parklawn Residence Hall：照片对照清单
+# Parklawn Residence Hall: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-谷歌街景：东面 41.67069,-91.54035 朝 270 度（2019-07）、41.67082,-91.54032 朝 272 度、41.67102,-91.54035 朝 290 度、41.67053,-91.54035 朝 250 度（2024-06）；西面 41.67065,-91.54086、41.67079,-91.54086、41.67099,-91.54085 朝 90 度，41.67111,-91.54086 朝 140 度（2016-09）；南面 41.67047,-91.54061 朝 0 度（2021-11）；北面 41.67141,-91.54069 朝 180 度（2024-06，被树挡住大半），主要看西北角那张；屋顶看谷歌卫星图（2026 年查看）
+Google Street View: east side 41.67069,-91.54035 facing 270 (2019-07), 41.67082,-91.54032 facing 272, 41.67102,-91.54035 facing 290, 41.67053,-91.54035 facing 250 (2024-06); west side 41.67065,-91.54086, 41.67079,-91.54086, 41.67099,-91.54085 facing 90, 41.67111,-91.54086 facing 140 (2016-09); south side 41.67047,-91.54061 facing 0 (2021-11); north side 41.67141,-91.54069 facing 180 (2024-06, mostly hidden by trees), mainly use the one of the northwest corner; for the roof see the Google satellite picture (viewed in 2026)
 
-窗的左右位置：街景给的相机离墙偏近（东面约 10%、西面约 20%），按楼左右对称和层高 3 米校正
+Left-right window positions: the camera Street View gives is too close to the wall (about 10% on the east side, about 20% on the west), corrected by the left-right symmetry of the building and a 3 m storey height
 
-地址：未知；建成年份：未知；屋顶 14.7 米
+Address: unknown; year built: unknown; roof 14.7 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 14.0 米
-- 只有一段
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to 14.0 m
+- Only one tier
 
-公开地图上进这栋楼的地方（每一处都要在下面的清单里有一行）：
-- 步道通到墙：要有门 (-365.9, -1047.7)
-- 步道通到墙：要有门 (-366.0, -1064.8)
+Places on the public map that lead into this building (each one must have a row in the checklist below):
+- A footpath reaches the wall: there must be a door (-365.9, -1047.7)
+- A footpath reaches the wall: there must be a door (-366.0, -1064.8)
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 很缓的四坡铁皮屋顶、浅色檐口 | 激光、街景 | 已做 | 屋面的竖缝 |
-| 上面三层：宽窗和窄窗，宽窗带空调 | 街景反算 | 已做 |  |
-| 两条通高浅色石带，每层一扇小窗，下面是石框门 | 街景反算 | 已做 | 门按 2024 年的灰色 |
-| 一层：宽窗、窄窗和中间的矮窗 | 街景 | 已做 | 各窗高矮不一，按看到的归成两种 |
-| 门前台阶和黑栏杆 | 街景、激光 | 已做 | 实物栏杆和路缘是弧形的，做成直的 |
-| 墙脚灌木、萱草花坛、绿色变压器箱 | 街景反算 | 已做 | 萱草用矮灌木代替；人行道比街景靠近楼约 3 米，花坛跟着收窄 |
+| Very shallow hipped metal roof, light-colored eaves | Laser scan, Street View | done | Standing seams of the roof |
+| Top three storeys: wide and narrow windows, the wide ones with air conditioners | Solved backward from Street View | done |  |
+| Two full-height light stone bands, one small window per storey, a stone-framed door below | Solved backward from Street View | done | The door uses the gray seen in 2024 |
+| First floor: wide windows, narrow windows and short windows in the middle | Street View | done | The windows differ in height; grouped into two sizes as seen |
+| Steps and black railing in front of the door | Street View, laser scan | done | The real railing and kerb are curved, made straight |
+| Shrubs at the foot of the wall, daylily bed, green transformer box | Solved backward from Street View | done | Daylilies are replaced by low shrubs; the sidewalk is about 3 m closer to the building than in Street View, so the flower bed is narrowed to match |
 
-## 南面
+## South side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 两列窄窗、两列玻璃砖窗，四层 | 街景 | 已做 | 最左一列被遮住一半，按对称放 |
+| Two columns of narrow windows and two columns of glass block windows, four storeys | Street View | done | The leftmost column is half hidden, placed by symmetry |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 上面三层：宽窗和窄窗，宽窗带空调 | 街景反算 | 已做 |  |
-| 两条石带和灰绿色的门 | 街景反算 | 已做 |  |
-| 一层的小窗 | 街景 | 已做 | 信箱、自行车架没做 |
+| Top three storeys: wide and narrow windows, the wide ones with air conditioners | Solved backward from Street View | done |  |
+| Two stone bands and a gray-green door | Solved backward from Street View | done |  |
+| Small window on the first floor | Street View | done | Mailboxes and bike racks are not made |
 
-## 北面
+## North side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 两列窄窗、两列玻璃砖窗，三层；一层西角一扇小窗 | 街景反算：西北角斜看，四列窗都看得到 | 已做 | 角度很斜，左右误差约 0.5 米；一层东半边被树挡住；墙外的空调机没做 |
+| Two columns of narrow windows and two columns of glass block windows, three storeys; one small window at the west corner of the first floor | Solved backward from Street View: seen at an angle from the northwest corner, all four columns of windows show | done | The angle is very oblique, left-right error about 0.5 m; the east half of the first floor is hidden by trees; the air conditioner units outside the wall are not made |

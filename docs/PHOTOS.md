@@ -2,7 +2,7 @@
 
 Photos are copyrighted by the people who took them. The repository keeps only **web addresses, measured sizes and lists of parts**. After cloning this project, have your Claude or Codex find them as described below and save them in `data/raw/` on your machine (ignored, never committed).
 
-**The newest wins**: build the look from the latest Street View and photos. Street View shows the capture date in the top left; if a newer panorama is nearby, switch to it. When only old pictures exist, you may use them, and write the year and `没有更新的` (nothing newer) in the evidence. `pnpm evidence <school>` lists the views that still rest on an old picture.
+**The newest wins**: build the look from the latest Street View and photos. Street View shows the capture date in the top left; if a newer panorama is nearby, switch to it. When only old pictures exist, you may use them, and write the year and `nothing newer` in the evidence. `pnpm evidence <school>` lists the views that still rest on an old picture.
 
 ## Just looking at the map
 
@@ -26,5 +26,5 @@ No photos and no laser scan download are needed. `pnpm install`, `pnpm school ui
 - Check the site's `robots.txt` and license first, and make requests slowly; if a site refuses automated access, use another source
 - Do not commit photos, screenshots or textures cut from photos; write only the address, author and license in the checklist or [SOURCES.md](../data/SOURCES.md)
 - Do not commit conversation logs either; rewrite what was learned in a conversation as a general method before putting it in a document, without copying the words and without personal stories
-- Mark parts for which no photo was found as `推测` (guessed)
+- Mark parts for which no photo was found as `guessed`
 - `sample.html` is a photo comparison page for a single wall corner; the `public/samples/` it needs contains textures derived from photos and is not in the repository, so it does not open after cloning; the map page is not affected

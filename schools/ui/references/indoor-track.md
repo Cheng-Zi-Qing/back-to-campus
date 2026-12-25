@@ -1,55 +1,55 @@
-# Hawkeye Indoor Track Facility：照片对照清单
+# Hawkeye Indoor Track Facility: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片：
-- 南面：学校设施页 <https://facilities.uiowa.edu/building/0304>（`t1`，斜看整面）、正门近照（`t2`）、赛事指南上的正面图和总平面（`t3`）
-- 东面：谷歌街景 41.65996,-91.55295 朝 252 度、41.66040,-91.55312 朝 235 度（2021-11）；西面：41.65944,-91.55408 朝 60 度（2015-10）
-- 北面：没有看到
+Photos:
+- South side: university facilities page <https://facilities.uiowa.edu/building/0304> (`t1`, the whole side at an angle), close view of the front door (`t2`), front view drawing and site plan in the meet guide (`t3`)
+- East side: Google Street View 41.65996,-91.55295 facing 252, 41.66040,-91.55312 facing 235 (2021-11); west side: 41.65944,-91.55408 facing 60 (2015-10)
+- North side: not seen
 
-照片有版权，只用来对照，不放进项目。
+The photos are copyrighted; they are used only for comparison and are not put into the project.
 
-屋顶用一条长脊和三条横脊的公式拟合激光：谷 14.41 米、山墙尖 22.90 米、正中 24.41 米，一半的点误差在 0.10 米以内，97% 在 0.28 米以内。
+The roof is fitted to the laser scan with a formula of one long ridge and three cross ridges: valleys 14.41 m, gable peaks 22.90 m, center 24.41 m; half of the points are within 0.10 m and 97% within 0.28 m.
 
-地址：930 Evashevski Drive
+Address: 930 Evashevski Drive
 
-## 南面（正门）
+## South side (front entrance)
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 深灰坡屋顶，一条长脊 | 激光拟合、t1、t3 | 已做 | 屋面的竖缝 |
-| 顺坡而下的浅色檐边，檐底深色 | t1 | 已做 | 檐边宽度照照片估 |
-| 黄色菱形格板 | t1、t2 | 已做 | 格数照 t2 数，大小按比例估 |
-| 格板两侧的砖墩 | t1、t2 | 已做 |  |
-| 砖墩外侧顺着屋檐斜上去的大玻璃 | t1、t3 | 已做 | 玻璃分格按 t1 估 |
-| 玻璃下的砖墙裙 | t1、t3 | 已做 |  |
-| 两端的混凝土墙垛 | t1、t3 | 已做 | 照片里是斜面 |
-| 格板下的玻璃大门 | t2 | 已做 | 门上的图案 |
-| 黑底黄字的馆名牌 | t2 | 已做 |  |
-| 门前台阶、坡道、栏杆、圆花盆 | t1、t2 | 没做 | 等地面环节 |
+| Dark gray pitched roof, one long ridge | laser scan fit, t1, t3 | done | the vertical seams of the roofing |
+| Light-colored eave edge running down the slope, dark soffit | t1 | done | the width of the eave edge is estimated from the photo |
+| Yellow diamond lattice panel | t1, t2 | done | the number of cells is counted from t2, the size estimated by proportion |
+| Brick piers on both sides of the lattice panel | t1, t2 | done |  |
+| Large glass outside the brick piers, rising along the eave | t1, t3 | done | pane divisions estimated from t1 |
+| Brick wall base below the glass | t1, t3 | done |  |
+| Concrete wall buttresses at both ends | t1, t3 | done | they are slanted faces in the photo |
+| Glass main doors below the lattice panel | t2 | done | the graphics on the doors |
+| Building name sign, yellow lettering on black | t2 | done |  |
+| Steps, ramp, railings and round flower pots before the doors | t1, t2 | missing | waiting for the ground stage |
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 三个相连的山墙屋檐，尖处挑出 3.6 米、谷底 0.6 米，檐下有梁头 | 激光、街景 | 已做 | 梁头的长短照街景估 |
-| 整面玻璃，深色竖梃盖过砖墙顶 | 街景反算：窗台 13.05 米 | 已做 | 竖梃间距按街景估 |
-| 褐色砖墙，中间没有砖墩 | 街景 | 已做 |  |
-| 谷底往外斜的混凝土扶壁，正中一道深色落水槽，下面是矮墩 | 激光、街景 | 已做 |  |
-| 北段的服务门雨棚：玻璃口、灰门、白色卷帘门 | 街景反算 | 已做 | 雨棚前的矮挡墙和自行车架没做 |
-| 南段的浅色卷帘门 | 街景 41.65944,-91.55266 朝 270 度，位置和地图上的门一致 | 已做 | 下沿被车挡住，高度约 3 米是估的 |
-| 雨棚左边的混凝土楼梯 | 街景、激光 | 已做 | 楼梯上头的灰色门看不清，推测 |
+| Three joined gable eaves, projecting 3.6 m at the peaks and 0.6 m at the valleys, beam ends under the eaves | laser scan, Street View | done | the lengths of the beam ends are estimated from Street View |
+| Full face of glass, dark mullions running over the top of the brick wall | solved backward from Street View: sill 13.05 m | done | mullion spacing estimated from Street View |
+| Brown brick wall, no brick piers in the middle | Street View | done |  |
+| Concrete buttresses at the valleys sloping outward, a dark downspout channel in the middle, stub piers below | laser scan, Street View | done |  |
+| Service door canopy in the north stretch: glazed opening, gray door, white roll-up door | solved backward from Street View | done | the low retaining wall and bicycle racks in front of the canopy are not made |
+| Light-colored roll-up door in the south stretch | Street View 41.65944,-91.55266 facing 270, position matches the door on the map | done | the lower edge is hidden by a car; the height of about 3 m is an estimate |
+| Concrete stairs to the left of the canopy | Street View, laser scan | done | the gray door at the head of the stairs cannot be made out, guessed |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 三个相连的山墙屋檐、整面玻璃、砖墙 | 激光、街景 | 已做 | 南面一跨没有看到 |
-| 北段 8 米宽的玻璃入口，深色门楣 | 街景 41.66004,-91.55434 朝 70 度，2021-11 | 已做 | 门楣上的字、自行车架、北角矮挡墙没做 |
-| 混凝土扶壁和落水槽 | 激光、街景 | 已做 |  |
+| Three joined gable eaves, full face of glass, brick wall | laser scan, Street View | done | the southern bay was not seen |
+| 8 m wide glazed entrance in the north stretch, dark door header | Street View 41.66004,-91.55434 facing 70, 2021-11 | done | the lettering on the header, bicycle racks and the low retaining wall at the north corner are not made |
+| Concrete buttresses and downspout channels | laser scan, Street View | done |  |
 
-## 北面
+## North side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 一个大山墙，西半边贴着 `Jacobson Athletic Building` | 激光、地图轮廓 | 已做 | 墙面照东、西面做，推测 |
+| One large gable, `Jacobson Athletic Building` set against the west half | laser scan, map outline | done | the wall is made like the east and west sides, guessed |

@@ -1,392 +1,392 @@
-# University of Iowa：进度
+# University of Iowa: progress
 
-怎么做见 [LOOP.md](../../docs/LOOP.md)。这里只记这所学校的清单和做过的事；`pnpm harness ui` 会读没打勾的条目。
+For how to do the work, see [LOOP.md](../../docs/LOOP.md). This file only records this school's checklist and what has been done; `pnpm harness ui` reads the unchecked items.
 
-## 环节和清单
+## Stages and checklist
 
-### 1. 地图范围：爱荷华已过关
+### 1. Map extent: Iowa has passed
 
-### 2. 核心建筑
+### 2. Core buildings
 
-- [x] `Iowa Memorial Union` 沿河大平台：砖挡墙、白栏杆、双跑台阶、南北两段坡道，位置和高度按激光
-- [ ] `Iowa Memorial Union` 沿河大平台没有照片核对（要照片）：栏杆样式、台阶外侧砖墙、铺地是推测；平台上的桌椅没做；标识牌位置是推测
-- [x] `Iowa Advanced Technology Laboratories`：第 25 轮精做，屋顶和激光没有差别；朝中间院子的墙是推测
-- [x] `Hillcrest Residence Hall`：第 26 轮精做，老宿舍和临河的 `Hillcrest Market Place`；餐厅退台的西墙和几处院墙是推测
-- [x] （第 35 轮）`Hillcrest Residence Hall` 周围：东南坡上三道挡墙（街景 41.65891,-91.54190 朝 252 度）、西端砖砌标识墙（41.65906,-91.54371 朝 60 度）、餐厅南墙外的水泥楼梯
-- [ ] `Hillcrest Residence Hall` 西南的圆形花园：砖地、中间的深色圆球、弧形石矮墙、一排五棵圆灌木（街景 41.65906,-91.54371 朝 85 度，2024-09；卫星图 41.65918,-91.54337）；西端消防梯最下面一段和砖栏板台阶也没做
-- [x] （第 36 轮）`pnpm walls ui` 报的落差看完一半：S Riverside Dr 长水泥墙、`Main Library` 地下车道两侧的墙和车库口已做；`Mayflower Residence Hall` 后面是树坡，登记进 `steepBanks`
-- [ ] 剩下的落差：`Visual Arts Building` 北边卸货口的水泥墙 (-482,-572)、(-511,-584)（街景 41.66653,-91.54146 朝 270 度能看到一角）；`Hardin Library` 停车场边的灰墙 (-920,-159)（41.66297,-91.54744 朝 90 度）；`Newton Road` 卸货场的水泥墙 (-1602,-407)（41.66517,-91.55516 朝 270 度）；`Hillcrest Residence Hall` 北院坡道 (-577,193)；总统官邸后的陡坡 (133,-770)；医院门口的坑 (-1128,316)，街景里那里是平的，激光可能打进了天井；Currier 旁 (-30,-392)
-- [x] （第 37 轮，使用者指出）人行道上漫出来的草：Clinton St 和 Iowa Ave 路口的圆斑、细条、波浪边已清；全校 40 平方米以上的假草从 467 处到 0
-- [x] （第 38 轮，使用者指出）以最新街景为准：新命令 `pnpm evidence` 列出只靠旧图的位置，`Main Library` 车道改按 2019-07 街景和新卫星图
-- [ ] **`pnpm evidence ui` 剩下的位置**：逐个打开，换成最新街景；没有更新的就注明。先做沿街的：`Van Allen Hall`、`Biology Building East`、`Currier Residence Hall`、`Slater Residence Hall`、`University Services Building`
-- [ ] 阴影里大于 400 平方米的草没人核对过，`pnpm lawns` 不报，例如 (-776,-14) 和 (-603,146)，要看卫星图
-- [ ] `Main Library` 自己的检查没过：`pnpm building:check ui main-library` 差东面台阶花坛和 6 处推测；`pnpm proportions ui main-library` 报三处高度和激光对不上（-206,170、-162,174、-201,217）
-- [ ] `Main Library` 南广场：真实的是四条种满花的砖花池夹着三段宽台阶，台阶中间有黑扶手，广场四角是五头球形灯，两侧有长椅和自行车架；我们现在的台阶不对（街景 41.65873,-91.53840 朝 350 度，日期没显示；卫星图 41.65896,-91.53885，2026 年查看：台阶约在 x -200 到 -180、z 264 到 271）
-- [ ] `Pappajohn Business Building`：南边两处台阶被地面盖住 0.3 到 0.4 米；塔楼比照片每边宽约 0.3 米；四面都要存对照照片
-- [ ] 用 `pnpm inspect` 把每栋精做楼过一遍，没过的逐条列进来
-- [ ] 人行桥东端（等用户给街景截图）：石阶、扶手、坡道栏杆是推测；桥台南侧石墙上还有一小块深色斑，原因没查
-- [x] `Iowa Memorial Union` 旁人行桥：桥面、桥墩、东端平台、石阶、坡道、花池和北廊道按激光重做
-- [ ] `Dodge Street Ramp` 的三条车道直接开上顶层，护墙没有缺口；`North Campus Parking - Lot 20` 地图上没有车道连到墙，没有出入口
-- [ ] `Old Capitol` 西侧弧墙的宽度和照片对不上：照片每段 6 根整柱加两边半根，模型是 8 根。要重量弧墙宽度和栏杆高度
-- [ ] 把积垢用到窗台下、檐口下和腰线下（`Old Capitol` 和四座石楼）
-- [ ] `Old Capitol` 前的灌木和花带对不上照片 `photos/03`
-- [ ] 五栋旧的精做楼没有部件清单
-- [ ] `Stanley Residence Hall`：等用户给四面街景
-- [x] `Mayflower Residence Hall`：第 23 轮精做；东面和院子没有照片，是推测
-- [ ] `University Capitol Center` 南面和北面：等用户给街景
-- [x] `Main Library` 屋面按激光降到女儿墙里（7.4 改 6.55 米）
-- [ ] `Main Library` 顶层北沿比激光多伸出约 1 到 2 米（`-206.5,173.5`、`-166.5,173.5`）
-- [ ] `Iowa Memorial Union` 屋顶还有 13 处小差别，最大的是东侧平屋顶高 1.4 米、中庭边缺一段 -3.8 米的屋顶（`pnpm inspect ui memorial-union`）
+- [x] `Iowa Memorial Union` riverside terrace: brick retaining wall, white railing, double flight of steps, ramps at the north and south; positions and heights from the laser scan
+- [ ] `Iowa Memorial Union` riverside terrace has not been checked against any photo (needs a photo): the railing style, the brick wall outside the steps and the paving are guessed; the tables and chairs on the terrace are not made; the sign position is guessed
+- [x] `Iowa Advanced Technology Laboratories`: crafted in round 25, the roof shows no difference from the laser scan; the walls facing the middle courtyard are guessed
+- [x] `Hillcrest Residence Hall`: crafted in round 26, the old dormitory and `Hillcrest Market Place` by the river; the west wall of the dining hall setback and a few courtyard walls are guessed
+- [x] (Round 35) Around `Hillcrest Residence Hall`: three retaining walls on the southeast slope (Street View 41.65891,-91.54190 facing 252), the brick sign wall at the west end (41.65906,-91.54371 facing 60), the concrete stairs outside the south wall of the dining hall
+- [ ] Round garden southwest of `Hillcrest Residence Hall`: brick paving, a dark round ball in the middle, a low curved stone wall, a row of five round shrubs (Street View 41.65906,-91.54371 facing 85 (2024-09); satellite picture 41.65918,-91.54337); the lowest flight of the fire escape at the west end and the steps with brick parapets are not made either
+- [x] (Round 36) Half of the drops reported by `pnpm walls ui` have been looked at: the long concrete wall on S Riverside Dr, and the walls on both sides of the `Main Library` underground drive and the garage opening, are made; behind `Mayflower Residence Hall` is a wooded slope, registered in `steepBanks`
+- [ ] Remaining drops: the concrete wall of the loading dock north of `Visual Arts Building` (-482,-572), (-511,-584) (a corner is visible in Street View 41.66653,-91.54146 facing 270); the gray wall beside the `Hardin Library` parking lot (-920,-159) (41.66297,-91.54744 facing 90); the concrete wall of the `Newton Road` loading yard (-1602,-407) (41.66517,-91.55516 facing 270); the ramp in the north courtyard of `Hillcrest Residence Hall` (-577,193); the steep slope behind the president's residence (133,-770); the pit at the hospital entrance (-1128,316), where Street View shows flat ground, so the laser scan may have hit a light well; beside Currier (-30,-392)
+- [x] (Round 37, pointed out by the user) Grass spilling onto the sidewalks: the round patches, thin strips and wavy edges at the corner of Clinton St and Iowa Ave are cleared; fake grass patches over 40 square meters across the whole campus went from 467 to 0
+- [x] (Round 38, pointed out by the user) Go by the newest Street View: the new command `pnpm evidence` lists the positions that rest only on old pictures; the `Main Library` drive was changed to follow the 2019-07 Street View and the new satellite picture
+- [ ] **Positions left in `pnpm evidence ui`**: open them one by one and switch to the newest Street View; where there is nothing newer, note it. Do the ones along streets first: `Van Allen Hall`, `Biology Building East`, `Currier Residence Hall`, `Slater Residence Hall`, `University Services Building`
+- [ ] Nobody has checked the grass larger than 400 square meters in shadow, and `pnpm lawns` does not report it, for example (-776,-14) and (-603,146); look at the satellite picture
+- [ ] `Main Library` fails its own checks: `pnpm building:check ui main-library` is missing the stepped planter on the east side and reports 6 guessed items; `pnpm proportions ui main-library` reports three heights that do not match the laser scan (-206,170, -162,174, -201,217)
+- [ ] `Main Library` south plaza: the real one has four brick planters full of flowers holding three wide flights of steps, with black handrails in the middle of the steps, five-headed globe lamps at the four corners of the plaza, and benches and bike racks on both sides; our steps are wrong (Street View 41.65873,-91.53840 facing 350, no date shown; satellite picture 41.65896,-91.53885, viewed in 2026: the steps are at about x -200 to -180, z 264 to 271)
+- [ ] `Pappajohn Business Building`: two sets of steps on the south are covered by 0.3 to 0.4 m of ground; the tower is about 0.3 m wider on each side than in the photo; save comparison photos for all four sides
+- [ ] Run `pnpm inspect` on every crafted building and list here each one that fails, item by item
+- [ ] East end of the footbridge, Street View screenshot from the user (waiting for the user): the stone steps, handrails and ramp railing are guessed; a small dark patch remains on the stone wall south of the abutment, cause not looked into
+- [x] Footbridge beside `Iowa Memorial Union`: deck, piers, east-end platform, stone steps, ramp, planters and north walkway rebuilt from the laser scan
+- [ ] The three lanes of `Dodge Street Ramp` drive straight onto the top deck, and the parapet has no gap; `North Campus Parking - Lot 20` has no driveway reaching its walls on the map, so it has no entrance or exit
+- [ ] The width of the curved wall on the west side of `Old Capitol` does not match the photo: in the photo each section has 6 whole columns plus a half at each end, the model has 8. Re-measure the width of the curved wall and the height of the railing
+- [ ] Apply grime under the window sills, under the cornices and under the string courses (`Old Capitol` and the four stone buildings)
+- [ ] The shrubs and flower bed in front of `Old Capitol` do not match photo `photos/03`
+- [ ] Five older crafted buildings have no parts list
+- [ ] `Stanley Residence Hall`: Street View of all four sides from the user (waiting for the user)
+- [x] `Mayflower Residence Hall`: crafted in round 23; the east side and courtyard have no photo and are guessed
+- [ ] South and north sides of `University Capitol Center`: Street View from the user (waiting for the user)
+- [x] `Main Library` roof lowered inside the parapet to match the laser scan (7.4 changed to 6.55 m)
+- [ ] The north edge of the `Main Library` top floor sticks out about 1 to 2 m farther than the laser scan (`-206.5,173.5`, `-166.5,173.5`)
+- [ ] The `Iowa Memorial Union` roof still has 13 small differences; the largest are an east flat roof 1.4 m too high and a missing piece of -3.8 m roof at the atrium edge (`pnpm inspect ui memorial-union`)
 
-### 3. 群体建筑
+### 3. Building groups
 
-- [x] `Cambus Maintenance Facility`：第 27 轮精做，东面和两端门廊是敞开的，可以走进去；西面北半是推测
-- [ ] W Prentiss St 南边停车场的太阳能棚是一整片斜板，我们画成了人字棚（街景 41.65419,-91.53781 朝 315 度，2015-10）
-- [ ] `Pomerantz Family Pavilion` 入口（巡查 353 第 6 张）：雨棚应是红褐色石板的方柱门廊，上面有一道拱形玻璃顶，我们是白色细柱平板；底层和二层窗下是红褐石板，墙应是浅米色混凝土（街景 41.65809,-91.54926 朝 151 度，2024-09）
-- [x] `Parklawn Residence Hall`：第 29 轮精做；门前灌木和变压器箱没放，栏杆做成了直的
-- [x] `University Services Building`：第 30 轮精做；长椅、垃圾桶、花池和砖院里的设备没放，南面一楼被挡住的开口做成深色板
-- [x] `Rienow Residence Hall`：第 31 轮精做；台阶东边小露台没做
-- [x] Grand Ave 等中间有隔离带的路：两半边各按整条路的宽度画，叠在一起盖住了隔离带和路边红砖带；第 33 轮改成按车道数和中线间距算，红砖带补上
-- [ ] S Riverside Drive 两半边挨着的地方中间是双黄线（卫星图 41.66220,-91.54195），我们没画
-- [ ] Grand Ave 隔离带实际约 6 米宽，西段是沥青面、过街处是浅黄色铺地；我们约 2 米宽，还是草地（卫星图 41.65853,-91.54478）
-- [ ] N Riverside Dr 在 `Parklawn Residence Hall` 东面的人行道比街景靠近楼约 3 米（街景反算，误差 1–2 米）：先和卫星图核对
-- [x] `Slater Residence Hall`：第 32 轮精做，和 `Rienow Residence Hall` 共用 `schools/ui/landmarks/stripTower.ts`
-- [ ] `Slater Residence Hall` 南面、S Grand Ave 东侧有一栋新的灰色玻璃楼（街景 41.65804,-91.54588 朝 120 度，2025-08），地图和激光里都没有：先查谷歌地图上的名字，再量再做
-- [ ] `Hydraulics Wind Tunnel Annex` 南面（巡查 353 第 4 张）：没有玻璃双开门；卷帘门在左，右边上下两排各两扇小窗，灰褐色粗面墙，屋顶是很缓的双坡；门前那棵是高云杉（街景 41.6555,-91.53867 朝 359 度，2019-07）
-- [ ] `Johnson Co. Health & Human Services Bldg.` 东端实物是整面砖墙中间一条通高玻璃，白色砌块底座；现在是成排的窗（街景 41.65115,-91.53335 朝 300 度，2024-07；巡查 307 第 9 张）
-- [ ] `Trowbridge Hall` 和 `Plaza Centre One` 的墙面还没在街景里看清（被树和 `Calvin Hall` 挡住），换机位再看（巡查 307）
-- [ ] `Hawkeye Indoor Track Facility` 东面的标识牌立在一面没有门的墙前（巡查 42 第 7 张）
-- [ ] `Goschke Family Werstling Training Center` 是训练馆，却生成了宿舍式的成排小窗；没有照片核对（巡查 42 第 8 张）
-- [x] `Jacobson Athletic Building` 西边的露天院子被盖成 1.2 米高的实心台子：轮廓去掉院子，恢复成能走的铺地
-- [ ] `Jacobson Athletic Building` 朝院子一面的门和开窗是推测，要照片
-- [ ] **全校园**：还有 24 栋校舍没对上名录照片（多半是改过名，如 `Westlawn`、`Spence Laboratories of Psychology`、`Pappajohn Biological Discovery Building`）。在学校配置里写明名录编号再取。最大的 `University of Iowa Health Care` 是一整片医院，要按分楼拆开
-- [x] `Van Allen Hall` 还缺：南面入口上方的大混凝土雨棚和柱子、屋顶的天文圆顶和碟形天线、顶上一圈竖条
-- [ ] `Daum Residence Hall` 转角的白色阳台板和底层折板雨棚
-- [ ] 玻璃幕墙的细窗框在远处成锯齿状断线（`Catlett Residence Hall`）
-- [ ] 没有年份也没有照片的校舍都按老楼给石头门框（95 栋里的大部分）；查到年份就补进 `school.json`
-- [ ] 屋檐下还有 13 栋各剩一两处缝，编号 `724395497` 那栋最多（16 处，屋顶没盖到两段墙）
-- [ ] 树干和草地交接太干净，没有树根和落叶；`-1189.5,742.5` 那棵压在近 5 米高的陡坎上，要挪开
-- [ ] `Lindquist Center` 没有照片核对，窗和墙面是推测
-- [ ] `Hancher Auditorium` 还缺：门前台阶、弯曲花池和坐墙，二层露台栏杆，沿车道的西门；东北角和卸货口没有照片，是推测
-- [ ] `Law Faculty Research` 朝大草坡的一面没有门，像一个孤零零的盒子（巡查 31 第 3 张）；没有年份、地址和照片
-- [ ] `Hawkeye Indoor Track Facility`：第 28 轮照街景重做了东、西两面；北面仍是推测；正门前的台阶、坡道、栏杆、圆花盆没做；雨棚前的矮挡墙没做
-- [x] `Van Allen Hall`：照街景和激光从粗模做成精做（2026-12-24）
-- [x] `Van Allen Hall` 西南角的邻楼 `Biology Building East`（275,-52）：街景里西头是白色金属板墙加红砂岩横带，我们是灰墙长条窗，并且比激光高 2.6 米
-- [x] `Dubuque` 街上连着 `Biology Building` 和 `Biology Building East` 的过街连廊：实物是浅绿波纹钢板、斜撑桁架，三角之间嵌蓝色和橙色玻璃，中间一段加高带斜屋顶；我们是通用的灰白玻璃连廊（街景 2025-08）
-- [ ] `Biology Building East` 门前人行道：实物是灰砖和水泥相间，靠路口有砖铺路口；我们全是大水泥板
-- [ ] `Water Treatment Plant` 东南角是红砖底层加黄色竖板，西南是铁皮库房，东墙有百叶窗、门和台阶（街景 2025-08、2019-07）；我们整栋是灰铁皮
-- [ ] `Mayflower Residence Hall` 南端的坡道没做；停车场的栏杆和收费机没做
-- [ ] `Iowa Avenue` 从 Clinton 街到 Linn 街，两边停车位和路口是红砖路面，路口砖拼图案（卫星图和街景 2025-08）；我们是柏油
-- [ ] `Biology Building` 西墙脚下的矮灌木带和带白边的铁格栅还没做（院子街景 2015-10）
-- [ ] `Biology Building East` 南面和东面的窗高用照片量时相机偏低约 0.6 米，低处尺寸可能偏低 0.3 到 0.6 米；用 `road=` 重量一次
-- [ ] 楼牌只看过一面、答案改成「不确定」的楼，要再看另一面：`Gilmore Hall`、`Phillips Hall`、`Trowbridge Hall`、`Pomerantz Center`、`English-Philosophy Building`、`Stuit Hall`、`Daum Residence Hall`
-- [x] `Hansen Football Performance Center`：四面照街景重做（2026-12-24）
-- [ ] `Hansen Football Performance Center` 北边的邻楼（-1460,97）：激光是两段屋顶，14.5 米和 11.8 米，我们只有一段 9.2 米
-- [x] `Indoor Track` 南面入口上方的格子墙：改成木色的暗金（第 28 轮，街景 41.65857,-91.55333 朝 340 度）
-- [ ] `Johnson County Courthouse`：北面、西面开窗是推测；拱圈和圆楼的雕花、台阶扶手、旗没做
-- [ ] 有高低两段的楼，高的一段已能带坡顶，低的一段还是平顶：`Saint Wenceslaus Church` 的十字形屋顶、`St. Paul's Lutheran Chapel` 的南翼；`Pride Allegiance Center` 要找照片确认（巡查 41 第 4 张）
-- [ ] `Medical Education Building` 剩下的：门旁壁灯、长椅、山墙圆徽、后面平顶楼的屋顶设备；东、西、北面没有照片
-- [ ] `Eckstein Medical Research Building` 剩下的：两级台阶状砖框（现在是一高一低）、内院没有照片；`College of Medicine Administration Building` 剩下的：墙根矮灌木、长椅、门的位置
-- [ ] `Medical Education Research Facility` 还差：东面、北面没有照片；二层的斜斗窗简化成了方窗；扇形厅外圈矮檐是不是室内看不出
-- [ ] `Carver Biomedical Research Building` 还差：两个街角门到人行道之间现在是草，照片里是铺地；南面、西面没有近照
-- [ ] `Obermann Center` 剩下的：门顶弧形、老虎窗的浅色三角、矮树篱、石头花坛；东、南、西面没有照片
-- [ ] `Pappajohn Biomedical Discovery Building` 还差：临街底座的屋顶绿化、刻楼名的椭圆花坛、门厅第三行小字、顶层百叶；北面没有照片
-- [ ] `Psychological and Brain Sciences Building` 还差：小广场的花坛和坐墙、西门外的长坡道、楼梯间里的楼梯、大厅里的壁画；老楼 `Spence Laboratories of Psychology` 的楼名小字，西墙是推测
-- [ ] `College of Pharmacy Building` 还差：东面和南面没有照片，窗是推测；金属球雕塑、耐候钢花箱、石坐墙；东北角露台缺口做成了窗
-- [ ] `Visual Arts Building` 还差：西北面（后院）没有照片，没画窗；沿西南墙往上的室外楼梯、西南门前台阶和栏杆；露台上的门；门前石雕、灯柱和两座石塔；大天窗应是斜面；窗位是目测，误差约 1 米
-- [ ] `Voxman Music Building` 还差：西面和西翼南端没有照片；z 451 以南的窗位、竖片扭转、凹进去的门、内院长椅、门前花坛和红砖边带
-- [ ] `Halsey Hall` 还差：西、北面没有照片；台阶级数和朝向是推测；菱形砖板的人字纹、山墙圆窗的菱形窗棂、花坛里的灌木、落水管
-- [ ] `Chemistry Building` 还差：西、南、北面没有照片，窗的排法是推测；门上徽章是方块；拱窗放射窗格、门前坡道栏杆、长椅、自行车架、花坛
-- [ ] `Stanley Museum of Art` 还差：二层凸点砖是贴图，近看不够立体；大堂里的彩色壁画、红椅子、吊灯；金属板上段的透孔；北门没有照片；屋顶设备坑；墙前的金色长草；花坡没有开花的颜色；人行道边的铁链栏和铁艺矮栏
-- [ ] 全校园：2020 年前后动工的楼，激光扫到的可能是基坑或工地。把 `year` 晚于 2018 的楼列出来，逐栋核对高度和地面
-- [ ] `Main Library` 还差：街边入口的台阶和花坛、长凳、四球路灯；屋檐水渍；花岗石墙脚用混凝土代替；西面、北面没有照片
-- [x] `sideDoors.test.ts` 的门槛已改成按比例算（有依据的门做出来的要超过 85%），现在通过
-- [ ] `Robert A. Lee Community Recreation Center` 凹角里有两块竖着的浅色石板，像门框开在了拐角里（巡查 67 第 8 张）
-- [ ] `Iowa Memorial Union` 还差：街角花坛、招牌、四球路灯；入口前台阶到人行道之间是草，应铺成地面；石塔刻字；西面和北面没有照片
-- [ ] 坡屋顶还差：`Old Brick Episcopal Church` 主屋顶太平；`Zion Lutheran Church` 没有照片；`Medical Education Building` 南面门边的凸窗、烟囱、老虎窗
-- [x] 西北大学试跑（第 90 轮）
-- [x] 西北大学针叶树过多（第 91 轮；没有树种照片核对，仍是推测）
-- [x] 西北大学住宅区缺的房子（第 92 轮；2017 年之后新盖的没有）
-- [x] 沙滩和防波堤（第 93 轮）
-- [x] 湖面颜色、浪、碎浪（第 94 轮）
-- [x] 浅水水底和湖面质感（第 95 轮）
-- [x] `Iowa River` 水面（第 96 轮）
-- [x] 岸线磨圆（第 97 轮）
-- [x] 水边码头和堤坝的直墙（第 98 轮）
-- [x] 爱荷华河东岸碎石护坡（第 99 轮）
-- [x] 岸边石头的石面纹理和湿痕（第 100 轮）
-- [ ] **下一轮先做** 打开页面约 3.5 秒见到画面、约 7 秒补完：剩下的大头是第一帧约 0.9 秒、天空 0.5 秒、地形 0.4 秒；地形还没有拆成先近后远
-- [ ] 地形和屋顶高度各 16 MB 没有压缩，放到网上打开会很慢
-- [ ] 爱荷华西岸水坝边最陡的护坡还露底色
-- [ ] 西北大学 `(326,160)` 直墙中间有十来米断口，露着草坡
-- [ ] 湖面近处倒影里还有零星黄色细斑；内湖颜色单独对照片
-- [ ] 航拍支持多张拼接（`Ryan Field` 在图外）
-- [x] 路牌颜色改成学校配置 `signColors`（第 90 轮；牌子形状还是同一种）
-- [ ] `src/sampleViewer.ts`（照片对照页）还固定用 `Jessup Hall` 的照片；`index.html` 那套早期滑板原型里也有爱荷华字样
-- [x] 地图页面按学校加载精做建筑（第 89 轮）
-- [ ] 医院南半边剩下的：`Pappajohn Pavilion` 南入口两层高的架空、西面上层挑出、`South Entrance` 字、`Carver Pavilion` 门口的斜梁玻璃顶（0359、0375、0421）
-- [ ] 儿童医院 `Stead Family Children's Hospital`（0400）：弧形、金属和横百叶玻璃，现在是普通方窗
-- [x] 医院南半边带形窗和分楼（第 87 轮）
-- [x] 医院路面上的黑色四边形：路面小洞被围了一圈路缘石（第 88 轮）
-- [x] 医院北半边：红砖主楼和 `Boyd Tower`（第 86 轮）
-- [ ] `Beckwith Boathouse` 还差：墙脚通风口、码头上的红箱子和停着的船、岸边高草；西面、北面、朝路的门是推测
-- [ ] `Madison Street Services Building` 有条车道正对一面没有门的墙（巡查 97 第 7 张）
-- [ ] `Madison Street Services Building` 东端 (-79.5,837.5) 比激光多出 83 平方米、高 1.4 米（第 30 轮 `pnpm inspect` 报出）
-- [ ] `Johnson Co. Health & Human Services Bldg.` 门前草地发平、没有草叶（巡查 97 第 9 张）
-- [ ] `Presidents Residence` 还差：门罩里的浮雕、门廊吊灯、路灯柱、花箱小柏树、街边第二段台阶、门前红砖小路；东翼和背面没有照片，是推测
-- [ ] 其余已找到照片、还没改的：`Westlawn`（0033）、`Hospital Parking Ramp 4`（0433，玻璃山墙）、`Newton Road Ramp`（0443，玻璃楼梯间）、`Pride Allegiance Center`（0009，绿墙板小楼）、`130 Grove St.`（0171）、`128 Grove St.`（0327）、医院各楼（0031、0343 哥特塔、0359、0375、0421）
-- [ ] `C. Maxwell Stanley Hydraulics Laboratory` 还差：檐口雨水斗、混凝土水渍和裂缝、北侧沿河挡墙和栏杆；西面（临街）、南端没有照片，门是推测；楼北边的河岸现在是一张皱起来的铺地，应是直立挡墙
-- [ ] `Dey House` 还差：柱子应细而成组、奶油色带绿边，窗框内圈深红、二楼腰线、北侧针叶花坛、接到后面玻璃新楼的连廊；`110 East Bloomington` 还差：山墙两端的檐口折返、铁皮侧翼屋顶、白栅栏、门前树篱；后面的单层小屋没有照片
-- [ ] 小楼照片里还缺的：`Rainbow Day Care` 的窗扇、二楼凸窗、四坡老虎窗；`Afro-American Cultural Center` 的敞开门口、坡道；`The Mary Jo Small Child Care Center at Brookland Woods` 的绿铁皮屋顶、山墙花饰、黑栅栏；`Sprout House` 的折线屋顶、窗扇、东翼更矮
-- [ ] `Latino Native American Cultural Center` 还差：地板应高出地面约 1 米并有台阶、东侧单窗、深色烟囱、北面矮楼梯间（现在没画）
-- [ ] `Law, Health Policy and Disability Center` 还差：正面三联窗、正门台阶、木坡道、树篱、屋檐在山墙两端的折返、南面矮后廊（现在没画）
-- [ ] `Danforth Chapel` 还差：山墙下的阶梯状砖线脚、拱窗里的两个小尖拱、花坛的深色木屑；西面和北面没有照片，后面小间是推测
-- [ ] `Trowbridge Hall` 还差：门前坡道和花坛、通往停车楼的混凝土天桥、南面一排石灰石方柱；西面和北面没有照片
-- [ ] `Medical Laboratories` 东门楼还差：中段栏杆的缝被后面普通楼的檐口挡住、两翼内侧的室外钢楼梯、塔顶尖拱花格、屋顶米色机房；南、西、北三面没有照片
-- [ ] `Bedell Entrepreneurship Learning Laboratory` 还差：阁楼门外的黑色小阳台和楼梯、弯的木斜撑、四坡顶老虎窗、露台宣传牌、南面停车场地面；东面和北面没有照片
-- [x] `Currier Residence Hall` 第 17 轮照街景和激光重做四面、院子屋顶、装卸口、台阶、矮墙、路灯；西面和院子的窗街景看不到，是推测
-- [ ] `Calvin Hall` 还差：山墙里的三联小窗、窗上的弧形石眉、正门的石门廊和阳台、半地下室的石勒脚、东北角烟囱；草坡边的毛石矮墙
-- [ ] 窗玻璃只反射天空，不反射对面的楼和树；近处平视时偏亮。`clearGlass` 和树影玻璃还是旧做法
-- [ ] `Old Capitol` 西面弧形露台的石墙脚有一片碎草点，像草叶从墙里穿出来（`#-40,0,-1.57,0.1`），原因没查
-- [ ] `map.json` 里带高低段的楼，`isPitched` 和 `roofForm` 是拿抹平后的高度算的，量到的是地面坡度（如 `Stanley Residence Hall` 误标坡顶）；现在不影响画面，但会影响没分类的楼选哪种外墙
-- [ ] `Pappajohn Business Building` 还差：内院的红色铺装、宽台阶和栏杆；西面、北面要照片
-- [ ] `Graduate College Building` 还差：花格上方交叠圆的花纹、门玻璃上的八角铁花、西面三段台阶（现在合成一段）、正门和河边步道之间隔着一条草；南北两面要照片
-- [ ] 门：地图上 12 处门没有开出来（墙太短、太矮，或两处离得太近）；没有任何证据的校舍仍按马路猜，遇到照片就补 `knownDoors`
-- [ ] `Hardin Library for the Health Sciences`：北面、西面和东北块是推测；落地斜玻璃没有分格，墙上没有水渍，门前没有自行车架；铺装中间多出一块尖角草地，照片里没有
-- [ ] `pnpm cost` 量 `Hardin Library for the Health Sciences` 时一分钟超时，它只认返回 `Group` 的函数，精做楼返回的是零件表；要让它两种都认
-- [ ] `Stanley Residence Hall` 的高段还伸出 1 米：它的轮廓是在 `outlines` 里另外换掉的，高段仍按旧轮廓算
-- [ ] 屋面还剩 23 栋、724 格有皱褶，最大的是 `Hillcrest Residence Hall`（246 格）
-- [ ] `Carver-Hawkeye Arena`：主馆西边、练习馆西侧长墙是推测；东侧平台走不上去、没有栏杆；西北入口的斜雨篷没做
-- [ ] 停车场里还没有车；要做就做成一套可复用的车（几种外形、按颜色比例随机），和行人一起放到「交互」环节前讨论
-- [ ] 斜停车位画成了直的；远处的车位线断成虚线；车位线对帧率的影响还没量
-- [ ] 停车场里有零星小草块是误判（黄色的车被当成草），没有树的小岛可以再筛一遍
-- [ ] 市中心店铺前的行道树、树池、长椅：照片和街景核对后再加
-- [ ] 店名的字体、横条颜色和店门位置都是推测，有街景再改；没名字的 72 家空着
-- [ ] 还有 17 栋没有门（`Nest`、`The Hive Iowa Apartments`、`Sigma Chi` 等），正面地势接近屋檐；换一面墙开门
-- [ ] `Graduate by Hilton Iowa City` 朝步行街的一面没有橱窗，只有朝路的窄面有
-- [ ] `Englert Theatre` 的竖招牌和雨棚，有照片再做
-- [ ] 小房子还差：`Shambaugh House` 老虎窗的贝壳花饰、门廊前的树挡住正门（照片里没有）；`Stuit Hall` 三联窗、拱形老虎窗、檐下小方齿；`Graduate College Building` 等小楼对照目录照片
-- [ ] `photo_pairs.py` 的镜头常落在邻楼里或树后；选点要避开楼，太远就走近
-- [ ] 有些小楼照片里正面看不到名牌（`Kuhl House`、`Sprout House`、`Dey House`），现在仍放了矮牌，属于推测
-- [ ] 上层轮廓比下层多出不到 1 米时，墙面会有一道浅台阶，如 `Chemistry Building` 三层；应当把上下层轮廓对齐
-- [ ] `Blank Honors Center` 西边草坡很陡，靠近看草像一堵墙；对着激光核对坡度
-- [ ] 屋顶堆满机器的平顶楼会被当成坡顶，如 `Hothouse Yoga`；有照片时在 `looks` 里写 `"roof": "flat"`
-- [ ] 四坡顶的公寓多半画成了两坡顶，正面看还是像平顶；核对 `isHipped` 的判断
-- [ ] 单栋楼的剩余偏移：整体挪正后，`Schaeffer Hall`、`Becker Communication Studies Building` 等还差约 1 米，是各栋描图时的误差
-- [ ] `Stanley Residence Hall` 门厅还缺：楼梯右边的矮砖墙、花池、砖塔上的小雨遮
-- [ ] 特殊体块：圆弧的 `Stead Family Children's Hospital`、悬挑的 `Art Building West` 和 `College of Nursing Building`
-- [ ] 小房子主屋顶和侧翼相接的墙角，檐口板有小缺口（`Rainbow Day Care`、`Latino Native American Cultural Center`）
-- [ ] 四面坡只有把握大才判：没有照片的房子会漏掉一些，仍画成人字顶
-- [ ] `Rainbow Day Care` 照片是两层，现在只有一层窗（地面有坡，檐口 6.1 米刚好不够两层）；`110 East Bloomington` 在地图里有重复的两份，其中一份偏矮
-- [ ] 还有 14 栋小楼最高点比屋顶高 6 米以上，多数是商铺，要逐栋看是真的高低差还是树
-- [ ] 巡检机位会落进两栋楼的窄缝里（种子 9 的第 3 张），选点时要留出距离
-- [ ] `Stead Family Children's Hospital` 旁的楼，上半截和下半截之间有一道透光的缝（巡查 6 号第 3 张）
-- [x] 门口的指示牌贴在窗前，挡住窗户（`Hydraulics Wind Tunnel Annex`）：没有依据的牌子全部撤掉
-- [ ] `Lindquist Center` 和街景（2024-06）不符：砖应是浅棕，我们近黑；缺两翼之间架空的连廊、圆柱、花坛、矮墙和墙上的楼名
-- [x] `Biology Building` 朝 Dubuque 街的墙应是一格格的预制板小窗、凸出的入口和台阶（街景 2025-08），我们是竖条窗大板
-- [ ] `Calvin Hall` 门前缺毛石挡墙和花坛，正门上方缺石阳台（街景 2025-08）
-- [ ] `Old Capitol Museum` 北侧应是一棵大松树和树下花坛（街景 2025-08），我们是红叶树
-- [ ] 看街景补真牌子：教学楼附近 24 栋已看（`golden/signs.json`），其余的楼还没扫；`Becker Communication Studies Building` 北侧那块字看不清
-- [ ] 有名字的校舍约 110 栋，逐栋配方还没开始
-- [ ] 低屋檐的教堂，窗和屋檐打架
-- [ ] 傍晚的窗灯：玻璃砖（`Carver-Hawkeye Arena`）和透明玻璃还没接上；橱窗里的陈设是方块剪影，走近看太简单；亮灯的窗不会照亮地面
-- [ ] 雨棚：边厚 1.15 米、白色钢柱、棚底灯是推测；柱子不挡人；`Kum & Go` 没有加油机和品牌色
-- [ ] 连廊：层高 4.2 米、玻璃分格、柱子大小是推测；柱子不挡人；`770687655` 当成实心连接楼，等街景
-- [x] `Kinnick Stadium`：看台出入口、球员通道、媒体楼、栅栏和灯柱、北面两角的闸门
-- [ ] `Kinnick Stadium` 小件：花池里的小树和灌木、西北角售票亭；北面 (-1190,165) 一带的候车棚顶像悬空的灰条
-- [ ] `Seamans Center`：旧翼楼消防梯、刻字、庭院大台阶、门前花池和坡道
-- [ ] 地图最外圈的地面是没有质感的纯绿色，`Johnson Co. Health & Human Services Bldg.` 门前看得到
-- [ ] 广场四栋（`Jessup Hall`、`MacLean Hall`、`Macbride Hall`、`Schaeffer Hall`）还没有清单；`Schaeffer Hall` 南面中段应凸出并有三个拱窗，东面山墙上有雕花；四栋在公开地图上比激光偏 0.9 到 2.1 米；`MacLean Hall` 北面 (-29,18) 地面冒出路面 0.2 米
-- [x] `MacLean Hall` 和 `Jessup Hall` 西边的路是浅色混凝土，原来画成黑沥青（街景 2024 年 6 月）
-- [ ] `Washington Street` 南侧路缘在 `Seamans Center` 北门口 (-53,140) 往里鼓了一块，街景里是直的
-- [ ] `University Capitol Center` 南边停车楼的楼顶是放大的航拍，走近很糊
-- [x] 巡查 401（第 34 轮精做）：`Wendell Johnson Speech and Hearing Center` 是竖向砖柱夹浅色竖板、门上有刻字雨篷，我们是普通方窗（街景 41.660293,-91.550294 朝 65 度，2024-06）
-- [ ] 巡查 401：`118 South Clinton` 应是两层浅色板楼：上层五扇深色大窗、檐口带托座，底层深色店面和砖柱；南边是一层深色玻璃斜顶店面。我们是三层红砖（41.659395,-91.534675 朝 89 度，2025-08）
-- [ ] 巡查 401：`Hospital Parking Ramp 4 - Lot 30` 东北角是带孔金属板的幕墙，底层敞开停自行车，旁边有玻璃尖顶通道；其余是一层层敞开的水泥栏板。我们只有长条窗洞（41.658068,-91.547356 朝 150 度，2024-09）
-- [ ] 巡查 401：`Becker Communication Studies Building` 西南内角是弯曲的整片玻璃，下面浅色石墙带门，北边是白色连廊，砖墙底下一道浅色横带、再往下退进去。我们是普通方窗（41.660304,-91.538582 朝 53 度，用户上传的全景，不清楚）
-- [ ] 巡查 401：`108 River Street` 有白色方柱山花门廊，坡顶带老虎窗；路边是两层枕木挡墙。我们是平顶方窗（41.666741,-91.541581 朝 46 度，2024-06）
-- [ ] 巡查 131：`Madison Street Services Building` 的砖墙偏绿、花纹重复明显；`Roy J. Carver Pavilion` 西南的红砖小房子（约 -1100,240）要对街景核实
-- [ ] 约 110 栋普通房子的屋顶被树挡住，激光读不准，墙高仍按 6.4 米封顶，可能偏矮
-- [ ] `Carver-Hawkeye Arena` 东边的公寓小区（-1500,-390 一带）样子是推测：红砖和木板墙混着，街景核对后统一
-- [ ] `Carver-Hawkeye Arena` 主馆东北角、北角和西北加建处的轮廓和激光差 2 到 3 米（`pnpm proportions ui carver`）
-- [ ] 停车场仍一律按沥青画；`Kinnick Stadium` 南边的停车场是混凝土。激光的回波强度能分两种路面，但下载时没存（等用户决定要不要重下，约 1 GB）
-- [ ] 其余 30 栋精做楼的清单还没做完，逐栋清掉，名单看 `pnpm building:check ui`
+- [x] `Cambus Maintenance Facility`: crafted in round 27, the east side and the porches at both ends are open and can be walked into; the north half of the west side is guessed
+- [ ] The solar canopy in the parking lot south of W Prentiss St is one single sloped panel; we drew a gable canopy (Street View 41.65419,-91.53781 facing 315 (2015-10))
+- [ ] `Pomerantz Family Pavilion` entrance (patrol 353, picture 6): the canopy should be a porch with square columns of reddish-brown stone slabs and an arched glass roof on top, ours is a flat slab on thin white columns; below the ground and second floor windows is reddish-brown stone, and the wall should be light beige concrete (Street View 41.65809,-91.54926 facing 151 (2024-09))
+- [x] `Parklawn Residence Hall`: crafted in round 29; the shrubs and transformer box by the door are not placed, the railing was made straight
+- [x] `University Services Building`: crafted in round 30; the benches, trash cans, planters and the equipment in the brick yard are not placed, the hidden openings on the ground floor of the south side are made as dark panels
+- [x] `Rienow Residence Hall`: crafted in round 31; the small terrace east of the steps is not made
+- [x] Roads with a median, such as Grand Ave: each half was drawn at the width of the whole road, and the two overlapped and covered the median and the red brick strips beside the road; round 33 changed this to use the lane count and the center-line spacing, and added the red brick strips
+- [ ] Where the two halves of S Riverside Drive meet there is a double yellow line in the middle (satellite picture 41.66220,-91.54195); we did not draw it
+- [ ] The Grand Ave median is really about 6 m wide, with an asphalt surface in the west section and light yellow paving at the crossing; ours is about 2 m wide and still grass (satellite picture 41.65853,-91.54478)
+- [ ] The sidewalk on N Riverside Dr east of `Parklawn Residence Hall` is about 3 m closer to the building than in Street View (solved backward from Street View, error 1–2 m): check against the satellite picture first
+- [x] `Slater Residence Hall`: crafted in round 32, shares `schools/ui/landmarks/stripTower.ts` with `Rienow Residence Hall`
+- [ ] South of `Slater Residence Hall`, on the east side of S Grand Ave, there is a new gray glass building (Street View 41.65804,-91.54588 facing 120 (2025-08)) that is in neither the map nor the laser scan: first look up its name on Google Maps, then measure, then make it
+- [ ] South side of `Hydraulics Wind Tunnel Annex` (patrol 353, picture 4): there is no double glass door; the roll-up door is on the left, two rows of two small windows each are on the right, the wall is gray-brown with a rough surface, the roof is a very shallow gable; the tree in front of the door is a tall spruce (Street View 41.6555,-91.53867 facing 359 (2019-07))
+- [ ] The real east end of `Johnson Co. Health & Human Services Bldg.` is a solid brick wall with one full-height strip of glass in the middle and a white block base; it is now rows of windows (Street View 41.65115,-91.53335 facing 300 (2024-07); patrol 307, picture 9)
+- [ ] The walls of `Trowbridge Hall` and `Plaza Centre One` have not been seen clearly in Street View (blocked by trees and `Calvin Hall`); look again from another viewpoint (patrol 307)
+- [ ] The sign on the east side of `Hawkeye Indoor Track Facility` stands in front of a wall with no door (patrol 42, picture 7)
+- [ ] `Goschke Family Werstling Training Center` is a training hall, but was generated with dormitory-style rows of small windows; it has not been checked against any photo (needs a photo) (patrol 42, picture 8)
+- [x] The open courtyard west of `Jacobson Athletic Building` was covered by a solid 1.2 m high slab: the courtyard was removed from the outline and restored as walkable paving
+- [ ] The doors and window openings on the courtyard side of `Jacobson Athletic Building` are guessed; needs a photo
+- [ ] **Whole campus**: 24 more school buildings are still not matched to a directory photo (mostly renamed, such as `Westlawn`, `Spence Laboratories of Psychology`, `Pappajohn Biological Discovery Building`). Write the directory number in the school config, then fetch. The largest, `University of Iowa Health Care`, is an entire hospital and must be split into separate buildings
+- [x] `Van Allen Hall` still missing: the large concrete canopy and columns above the south entrance, the astronomy dome and dish antennas on the roof, the ring of vertical strips at the top
+- [ ] The white balcony slabs at the corner of `Daum Residence Hall` and the folded-plate canopy on the ground floor
+- [ ] The thin window frames of glass curtain walls turn into jagged broken lines in the distance (`Catlett Residence Hall`)
+- [ ] School buildings with neither a year nor a photo all get stone door frames as old buildings do (most of the 95 buildings); add the year to `school.json` when found
+- [ ] 13 buildings still have one or two gaps each under the eaves; number `724395497` has the most (16 places, the roof does not cover two sections of wall)
+- [ ] The joint between tree trunks and grass is too clean, with no roots or fallen leaves; the tree at `-1189.5,742.5` sits on a sharp step nearly 5 m high and must be moved
+- [ ] `Lindquist Center` has not been checked against any photo (needs a photo); the windows and walls are guessed
+- [ ] `Hancher Auditorium` still missing: the steps in front of the door, the curved planters and seat walls, the second-floor terrace railing, the west door along the drive; the northeast corner and the loading dock have no photo and are guessed
+- [ ] The side of `Law Faculty Research` facing the large grass slope has no door and looks like a lone box (patrol 31, picture 3); there is no year, address or photo
+- [ ] `Hawkeye Indoor Track Facility`: round 28 redid the east and west sides from Street View; the north side is still guessed; the steps, ramp, railing and round flower pots in front of the main door are not made; the low retaining wall in front of the canopy is not made
+- [x] `Van Allen Hall`: taken from a rough model to a crafted building using Street View and the laser scan (2026-12-24)
+- [x] `Biology Building East` (275,-52), the neighbor at the southwest corner of `Van Allen Hall`: in Street View the west end is a white metal panel wall with red sandstone bands; ours was a gray wall with strip windows, and 2.6 m taller than the laser scan
+- [x] The skywalk on `Dubuque` Street linking `Biology Building` and `Biology Building East`: the real one is pale green corrugated steel with a diagonally braced truss, blue and orange glass set between the triangles, and a raised middle section with a pitched roof; ours was the generic off-white glass skywalk (Street View 2025-08)
+- [ ] Sidewalk in front of `Biology Building East`: the real one alternates gray brick and concrete, with a brick-paved crossing at the corner; ours is all large concrete slabs
+- [ ] The southeast corner of `Water Treatment Plant` is a red brick ground floor with yellow vertical panels, the southwest is a sheet-metal storage shed, and the east wall has louvers, a door and steps (Street View 2025-08, 2019-07); ours is gray sheet metal all over
+- [ ] The ramp at the south end of `Mayflower Residence Hall` is not made; the parking lot railing and pay machine are not made
+- [ ] On `Iowa Avenue` from Clinton Street to Linn Street, the parking spaces on both sides and the intersections are red brick paving, with a brick mosaic pattern at the intersections (satellite picture and Street View 2025-08); ours is asphalt
+- [ ] The strip of low shrubs and the white-edged iron grating at the foot of the west wall of `Biology Building` are not made yet (courtyard Street View 2015-10)
+- [ ] When the window heights on the south and east sides of `Biology Building East` were measured from photos, the camera was about 0.6 m too low, so the low dimensions may be 0.3 to 0.6 m too low; re-measure once with `road=`
+- [ ] Buildings where only one side of the name sign was seen and the answer was changed to "uncertain" need another side looked at: `Gilmore Hall`, `Phillips Hall`, `Trowbridge Hall`, `Pomerantz Center`, `English-Philosophy Building`, `Stuit Hall`, `Daum Residence Hall`
+- [x] `Hansen Football Performance Center`: all four sides redone from Street View (2026-12-24)
+- [ ] The neighbor north of `Hansen Football Performance Center` (-1460,97): the laser scan shows a two-level roof, 14.5 m and 11.8 m; we have only one level of 9.2 m
+- [x] The lattice wall above the south entrance of `Indoor Track`: changed to a wood-colored dull gold (round 28, Street View 41.65857,-91.55333 facing 340)
+- [ ] `Johnson County Courthouse`: the window openings on the north and west sides are guessed; the carving on the arch rings and round towers, the step handrails and the flags are not made
+- [ ] For buildings with a high and a low section, the high section can already have a pitched roof, but the low one is still flat: the cross-shaped roof of `Saint Wenceslaus Church`, the south wing of `St. Paul's Lutheran Chapel`; for `Pride Allegiance Center`, find a photo to confirm it (patrol 41, picture 4)
+- [ ] Left on `Medical Education Building`: the wall lamps beside the door, benches, the gable roundel, the roof equipment on the flat-roofed block behind; the east, west and north sides have no photo
+- [ ] Left on `Eckstein Medical Research Building`: the two-step brick frame (now one high and one low), no photo of the inner courtyard; left on `College of Medicine Administration Building`: the low shrubs at the wall foot, the benches, the door position
+- [ ] `Medical Education Research Facility` still missing: no photo of the east and north sides; the slanted hopper windows on the second floor are simplified to square windows; whether there is a low eave around the outside of the fan-shaped hall cannot be told from indoors
+- [ ] `Carver Biomedical Research Building` still missing: the space between the two street-corner doors and the sidewalk is now grass, while the photo shows paving; no close-up of the south and west sides
+- [ ] Left on `Obermann Center`: the curve over the door, the light triangles on the dormers, the low hedge, the stone flower bed; the east, south and west sides have no photo
+- [ ] `Pappajohn Biomedical Discovery Building` still missing: the green roof on the street-side base, the oval planter carved with the building name, the third line of small lettering in the lobby, the louvers on the top floor; the north side has no photo
+- [ ] `Psychological and Brain Sciences Building` still missing: the planters and seat walls of the small plaza, the long ramp outside the west door, the stairs in the stairwell, the mural in the hall; the small lettering of the building name on the old building `Spence Laboratories of Psychology`, and its west wall is guessed
+- [ ] `College of Pharmacy Building` still missing: the east and south sides have no photo and the windows are guessed; the metal ball sculpture, the weathering steel flower boxes, the stone seat wall; the terrace notch at the northeast corner was made as windows
+- [ ] `Visual Arts Building` still missing: the northwest side (backyard) has no photo and no windows were drawn; the outdoor stairs going up along the southwest wall, the steps and railing in front of the southwest door; the doors on the terraces; the stone carvings, lamp posts and two stone towers in front of the door; the large skylight should be a sloped surface; the window positions were judged by eye, error about 1 m
+- [ ] `Voxman Music Building` still missing: no photo of the west side or the south end of the west wing; the window positions south of z 451, the twist of the vertical fins, the recessed doors, the inner courtyard benches, the planters and red brick edging strip in front of the door
+- [ ] `Halsey Hall` still missing: no photo of the west and north sides; the number of steps and their direction are guessed; the herringbone pattern of the diamond brick panels, the diamond muntins of the round gable window, the shrubs in the planters, the downpipes
+- [ ] `Chemistry Building` still missing: no photo of the west, south and north sides, so the window layout is guessed; the emblem over the door is a plain block; the radiating panes of the arched windows, the ramp railing in front of the door, benches, bike racks, planters
+- [ ] `Stanley Museum of Art` still missing: the raised-dot brick on the second floor is a texture and not three-dimensional enough up close; the colorful mural, red chairs and pendant lamps in the lobby; the perforations in the upper part of the metal panels; no photo of the north door; the roof equipment well; the golden tall grass in front of the wall; the flower slope has no bloom color; the chain fence and low iron railing beside the sidewalk
+- [ ] Whole campus: for buildings started around 2020, the laser scan may have hit an excavation or a construction site. List the buildings with `year` later than 2018 and check the height and ground of each one
+- [ ] `Main Library` still missing: the steps and planters at the street-side entrance, benches, four-globe street lamps; water stains under the eaves; concrete stands in for the granite base; the west and north sides have no photo
+- [x] The threshold in `sideDoors.test.ts` is now computed as a ratio (more than 85% of the doors with evidence must actually be made), and it passes now
+- [ ] In the inside corner of `Robert A. Lee Community Recreation Center` there are two upright light stone slabs, like a door frame opened in the corner (patrol 67, picture 8)
+- [ ] `Iowa Memorial Union` still missing: the street-corner planter, signboard, four-globe street lamps; between the steps in front of the entrance and the sidewalk is grass, which should be paved; the lettering carved on the stone tower; the west and north sides have no photo
+- [ ] Pitched roofs still missing: the main roof of `Old Brick Episcopal Church` is too flat; `Zion Lutheran Church` has no photo; the bay windows, chimneys and dormers beside the south door of `Medical Education Building`
+- [x] Northwestern University trial run (round 90)
+- [x] Too many conifers at Northwestern University (round 91; not checked against photos of tree species, still guessed)
+- [x] Missing houses in the Northwestern University residential area (round 92; those built after 2017 are not there)
+- [x] Beach and breakwater (round 93)
+- [x] Lake color, waves, breaking waves (round 94)
+- [x] Shallow water bottom and lake surface texture (round 95)
+- [x] `Iowa River` water surface (round 96)
+- [x] Rounded shorelines (round 97)
+- [x] Straight walls of the waterside piers and dams (round 98)
+- [x] Rubble revetment on the east bank of the Iowa River (round 99)
+- [x] Stone face texture and wet marks on the shore rocks (round 100)
+- [ ] **Do first next round** After opening the page, the picture shows in about 3.5 seconds and is filled in by about 7 seconds: the big items left are the first frame at about 0.9 seconds, the sky 0.5 seconds, the terrain 0.4 seconds; the terrain is not yet split into near first, far later
+- [ ] The terrain and roof heights are 16 MB each and not compressed, so opening it online will be very slow
+- [ ] The steepest revetment beside the dam on the west bank of the Iowa River still shows the base color
+- [ ] In the straight wall at `(326,160)` of Northwestern University there is a gap of about ten meters in the middle, showing a grass slope
+- [ ] There are still a few scattered thin yellow patches in the near reflections on the lake; check the color of the inner lake against photos separately
+- [ ] Support stitching several aerial images (`Ryan Field` is outside the picture)
+- [x] Street sign color changed to the school config `signColors` (round 90; the sign shape is still a single one)
+- [ ] `src/sampleViewer.ts` (the photo comparison page) still always uses the `Jessup Hall` photo; the early skateboard prototype around `index.html` also contains Iowa wording
+- [x] The map page loads crafted buildings per school (round 89)
+- [ ] Left in the south half of the hospital: the two-story open undercroft at the south entrance of `Pappajohn Pavilion`, the overhanging upper floors on the west side, the `South Entrance` lettering, the slanted-beam glass roof at the `Carver Pavilion` door (0359, 0375, 0421)
+- [ ] The children's hospital `Stead Family Children's Hospital` (0400): curved, metal and horizontal louver glass, now plain square windows
+- [x] Ribbon windows and separate buildings in the south half of the hospital (round 87)
+- [x] Black quadrilaterals on the hospital pavement: small holes in the road were ringed with kerbs (round 88)
+- [x] North half of the hospital: the red brick main building and `Boyd Tower` (round 86)
+- [ ] `Beckwith Boathouse` still missing: the vents at the wall foot, the red boxes and moored boats on the dock, the tall grass on the bank; the west side, north side and road-facing door are guessed
+- [ ] A lane at `Madison Street Services Building` leads straight at a wall with no door (patrol 97, picture 7)
+- [ ] The east end of `Madison Street Services Building` (-79.5,837.5) is 83 square meters larger and 1.4 m taller than the laser scan (reported by `pnpm inspect` in round 30)
+- [ ] The grass in front of `Johnson Co. Health & Human Services Bldg.` looks flat, with no grass blades (patrol 97, picture 9)
+- [ ] `Presidents Residence` still missing: the relief in the door hood, the porch pendant lamp, the street lamp posts, the small cypresses in the flower boxes, the second flight of steps by the street, the red brick path in front of the door; the east wing and back have no photo and are guessed
+- [ ] Others with a photo found but not yet changed: `Westlawn` (0033), `Hospital Parking Ramp 4` (0433, glass gable), `Newton Road Ramp` (0443, glass stairwell), `Pride Allegiance Center` (0009, small building with green wall panels), `130 Grove St.` (0171), `128 Grove St.` (0327), the hospital buildings (0031, 0343 Gothic tower, 0359, 0375, 0421)
+- [ ] `C. Maxwell Stanley Hydraulics Laboratory` still missing: the rainwater hoppers at the cornice, the water stains and cracks in the concrete, the riverside retaining wall and railing on the north side; the west side (street side) and south end have no photo and the doors are guessed; the riverbank north of the building is now a wrinkled sheet of paving and should be a vertical retaining wall
+- [ ] `Dey House` still missing: the columns should be slender and grouped, cream with green trim, a dark red inner ring on the window frames, the second-floor string course, the conifer bed on the north side, the link to the new glass building behind; `110 East Bloomington` still missing: the cornice returns at both ends of the gables, the metal roof of the side wing, the white picket fence, the hedge in front of the door; the single-story shed behind has no photo
+- [ ] Still missing from the small-building photos: the window sashes, second-floor bay window and hipped dormer of `Rainbow Day Care`; the open doorway and ramp of `Afro-American Cultural Center`; the green metal roof, gable ornament and black fence of `The Mary Jo Small Child Care Center at Brookland Woods`; the gambrel roof, window sashes and lower east wing of `Sprout House`
+- [ ] `Latino Native American Cultural Center` still missing: the floor should be about 1 m above the ground with steps, the single window on the east side, the dark chimney, the low stairwell on the north side (not drawn now)
+- [ ] `Law, Health Policy and Disability Center` still missing: the triple windows on the front, the main door steps, the wooden ramp, the hedge, the eave returns at both ends of the gables, the low back porch on the south side (not drawn now)
+- [ ] `Danforth Chapel` still missing: the stepped brick molding under the gable, the two small pointed arches inside the arched window, the dark wood mulch in the planter; the west and north sides have no photo, the small room behind is guessed
+- [ ] `Trowbridge Hall` still missing: the ramp and planters in front of the door, the concrete footbridge to the parking ramp, the row of square limestone columns on the south side; the west and north sides have no photo
+- [ ] East entrance tower of `Medical Laboratories` still missing: the gaps in the middle railing are hidden by the cornice of the plain building behind, the outdoor steel stairs on the inner sides of the two wings, the pointed-arch tracery at the tower top, the beige plant room on the roof; the south, west and north sides have no photo
+- [ ] `Bedell Entrepreneurship Learning Laboratory` still missing: the small black balcony and stairs outside the attic door, the curved wooden braces, the hipped-roof dormer, the banner on the terrace, the ground of the south parking lot; the east and north sides have no photo
+- [x] `Currier Residence Hall` round 17 redid all four sides, the courtyard roof, the loading dock, the steps, low walls and street lamps from Street View and the laser scan; the west side and courtyard windows cannot be seen in Street View and are guessed
+- [ ] `Calvin Hall` still missing: the small triple windows in the gables, the curved stone brows over the windows, the stone porch and balcony of the main door, the stone plinth of the half basement, the northeast corner chimney; the low rubble stone wall beside the grass slope
+- [ ] Window glass reflects only the sky, not the buildings and trees opposite; seen level and up close it looks too bright. `clearGlass` and the tree-shadow glass still use the old method
+- [ ] At the stone wall foot of the curved terrace on the west side of `Old Capitol` there is a spot of broken grass, as if blades poke out of the wall (`#-40,0,-1.57,0.1`), cause not looked into
+- [ ] For buildings with high and low sections in `map.json`, `isPitched` and `roofForm` are computed from the flattened height, so what they measure is the ground slope (for example `Stanley Residence Hall` is wrongly marked as a pitched roof); it does not affect the picture now, but it will affect which facade an unclassified building gets
+- [ ] `Pappajohn Business Building` still missing: the red paving, wide steps and railing of the inner courtyard; needs a photo of the west and north sides
+- [ ] `Graduate College Building` still missing: the overlapping-circle pattern above the lattice, the octagonal ironwork on the door glass, the three flights of steps on the west side (now merged into one), a strip of grass separates the main door from the riverside path; needs a photo of the south and north sides
+- [ ] Doors: 12 doors on the map were not opened (wall too short, too low, or two too close together); school buildings with no evidence at all still have doors guessed from the road, add `knownDoors` when a photo turns up
+- [ ] `Hardin Library for the Health Sciences`: the north side, west side and northeast block are guessed; the floor-length slanted glass has no panes, the walls have no water stains, there are no bike racks in front of the door; there is an extra pointed patch of grass in the middle of the paving that is not in the photo
+- [ ] `pnpm cost` times out after one minute when measuring `Hardin Library for the Health Sciences`; it only accepts functions that return a `Group`, while crafted buildings return a parts table; make it accept both
+- [ ] The high section of `Stanley Residence Hall` still sticks out by 1 m: its outline was replaced separately in `outlines`, and the high section is still computed from the old outline
+- [ ] 23 buildings, 724 roof cells, still have wrinkles; the largest is `Hillcrest Residence Hall` (246 cells)
+- [ ] `Carver-Hawkeye Arena`: the west side of the main arena and the long wall on the west side of the practice gym are guessed; the east platform cannot be walked up to and has no railing; the slanted canopy at the northwest entrance is not made
+- [ ] There are no cars in the parking lots yet; if made, make a reusable set of cars (a few shapes, random by color ratio), and discuss it together with pedestrians before the "interaction" stage
+- [ ] Angled parking spaces were drawn straight; distant space lines break into dashes; the effect of space lines on frame rate has not been measured
+- [ ] The scattered small grass patches in the parking lots are misjudgments (yellow cars taken as grass); the islands with no trees can be filtered once more
+- [ ] Street trees, tree pits and benches in front of the downtown shops: add after checking photos against Street View
+- [ ] The fonts of shop names, the colors of the sign bands and the shop door positions are all guessed, change when there is Street View; the 72 with no name are left blank
+- [ ] 17 more buildings have no door (`Nest`, `The Hive Iowa Apartments`, `Sigma Chi` and others), because the ground at the front is close to the eaves; open the door on another wall
+- [ ] The side of `Graduate by Hilton Iowa City` facing the pedestrian street has no shop windows, only the narrow side facing the road has them
+- [ ] The vertical sign and canopy of `Englert Theatre`: needs a photo before making them
+- [ ] Small houses still missing: the shell ornament on the `Shambaugh House` dormer, the tree in front of the porch blocks the main door (not so in the photo); the `Stuit Hall` triple windows, arched dormer, small dentils under the eaves; check `Graduate College Building` and other small buildings against the directory photos
+- [ ] The camera of `photo_pairs.py` often lands inside a neighboring building or behind a tree; choose points that avoid buildings, and move closer if too far
+- [ ] In some small-building photos no name plate is visible on the front (`Kuhl House`, `Sprout House`, `Dey House`); a low plate is still placed now, which is guessed
+- [ ] When the upper outline extends less than 1 m beyond the lower one, the wall gets a shallow step, such as the third floor of `Chemistry Building`; the upper and lower outlines should be aligned
+- [ ] The grass slope west of `Blank Honors Center` is very steep, and up close the grass looks like a wall; check the slope against the laser scan
+- [ ] Flat-roofed buildings piled with machines are taken for pitched roofs, such as `Hothouse Yoga`; when there is a photo, write `"roof": "flat"` in `looks`
+- [ ] Hipped-roof apartments are mostly drawn with gable roofs, and from the front they still look flat-roofed; check the judgment of `isHipped`
+- [ ] Remaining offset of single buildings: after the overall correction, `Schaeffer Hall`, `Becker Communication Studies Building` and others are still off by about 1 m, which is the tracing error of each building
+- [ ] `Stanley Residence Hall` entrance hall still missing: the low brick wall right of the stairs, the planter, the small rain cover on the brick tower
+- [ ] Special volumes: the curved `Stead Family Children's Hospital`, the cantilevered `Art Building West` and `College of Nursing Building`
+- [ ] At the wall corners where the main roof of a small house meets the side wing, the fascia boards have small gaps (`Rainbow Day Care`, `Latino Native American Cultural Center`)
+- [ ] Hipped roofs are only called when confidence is high: some houses without photos are missed and still drawn as gable roofs
+- [ ] The photo of `Rainbow Day Care` shows two stories, it now has only one story of windows (the ground slopes, and the 6.1 m eave is just not enough for two stories); `110 East Bloomington` appears twice in the map, and one copy is too short
+- [ ] 14 more small buildings have a highest point more than 6 m above the roof, mostly shops; look at each to see whether it is a real height difference or a tree
+- [ ] Inspection camera positions fall into the narrow slot between two buildings (picture 3 of seed 9); leave some distance when choosing points
+- [ ] In the building beside `Stead Family Children's Hospital` there is a gap that lets light through between the upper and lower halves (patrol no. 6, picture 3)
+- [x] Direction signs by doors were stuck in front of windows and blocked them (`Hydraulics Wind Tunnel Annex`): all signs without evidence were removed
+- [ ] `Lindquist Center` does not match Street View (2024-06): the brick should be light brown, ours is nearly black; missing the raised link between the two wings, the round columns, planters, low walls and the building name on the wall
+- [x] The wall of `Biology Building` facing Dubuque Street should be a grid of small windows in precast panels, with a projecting entrance and steps (Street View 2025-08); ours was large panels with strip windows
+- [ ] In front of `Calvin Hall` the rubble retaining wall and planters are missing, and the stone balcony above the main door is missing (Street View 2025-08)
+- [ ] North of `Old Capitol Museum` there should be a large pine with a flower bed under it (Street View 2025-08); ours are red-leaf trees
+- [ ] Add real signs by looking at Street View: 24 buildings near the teaching buildings are done (`golden/signs.json`), the rest have not been swept; the lettering on the sign on the north side of `Becker Communication Studies Building` cannot be read
+- [ ] About 110 named school buildings; the building-by-building recipes have not been started
+- [ ] On churches with low eaves, the windows and eaves fight each other
+- [ ] Evening window lights: glass block (`Carver-Hawkeye Arena`) and clear glass are not connected yet; the shop window displays are block silhouettes, too simple up close; lit windows do not light the ground
+- [ ] Canopies: the 1.15 m edge thickness, white steel columns and lamps under the canopy are guessed; the columns do not block people; `Kum & Go` has no fuel pumps or brand colors
+- [ ] Skywalks: the 4.2 m floor height, glass panes and column size are guessed; the columns do not block people; `770687655` is treated as a solid linking building, needs a photo from Street View
+- [x] `Kinnick Stadium`: stand entrances and exits, player tunnel, press box, fences and light poles, gates at the two north corners
+- [ ] `Kinnick Stadium` small items: the small trees and shrubs in the planters, the ticket booth at the northwest corner; the bus shelter roofs around the north side (-1190,165) look like floating gray strips
+- [ ] `Seamans Center`: the fire escape on the old wing, carved lettering, the large courtyard steps, the planters and ramp in front of the door
+- [ ] The outermost ground of the map is a pure green with no texture, visible from in front of `Johnson Co. Health & Human Services Bldg.`
+- [ ] The four buildings on the square (`Jessup Hall`, `MacLean Hall`, `Macbride Hall`, `Schaeffer Hall`) still have no checklist; the middle of the south side of `Schaeffer Hall` should project and have three arched windows, and there is carving on the east gable; on the public map the four are off from the laser scan by 0.9 to 2.1 m; on the north side of `MacLean Hall` (-29,18) the ground pokes 0.2 m above the road
+- [x] The road west of `MacLean Hall` and `Jessup Hall` is light concrete, and was drawn as black asphalt (Street View 2024-06)
+- [ ] The south kerb of `Washington Street` bulges inward at the north door of `Seamans Center` (-53,140); in Street View it is straight
+- [ ] The roof of the parking ramp south of `University Capitol Center` is an enlarged aerial image, very blurry up close
+- [x] Patrol 401 (crafted in round 34): `Wendell Johnson Speech and Hearing Center` has vertical brick columns with light vertical panels between, and a canopy with carved lettering over the door; ours was plain square windows (Street View 41.660293,-91.550294 facing 65 (2024-06))
+- [ ] Patrol 401: `118 South Clinton` should be a two-story light slab building: five large dark windows on the upper floor, a cornice with brackets, a dark shopfront and brick columns on the ground floor; on the south is a single-story dark shop with a sloped glass roof. Ours is three stories of red brick (41.659395,-91.534675 facing 89 (2025-08))
+- [ ] Patrol 401: the northeast corner of `Hospital Parking Ramp 4 - Lot 30` is a curtain wall of perforated metal panels, with the ground floor open for bike parking and a passage with a pointed glass roof beside it; the rest is open levels with concrete parapets. We only have long window openings (41.658068,-91.547356 facing 150 (2024-09))
+- [ ] Patrol 401: the southwest inner corner of `Becker Communication Studies Building` is one sheet of curved glass, with a light stone wall with a door below, a white skywalk on the north, and at the foot of the brick wall a light band and a recess below it. Ours is plain square windows (41.660304,-91.538582 facing 53, a panorama uploaded by a user, not clear)
+- [ ] Patrol 401: `108 River Street` has a porch with white square columns and a pediment, and a pitched roof with dormers; by the road is a two-tier retaining wall of railroad ties. Ours is a flat roof with square windows (41.666741,-91.541581 facing 46 (2024-06))
+- [ ] Patrol 131: the brick wall of `Madison Street Services Building` is greenish with an obviously repeating pattern; the small red brick house southwest of `Roy J. Carver Pavilion` (about -1100,240) needs checking against Street View
+- [ ] About 110 plain houses have roofs hidden by trees that the laser scan cannot read accurately; wall height is still capped at 6.4 m and may be too low
+- [ ] The look of the apartment complex east of `Carver-Hawkeye Arena` (around -1500,-390) is guessed: red brick and wood siding walls are mixed; unify after checking against Street View
+- [ ] The outlines at the northeast corner, north corner and northwest addition of the main arena of `Carver-Hawkeye Arena` differ from the laser scan by 2 to 3 m (`pnpm proportions ui carver`)
+- [ ] Parking lots are still all drawn as asphalt; the lot south of `Kinnick Stadium` is concrete. The laser scan return intensity can tell the two surfaces apart, but it was not saved when downloading; the user is to decide whether to download again, about 1 GB (waiting for the user)
+- [ ] The checklists of the remaining 30 crafted buildings are not finished; clear them one by one, see `pnpm building:check ui` for the list
 
-### 4. 拼接
+### 4. Joining
 
-- [ ] `Old Capitol` 平台和 `Jessup Hall`、`MacLean Hall` 之间的斜坡铺成了水泥，应是种植带
-- [ ] `Old Capitol` 平台外的小路边有一条悬空的石边（`photos/18` 对照）
-- [ ] 全图检查：精做的平台边缘有没有悬空、台阶有没有接到地面
-- [ ] 墙根：建筑和草地之间没有铺地带，现在一栋一栋补
-- [ ] 数据里的挡墙、围墙、栅栏、树篱还没用上
+- [ ] The slope between the `Old Capitol` terrace and `Jessup Hall`, `MacLean Hall` is paved with concrete and should be a planting strip
+- [ ] A stone edge floats beside the path outside the `Old Capitol` terrace (compare with `photos/18`)
+- [ ] Check the whole map: whether any edge of the crafted terraces floats, and whether the steps reach the ground
+- [ ] Wall feet: there is no paving strip between buildings and grass; now adding them one building at a time
+- [ ] The retaining walls, enclosure walls, fences and hedges in the data are not used yet
 
-### 5. 道路细节
+### 5. Road details
 
-- [ ] 人行道和草坪的交界弯弯曲曲（`Washington Street` 南侧 (-40,125)），现实是直的
-- [x] 混凝土路的板缝歪扭、不跟路走（第 15 轮）；人行道的板缝也跟着小路走（第 16 轮）
-- [x] 人行道上孤立的碎草片铺掉（第 16 轮）
+- [ ] The edge between sidewalk and lawn wiggles (south side of `Washington Street` (-40,125)); in reality it is straight
+- [x] The slab joints on concrete roads were crooked and did not follow the road (round 15); the sidewalk slab joints also follow the paths (round 16)
+- [x] Isolated scraps of grass on sidewalks paved over (round 16)
 
-- [x] 桥头和路之间露着水、桥面是深灰光板、栏杆错节、天桥贴在地上（第 14 轮，`pnpm bridges ui`：71 处降到十几处）
-- [ ] 桥还差：`Park Road` 两侧的白色大拱；`Iowa Avenue` 桥外侧的路灯；`Hancher Footbridge` 成对的球形灯；`West Burlington Street` 和 `Park Road` 桥墩是推测
-- [ ] `Iowa Memorial Union` 人行桥的栏杆现在是深青绿，街景 2015-10 是很浅的灰绿，竖条之间有卷花
-- [ ] `Currier Residence Hall` 旁的天桥东端 (-9,-388) 比地面高 3.7 米，没接上；`South Dodge Street` 桥人行道 (862,992)、(852,1050) 和 `Melrose Avenue` 桥人行道 (-1309,500) 的端头比地面高 1.5 到 2.3 米
+- [x] Water showing between bridge ends and roads, bare dark gray decks, misaligned railing sections, skywalks lying on the ground (round 14, `pnpm bridges ui`: from 71 places down to a dozen or so)
+- [ ] Bridges still missing: the large white arches on both sides of `Park Road`; the street lamps on the outer side of the `Iowa Avenue` bridge; the paired globe lamps of `Hancher Footbridge`; the piers of `West Burlington Street` and `Park Road` are guessed
+- [ ] The railing of the `Iowa Memorial Union` footbridge is now dark teal; in Street View 2015-10 it is a very light gray-green, with scrollwork between the uprights
+- [ ] The east end of the skywalk beside `Currier Residence Hall` (-9,-388) is 3.7 m above the ground and not connected; the ends of the `South Dodge Street` bridge sidewalks (862,992), (852,1050) and the `Melrose Avenue` bridge sidewalk (-1309,500) are 1.5 to 2.3 m above the ground
 
-- [ ] 楼前的小块草地边缘弯弯扭扭，应是直边或顺滑的弧（`Parklawn Residence Hall`、`College of Nursing Building`）
-- [x] 人行道的板缝不跟路走（第 16 轮）
-- [ ] 路口的停车线没画
-- [ ] 路面的裂缝、补丁、井盖、落叶
-- [ ] 街上没有停着的车
-- [ ] 街道让每帧多花 1 到 2 毫秒，电脑空闲时重量
+- [ ] The edges of the small lawn patches in front of buildings wiggle and should be straight or smooth curves (`Parklawn Residence Hall`, `College of Nursing Building`)
+- [x] Sidewalk slab joints did not follow the road (round 16)
+- [ ] Stop lines at intersections are not drawn
+- [ ] Cracks, patches, manhole covers and fallen leaves on the road
+- [ ] There are no parked cars on the streets
+- [ ] Streets cost 1 to 2 ms more per frame; re-measure when the computer is idle
 
-### 6. 交互
+### 6. Interaction
 
-- [ ] 人踩上路缘石时不抬高
-- [x] 水面：先打磨 `Iowa River`，再做密歇根湖
-- [ ] 滑板、滑雪、开车：等前五个环节过关
+- [ ] A person does not rise when stepping onto a kerb
+- [x] Water surfaces: polish `Iowa River` first, then do Lake Michigan
+- [ ] Skateboarding, skiing, driving: wait until the first five stages pass
 
-### 框架本身：穿插着做
+### The framework itself: done alongside
 
-- [ ] `src/mapViewer.ts` 和 `map.html` 写死了爱荷华
-- [ ] 加自动检查，防止公共代码再写进校名
-- [ ] 一条命令 `pnpm school <学校>` 和体检报告
-- [ ] 第二所学校 `Northwestern University` 跑通
+- [ ] `src/mapViewer.ts` and `map.html` have Iowa hard-coded
+- [ ] Add an automatic check that stops school names being written into shared code again
+- [ ] One command `pnpm school <school>` and a health report
+- [ ] Get the second school, `Northwestern University`, running end to end
 
-## 已做
+## Done
 
-| 日期 | 环节 | 做了什么 | 还差 |
+| Date | Stage | What was done | Still missing |
 |---|---|---|---|
-| 101 | 框架 | 打开页面从约 18 秒降到 8 秒（用户指出）：屋顶每个格点只算一次，形状逐字节不变 | `flatRoofs.ts`、`rings.ts`；量打开时间用 `pnpm load <学校>` |
-| 100 | 拼接 | 岸边石头有颗粒、层理和湿痕；护坡和水之间的草条补上；陡坡按坡面面积加密，石头贴着坡放 | `stoneShading.ts`、`shores.py`；西岸最陡处还露一点底色 |
-| 99 | 拼接 | 爱荷华河东岸铺上碎石护坡，误判的直墙消失 | `shores.py` 的 `rubble_mask`；`sources.rockShores` 填 `boulders` 或 `rubble`（取代 `hasRockShores`） |
-| 98 | 拼接 | 水边的码头和堤坝立成直墙，带接缝和水渍，顶上能走；碎石坡大多已排除，爱荷华还误判一段 26 米 | `factory/quays.py`、`src/world/quays.ts` |
-| 97 | 拼接 | 岸线磨圆：水域轮廓先平滑，岸坡连续滑进水里，两所学校都适用 | `shores.py` 的 `rounded_banks` |
-| 96 | 全校 | `Iowa River` 按自己的照片重做：浑浊棕灰、近似镜面、只有几片风纹；和湖面各是一套 | `riverSurface.ts`；共用部分在 `waterShading.ts`；`water` 选 `river` 时要给 `silt`、`shade` |
-| 91–95 小结 | 框架 | 第二所学校的湖边成形：树种、缺的楼、沙滩、石坡、湖面和水底 | 换学校只改 `school.json` 的 `sources` 和 `water` |
-| 95 | 框架 | 湖面质感（用户指出像贴画）：改成按风浪分布生成的波面；浅水能看见石头、沙底和光网 | `waveTile.ts`；`lakeSurface.ts` 的 `lakeBed` |
-| 94 | 框架 | 湖面：对照实拍照片重调颜色、浪和岸边碎浪，和河分开 | `lakeSurface.ts`、`shoreDistance.ts`；`school.json` 的 `water` 选 `river` 或 `lake`，湖要给三种颜色 |
-| 93 | 框架 | 湖边的沙滩和大石块护坡 | `shores.py`、`shoreRocks.ts`、`sources.hasRockShores`；`roads.png` 三个通道：水泥路、沙、石 |
-| 92 | 框架 | 西北大学住宅区：地图没画的房子从激光屋顶点描出轮廓，400 多栋 | `scanned_buildings.py`、`sources.addsMissingBuildings` |
-| 91 | 框架 | 西北大学针叶树过半：激光是四月底长叶后飞的，阔叶树也挡光；加一条“上尖下宽”的形状要求 | `sources.isLeafy`、`looks_evergreen` |
-| 86–90 小结 | 全校、框架 | 阴影、医院南北、牌子和路面碎片修好；爱荷华从地图页面拆出；第二所学校的地图能打开 | 断点清单在 `docs/ROLLOUT.md` |
-| 90 | 框架 | 西北大学从抓数据到浏览器跑通：621 栋楼、2721 棵树、密歇根湖；路牌颜色改成学校配置 | `downloads.py`、`aerial_colors.py`、`atLeastMeters`、`signColors`、`isHazy` |
-| 89 | 框架 | 地图页面不再直接引用爱荷华：`map.html?school=<学校>` 按学校加载，没有精做建筑的学校也能打开（用临时空白学校在浏览器里验证过） | `src/app/schoolLandmarks.ts`；有测试拦住公共代码再引用 `schools/` |
-| 88 | 全校 | 巡查（种子 101）：阴影没有新问题；停车场里的牌子挪出来（5 → 0），路面上的小洞填掉 | 地图包新增 `lots`；`without_potholes` |
-| 87 | 群体建筑 | 医院南半边：切出 `Pappajohn Pavilion`，细分带形窗，两处误判的住宅改正，南入口雨棚改红石 | `ribbon` 窗；切开的块可以再切；没名字的楼按编号配外观 |
-| 86 | 全校 | 白天阴影漏光（用户指出）；医院拆成两块，加 `Boyd Tower` | 平屋顶和窗玻璃都会挡太阳；`splitFootprints`；`gothicTower.ts`；`ZOOM=3 pnpm shots` |
-| 2026-12-23 | 小结 | 第 81–85 轮：精做 `Dey House` 等几栋老宅的照片选项、`C. Maxwell Stanley Hydraulics Laboratory`、`Presidents Residence`、`Beckwith Boathouse`；新公共零件 `georgian.ts`、`redPanel`；构件画反会报错；人不再走进河底。没有照片依据的校舍还剩约 24 栋，其中约 10 栋已找到照片。最大的欠账是医院一片 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | 巡查 97：十栋没有破面。`Beckwith Boathouse` 精做：石板底层、拼色红板、玻璃厅、翘起的屋顶、露台、能走上去的坡道和浮码头。修正：人能走进河里、沉到水下看见草地，现在到岸边停下，桥上照常走 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Presidents Residence` 精做：四根爱奥尼大柱的门廊、石栏杆和石瓮、橙色木门、两层阳光房、树篱。新公共零件 `georgian.ts`。`addBox` 前后颠倒会直接报错；`C. Maxwell Stanley Hydraulics Laboratory` 七处画反的压顶和砖肋已改正 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `C. Maxwell Stanley Hydraulics Laboratory` 精做：塔楼、两翼拱窗、斜面混凝土墙脚、北门楼。27 栋没有照片依据的校舍里，13 栋找到了名录照片。`Adler Journalism and Mass Communication Building` 从石头改成红砖并改正名字；`Danforth Chapel` 尖塔百叶改深色 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 群体建筑 | `Dey House`（深绿檐口带托架、正面山墙、成组柱门廊、北翼）和 `110 East Bloomington`（山墙朝街、偏左门廊、三联窗位）照名录照片改；后院小屋不再借用前楼的名字 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 群体建筑 | 四栋小楼照名录照片改轮廓、屋顶、正面和门廊：`Rainbow Day Care`、`Afro-American Cultural Center`、`The Mary Jo Small Child Care Center at Brookland Woods`、`Sprout House` | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 群体建筑 | 两栋小楼照名录照片改：`Latino Native American Cultural Center` 正面从东改到南，加封闭门廊、山墙、宽挑檐；`Law, Health Policy and Disability Center` 山墙朝路，加锥形柱门廊、阁楼窗、红砖烟囱。这些都成了 `looks` 选项 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 群体建筑 | 巡查种子 89：十张没有破面或悬空。`Danforth Chapel` 精做：白色百叶尖塔、拱窗和窗扇、石板坡顶、白色山墙板、正门和灌木 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 群体建筑 | `Trowbridge Hall` 东面和南面东段：砖壁柱、大挑檐、石门框、旧名石板、台阶；地图轮廓按激光往东南移 0.9 米。`(-722, 8)` 的灰板查明是镜头站在 `Bowen Science Building` 里面，不是毛病 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 群体建筑 | `Medical Laboratories` 东门楼：八角石塔和铜绿顶、两层石凸窗、尖拱木门、刻字、盾徽、成对窗、台阶和花坛；楼体仍用普通生成，只在前面加一层精做立面 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 群体建筑 | `Bedell Entrepreneurship Learning Laboratory` 精做：L 形两翼、西南两面拱廊和露台、斜向木筋山墙、三个大烟囱；拱窗零件多了半圆顶、尖顶和不装玻璃三种选择，`Currier Residence Hall` 拱窗改成半圆 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 群体建筑 | `Currier Residence Hall` 精做：三翼、斜切街角的正门、铜雨棚、白栏杆、白石转角、一圈老虎窗；地图自带的台阶可以按照片加宽；全校园坡顶房子山墙下的细缝补上 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 群体建筑 | 普通小房子约七成加了烟囱（随机、每次相同）；`Stuit Hall` 改成底层红砖带横缝、上层黄砖，牌子的门牌号改对；`Shambaugh House` 门廊换成四个石墩、成组圆柱和栏杆 | 烟囱位置是推测；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 群体建筑 | 巡查 83：十栋没有坏的。石头小房子改用大小不一的碎石墙（`Kuhl House`）；`Obermann Center` 做成都铎式小楼；新零件「碎石墙」「露木筋山墙」；手工摆的指示牌可以选大小 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Medical Education Building`：陡坡石板屋顶、老虎窗、烟囱、凸窗、石拱门，两翼山墙大拱窗；新零件「坡屋顶」「老虎窗」「低拱窗」 | 东、西、北面是推测；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `College of Medicine Administration Building`、它门口的砖亭和带山花的砖大门；条纹墙、金字塔顶砖亭、台阶山花门成了公共零件，`Eckstein` 改用同一套 | 入口门的位置是推测；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Eckstein Medical Research Building`：浅灰砌块墙、红砖线、两头玻璃尖锥门厅、红色拱顶、砖柱廊和两座砖亭；横条窗零件多了「最低一排玻璃」选项 | 内院是推测，砖框简化；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | 医学院院子的石拱连廊（六个斜斗窗、方门洞能走过去）和南边的铜板天桥；新零件「凸出的斗窗」「封闭天桥」；`Carver Biomedical Research Building` 南面找到照片，窗不再是推测 | 连廊北侧是推测；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Medical Education Research Facility` 精做：石墙长楼、西南玻璃塔、弧形铜板门头和四行字、尖角叠层塔、两瓣扇形斜屋顶大厅；新零件「斜屋顶和屋顶下的玻璃」 | 东面、北面是推测；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Carver Biomedical Research Building` 精做：铜绿板玻璃塔、往外斜的铜板裙房和斜玻璃、带遮阳板的石墙方窗、楼名；新零件「斜墙」「任意轮廓玻璃带塔楼」「遮阳方窗」。巡查 79：十栋没有破损 | 南面、西面是推测；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Pappajohn Biomedical Discovery Building` 精做：米色石材主楼、檐下圆筒、八列凸窗、南北青绿玻璃塔、圆筒、门厅和楼名；新零件「斜楼转正」「玻璃带塔楼」 | 北面是推测；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Psychological and Brain Sciences Building` 精做：深灰陶板、外翘遮阳屏、错开的窗、混凝土底座；连同西边 1968 年的老楼；指示牌能写自己的名字和门牌 | 一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `College of Pharmacy Building` 精做：米色长板主楼、通高窄窗、转角玻璃盒子、深灰斜墙三层小楼、白框门；巡查 73 十栋没有画坏 | 东、南面是推测；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Visual Arts Building` 精做：按四层平面图逐层错开，弧形采光井和露台栏板，草坪和沟谷两面是穿孔不锈钢、临街是锌板，窗傍晚从穿孔板后透光，三个大门 | 西北面没有照片；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Voxman Music Building` 精做：白色陶板、竖片窗、落地玻璃街角大厅、鳞片玻璃鼓肚和里面的红色演奏厅、音乐厅 18 块斜挂板、内院；门前改铺地；玻璃后的室内改成白天暗、傍晚亮（全校生效） | 西面是推测；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Halsey Hall` 精做：三角山墙和圆窗、托檐石檐口、五扇三联大窗、菱形砖板、刻字石门框、能走上去的双向台阶、石塔入口、砖矮楼、门前草带和花坛；巡查种子 71 十处没有坏画面 | 西面、北面和台阶细节是推测；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Chemistry Building` 精做：四根叶形柱头圆柱、三扇带山花的门、圆窗和拱窗、转角白石块、每边 14 列窗；东墙根地面抬平约 2 米，门前改铺地；新零件 `classicalParts.ts` | 只有东面有照片；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Stanley Museum of Art` 精做：悬挑的凸点砖盒子、挖空的木吊顶入口、17 级大台阶、磨砂玻璃长带、两处三层露台、东北玻璃转角；填平激光扫到的施工基坑，楼高改正（原来矮约 8 米）；数据工厂新增 `terrainGrades`、`plantedAreas` | 北面西半段和入口进深是推测；一条旧测试仍等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Main Library` 精做：挑出 2 米的混凝土厚屋顶、窄缝窗顶层、南面九个折面大砖墩、东面竖片长窗、四块矮楼的石板带窗，街角指示牌；巡查种子 67 十处没有坏画面 | 西面、北面和街边入口是推测；一条旧测试等用户定门槛 |
-| 2026-12-23 | 核心建筑 | `Iowa Memorial Union` 精做：石壁柱老厅、弧形玻璃入口、石塔、雨棚和立字、三格窗红砖楼、宾馆；清单见 `references/memorial-union.md` | 西面、北面和入口门的位置是推测 |
-| 2026-12-23 | 群体建筑 | 7 栋漏掉的坡屋顶补回来：高段里坡的楼翼单独切出来，小楼梯间不再把整段变平；`Currier Residence Hall` 三翼都有老虎窗，`Medical Education Building` 恢复坡顶楼翼 | 老虎窗数量是从航拍数的 |
-| 2026-12-23 | 群体建筑 | 坡上的楼底层不再是整片空墙：被地面埋住的窗缩成半地下矮窗，或整扇上提，窗头对齐；全校生效；第 61 号巡查 10 处没有新问题 | 矮窗的高低是推测 |
-| 2026-12-23 | 群体建筑 | 平屋顶老楼加出挑石檐口；照着照片给 12 栋老楼补檐口、层高、窗型和石料颜色（`Gilmore Hall`、`Sciences Library`、`Currier Residence Hall`、`Jefferson Building` 等）；`Halsey Hall` 南门开对了位置 | 底层缺窗；檐口高度是目测 |
-| 2026-12-23 | 群体建筑 | `looks` 新增四样：凸出部分的陡山墙、檐下宽檐板、层高、高窗，先用在 `Calvin Hall`（三面山墙、三层高窗、南门）；高出来的段沿用外墙真实拐角，92 段轮廓更准 | 山墙小窗、弧形窗眉、石门廊没做 |
-| 2026-12-23 | 全校园 | 巡查 59：窗玻璃白天近纯黑。做成公共的双层玻璃，正对着反射 15.5%，白天映蓝天和云，晚霞映橙粉色；普通楼和精做楼都换了 | 不反射对面的楼和树 |
-| 2026-12-23 | 群体建筑 | 有高低段的楼，高的一段按激光带上自己的坡屋顶：`Calvin Hall`、`Halsey Hall`、`Congregational United Church of Christ`、`Trinity Episcopal Church`、`Levitt Center for University Advancement` 等 10 来栋 | 低的一段仍是平顶；`Calvin Hall` 的小山墙没做 |
-| 2026-12-23 | 全校园 | 白天背阴的墙调亮：背阴与向阳红砖的亮度比从 0.46 到 0.53，背阴墙亮度 63，照片 67；`Latino Native American Cultural Center` 不再近黑；晚霞参数没动 | 只拿一栋楼的照片定目标，光线条件不完全相同 |
-| 2026-12-23 | 全校园 | 砖墙颜色按照片校准：默认红砖和民居砖色调亮调红；21 栋以前只填了大类的校舍换成照片里的墙色和窗型（`Main Library`、`Calvin Hall`、`Phillips Hall` 等）；新增量砖色的工具；重算地图时改过轮廓的楼不再丢门 | 背阴的墙仍偏暗；没有照片的 50 多栋仍用默认砖色（推测） |
-| 2026-12-23 | 核心建筑 | `Pappajohn Business Building` 做成精做：15 座叠石板小塔、两座 29 米大塔、宽窄相间的通高绿框窗、南面小神庙门廊和双向台阶、内院绿色花架、东面车库口 | 西面和北面照另外两面推测 |
-| 2026-12-23 | 核心建筑 | `Graduate College Building`（1936 年的老 `Art Building`）做成精做：朝河白石大门、刻字、陶土花格，背面三扇高拱窗，两座画室和透空拱廊；高度用激光和照片互相核对 | 侧墙的窗、门牌位置、北画室是推测 |
-| 2026-12-23 | 群体建筑 | 校舍的门按证据开：52 栋用上地图入口点和步道，42 栋正门挪到对的位置，另加 44 扇侧门；取图时补上了以前漏掉的 81 个入口点；`Graduate College Building` 两面都有门 | 门的样式仍按年代推测；没有证据的楼按马路猜 |
-| 2026-12-23 | 核心建筑 | `Hardin Library for the Health Sciences` 从普通方盒改成精做：V 字墙顶、整片深色玻璃、凹进去的大门、落地斜玻璃、门牌；4634 个三角形；巡查种子 47 十处没有坏画面 | 北面、西面是推测；清单在 `schools/ui/references/hardin.md` |
-| 2026-12-23 | 群体建筑 | 9 个雨棚（医院门口、加油站）从木柱坡顶凉亭改成平顶钢棚，棚底有灯，傍晚亮；雨棚和凉亭下面都能走进去 | 棚边厚度、柱子和灯的样式是推测 |
-| 2026-12-23 | 群体建筑 | 10 条过街连廊从木板房、砖楼改成架空的玻璃连廊，下面能走，柱子让开马路；7 栋和大楼共墙的小楼不再是木板房；藏在连廊里的 11 条步道不再另画桥 | 连廊的层高、玻璃和柱子样式是推测 |
-| 2026-12-23 | 核心建筑 | `Kinnick Stadium` 从尖刺面改成精做：五块看台有台阶、长凳和过道，加上媒体楼、南面拱门、两块记分牌、带码线的场地；随机巡查（种子 43）十处 | 东面和北面外墙是推测；清单在 `schools/ui/references/kinnick.md` |
-| 2026-12-23 | 全校园 | 傍晚窗里亮灯：约三分之一的窗亮暖光，店铺和大厅全亮，窗内上亮下暗；白天不亮；普通楼和精做楼共用 `windowLights.ts` | 亮灯比例、颜色和橱窗陈设是推测 |
-| 2026-12-23 | 道路细节 | 车道尽头有门：全校园 128 处接到墙的车道，119 处开了口；停车楼是敞开的车道口加限高杆，其他楼是卷帘门，`Mayflower Residence Hall` 有了地下车库门，`Beckwith Boathouse` 有了八个船库门 | 门的样式、尺寸、颜色是推测；9 处墙太矮或开在屋面上，没有开 |
-| 2026-12-23 | 群体建筑 | 楼的高段不再伸出外墙：106 处降到 1 处；`Currier Residence Hall` 上层不再悬空，墙角凹槽上下对齐 | 剩 `Stanley Residence Hall` |
-| 2026-12-23 | 群体建筑 | `Jacobson Athletic Building` 的尖刺屋顶修好；全校园平屋顶的机房、楼梯间拆成有墙有顶的方盒，屋面回到平整：皱褶从 182 栋、13573 格降到 23 栋、724 格；巡查种子 41 | 方盒的材料和颜色是推测；高段仍有 106 处伸出外墙 |
-| 2026-12-23 | 核心建筑 | `Johnson County Courthouse` 从普通砖楼重做成砂岩法院：高塔和铜敞廊、两座圆楼、大拱门、山墙、四坡顶；零件收进 `romanesque.ts` | 北面和西面开窗是推测；雕花没做 |
-| 2026-12-23 | 核心建筑 | `Carver-Hawkeye Arena` 按原始激光和照片重做：真实格距的外露钢架、八个机房、两个天窗、转角玻璃砖体、南入口、2011 年加建的弧形玻璃办公楼和西北入口；零件收进 `spaceFrame.ts`，量楼脚本收进 `factory/building_scan.py` | 西边是推测；东侧平台走不上去 |
-| 2026-12-23 | 核心建筑 | `Hansen Football Performance Center` 按原始激光和照片重做：双坡训练馆、砖楼、石框窗、玻璃大厅、斜挑檐、`IOWA FOOTBALL` 字样；零件收进 `gabledShed.ts`、`framedWindow.ts` | 西面、北面和训练馆外墙是推测 |
-| 2026-12-23 | 核心建筑 | `Hawkeye Indoor Track Facility` 重做：一条长脊和三条横脊的屋顶、斜顶大玻璃、砖墩、黄色菱形格板、馆名牌；零件收进 `crossGableHall.ts`；左侧菜单放不下时可以滚动 | 东、西、北三面是推测；门前台阶没做 |
-| 2026-12-23 | 群体建筑 | 高起部分自己又分两级的楼，不再被漏掉：`Lindquist Center` 从皱褶变成三级退台，`Hotel Chauncey`、`Hillcrest Residence Hall` 顶上多出退台；其余楼不变 | 76 栋屋顶小机房仍有皱褶 |
-| 2026-12-23 | 核心建筑 | `Hancher Auditorium` 按图纸、激光和四面照片重做：弯曲钢带、木檐底、筒灯、圆柱、退进的玻璃；屋檐下能走进去。零件收进 `curvedBands.ts` | 门前台阶和花池没做；东北角、卸货口是推测 |
-| 2026-12-23 | 核心建筑 | 四座场馆按照片换上墙面和窗；`Carver-Hawkeye Arena` 屋顶的尖刺换成外露钢架 | 特殊形状还没做；钢架的格距和高度是对照照片估的，颜色凭照片目测 |
-| 2026-12-23 | 道路细节 | 树按树干一圈里最低的地面种，悬空的从 2357 棵（其中 517 棵超过 0.1 米）降到 0 | 一棵压在陡坎上，埋了 4.8 米 |
-| 2026-12-23 | 群体建筑 | 坡屋顶下的墙补到屋顶底面，992 栋坡屋顶楼的檐下不再漏天 | 13 栋还剩 28 处；山墙墙角 0.1 米上下的细缝没单独数 |
-| 2026-12-23 | 群体建筑 | 归为校舍的小房子（占地不到 330 平方米、檐高不到 8.5 米）改用住宅尺度的门窗和墙面 | 墙面颜色和材料是推测，没有照片 |
-| 2026-12-23 | 道路细节 | 按航拍里的车排画出 764 排、约 6500 个车位的线 | 没停车的空位多半没画；斜车位画成直的；巡查种子 27 |
-| 2026-12-23 | 道路细节 | 停车场按航拍画出绿化岛，带路沿和草；站在沥青上的树从 122 棵降到 0 | 零星误判的小草块 |
-| 2026-12-23 | 群体建筑 | 校舍入口分三种：石头门框 95 栋、混凝土平雨棚 36 栋、玻璃门斗 24 栋，按年份、窗型和材料选 | 门的位置和尺寸是推测；年份不明的先按老楼 |
-| 2026-12-23 | 拼接 | 站在街道、车道、步道上的树从 843 棵降到 10 棵（都在行人街）；`South Dubuque Street` 从 80 米宽改回 11 米，市中心有了人行道和路沿 | 停车场里的 122 棵没动 |
-| 2026-12-23 | 群体建筑 | 132 家店铺都有店门，60 家横条上有店名（只用地图里的名字）；巡查种子 23 | 字体、颜色、门的位置是推测 |
-| 2026-12-23 | 群体建筑 | 店铺橱窗和车库门从街边地面算起，矮屋檐用矮一点的门；没有门或橱窗的楼从 121 栋降到 17 栋 | 店铺没有店门和店名 |
-| 2026-12-23 | 群体建筑 | 房门跟着门前地面走，高的用台阶接下来；没有门的独栋房和公寓从 184 栋降到 58 栋，约 330 栋悬空的门落地；新测试 `campusDoors.test.ts` | 店铺橱窗、车库门还没修 |
-| 2026-12-23 | 群体建筑 | 门廊（`none`、`full`、`portico`、`balcony`）、老虎窗、线脚颜色做成 `looks` 的可选项，七栋小楼按照片填好；`Bowman House`、`Shambaugh House` 改为朝西（临 Clinton 街） | 坡上房子的门被埋；木筋山墙、烟囱没做 |
-| 2026-12-23 | 全校园 | 小楼名牌改成约 1.2 米高的矮牌，离墙至少 2 米，不再挡门窗；依据 `Shambaugh House`、`Obermann Center` 照片 | 有的小楼实际可能没有牌子 |
-| 2026-12-23 | 全校园 | 种子 18 巡查；悬挑的楼层没有底面，从下往上看能穿过去看见天，补上底面（`underside.ts`）；楼上几层不再垫地基 | 上下层轮廓没对齐，留一道浅台阶；小楼名牌太大 |
-| 2026-12-23 | 群体建筑 | 坡顶还是平顶改看“平坦的面积占多少”，每栋的坡度用激光实测；照片可以用 `"roof": "flat"` 推翻 | 堆满机器的平顶会误判；四坡顶多半画成两坡顶 |
-| 2026-12-23 | 全校园 | 激光和航拍对齐到地图：激光原来偏东 1.0、偏南 0.7 米，航拍偏西 1.65、偏南 0.75 米，现在都在 0.05 米内；新工具 `factory/alignment.py` | 坡屋顶判断在临界处不稳；个别楼还差约 1 米 |
-| 2026-12-23 | 核心建筑 | `Stanley Residence Hall` 折板屋顶门厅、楼梯、雨棚、名牌；公共零件 `foldedPavilion.ts`；`outlines` 可以换掉地图轮廓 | 只有东南角一张照片，其余三面是推测 |
-| 2026-12-23 | 全校园 | 墙板的横竖板缝、按照片填窗距；`Van Allen Hall` 换成米色板墙加两端浅棕砖 | 板缝只在近处画；雨棚和天文圆顶还没有 |
-| 2026-12-23 | 全校园 | 白天补上地面反光，背光砖墙亮度从 38 到 65，照片是 67 | 反光强度到处一样，没有按脚下是草还是路区分 |
-| 2026-12-23 | 全校园 | 同一栋楼的墙可按朝向、是否最靠外换材料；真正的玻璃幕墙；百叶帘调暗；巡查 12 | 目前只有 `Catlett Residence Hall`、`Daum Residence Hall` 填了分面材料；远处窗框有锯齿 |
-| 2026-12-23 | 全校园 | 楼层高度按资料和宿舍类型定；横条窗连成线，竖条窗通到顶；可选楼层横线和不同材料的底座；全部红砖降饱和；新增照片并排工具 | 一栋楼四面仍是同一种墙 |
-| 2026-12-23 | 全校园 | 四面坡屋顶；屋脊朝向按激光数据定；侧翼屋顶在主屋脊处收住 | 没照片的四面坡会漏判；墙角檐口有小缺口 |
-| 2026-12-23 | 全校园 | 去掉被当成屋顶的树：冒尖的小楼从 207 栋降到 14 栋；住宅一律一个坡顶，檐口按屋脊推算，层数和照片对过；巡检种子 9 | 还没有四面坡 |
-| 2026-12-23 | 全校园 | 每个系统、每棵树各有自己的随机数：改楼的材质、增减别的树，都不会再让一棵树变样 | 树的样子因此整体换过一次；树种仍以地图资料为准 |
-| 2026-12-23 | 全校园 | 75 个楼名按学校名录的实拍照片定了墙面、颜色、窗的排法；12 栋改成木板小房子 | 24 栋没有照片；一栋楼只有一种墙面 |
-| 2026-12-23 | 全校园 | 第一次巡查（种子 6），做成命令 `pnpm patrol`；找到五类毛病，已进清单 | 下次巡查在第 9 轮 |
-| 2026-12-23 | 核心建筑 | 加了没有石缝的整块石材，墩子、栏杆柱、分层石墩用它 | 无 |
-| 2026-12-23 | 核心建筑 | 石头积垢做成公共功能 `grime.ts`，先用在 `Old Capitol` 栏杆的压顶和凹框 | 窗台、檐口还没用上 |
-| 2026-12-23 | 核心建筑 | 弧墙平滑、石缝沿弧线排，写进公共的 `sweepGeometry`；补上性质测试漏掉的 `await`，新增 `pnpm check` | 无 |
-| 2026-12-23 | 道路细节 | 路缘石、街角圆弧、过街处降低、黄线、斑马线 | 见清单 |
-| 2026-12-23 | 核心建筑 | `Old Capitol` 西侧栏杆照照片重做：圆柱、带凹框的墩子、三层压顶、弧墙两端的分层石墩；弧墙连成一体，墩子旁的缝已封 | 弧墙的竖面、凹框偏淡 |
-| 2026-12-23 | 拼接 | `Old Capitol` 西侧平台接到两边楼的墙根，补栏杆，板边不再悬空 | 斜坡的种植带 |
-| 2026-12-24 | 位置和连接 | 楼的轮廓自动移到激光屋顶下（爱荷华 303 栋、西北大学 111 栋）；地图标了入口却没有门的从 41 处降到 12 处；`Stanley Residence Hall` 补两处门，它和 `Burge Residence Hall` 之间的路按照片重做；界面默认英文，可切中文；新增 `pnpm outlines`、`pnpm links`、`docs/CONNECTIONS.md` | 手工做的楼里还有几栋偏 1 到 2 米；`Stanley` 东、西、北三面没有照片 |
-| 2026-12-24 | 画风 | 加了可切换的卡通画风（清新的分层明暗、会起浪的草、淡蓝的远景）（按钮或 `P`，地址里是 `look=drawn`），代码在 `src/look/`；楼、门、路的数据和写实版共用，写实版不变 ；小地图和校园地图跟着换成明亮的手绘地图（浅绿、湖蓝、暖橙，带等高线），写实版的地图和按钮是黑金配色，颜色都在 `src/app/mapStyle.ts`；按钮换成同一套图标，加了拍照（按钮或 `C`，存成图片，不带界面） | 默认仍是写实；水面、招牌和小物件还没单独调 |
-| 2026-12-24 | 单栋楼工具 | `Pappajohn Business Building` 车库照 2022 年照片重做（门洞、挡墙、灯墩、限高牌），底座从 4.3 米改到 3.25 米；`Voxman Music Building` 补装卸门；新命令 `pnpm building:check`、`pnpm photo:measure`；15 栋精做的大学楼补上门牌；传送落在门牌前并避开树；`E`、`Q` 升降；只留晴天和晚霞两种天气，天空和云都改用真实拍摄的全景，晚霞按用户的照片调成蓝调；白天太阳在东南，日落在西；加了很轻的风声和静音（`V`） | 补的门牌位置是推测；`building:check` 还列着 `Seamans Center`、`Stanley Museum of Art`、`Hawkeye Indoor Track Facility`、`Hansen Football Performance Center`、`Beckwith Boathouse` 等地图有门、模型没门的地方；鹰雕塑试过，用户觉得丑，已删，不要再用几何体拼 |
-| 2026-12-24 | 公共工具 | 四处重复合成公共的：线段距离 `segments.ts`、天空球 `skyDome.ts`、天气配置 `weather.ts`、`pnpm shots` 可以一次拍两种画风和两个时间；删掉不用的旧雾代码；云重新会动；风声换成真实录音，和草、树叶共用同一阵风；日落换成云少的天空；README 改成英文，写明怎么用 Claude 或 Codex 做自己的学校，新命令 `pnpm school:new`、`pnpm school:align`；地图下载按类别拆开，修好全新安装下载失败 | 写实版的云每隔几分钟会慢慢折返；白天玻璃反射的仍是旧的灰天空 |
-| 2026-12-24 | 树和天气 | 12581 棵树的树冠下缘按激光抬到实际高度，`Iowa Avenue` 街树露出树干；冒险画风日落的云从太阳往外渐变，云不再盖住太阳，雾变淡；新命令 `pnpm trees`、`pnpm sky`，规则写进 `docs/SKY.md` | 激光约 2020 年扫描，之后长高的没算；冒险画风晴天的云，明暗还是照片里的 |
-| 2026-12-24 | 体育场比例 | 新命令 `pnpm proportions`；`Kinnick Stadium` 球场移到真实位置，补上北看台两角，媒体楼屋顶改对，东面按街景做出九个大拱门、壁龛和旗杆，北面做出玻璃幕墙，场边铺草皮，东墙外铺地 | 北看台背后的金属板是推测；其他精做楼报出的比例毛病还没逐条核对 |
-| 2026-12-24 | 天空和操作 | 写实日落的云保留照片里的亮顶和暗底，去掉地平线的竖条；冒险画风的云重画，有薄边、有大小，日落提亮到看得清建筑；空格上升、`C` 下降、`T` 换时间、`F` 拍照，按键集中在 `src/app/keys.ts` | 写实晴天的云没有动 |
-| 2026-12-24 | 车库和白天的光 | 新命令 `pnpm sightlines`，照街景逐条比边线；`Pappajohn Business Building` 车库入口重做：门洞对正大窗、灯墩、挡墙、收费岛、起落杆、告示牌、花坛、旁边的绿门，石材改成浅灰米色石板；白天的窗和背阴面改用头顶的天空照亮，不再映出晚霞 | 车库里面、绿门下半截、机器样式是推测；牌子上的字没做 |
-| 2026-12-24 | 核心建筑 | `Hansen Football Performance Center`：砖楼照激光加长 4 米，东墙的窗、门、百叶照街景重排；西翼和训练馆改成灰色金属墙、透光带和外露钢柱；大厅改成深色玻璃；南面石框窗和灌木；新命令 `pnpm photo:wall` | 石牌上的字、砖里的近黑色砖没做；北端的门是推测 |
-| 2026-12-24 | 核心建筑 | `Van Allen Hall` 第一次精做：板墙、砖楼梯塔、弧拱雨篷、阶梯教室和南门廊、东门厅、低层和连廊、屋顶圆顶；补上 `Dubuque` 街的楼牌；巡逻十栋（种子 163）没有新的破面 | 机房外墙材料是推测；东门厅扶手、木栅栏没做 |
-| 2026-12-24 | 核心建筑 | `Biology Building East` 第一次精做：绿玻璃格子墙、白色金属板转角、红砂岩墙、灰褐砖塔、屋顶温室、入口雨篷和楼牌；牌子检查不再接受只看一面就说没有 | 北面东段窗位误差约 1 米；过街连廊还是通用样子 |
-| 2026-12-24 | 核心建筑 | `Dubuque` 街的绿色桁架过街连廊：微拱的矮段、斜屋顶的高段、蓝橙红三色格子窗、两根格构柱和弧形托架；新命令 `pnpm scan:slice`、新零件「斜撑」 | 弧形托架的格条数是约数 |
-| 2026-12-24 | 核心建筑 | `Biology Building` 第一次精做：带肋预制板南楼、石砌老楼、玻璃连接体、台阶和花坛；修了 `addWall` 把墙脚一起抬高的毛病；量墙工具会核对相机高度；连廊里的门不再算地面的门 | 老楼南面起先照远景猜成弧顶阁楼，看到院子街景后重做；机房外墙材料是推测 |
-| 2026-12-24 | 宿舍 | `Mayflower Residence Hall` 第一次精做：混凝土框架、窗带、底层玻璃和门窗、平台；`Currier Residence Hall` 两翼西端照院子街景重做；`Water Treatment Plant` 改回灰铁皮；巡查种子 211 十处 | `Mayflower` 东面是推测 |
-| 2026-12-24 | 教学楼 | `Psychological and Brain Sciences Building` 西门：平台抬高 0.95 米到激光的高度，补缓坡、七级台阶、扶手和穿孔栏板，门移到第二、三根柱子之间 | 老楼西墙和北墙是推测 |
-| 2026-12-24 | 教学楼 | `Stanley Museum of Art` 照 2025-08 街景重做：整栋降 1.35 米，台阶 17 级改 11 级；西面改成砖墙、长条磨砂玻璃、卸货门、停车场入口和窄缝；花园墙分高低两段；删掉花坛上那条悬空的步道 | 停车场洞口、天井深度是推测 |
-| 2026-12-24 | 教学楼 | `Iowa Advanced Technology Laboratories` 第一次精做：转 30 度的钢板方盒群、镜面体块、石灰岩长墙、铜板弧墙和弧形屋面、四个入口、下沉院子和坡道、标识牌；新零件 `slantedBlock`、新命令 `pnpm photo:camera`；巡查种子 307 十处 | 朝中间院子的墙是推测；北端洞口和屋顶设备是简化 |
-| 2026-12-24 | 教学楼 | `Hillcrest Residence Hall` 第一次精做：老宿舍九个体块、三百多扇窗、六个入口、消防梯，临河的 `Hillcrest Market Place` 玻璃大厅、带形窗和卸货门；`pnpm shots` 能藏界面、飞高、两页同时拍；看不到的门要写理由（`unseenDoors`） | 坡上的石挡墙、砖砌标识墙、餐厅南北的水泥楼梯没做 |
-| 2026-12-24 | 校园建筑 | `Cambus Maintenance Facility` 第一次精做：敞开的车位、石块门廊、单坡太阳能屋顶、格子窗，能从街上走进去穿到另一头 | 西面北半是推测；车和设备没做 |
-| 2026-12-24 | 核心建筑 | 巡查 353 对照街景，发现 `Hawkeye Indoor Track Facility` 东、西面中间的砖墩是当初猜的，实物没有；改成整面玻璃、深竖梃、船首形屋檐、斜扶壁，补东面服务门和楼梯；另外五栋的毛病记进清单 | 北面仍是推测 |
-| 2026-12-24 | 校园建筑 | `Parklawn Residence Hall` 第一次精做：缓坡铁皮顶、通高石带和石框门、宽窄窗带空调、玻璃砖窗、街边台阶 | 门前灌木和变压器箱没放 |
-| 2026-12-24 | 教学楼 | `University Services Building` 第一次精做：西面弧形浅色石墙、四角和中间的通高玻璃带遮阳架、东面凹槽里的门、弧形铁皮屋顶、砖砌设备院 | 长椅、垃圾桶没放；南面一楼看不全 |
-| 2026-12-24 | 宿舍 | `Rienow Residence Hall` 第一次精做：12 层红砖塔楼、14 条通高窗带带空调、两角整片玻璃、三个拱的矮房、南北两个带台阶的门和坡道 | 台阶东边小露台没做 |
-| 2026-12-24 | 宿舍 | `Slater Residence Hall` 第一次精做：和 Rienow 同款的塔楼镜像过来，北面 11 级台阶、车库、矮砖房和花坛单独做 | 南边的新楼没做；路边红砖没铺 |
-| 2026-12-24 | 道路 | 有隔离带的路（Grand Ave、Riverside Drive、N Dubuque St、Highway 6）两半边不再叠在一起，中间隔离带露出来；环岛按环道宽度画；Grand Ave 两侧红砖带补上 | 双黄线没画，隔离带偏窄 |
-| 2026-12-24 | 教学楼 | `Wendell Johnson Speech and Hearing Center` 第一次精做：28 条竖条西墙、刻字雨篷、玻璃门厅、四处门、东侧台阶、卸货台、设备围屏；巡查种子 401，另外四栋记进清单 | 东翼东南内角没看清 |
-| 2026-12-24 | 地面 | 挡墙做成通用工具：`pnpm walls` 找突然落差并描线，`retainingWalls` 登记后地形切直、墙面自动生成；`Hillcrest Residence Hall` 坡上三道墙、之字形楼梯、西端标识墙和砖地、墙头绿篱 | 还有 15 处落差没看；圆形花园没做 |
-| 2026-12-24 | 地面 | 挡墙加砖墙样式、墙头栏杆、抹开宽度；S Riverside Dr 80 米长墙、`Main Library` 地下卸货车道和车库口；清掉 Old Capitol 台地、`John Pappajohn Business Building` 门廊和人行桥头冒出来的地面 | 还有 9 处落差没处理；图书馆车道南墙的材料是推测 |
-| 2026-12-24 | 地面 | 草地只在看得见地面的地方判断，新命令 `pnpm lawns`，重建后自动跑；清掉人行道上的假草，草边拉直 | 阴影里的大块草没核对 |
-| 2026-12-24 | 依据 | 新命令 `pnpm evidence`；图书馆车道栏杆按新街景改成镀锌；S Capitol St 和 Bowery St 两处草地按正确比例重登记 | 还有约 50 个位置只有旧图 |
+| 101 | Framework | Opening the page went from about 18 seconds down to 8 (pointed out by the user): each roof grid point is computed only once, and the shapes are byte-for-byte unchanged | `flatRoofs.ts`, `rings.ts`; measure open time with `pnpm load <school>` |
+| 100 | Joining | Shore rocks have grain, bedding and wet marks; the grass strip between revetment and water is filled in; steep slopes are subdivided by slope area, with the rocks laid against the slope | `stoneShading.ts`, `shores.py`; the steepest spot on the west bank still shows a little base color |
+| 99 | Joining | Rubble revetment laid on the east bank of the Iowa River, and the misjudged straight wall is gone | `rubble_mask` in `shores.py`; set `sources.rockShores` to `boulders` or `rubble` (replaces `hasRockShores`) |
+| 98 | Joining | Waterside piers and dams stand as straight walls, with joints and water stains, and can be walked on top; rubble slopes are mostly excluded, Iowa still has one 26 m stretch misjudged | `factory/quays.py`, `src/world/quays.ts` |
+| 97 | Joining | Rounded shorelines: the water outline is smoothed first, and the bank slopes continuously into the water, for both schools | `rounded_banks` in `shores.py` |
+| 96 | Whole campus | `Iowa River` redone from its own photos: murky brown-gray, nearly mirror-like, with only a few wind streaks; it and the lake each have their own setup | `riverSurface.ts`; the shared part is in `waterShading.ts`; when `water` picks `river`, give `silt`, `shade` |
+| 91–95 summary | Framework | The lakeside of the second school takes shape: tree species, missing buildings, beach, rock slopes, lake surface and bottom | to switch schools, change only `sources` and `water` in `school.json` |
+| 95 | Framework | Lake surface texture (the user pointed out it looked like a sticker): changed to a wave surface generated from the wind-wave distribution; in shallow water you can see stones, sand bottom and the net of light | `waveTile.ts`; `lakeBed` in `lakeSurface.ts` |
+| 94 | Framework | Lake surface: color, waves and shore breakers retuned against real photos, separated from the river | `lakeSurface.ts`, `shoreDistance.ts`; `water` in `school.json` picks `river` or `lake`, and a lake needs three colors |
+| 93 | Framework | Lakeside beach and large stone revetment | `shores.py`, `shoreRocks.ts`, `sources.hasRockShores`; the three channels of `roads.png`: concrete road, sand, rock |
+| 92 | Framework | Northwestern University residential area: houses not drawn on the map get outlines traced from the laser scan roof points, more than 400 buildings | `scanned_buildings.py`, `sources.addsMissingBuildings` |
+| 91 | Framework | More than half of the Northwestern University trees came out as conifers: the laser scan was flown in late April after leaf-out, so broadleaf trees block light too; added a shape requirement of "pointed top, wide bottom" | `sources.isLeafy`, `looks_evergreen` |
+| 86–90 summary | Whole campus, Framework | Shadows, the hospital north and south, signs and pavement fragments fixed; Iowa split out of the map page; the second school's map opens | the list of break points is in `docs/ROLLOUT.md` |
+| 90 | Framework | Northwestern University runs end to end from data fetching to the browser: 621 buildings, 2721 trees, Lake Michigan; street sign color became a school config | `downloads.py`, `aerial_colors.py`, `atLeastMeters`, `signColors`, `isHazy` |
+| 89 | Framework | The map page no longer references Iowa directly: `map.html?school=<school>` loads by school, and a school with no crafted buildings also opens (verified in the browser with a temporary blank school) | `src/app/schoolLandmarks.ts`; a test stops shared code from referencing `schools/` again |
+| 88 | Whole campus | Patrol (seed 101): no new shadow problems; signs in parking lots moved out (5 → 0), small holes in the pavement filled | the map package adds `lots`; `without_potholes` |
+| 87 | Building groups | South half of the hospital: `Pappajohn Pavilion` cut out, ribbon windows subdivided, two misjudged residences corrected, the south entrance canopy changed to red stone | `ribbon` window; cut blocks can be cut again; nameless buildings get their look by number |
+| 86 | Whole campus | Daytime shadow light leaks (pointed out by the user); hospital split into two blocks, `Boyd Tower` added | flat roofs and window glass both block the sun; `splitFootprints`; `gothicTower.ts`; `ZOOM=3 pnpm shots` |
+| 2026-12-23 | Summary | Rounds 81–85: `Dey House` and a few other old houses crafted with the options taken from photos, `C. Maxwell Stanley Hydraulics Laboratory`, `Presidents Residence`, `Beckwith Boathouse`; new shared parts `georgian.ts`, `redPanel`; a component drawn inside out now raises an error; people no longer walk into the riverbed. About 24 school buildings still have no photo evidence, about 10 of which now have a photo found. The biggest debt is the hospital area | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | Patrol 97: ten buildings with no broken faces. `Beckwith Boathouse` crafted: flagstone ground floor, mixed red panels, glass hall, upturned roof, terrace, walkable ramp and floating dock. Fixed: a person could walk into the river, sink underwater and see grass; now they stop at the bank, and walk on bridges as usual | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Presidents Residence` crafted: porch with four large Ionic columns, stone balustrade and stone urns, orange wooden door, two-story sunroom, hedge. New shared part `georgian.ts`. `addBox` with front and back reversed now raises an error at once; seven inside-out copings and brick ribs of `C. Maxwell Stanley Hydraulics Laboratory` are corrected | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `C. Maxwell Stanley Hydraulics Laboratory` crafted: tower, arched windows on both wings, sloped concrete wall foot, north entrance tower. Of 27 school buildings with no photo evidence, directory photos were found for 13. `Adler Journalism and Mass Communication Building` changed from stone to red brick and its name corrected; the spire louvers of `Danforth Chapel` changed to dark | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Building groups | `Dey House` (dark green cornice with brackets, front gable, porch with grouped columns, north wing) and `110 East Bloomington` (gable facing the street, porch left of center, triple window positions) changed to match the directory photos; the back shed no longer borrows the front building's name | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Building groups | Outlines, roofs, fronts and porches of four small buildings changed to match the directory photos: `Rainbow Day Care`, `Afro-American Cultural Center`, `The Mary Jo Small Child Care Center at Brookland Woods`, `Sprout House` | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Building groups | Two small buildings changed to match the directory photos: the front of `Latino Native American Cultural Center` moved from east to south, with an enclosed porch, gable and wide overhang added; the gable of `Law, Health Policy and Disability Center` faces the road, with a tapered-column porch, attic window and red brick chimney added. All of these became `looks` options | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Building groups | Patrol seed 89: ten pictures with no broken faces or floating. `Danforth Chapel` crafted: white louvered spire, arched windows and sashes, stone slab pitched roof, white gable boards, main door and shrubs | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Building groups | `Trowbridge Hall` east side and east part of the south side: brick pilasters, deep eaves, stone door frame, stone tablet with the old name, steps; the map outline moved 0.9 m southeast to match the laser scan. The gray slab at `(-722, 8)` turned out to be the camera standing inside `Bowen Science Building`, not a fault | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Building groups | `Medical Laboratories` east entrance tower: octagonal stone towers with verdigris copper caps, two-story stone bay window, pointed-arch wooden door, carved lettering, coat of arms, paired windows, steps and planters; the building body still uses the generic generator, with only a crafted facade layer added in front | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Building groups | `Bedell Entrepreneurship Learning Laboratory` crafted: two wings in an L shape, arcades and terrace on the southwest sides, gables with diagonal timber ribs, three large chimneys; the arched window part gained three choices of semicircular head, pointed head and no glass, and the `Currier Residence Hall` arched windows changed to semicircles | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Building groups | `Currier Residence Hall` crafted: three wings, main door on the chamfered street corner, copper canopy, white railing, white stone quoins, a ring of dormers; the steps that come with the map can be widened to match the photo; the thin gaps under the gables of pitched-roof houses across the whole campus are filled | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Building groups | About seven tenths of the plain small houses got chimneys (random, the same every time); `Stuit Hall` changed to a red brick ground floor with horizontal joints and yellow brick above, and the house number on its sign corrected; the `Shambaugh House` porch changed to four stone piers, grouped round columns and a railing | chimney positions are guessed; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Building groups | Patrol 83: none of ten buildings is broken. Small stone houses changed to rubble walls of uneven sizes (`Kuhl House`); `Obermann Center` made as a small Tudor house; new parts "rubble wall" and "exposed timber gable"; hand-placed direction signs can have their size chosen | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Medical Education Building`: steep slate roof, dormers, chimneys, bay windows, stone arched door, large arched windows in the gables of both wings; new parts "pitched roof", "dormer", "low arched window" | the east, west and north sides are guessed; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `College of Medicine Administration Building`, the brick pavilion at its door and the brick gate with a pediment; the striped wall, pyramid-roofed brick pavilion and pedimented door with steps became shared parts, and `Eckstein` switched to the same set | the entrance door position is guessed; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Eckstein Medical Research Building`: light gray block walls, red brick lines, pointed glass lobbies at both ends, red vault, brick colonnade and two brick pavilions; the strip window part gained a "lowest row of glass" option | the inner courtyard is guessed and the brick frame simplified; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | The stone arcade in the College of Medicine courtyard (six slanted hopper windows, a square doorway you can walk through) and the copper-panel footbridge to the south; new parts "projecting hopper window" and "enclosed footbridge"; a photo was found of the south side of `Carver Biomedical Research Building`, so its windows are no longer guessed | the north side of the arcade is guessed; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Medical Education Research Facility` crafted: long stone-walled building, southwest glass tower, curved copper-panel door head and four lines of lettering, pointed stacked tower, hall with two fan-shaped sloped roofs; new part "sloped roof and the glass under it" | the east and north sides are guessed; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Carver Biomedical Research Building` crafted: glass tower with verdigris panels, outward-leaning copper-panel podium and slanted glass, stone wall with shaded square windows, building name; new parts "slanted wall", "glass banded tower of any outline", "shaded square window". Patrol 79: none of ten buildings is damaged | the south and west sides are guessed; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Pappajohn Biomedical Discovery Building` crafted: beige stone main block, drum under the eaves, eight columns of bay windows, teal glass towers north and south, drum, lobby and building name; new parts "straighten a skewed building", "glass banded tower" | the north side is guessed; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Psychological and Brain Sciences Building` crafted: dark gray terracotta panels, out-tilted sunshades, staggered windows, concrete base; together with the 1968 old building to the west; direction signs can carry their own name and house number | one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `College of Pharmacy Building` crafted: long beige slab main block, full-height narrow windows, corner glass box, small three-story building with dark gray slanted walls, white-framed door; patrol 73 found nothing drawn wrong in ten buildings | the east and south sides are guessed; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Visual Arts Building` crafted: floors offset one by one following the four floor plans, curved light wells and terrace parapets, perforated stainless steel on the lawn and ravine sides and zinc panels on the street side, windows glowing through the perforated panels in the evening, three main doors | the northwest side has no photo; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Voxman Music Building` crafted: white terracotta panels, vertical-fin windows, floor-length glass corner lobby, scaled glass bulge and the red recital hall inside it, 18 slanted hanging panels in the concert hall, inner courtyard; the front of the door changed to paving; interiors behind glass changed to dark by day and lit in the evening (applies campus-wide) | the west side is guessed; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Halsey Hall` crafted: triangular gable and round window, stone cornice on corbels, five large triple windows, diamond brick panels, carved stone door frame, walkable two-way steps, stone tower entrance, low brick building, grass strip and planters in front; patrol seed 71 had no bad pictures in ten places | the west side, north side and step details are guessed; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Chemistry Building` crafted: four round columns with leaf capitals, three doors with pediments, round and arched windows, white stone corner blocks, 14 columns of windows per side; the ground at the east wall foot raised level by about 2 m, the front of the door changed to paving; new part `classicalParts.ts` | only the east side has a photo; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Stanley Museum of Art` crafted: cantilevered raised-dot brick box, carved-out entrance with a wooden ceiling, 17 large steps, long frosted glass band, two third-floor terraces, northeast glass corner; the construction pit hit by the laser scan filled in and the building height corrected (it was about 8 m too low); the data factory gained `terrainGrades`, `plantedAreas` | the west half of the north side and the entrance depth are guessed; one old test is still waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Main Library` crafted: thick concrete roof overhanging 2 m, slit-window top floor, nine large folded brick piers on the south side, vertical-fin long windows on the east side, stone slab ribbon windows on four low blocks, street-corner direction sign; patrol seed 67 had no bad pictures in ten places | the west side, north side and street-side entrance are guessed; one old test is waiting for the user to set the threshold |
+| 2026-12-23 | Core buildings | `Iowa Memorial Union` crafted: old hall with stone pilasters, curved glass entrance, stone tower, canopy and standing letters, red brick building with three-pane windows, hotel; the checklist is in `references/memorial-union.md` | the west side, north side and entrance door positions are guessed |
+| 2026-12-23 | Building groups | 7 missed pitched roofs restored: wings pitched inside the high section are cut out separately, and a small stairwell no longer flattens the whole section; all three wings of `Currier Residence Hall` have dormers, and `Medical Education Building` got its pitched-roof wings back | the number of dormers was counted from the aerial image |
+| 2026-12-23 | Building groups | The ground floor of buildings on slopes is no longer a solid blank wall: windows buried by the ground shrink to low half-basement windows, or the whole window moves up with heads aligned; applies campus-wide; patrol no. 61 found no new problems in 10 places | the height of the low windows is guessed |
+| 2026-12-23 | Building groups | Old flat-roofed buildings got projecting stone cornices; cornices, floor heights, window types and stone colors added to 12 old buildings from photos (`Gilmore Hall`, `Sciences Library`, `Currier Residence Hall`, `Jefferson Building` and others); the `Halsey Hall` south door was opened in the right place | the ground floor lacks windows; cornice heights were judged by eye |
+| 2026-12-23 | Building groups | `looks` gained four things: steep gables on projecting parts, wide eave boards, floor height, tall windows, first used on `Calvin Hall` (gables on three sides, three floors of tall windows, south door); raised sections reuse the real corners of the outer wall, and 92 section outlines are more accurate | the small gable windows, curved window brows and stone porch are not made |
+| 2026-12-23 | Whole campus | Patrol 59: window glass was nearly pure black by day. Made into shared double-layer glass that reflects 15.5% head-on, mirroring blue sky and clouds by day and orange-pink at sunset; both generic and crafted buildings switched | does not reflect the buildings and trees opposite |
+| 2026-12-23 | Building groups | For buildings with high and low sections, the high section gets its own pitched roof from the laser scan: `Calvin Hall`, `Halsey Hall`, `Congregational United Church of Christ`, `Trinity Episcopal Church`, `Levitt Center for University Advancement` and others, about 10 buildings | the low section is still flat; the small gables of `Calvin Hall` are not made |
+| 2026-12-23 | Whole campus | Shaded walls brightened by day: the brightness ratio of shaded to sunlit red brick went from 0.46 to 0.53, shaded wall brightness 63, photo 67; `Latino Native American Cultural Center` is no longer nearly black; sunset parameters untouched | the target was set from the photo of only one building, and lighting conditions are not exactly the same |
+| 2026-12-23 | Whole campus | Brick wall colors calibrated against photos: the default red brick and house brick hues brightened and reddened; 21 school buildings that before had only a broad class switched to the wall color and window type in photos (`Main Library`, `Calvin Hall`, `Phillips Hall` and others); new tool to measure brick color; rebuilding the map no longer drops doors on buildings whose outline was changed | shaded walls are still dark; more than 50 buildings without photos still use the default brick color (guessed) |
+| 2026-12-23 | Core buildings | `Pappajohn Business Building` made into a crafted building: 15 small stacked-stone-slab towers, two large 29 m towers, full-height green-framed windows alternating wide and narrow, small temple porch and two-way steps on the south, green pergola in the inner courtyard, garage opening on the east | the west and north sides are guessed from the other two sides |
+| 2026-12-23 | Core buildings | `Graduate College Building` (the old `Art Building` of 1936) made into a crafted building: white stone main door facing the river, carved lettering, terracotta lattice, three tall arched windows at the back, two studios and an open arcade; heights checked between the laser scan and photos | the side wall windows, sign position and north studio are guessed |
+| 2026-12-23 | Building groups | School building doors are opened by evidence: 52 buildings use map entrance points and paths, 42 main doors moved to the right place, plus 44 side doors; 81 entrance points missed before were added when fetching the map; `Graduate College Building` has doors on both sides | door styles are still guessed by era; buildings with no evidence are guessed from the road |
+| 2026-12-23 | Core buildings | `Hardin Library for the Health Sciences` changed from a plain box to a crafted building: V-shaped wall top, full sheet of dark glass, recessed main door, floor-length slanted glass, sign; 4634 triangles; patrol seed 47 had no bad pictures in ten places | the north and west sides are guessed; the checklist is in `schools/ui/references/hardin.md` |
+| 2026-12-23 | Building groups | 9 canopies (hospital entrance, gas station) changed from wooden-post pitched-roof pavilions to flat steel canopies with lamps underneath, lit in the evening; you can walk under both canopies and pavilions | the canopy edge thickness, columns and lamp styles are guessed |
+| 2026-12-23 | Building groups | 10 skywalks changed from plank houses or brick buildings to raised glass skywalks that can be walked under, with columns keeping off the road; 7 small buildings sharing walls with large ones are no longer plank houses; the 11 paths hidden inside skywalks no longer get separate bridges | skywalk floor height, glass and column styles are guessed |
+| 2026-12-23 | Core buildings | `Kinnick Stadium` changed from a spiky surface to a crafted model: five stands with steps, benches and aisles, plus press box, south arched gate, two scoreboards, field with yard lines; random patrol (seed 43) of ten places | the east and north outer walls are guessed; the checklist is in `schools/ui/references/kinnick.md` |
+| 2026-12-23 | Whole campus | Lights in windows in the evening: about one third of windows glow warm, shops and halls fully lit, windows brighter at the top and darker at the bottom; not lit by day; generic and crafted buildings share `windowLights.ts` | the lit ratio, colors and shop window displays are guessed |
+| 2026-12-23 | Road details | Doors at the end of drives: of 128 drives meeting walls across the campus, 119 got openings; parking ramps have open driveway mouths with height bars, other buildings have roll-up doors, `Mayflower Residence Hall` got an underground garage door, `Beckwith Boathouse` got eight boat bay doors | door styles, sizes and colors are guessed; 9 places where the wall is too low or the opening would land on the roof were not opened |
+| 2026-12-23 | Building groups | High sections of buildings no longer stick out past the outer walls: from 106 places down to 1; the upper floors of `Currier Residence Hall` no longer float, and the corner notches line up top and bottom | `Stanley Residence Hall` is left |
+| 2026-12-23 | Building groups | The spiky roof of `Jacobson Athletic Building` fixed; plant rooms and stairwells on flat roofs across the campus split into boxes with walls and tops, and the roof surfaces back to flat: wrinkles went from 182 buildings, 13573 cells down to 23 buildings, 724 cells; patrol seed 41 | the materials and colors of the boxes are guessed; high sections still stick out past the outer walls in 106 places |
+| 2026-12-23 | Core buildings | `Johnson County Courthouse` redone from a plain brick building into a sandstone courthouse: tall tower with copper loggia, two round towers, large arched door, gables, hipped roof; parts collected into `romanesque.ts` | window openings on the north and west sides are guessed; carving is not made |
+| 2026-12-23 | Core buildings | `Carver-Hawkeye Arena` redone from the raw laser scan and photos: exposed steel frame at the real grid spacing, eight plant rooms, two skylights, glass block corners, south entrance, the curved glass office building added in 2011 and the northwest entrance; parts collected into `spaceFrame.ts`, the building measuring script into `factory/building_scan.py` | the west side is guessed; the east platform cannot be walked up to |
+| 2026-12-23 | Core buildings | `Hansen Football Performance Center` redone from the raw laser scan and photos: gable-roofed practice hall, brick building, stone-framed windows, glass lobby, slanted overhanging eave, `IOWA FOOTBALL` lettering; parts collected into `gabledShed.ts`, `framedWindow.ts` | the west side, north side and practice hall outer walls are guessed |
+| 2026-12-23 | Core buildings | `Hawkeye Indoor Track Facility` redone: roof with one long ridge and three cross ridges, large sloped-top glass, brick piers, yellow diamond lattice panels, name sign; parts collected into `crossGableHall.ts`; the left menu can scroll when it does not fit | the east, west and north sides are guessed; the steps in front of the door are not made |
+| 2026-12-23 | Building groups | Buildings whose raised part is itself split into two levels are no longer missed: `Lindquist Center` went from wrinkles to three setbacks, `Hotel Chauncey` and `Hillcrest Residence Hall` gained setbacks at the top; other buildings unchanged | the small rooftop plant rooms of 76 buildings still have wrinkles |
+| 2026-12-23 | Core buildings | `Hancher Auditorium` redone from drawings, the laser scan and photos of all four sides: curved steel bands, wooden soffit, downlights, round columns, recessed glass; you can walk in under the eaves. Parts collected into `curvedBands.ts` | the steps and planters in front of the door are not made; the northeast corner and loading dock are guessed |
+| 2026-12-23 | Core buildings | Four venues got walls and windows from photos; the spikes on the `Carver-Hawkeye Arena` roof replaced by an exposed steel frame | special shapes are not made yet; the steel frame spacing and height are estimated from photos, the color judged by eye from photos |
+| 2026-12-23 | Road details | Trees are planted at the lowest ground in a ring around the trunk, and floating ones went from 2357 trees (517 of them by more than 0.1 m) down to 0 | one sits on a sharp step and is buried 4.8 m |
+| 2026-12-23 | Building groups | Walls under pitched roofs extended up to the underside of the roof, and the sky no longer shows through under the eaves of 992 pitched-roof buildings | 13 buildings still have 28 places; the thin gaps of about 0.1 m at gable wall corners were not counted separately |
+| 2026-12-23 | Building groups | Small houses classed as school buildings (footprint under 330 square meters, eave height under 8.5 m) switched to house-scale doors, windows and walls | wall colors and materials are guessed, with no photos |
+| 2026-12-23 | Road details | 764 rows of lines for about 6500 parking spaces drawn from the rows of cars in the aerial image | empty spaces with no parked car are mostly not drawn; angled spaces are drawn straight; patrol seed 27 |
+| 2026-12-23 | Road details | Planted islands drawn in parking lots from the aerial image, with kerbs and grass; trees standing on asphalt went from 122 to 0 | scattered misjudged grass patches |
+| 2026-12-23 | Building groups | School building entrances split into three kinds: stone door frames 95 buildings, flat concrete canopies 36, glass vestibules 24, chosen by year, window type and material | door positions and sizes are guessed; buildings of unknown year are treated as old for now |
+| 2026-12-23 | Joining | Trees standing on streets, drives and paths went from 843 down to 10 (all on pedestrian streets); `South Dubuque Street` changed from 80 m wide back to 11 m, and downtown got sidewalks and kerbs | the 122 in parking lots were not touched |
+| 2026-12-23 | Building groups | All 132 shops have shop doors, and 60 have shop names on the sign bands (only names from the map); patrol seed 23 | fonts, colors and door positions are guessed |
+| 2026-12-23 | Building groups | Shop windows and garage doors measured up from street ground, with shorter doors under low eaves; buildings with no door or shop window went from 121 down to 17 | shops have no shop doors or names |
+| 2026-12-23 | Building groups | House doors follow the ground in front, with steps down from high ones; detached houses and apartments with no door went from 184 down to 58, and about 330 floating doors came down to the ground; new test `campusDoors.test.ts` | shop windows and garage doors not fixed yet |
+| 2026-12-23 | Building groups | Porches (`none`, `full`, `portico`, `balcony`), dormers and molding color made into `looks` options, seven small buildings filled in from photos; `Bowman House`, `Shambaugh House` changed to face west (on Clinton Street) | the doors of houses on slopes are buried; exposed timber gables and chimneys are not made |
+| 2026-12-23 | Whole campus | Small-building name plates changed to low plates about 1.2 m high, at least 2 m from the wall, no longer blocking doors and windows; based on the `Shambaugh House`, `Obermann Center` photos | some small buildings may in reality have no plate |
+| 2026-12-23 | Whole campus | Patrol seed 18; cantilevered floors had no underside, so looking up from below you could see through to the sky; underside added (`underside.ts`); upper floors no longer get a foundation | upper and lower outlines are not aligned, leaving a shallow step; small-building name plates are too big |
+| 2026-12-23 | Building groups | Pitched or flat is now decided by "what share of the area is flat", and the slope of each building is measured from the laser scan; a photo can overrule it with `"roof": "flat"` | flat roofs piled with machines are misjudged; hipped roofs are mostly drawn as gable roofs |
+| 2026-12-23 | Whole campus | Laser scan and aerial image aligned to the map: the laser scan was 1.0 m east and 0.7 m south, the aerial image 1.65 m west and 0.75 m south, both now within 0.05 m; new tool `factory/alignment.py` | pitched roof judgment is unstable at the borderline; a few buildings are still off by about 1 m |
+| 2026-12-23 | Core buildings | `Stanley Residence Hall` folded-plate roof entrance hall, stairs, canopy, name plate; shared part `foldedPavilion.ts`; `outlines` can replace the map outline | there is only one photo of the southeast corner, the other three sides are guessed |
+| 2026-12-23 | Whole campus | Horizontal and vertical joints on wall panels, window spacing filled in from photos; `Van Allen Hall` changed to beige panel walls with light brown brick at both ends | panel joints are drawn only up close; the canopy and astronomy dome are not there yet |
+| 2026-12-23 | Whole campus | Ground bounce light added by day, backlit brick wall brightness from 38 to 65, photo is 67 | bounce strength is the same everywhere, with no difference between grass and road underfoot |
+| 2026-12-23 | Whole campus | Walls of one building can change material by orientation and whether outermost; real glass curtain walls; blinds dimmed; patrol 12 | so far only `Catlett Residence Hall`, `Daum Residence Hall` have per-face materials; distant window frames are jagged |
+| 2026-12-23 | Whole campus | Floor heights set from records and dormitory type; ribbon windows join into lines, vertical strip windows run to the top; optional floor lines and a base of a different material; all red brick desaturated; new side-by-side photo tool | one building still has the same wall on all four sides |
+| 2026-12-23 | Whole campus | Four-sided hipped roofs; ridge direction set from laser scan data; side wing roofs stop at the main ridge | hipped roofs without photos are missed; small gaps in the cornice at wall corners |
+| 2026-12-23 | Whole campus | Trees taken for roofs removed: small buildings with spikes went from 207 down to 14; houses all have one pitched roof, eaves derived from the ridge, story counts checked against photos; inspection seed 9 | no hipped roofs yet |
+| 2026-12-23 | Whole campus | Each system and each tree has its own random numbers: changing a building material or adding or removing other trees no longer changes a tree's appearance | so all trees changed looks once; tree species still follow the map data |
+| 2026-12-23 | Whole campus | Walls, colors and window layouts of 75 named buildings set from real photos in the school directory; 12 changed to small wooden-plank houses | 24 have no photo; one building has only one kind of wall |
+| 2026-12-23 | Whole campus | First patrol (seed 6), made into the command `pnpm patrol`; five kinds of fault found and added to the checklist | next patrol in round 9 |
+| 2026-12-23 | Core buildings | Added solid stone with no joints, used by piers, balusters and layered stone pedestals | none |
+| 2026-12-23 | Core buildings | Stone grime made into the shared feature `grime.ts`, first used on the copings and recessed panels of the `Old Capitol` railing | window sills and cornices do not use it yet |
+| 2026-12-23 | Core buildings | Curved walls smoothed and stone joints laid along the curve, written into the shared `sweepGeometry`; added the `await` the property test had missed, new `pnpm check` | none |
+| 2026-12-23 | Road details | Kerbs, rounded street corners, lowered crossings, yellow lines, crosswalks | see checklist |
+| 2026-12-23 | Core buildings | `Old Capitol` west railing redone from photos: round columns, piers with recessed panels, three-layer coping, layered stone pedestals at both ends of the curved wall; the curved wall joined into one piece, gaps beside the piers sealed | the vertical face and recessed panels of the curved wall are faint |
+| 2026-12-23 | Joining | `Old Capitol` west terrace connected to the wall feet of the buildings on both sides, railing added, slab edges no longer float | the planting strip on the slope |
+| 2026-12-24 | Positions and connections | Building outlines automatically moved under the laser scan roofs (303 buildings in Iowa, 111 at Northwestern University); places where the map marks an entrance but there is no door went from 41 down to 12; two doors added to `Stanley Residence Hall`, and the road between it and `Burge Residence Hall` redone from photos; the interface defaults to English and can be switched to Chinese; new `pnpm outlines`, `pnpm links`, `docs/CONNECTIONS.md` | a few hand-made buildings are still off by 1 to 2 m; the east, west and north sides of `Stanley` have no photo |
+| 2026-12-24 | Art style | Added a switchable cartoon look (fresh layered shading, waving grass, pale blue distance) (button or `P`, `look=drawn` in the address), code in `src/look/`; building, door and road data are shared with the realistic look, and the realistic look is unchanged; the minimap and campus map switch with it to a bright hand-drawn map (light green, lake blue, warm orange, with contour lines), while the realistic look's map and buttons are black and gold, all colors in `src/app/mapStyle.ts`; buttons changed to one icon set, photo capture added (button or `C`, saved as an image without the interface) | the default is still realistic; water, signs and small objects have not been tuned separately |
+| 2026-12-24 | Single-building tools | `Pappajohn Business Building` garage redone from a 2022 photo (opening, retaining wall, lamp pedestals, height limit sign), base changed from 4.3 m to 3.25 m; loading door added to `Voxman Music Building`; new commands `pnpm building:check`, `pnpm photo:measure`; signs added to 15 crafted university buildings; teleport lands in front of the sign and avoids trees; `E`, `Q` move up and down; only clear and sunset weather kept, sky and clouds both switched to real photographed panoramas, sunset tuned to blue hour following the user's photo; the daytime sun is in the southeast, sunset in the west; added very faint wind sound and mute (`V`) | the added sign positions are guessed; `building:check` still lists places where the map has a door and the model does not, such as `Seamans Center`, `Stanley Museum of Art`, `Hawkeye Indoor Track Facility`, `Hansen Football Performance Center`, `Beckwith Boathouse`; an eagle sculpture was tried, the user found it ugly and it was deleted, do not piece one together from geometric primitives again |
+| 2026-12-24 | Shared tools | Four duplications merged into shared code: segment distance `segments.ts`, sky dome `skyDome.ts`, weather config `weather.ts`, `pnpm shots` can shoot both art styles and two times in one go; unused old fog code deleted; clouds move again; wind sound replaced with a real recording, sharing one gust with grass and leaves; sunset switched to a sky with few clouds; README changed to English, explaining how to make your own school with Claude or Codex, new commands `pnpm school:new`, `pnpm school:align`; map downloads split by category, fixing download failures on a fresh install | the realistic-look clouds slowly turn back every few minutes; by day the glass still reflects the old gray sky |
+| 2026-12-24 | Trees and weather | The lower edge of the crowns of 12581 trees raised to the actual height from the laser scan, so the trunks of the `Iowa Avenue` street trees show; drawn-look sunset clouds grade outward from the sun, clouds no longer cover the sun, fog is lighter; new commands `pnpm trees`, `pnpm sky`, rules written into `docs/SKY.md` | the laser scan dates from about 2020, growth since then is not counted; in the drawn look on clear days, the cloud shading is still the one from the photo |
+| 2026-12-24 | Stadium proportions | New command `pnpm proportions`; `Kinnick Stadium` field moved to its real position, the two corners of the north stand added, press box roof corrected, nine large arches, niches and flagpoles made on the east from Street View, glass curtain wall made on the north, turf laid around the field, paving outside the east wall | the metal panel behind the north stand is guessed; the proportion faults reported for other crafted buildings have not been checked one by one |
+| 2026-12-24 | Sky and controls | Realistic sunset clouds keep the bright tops and dark bottoms of the photo, vertical streaks at the horizon removed; drawn-look clouds repainted, with thin edges and varied sizes, sunset brightened so buildings can be seen; Space goes up, `C` down, `T` changes time, `F` takes a photo, keys collected in `src/app/keys.ts` | realistic clear-day clouds were not touched |
+| 2026-12-24 | Garage and daylight | New command `pnpm sightlines`, comparing edge lines against Street View one by one; `Pappajohn Business Building` garage entrance redone: opening lined up with the large windows, lamp pedestals, retaining wall, toll island, barrier arm, notice board, planter, the green door beside it, stone changed to light gray-beige slabs; daytime windows and shaded faces now lit by the sky overhead, no longer mirroring the sunset | the inside of the garage, the lower half of the green door and the machine styles are guessed; the lettering on the sign is not made |
+| 2026-12-24 | Core buildings | `Hansen Football Performance Center`: brick building lengthened by 4 m to match the laser scan, windows, doors and louvers on the east wall rearranged from Street View; west wing and practice hall changed to gray metal walls, translucent bands and exposed steel columns; lobby changed to dark glass; stone-framed windows and shrubs on the south; new command `pnpm photo:wall` | the lettering on the stone tablet and the near-black bricks in the brickwork are not made; the door at the north end is guessed |
+| 2026-12-24 | Core buildings | `Van Allen Hall` crafted for the first time: panel walls, brick stair tower, arched canopy, lecture hall and south porch, east entrance hall, low block and link, rooftop dome; building sign on `Dubuque` Street added; patrol of ten buildings (seed 163) with no new broken faces | the outer wall material of the plant room is guessed; the east entrance hall handrails and wooden fence are not made |
+| 2026-12-24 | Core buildings | `Biology Building East` crafted for the first time: green glass grid walls, white metal panel corners, red sandstone walls, gray-brown brick tower, rooftop greenhouse, entrance canopy and building sign; the sign check no longer accepts saying there is none after seeing only one side | window positions on the east section of the north side are off by about 1 m; the skywalk still has the generic look |
+| 2026-12-24 | Core buildings | The green truss skywalk on `Dubuque` Street: slightly arched low section, high section with a pitched roof, blue, orange and red three-color grid windows, two lattice columns and curved brackets; new command `pnpm scan:slice`, new part "diagonal brace" | the number of lattice bars in the curved brackets is approximate |
+| 2026-12-24 | Core buildings | `Biology Building` crafted for the first time: ribbed precast panel south block, old masonry block, glass connector, steps and planters; fixed the fault where `addWall` raised the wall foot along with it; the wall measuring tool checks camera height; doors inside skywalks no longer count as ground-level doors | the south side of the old block was at first guessed from a distant view as an arched attic, and redone after seeing the courtyard Street View; the outer wall material of the plant room is guessed |
+| 2026-12-24 | Dormitories | `Mayflower Residence Hall` crafted for the first time: concrete frame, window bands, ground floor glass, doors and windows, platform; the west ends of both wings of `Currier Residence Hall` redone from courtyard Street View; `Water Treatment Plant` changed back to gray sheet metal; patrol seed 211, ten places | the east side of `Mayflower` is guessed |
+| 2026-12-24 | Teaching buildings | `Psychological and Brain Sciences Building` west door: platform raised by 0.95 m to the laser scan height, gentle ramp, seven steps, handrails and perforated parapet added, door moved between the second and third columns | the west and north walls of the old building are guessed |
+| 2026-12-24 | Teaching buildings | `Stanley Museum of Art` redone from 2025-08 Street View: whole building lowered 1.35 m, steps changed from 17 to 11; west side changed to brick wall, long frosted glass, loading door, parking entrance and narrow slit; garden wall split into a high and a low section; the floating path over the planter deleted | the depth of the parking opening and light well is guessed |
+| 2026-12-24 | Teaching buildings | `Iowa Advanced Technology Laboratories` crafted for the first time: a cluster of steel panel boxes rotated 30 degrees, mirror volume, long limestone wall, curved copper-panel wall and curved roof, four entrances, sunken courtyard and ramp, sign; new part `slantedBlock`, new command `pnpm photo:camera`; patrol seed 307, ten places | the walls facing the middle courtyard are guessed; the opening at the north end and the roof equipment are simplified |
+| 2026-12-24 | Teaching buildings | `Hillcrest Residence Hall` crafted for the first time: nine volumes of the old dormitory, more than three hundred windows, six entrances, fire escapes, the riverside `Hillcrest Market Place` glass hall, ribbon windows and loading door; `pnpm shots` can hide the interface, fly high, and shoot with two pages at once; doors that cannot be seen need a written reason (`unseenDoors`) | the stone retaining walls on the slope, the brick sign wall and the concrete stairs north and south of the dining hall are not made |
+| 2026-12-24 | Campus buildings | `Cambus Maintenance Facility` crafted for the first time: open vehicle bays, stone block porches, single-slope solar roof, grid windows, and you can walk in from the street and through to the other end | the north half of the west side is guessed; vehicles and equipment are not made |
+| 2026-12-24 | Core buildings | Patrol 353 compared against Street View found that the brick piers in the middle of the east and west sides of `Hawkeye Indoor Track Facility` had been guessed at the start and do not exist; changed to a full sheet of glass, deep mullions, a prow-shaped eave and slanted buttresses, and added the service door and stairs on the east; faults of five other buildings recorded in the checklist | the north side is still guessed |
+| 2026-12-24 | Campus buildings | `Parklawn Residence Hall` crafted for the first time: low-slope metal roof, full-height stone band and stone-framed door, wide and narrow window bands with air conditioners, glass block windows, street-side steps | the shrubs and transformer box by the door are not placed |
+| 2026-12-24 | Teaching buildings | `University Services Building` crafted for the first time: curved light stone wall on the west, full-height glass with sunshade frames at the four corners and the middle, door in the recess on the east, curved metal roof, brick equipment yard | benches and trash cans are not placed; the ground floor of the south side cannot be seen in full |
+| 2026-12-24 | Dormitories | `Rienow Residence Hall` crafted for the first time: 12-story red brick tower, 14 full-height window bands with air conditioners, full sheets of glass at two corners, low block with three arches, doors with steps and ramps on the north and south | the small terrace east of the steps is not made |
+| 2026-12-24 | Dormitories | `Slater Residence Hall` crafted for the first time: the same tower as Rienow mirrored over, with the 11 steps on the north, garage, low brick building and planters made separately | the new building to the south is not made; the red brick by the road is not laid |
+| 2026-12-24 | Roads | The two halves of roads with medians (Grand Ave, Riverside Drive, N Dubuque St, Highway 6) no longer overlap, and the median shows; roundabouts drawn at the width of the circulating road; the red brick strips on both sides of Grand Ave added | the double yellow line is not drawn, the median is too narrow |
+| 2026-12-24 | Teaching buildings | `Wendell Johnson Speech and Hearing Center` crafted for the first time: west wall of 28 vertical strips, canopy with carved lettering, glass entrance hall, four doors, steps on the east, loading dock, equipment screen; patrol seed 401, four other buildings recorded in the checklist | the southeast inner corner of the east wing was not seen clearly |
+| 2026-12-24 | Ground | Retaining walls made into a general tool: `pnpm walls` finds sharp drops and traces the lines, and after registering in `retainingWalls` the terrain is cut straight and the wall face generated automatically; three walls, the zigzag stairs, the sign wall and brick paving at the west end, and the hedge on the wall top on the `Hillcrest Residence Hall` slope | 15 drops not looked at yet; the round garden is not made |
+| 2026-12-24 | Ground | Retaining walls gained a brick wall style, wall-top railing and spread width; the 80 m long wall on S Riverside Dr, the `Main Library` underground loading drive and garage opening; cleared the ground poking out at the Old Capitol terrace, the `John Pappajohn Business Building` porch and the footbridge end | 9 drops still not handled; the material of the south wall of the library drive is guessed |
+| 2026-12-24 | Ground | Grass is judged only where the ground can be seen, new command `pnpm lawns`, run automatically after rebuilding; fake grass on sidewalks cleared, grass edges straightened | large grass patches in shadow have not been checked |
+| 2026-12-24 | Evidence | New command `pnpm evidence`; library drive railing changed to galvanized following the new Street View; the two grass areas on S Capitol St and Bowery St re-registered at the correct scale | about 50 positions still have only old pictures |
