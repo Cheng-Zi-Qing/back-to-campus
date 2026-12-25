@@ -22,6 +22,11 @@ export const NOISE_GLSL = /* glsl */ `
 `;
 
 export const LAWN_TONE_GLSL = /* glsl */ `
+  const float MOWN_STRIPE = 0.12;
+  const vec2 MOWN_SEEN_FLAT = vec2(0.25, 0.8);
+  const vec3 LAWN_IN_AERIAL = vec3(0.19, 0.2, 0.13);
+  const vec2 LAWN_TINT_RANGE = vec2(0.6, 1.6);
+  const float LAWN_TINT_SHARE = 1.0;
   float lawnDrift(vec2 spot) {
     return spotNoise(spot / 5.3) * 0.6 + spotNoise(spot.yx / 1.9 + 17.0) * 0.4;
   }
@@ -29,14 +34,19 @@ export const LAWN_TONE_GLSL = /* glsl */ `
   vec3 lawnTone(vec2 spot) {
     float drift = lawnDrift(spot);
     float wide = spotNoise(spot / 19.0 + 5.0);
-    vec3 tone = mix(vec3(0.8, 0.92, 0.72), vec3(1.22, 1.1, 1.16), smoothstep(0.25, 0.75, drift));
-    return tone * mix(vec3(0.92, 0.97, 0.9), vec3(1.14, 1.06, 1.2), smoothstep(0.3, 0.7, wide));
+    vec3 tone = mix(vec3(0.9, 0.96, 0.86), vec3(1.11, 1.05, 1.08), smoothstep(0.25, 0.75, drift));
+    return tone * mix(vec3(0.96, 0.985, 0.95), vec3(1.07, 1.03, 1.1), smoothstep(0.3, 0.7, wide));
   }
 
-  float mowing(vec2 spot, vec2 eye) {
+  float mowing(vec2 spot, vec3 fromEye) {
     float wobble = (spotNoise(spot / 9.0) - 0.5) * 1.2;
     float stripe = smoothstep(-0.6, 0.6, sin(spot.y * 2.0944 + wobble)) - 0.5;
-    return 1.0 + stripe * 0.3 * normalize(spot - eye + 0.001).x;
+    float seenFlat = 1.0 - smoothstep(MOWN_SEEN_FLAT.x, MOWN_SEEN_FLAT.y, abs(normalize(fromEye).y));
+    return 1.0 + stripe * MOWN_STRIPE * seenFlat * normalize(fromEye.xz + 0.001).x;
+  }
+
+  vec3 lawnTint(vec3 aerialSoft) {
+    return mix(vec3(1.0), clamp(aerialSoft / LAWN_IN_AERIAL, LAWN_TINT_RANGE.x, LAWN_TINT_RANGE.y), LAWN_TINT_SHARE);
   }
 `;
 

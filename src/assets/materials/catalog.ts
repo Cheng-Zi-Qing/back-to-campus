@@ -16,6 +16,6 @@ export type SurfaceMap = "color" | "normal" | "rough";
 
 export const surfaceUrl = (name: SurfaceName, map: SurfaceMap): string => `/textures/${SURFACES[name].file}_${map}.jpg`;
 
-export const LAWN_COLORS = { shade: [84, 88, 30], body: [128, 138, 56], sunlit: [174, 180, 98], dry: [188, 170, 112] } as const satisfies Readonly<Record<string, Rgb>>;
+export const LAWN_COLORS = { shade: [84, 85, 56], body: [124, 128, 92], sunlit: [168, 168, 128], dry: [186, 170, 122] } as const satisfies Readonly<Record<string, Rgb>>;
 
 export const linearColor = ([red, green, blue]: Rgb): Color => new Color().setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace);

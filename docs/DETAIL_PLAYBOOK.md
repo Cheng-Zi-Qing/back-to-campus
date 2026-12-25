@@ -1106,3 +1106,10 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A color picked from a low photo of water is mostly sky and far bank. Take the body color from the aerial, at spots that `pnpm water` finds in the terrain, and tune the school's `water` colors until the picture from above matches
 - Keep variety in water for what causes it in reality (ripples, wind streaks, shallows, shadows), and keep those out of the body color
 - Scripts that judge a surface from above must skip spots where the aerial itself is uneven: a bridge, a boat or a shadow stands there
+
+## Lawns that look painted (2026-12-24)
+
+- The rules are in [GROUND.md](GROUND.md), "Lawns: what the eye sees". Three causes were found by looking straight down and comparing with the aerial: stripes drawn at full strength at every angle, lawn colors picked by eye, and thatch under the blades darker than the turf beyond
+- Whatever colors the turf must color the blades the same way. The aerial tint was on the turf only, so every change of it would have drawn a ring around the viewer; both now call `lawnTint`
+- A GLSL snippet in a plain string does not fill in `${...}`. The page still loads, the material just is not drawn, and a color check then measures the ground under it. Read the first lines of a check's output: `drawing failed` means every number after it is void
+- A check that stands on "the aerial is even here" must skip places where it is not: a bridge over water, a painted sports field

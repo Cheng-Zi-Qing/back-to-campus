@@ -26,11 +26,12 @@ const GROUND_GLSL = /* glsl */ `
   const vec3 ROCK_BED = vec3(0.19, 0.172, 0.145);
   const vec3 POURED_CONCRETE = vec3(0.42, 0.395, 0.355);
   const float SUN_BLEACHED_TAR = 1.9;
+  const float THATCH_UNDER_BLADES = 0.86;
   vec2 areaUv = (vSpot - uArea.xy) / uArea.zw;
   readLaying(uLayMap, areaUv);
   vec2 aerialUv = (vSpot - uAerial.xy) / uAerial.zw;
   vec3 aerial = texture2D(uAerialMap, vec2(aerialUv.x, 1.0 - aerialUv.y)).rgb;
-  vec3 aerialSoft = texture2D(uAerialMap, vec2(aerialUv.x, 1.0 - aerialUv.y), 5.0).rgb;
+  vec3 aerialSoft = texture2D(uAerialMap, vec2(aerialUv.x, 1.0 - aerialUv.y), 4.0).rgb;
   vec3 edges = (texture2D(uCoverMap, vec2(areaUv.x, 1.0 - areaUv.y)).rgb * 255.0 - 128.0) / 32.0;
   float ragged = (texture2D(uSidewalkMap, vSpot / 0.9).g + texture2D(uSidewalkMap, vSpot.yx / 0.31).g - 0.5) * 0.09;
   float soft = max(0.006, 0.6 * length(fwidth(vSpot)));
@@ -47,9 +48,9 @@ const GROUND_GLSL = /* glsl */ `
   float isNearby = 1.0 - smoothstep(14.0, 45.0, distanceAway);
   float hollows = lawnHeight(vSpot, pixel) / 0.1;
   vec3 fibres = texture2D(uLawnMap, vSpot / uLawnTile).rgb;
-  vec3 thatch = fibres * (0.42 + hollows * 0.5) * mix(vec3(1.0), vec3(1.2, 1.0, 0.85), spotNoise(vSpot * 7.0));
+  vec3 thatch = fibres * (THATCH_UNDER_BLADES + hollows * 0.5) * mix(vec3(1.0), vec3(1.08, 1.0, 0.93), spotNoise(vSpot * 7.0));
   vec3 turf = mix(uLawnFar, fibres, isNearby * 0.6) * (0.9 + hollows * 0.75 + octave(vSpot, 38.0, pixel) * 0.7);
-  vec3 lawn = mix(turf, thatch, isCovered) * lawnTone(vSpot) * mowing(vSpot, cameraPosition.xz);
+  vec3 lawn = mix(turf, thatch, isCovered) * lawnTone(vSpot) * mowing(vSpot, vec3(vSpot.x, vHeight, vSpot.y) - cameraPosition);
   float joint = slabEdge(vSpot);
   float seam = mix(1.0, smoothstep(0.003, 0.02, joint), isNearby);
   float slabTone = 0.9 + 0.2 * spotHash(slabOf(vSpot));
@@ -84,7 +85,7 @@ const GROUND_GLSL = /* glsl */ `
   near = mix(mix(near, sand, shores.x), ROCK_BED * grains, shores.y);
   ${FALLEN_LEAVES_GLSL}
   float photo = smoothstep(120.0, 700.0, distanceAway) * inside * hasPhoto * 0.7;
-  vec3 tinted = mix(near, near * clamp(aerialSoft / vec3(0.19, 0.2, 0.13), 0.8, 1.25), 0.25 * hasPhoto * (1.0 - cover.r) * (1.0 - cover.g));
+  vec3 tinted = mix(near, near * lawnTint(aerialSoft), hasPhoto * (1.0 - cover.r) * (1.0 - cover.g));
   #ifdef DRAWN
     tinted = near;
     photo *= 0.35;
@@ -167,7 +168,7 @@ export async function createGround(map: MapPackage, { terrain, aerial }: GroundS
       .replace("#include <map_fragment>", GROUND_GLSL)
       .replace("#include <normal_fragment_begin>", RELIEF_GLSL);
   };
-  const blades = createGrassBlades({ area, coverMap, heightsCentimeters: map.terrain }, random);
+  const blades = createGrassBlades({ area, coverMap, heightsCentimeters: map.terrain, aerial, aerialArea: asRectangle(map.summary.aerialMeters) }, random);
   return { group: createTerrain(terrain, material).add(createSurroundings(terrain, material)), blades, material, concrete: sidewalk, surfaces: roadsMap };
 }
 
