@@ -27,6 +27,14 @@ describe("floodlights", () => {
     expect(seen()).toEqual([0, 0]);
   });
 
+  it("leave the lamps dark in a school that asked for no floodlights", () => {
+    const { addLamps, setGlow } = createFloodlights([]);
+    const lamp = new MeshStandardMaterial({ name: FLOOD_LAMP });
+    addLamps(new Mesh(new BoxGeometry(), lamp));
+    setGlow(1);
+    expect(lamp.emissiveIntensity).toBe(0);
+  });
+
   it("light lamps that are built after nightfall", () => {
     const { addLamps, setGlow } = createFloodlights([BANK]);
     setGlow(1);
