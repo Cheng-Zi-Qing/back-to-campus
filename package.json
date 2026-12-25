@@ -50,6 +50,7 @@
     "proportions": "node tools/proportions.mjs",
     "photo:camera": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/street_camera.py",
     "photo:wall": "node tools/photoWall.mjs",
+    "beside": "node tools/beside.mjs",
     "sightlines": "node tools/sightlines.mjs",
     "closeup": "node tools/closeUp.mjs",
     "site": "node tools/site.mjs",

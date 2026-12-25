@@ -52,6 +52,7 @@ For places that show clearly head-on in Street View but where the model is alway
 3. Pick a few lines each way, horizontal and vertical, and write the pixel of each edge in the photo into `schools/<school>/golden/sightlines.json`: `row` is a horizontal line, `column` a vertical one
 4. Before changing the model, run `pnpm sightlines <school> <place>`. It draws our model from the same camera position and reports each line's error in meters; more than 0.35 meters fails
 5. For things standing in front of a wall (lamp piers, columns, signs), one photo cannot give the distance: find a second camera position to the side and intersect the two lines of sight
+6. `pnpm beside <school> <place> <folder>` puts our model next to the photo, from the same camera. `sightlines` only knows the edges you measured; the pair shows what nobody listed: at `Chemistry Building` it showed at once that the grass verges along two streets were missing. Look at the ground in the pair as long as at the walls. Solve one camera for every side, also when there is nothing to measure straight on
 
 Checks after finishing:
 
