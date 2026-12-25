@@ -35,6 +35,7 @@ import { outsideOwned, readDecks } from "./world/bridges";
 import { createBridges } from "./world/createBridges";
 import { createBuildings } from "./world/buildings/createBuildings";
 import { createRoofs } from "./world/buildings/flatRoofs";
+import { createFloodlights } from "./world/floodlights";
 import { createGround } from "./world/ground";
 import { createHeightGrid } from "./world/heightGrid";
 import { createLamps } from "./world/lamps";
@@ -178,12 +179,15 @@ const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource)
 scene.add(...builtOnce, ground.blades.mesh, trees, lamps.group, signs.group, shopNames.group);
 const grown = new Group();
 scene.add(grown, water.mesh);
+const floodlights = createFloodlights(crafted.floodlights ?? []);
+scene.add(floodlights.group);
 const isFilming = new URLSearchParams(window.location.search).has("film");
 const crowd = (opening === undefined && !isFilming) || crafted.crowd === undefined ? undefined : createCrowd(crafted.crowd(), streamOf("crowd"));
 if (crowd !== undefined) scene.add(crowd.mesh);
 const growth = createGrowth([...landmarkPieces, ...buildings.pieces, ...createStreets(summary, { terrain, groundMaterial: ground.material, concrete: ground.concrete })], { now: () => performance.now(), place: (built) => {
   for (const part of built) {
     windowLights.addToBuildings(part);
+    floodlights.addLamps(part);
     dressIn(look, part);
     grown.add(part);
     part.updateMatrixWorld();
@@ -243,6 +247,7 @@ async function changeTime(next: TimeOfDay): Promise<void> {
   bloom.strength = glow.bloom;
   lamps.setGlow(glow.lamps);
   windowLights.setGlow(glow.windows);
+  floodlights.setGlow(glow.floodlights);
   document.body.dataset["lighting"] = next;
 }
 
