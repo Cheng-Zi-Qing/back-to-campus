@@ -20,6 +20,7 @@ from doors import entrances_in
 from geo import LocalFrame, join_segments
 from grading import grade_terrain, with_planting
 from grounds import named_grounds
+from ground_kinds import reached_on_foot, slab_grounds
 from lawns import crowns_on, ground_colors, judged_where_seen, straight_edges, without_doubtful, without_slivers
 from rasters import choose_viewpoint, fill_gaps
 from ring_fit import is_within
@@ -30,9 +31,10 @@ from footprints import roof_cells
 from stalls import find_rows
 from tree_shapes import with_crown_bases
 from trunks import off_the_road, planting_field
+from yards import drives_like_their_yards, pale_yards, sunlit, surface_levels, without_lone_scraps, without_unproven
 from ring_fit import kept_inside
 from road_lanes import BIKE_LANE_WIDTH, backward_lanes, bike_lanes, crossing_marks, with_usual_crossings
-from road_surfaces import with_seen_surfaces
+from road_surfaces import lightness, with_seen_surfaces
 from roof_boxes import boxes_on_tiers, find_roof_boxes, without_next_door
 from sloped_wings import roofed_parts
 from quays import CLOSE_TO_BRIDGE, quay_lines
@@ -326,11 +328,23 @@ def classify_ground(site, planted, covers):
     ballast = line_field(canvas, [{**rail, "width": RAIL_BED, "tunnel": False} for rail in covers["rails"]])
     paved = with_planting(only_real_lawns(paved, np.maximum(roads, ballast), covers), ring_field(canvas, covers["beds"]))
     bridges = line_field(canvas, [{"width": RAIL_BED, **line, "bridge": False, "tunnel": False} for line in lines + covers["rails"] if line["bridge"]]) > -CLOSE_TO_BRIDGE
+    halls, proof = covers["standing"], covers["proof"]
+    slabs = slab_grounds(canvas, lines, covers["plazas"])
+    firm = (np.maximum.reduce([roads, ballast, plazas, line_field(canvas, walks)]) > 0) | halls
+    paved = without_unproven(paved, (paved > 0) & ~firm, {"firm": firm, "grass": (paved <= 0) & (roads <= 0) & ~halls, "proof": proof})
+    paved = with_planting(only_real_lawns(paved, np.maximum(roads, ballast), covers), ring_field(canvas, covers["beds"]))
     shores = classify_shores({**covers, "planted": planted, "crossed": bridges | (ballast > 0), "hard": np.maximum(roads, line_field(canvas, walks)) > 0})
     sand, rocks = mask_field(shores["sand"]), mask_field(shores["rocks"])
     paved = without_grass_scraps(canvas, np.maximum.reduce([paved, sand, rocks]), roads, covers["trees"])
+    laid = (ballast > 0) | halls | shores["sand"] | shores["rocks"]
+    paved, roads = without_lone_scraps(paved, laid | (roads > 0)), without_lone_scraps(roads, laid | (paved > 0))
     hard = (paved > 0) & ~shores["sand"] & ~shores["rocks"]
     quays = quay_lines(canvas, {"water": covers["water"], "ground": covers["untouched"], "paved": hard, "colors": covers["colors"], "bridges": bridges}, covers["waterLevel"])
+    yard = hard & (roads <= 0) & ~slabs & ~halls
+    yard &= ~reached_on_foot(yard, {"slabs": hard & slabs & (roads <= 0) & ~halls, "road": roads > 0, "grass": ~hard & (roads <= 0) & ~halls})
+    pale = pale_yards(yard, lightness(covers["colors"]).astype("f4"), sunlit(covers["colors"], proof))
+    lines = drives_like_their_yards(canvas, lines, covers["guessed"], {"yard": yard, "pale": pale})
+    drives = [line for line in lines if line["kind"] == "service"]
     concrete = line_field(canvas, [line for line in streets + drives if line["surface"] in CONCRETE_SURFACES])
     asphalt = np.maximum(line_field(canvas, [line for line in streets + drives if line["surface"] not in CONCRETE_SURFACES]), lots)
     hidden = covers["hidden"].repeat(MASK_PER_METER, 0).repeat(MASK_PER_METER, 1)
@@ -339,7 +353,8 @@ def classify_ground(site, planted, covers):
     stalls = [row for ring in covers["parking"] for row in find_rows(canvas, [list(point) for point in ring[:-1]], covers["colors"], grounds)]
     ramps = ramp_points(canvas, roads, [line for line in lines if line["kind"] in WALK_KINDS])
     cover = Image.merge("RGB", [Image.fromarray(encode_distance(field)) for field in (paved, roads, ballast)])
-    return {"cover": cover, "surfaces": Image.merge("RGB", [Image.fromarray(encode_distance(field)) for field in (concrete - np.maximum(asphalt, -REACH / 2), sand, rocks)]), "rocks": scatter_rocks(shores["rocks"], (site.west, site.north), MASK_PER_METER, covers["rockShores"] or "boulders", ground=covers["shaped"]), "kerbs": kerbs, "ramps": ramps, "stalls": stalls, "quays": quays, "planting": planting_field(canvas, kerbed, lines)}
+    levels = surface_levels(encode_distance(concrete - np.maximum(asphalt, -REACH / 2)), {"road": roads > 0, "yard": yard, "pale": pale, "slabs": hard & (roads <= 0) & ~halls & ~yard})
+    return {"lines": lines, "cover": cover, "surfaces": Image.merge("RGB", [Image.fromarray(level) for level in (levels, encode_distance(sand), encode_distance(rocks))]), "rocks": scatter_rocks(shores["rocks"], (site.west, site.north), MASK_PER_METER, covers["rockShores"] or "boulders", ground=covers["shaped"]), "kerbs": kerbs, "ramps": ramps, "stalls": stalls, "quays": quays, "planting": planting_field(canvas, kerbed, lines)}
 
 
 def classify_shores(covers):
@@ -460,7 +475,9 @@ def main(school_id):
     cloud = np.c_[cloud[:, :3], plain_kinds(cloud[:, 3])]
     kind = cloud[:, 3]
     osm = json.loads((raw / "osm.json").read_text())
-    osm = {**osm, "elements": with_usual_surface(with_measured_streets(osm["elements"], school.get("streetFixes", [])), school.get("usualRoadSurface"))}
+    measured = with_measured_streets(osm["elements"], school.get("streetFixes", []))
+    surfaced_ways = {element["id"] for element in measured if "surface" in element.get("tags", {})}
+    osm = {**osm, "elements": with_usual_surface(measured, school.get("usualRoadSurface"))}
     shifts = shifts_of(osm["elements"], site, scan, fixed=placed_by_hand(school, crafted, osm["elements"]))
     osm = {**osm, "elements": moved_elements(osm["elements"], shifts, site)}
     print("outlines moved onto their roofs", len(shifts), Counter(shifts.values()).most_common(6))
@@ -572,12 +589,13 @@ def main(school_id):
     out.mkdir(parents=True, exist_ok=True)
     parking = [r for _, t, r in features if t.get("amenity") == "parking" and "building" not in t and t.get("parking") != "multi-storey"]
     in_sight, crowns = ground_colors(colors), crowns_on(site, colors.shape[:2], trees)
-    covers = {"canopy": ndimage.binary_opening((canopy > 3) & ~near_building), "parking": parking, "asphalt": paved_rings(school, "asphalt"), "colors": colors, "standing": site.raster([building["ring"] for building in buildings], MASK_PER_METER), "leafy": in_sight["grass"] | crowns, "inSight": judged_where_seen(**in_sight, crowns=crowns), "trees": trees, "lines": lines, "rails": rails, "hidden": built | river, "water": river, "untouched": untouched, "shaped": ground, "waterLevel": water_level, "built": built, "beaches": site.raster(beaches, MASK_PER_METER), "rockShores": school["sources"].get("rockShores"), "plazas": paved_rings(school, "concrete"), "beds": [area["ring"] for area in school.get("plantedAreas", [])]}
+    covers = {"proof": in_sight["paving"] & ~crowns, "canopy": ndimage.binary_opening((canopy > 3) & ~near_building), "parking": parking, "asphalt": paved_rings(school, "asphalt"), "colors": colors, "standing": site.raster([building["ring"] for building in buildings], MASK_PER_METER), "leafy": in_sight["grass"] | crowns, "inSight": judged_where_seen(**in_sight, crowns=crowns), "trees": trees, "lines": lines, "rails": rails, "hidden": built | river, "water": river, "untouched": untouched, "shaped": ground, "waterLevel": water_level, "built": built, "beaches": site.raster(beaches, MASK_PER_METER), "rockShores": school["sources"].get("rockShores"), "plazas": paved_rings(school, "concrete"), "beds": [area["ring"] for area in school.get("plantedAreas", [])]}
     for line in lines:
         line["width"] = measured_width(line, school.get("stepWidths", [])) or line_width(line)
     lines = with_room_between(lines)
-    covers = {**covers, "lines": lines}
+    covers = {**covers, "lines": lines, "guessed": [way not in surfaced_ways for way, t, _ in features if "highway" in t]}
     plan = classify_ground(site, planted, covers)
+    lines = plan["lines"]
     trees = off_the_road(Canvas(site.west, site.north, site.width, site.depth), trees, plan["planting"])
     plan["cover"].save(out / "ground.png")
     plan["surfaces"].save(out / "roads.png")
