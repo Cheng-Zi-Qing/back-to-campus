@@ -18,7 +18,7 @@ export function addSlopingPlanter(kit: Kit, planter: SlopingPlanter): void {
   for (const { x, y, z, size, material } of blossomsOn(planter)) kit.add(material, new OctahedronGeometry(size, 0).translate(x, y, z));
 }
 
-function addWedge(kit: Kit, material: FacadeMaterial, { x: [west, east], z: [north, south], tops: [high, low], foot }: Omit<SlopingPlanter, "wall">): void {
+export function addWedge(kit: Kit, material: FacadeMaterial, { x: [west, east], z: [north, south], tops: [high, low], foot }: Omit<SlopingPlanter, "wall">): void {
   const side = new Shape();
   side.moveTo(-north, foot).lineTo(-south, foot).lineTo(-south, low).lineTo(-north, high).closePath();
   kit.add(material, new ExtrudeGeometry(side, { depth: east - west, bevelEnabled: false }), new Matrix4().makeRotationY(Math.PI / 2).setPosition(west, 0, 0));

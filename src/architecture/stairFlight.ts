@@ -4,7 +4,7 @@ import type { FacadeMaterial, Kit, Plot, Side } from "./facade";
 import { addStepRail } from "./stepRail";
 
 export type StairFlight = Readonly<{ plot: Plot; down: Side; from: number; to: number; foot: number; risers?: number }>;
-type FlightLook = Readonly<{ wall: FacadeMaterial; tread: FacadeMaterial; rail: FacadeMaterial; railAt?: "sides" | "middle" | "none" }>;
+type FlightLook = Readonly<{ wall: FacadeMaterial; tread: FacadeMaterial; rail: FacadeMaterial; railAt?: "sides" | "middle" | "none" | readonly number[] }>;
 const RISER = 0.16;
 const TREAD_THICK = 0.06;
 const RAIL_HIGH = 0.95;
@@ -20,8 +20,13 @@ export function addStairFlight(kit: Kit, { plot, down, from, to, foot, risers = 
     addBox(kit, frame, wall, { ...across, bottom: foot, top: top - TREAD_THICK, back, front: back + going });
     addBox(kit, frame, tread, { ...across, bottom: top - TREAD_THICK, top, back, front: back + going });
   }
-  const railXs = { sides: [RAIL_INSET, frame.width - RAIL_INSET], middle: [frame.width / 2], none: [] } as const;
-  for (const x of railXs[railAt]) addStepRail(kit, frame, { x, floor: from, run: [-run, 0], drop: from - to, high: RAIL_HIGH, material: rail });
+  for (const x of railsAcross(railAt, frame.width)) addStepRail(kit, frame, { x, floor: from, run: [-run, 0], drop: from - to, high: RAIL_HIGH, material: rail });
+}
+
+function railsAcross(railAt: NonNullable<FlightLook["railAt"]>, width: number): readonly number[] {
+  if (railAt === "sides") return [RAIL_INSET, width - RAIL_INSET];
+  if (railAt === "none") return [];
+  return railAt === "middle" ? [width / 2] : railAt;
 }
 
 export function flightDeck({ plot: { x, z }, down, from, to }: StairFlight): Deck {
