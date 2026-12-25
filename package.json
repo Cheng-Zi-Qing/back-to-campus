@@ -19,6 +19,7 @@
     "film": "node tools/film.mjs",
     "shots": "node tools/shots.mjs",
     "load": "node tools/loadTime.mjs",
+    "opening": "node tools/opening.mjs",
     "patrol": "node tools/patrol.mjs",
     "cost": "node tools/frameCost.mjs",
     "links": "node tools/links.mjs",
