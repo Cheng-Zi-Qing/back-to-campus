@@ -28,8 +28,8 @@ import { requirePresent } from "./invariant";
 import { createRandomStreams } from "./random";
 import { createRenderer } from "./renderer";
 import { isKeyOf, KEYS } from "./app/keys";
-import { clampPitch, stepFlyer } from "./walk/flyer";
-import { stepWalker } from "./walk/walker";
+import { clampPitch } from "./walk/flyer";
+import { createTravel } from "./walk/travel";
 import type { WalkerPosition } from "./walk/walker";
 import { outsideOwned, readDecks } from "./world/bridges";
 import { createBridges } from "./world/createBridges";
@@ -209,10 +209,10 @@ const drawnGrade = createDrawnGrade();
 composer.addPass(drawnGrade);
 composer.addPass(new SMAAPass());
 
-let position: WalkerPosition = { x: 0, y: 0, z: 0 };
+const travel = createTravel(walkWorld);
+let position: WalkerPosition = travel.spot();
 let gaze = { heading: 0, pitch: 0 };
 let time: TimeOfDay = "day";
-let isFlying = false;
 const AWAKE = { lift: 0, turn: 0, roll: 0 };
 const held = new Set<string>();
 
@@ -225,8 +225,8 @@ function poseFromAddress(): Pose | undefined {
 }
 
 function goTo({ x, z, heading, pitch }: Pose): void {
-  isFlying = false;
-  position = { x, y: walkWorld.surfaceAt(x, z, Number.POSITIVE_INFINITY), z };
+  travel.goTo({ x, z });
+  position = travel.spot();
   gaze = { heading, pitch };
 }
 
@@ -292,13 +292,13 @@ function walk(seconds: number): void {
     forward: axis(KEYS.forward, KEYS.back),
     right: axis(KEYS.right, KEYS.left),
     heading: gaze.heading,
+    up: axis(KEYS.up, KEYS.down),
+    pitch: gaze.pitch,
     isRunning: KEYS.run.some((code) => held.has(code)),
     seconds,
   };
   gaze = { ...gaze, heading: gaze.heading + axis(KEYS.turnLeft, KEYS.turnRight) * seconds * 1.6 };
-  const up = axis(KEYS.up, KEYS.down);
-  if (isFlying || up > 0) ({ position, isFlying } = stepFlyer(position, { ...input, up, pitch: gaze.pitch }, walkWorld.surfaceAt));
-  else position = stepWalker(position, input, walkWorld);
+  position = travel.step(input);
   lookFromEyes(AWAKE);
 }
 
@@ -420,7 +420,14 @@ function growRest(): void {
   growth.growFor(position, opening?.isPlaying() ? GROWTH_MS_WHILE_DREAMING : GROWTH_MS_PER_FRAME);
   if (!growth.isDone()) return;
   document.body.dataset["grown"] = "yes";
+  void giveWeight();
   void sharpenPictures();
+}
+async function giveWeight(): Promise<void> {
+  const { bodyOnCampus } = await import("./physics/bodyOnCampus");
+  travel.embody(await bodyOnCampus(generated, { terrain, decks, crafted, signs: signSpots, plants: crafted.plants, lamps: lampSpots }));
+  position = travel.spot();
+  document.body.dataset["embodied"] = "yes";
 }
 async function sharpenPictures(): Promise<void> {
   await prepareSunset();

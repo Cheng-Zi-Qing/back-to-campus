@@ -1,6 +1,7 @@
-import { readSchool, startLoader } from "./craftedParts.mjs";
-import { followStretch, measureFall, measureJump, measurePace, physicsFaults, pushAgainst, TICK, walkInto } from "./physicsFaults.mjs";
-import { stretchesTo, walksFrom } from "./walkRoutes.mjs";
+import { fork } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { openCampus } from "./physicsCampus.mjs";
+import { measureFall, measureJump, measurePace, physicsFaults, pushAgainst, TICK, walkInto } from "./physicsFaults.mjs";
 
 const [schoolId] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm physics <school>");
@@ -9,23 +10,28 @@ const SLOPES = 120;
 const TOO_STEEP = Math.tan((55 * Math.PI) / 180);
 const LOW_EDGE = 0.5;
 const HIGH_EDGE = 1.4;
-const SHOWN = 15;
+const SHOWN = 40;
+const WALKERS = 4;
+const WALKER = fileURLToPath(new URL("./physicsWalker.mjs", import.meta.url));
 const BESIDE_DECK = 1.2;
+const BARE = 0.25;
 
-const server = await startLoader();
-const load = (path) => server.ssrLoadModule(`/src/${path}.ts`);
-const { loadLandmarks } = await load("app/schoolLandmarks");
-const { destinationsOf } = await load("app/destinations");
-const { openCampusWalk } = await load("walk/openCampusWalk");
-const { isInsideRing } = await load("world/rings");
-const { map, terrain: heights } = readSchool(schoolId);
-const crafted = await loadLandmarks(schoolId);
-const { body, terrain, decks, posts, walls } = await openCampusWalk(map, { heights, crafted });
+const walkers = Promise.all(Array.from({ length: WALKERS }, (_, part) => sendWalker(part)));
+const { map, body, terrain, decks, posts, isInside, isWalled, routes, close } = await openCampus(schoolId);
 const area = map.areaMeters;
 const evenly = (all, count) => all.filter((_, index) => index % Math.max(1, Math.floor(all.length / count)) === 0).slice(0, count);
-const isInside = ({ x, z }) => x > area.west + 5 && x < area.east - 5 && z > area.north + 5 && z < area.south - 5;
 const isDry = ({ x, z }) => terrain.heightAt(x, z) > map.waterLevel + 0.3;
-const isOpen = ({ x, z }) => isInside({ x, z }) && isDry({ x, z }) && !walls.some((ring) => isInsideRing(ring, x, z));
+const isOpen = ({ x, z }) => isInside({ x, z }) && isDry({ x, z }) && !isWalled(x, z);
+
+function sendWalker(part) {
+  return new Promise((resolve, reject) => {
+    const walker = fork(WALKER, [schoolId, String(part), String(WALKERS)]);
+    let report;
+    walker.on("message", (message) => { report = message; });
+    walker.on("error", reject);
+    walker.on("exit", (code) => (code === 0 && report !== undefined ? resolve(report) : reject(new Error(`physics.walkerFailed: part ${part} ended with ${code}`))));
+  });
+}
 
 function push(what, spots) {
   const seen = spots.filter(isOpen).map((spot) => {
@@ -53,6 +59,11 @@ function edgesOfDecks() {
   });
 }
 
+const isBare = ({ from, to }) => [0.3, 0.5, 0.7].every((share) => {
+  const [x, z] = [from.x + (to.x - from.x) * share, from.z + (to.z - from.z) * share];
+  return Math.abs(body.place({ x, z }).y - terrain.heightAt(x, z)) < BARE;
+});
+
 function steepSlopes() {
   const found = [];
   for (let x = Math.ceil(area.west) + 6; x < area.east - 6; x += 3) {
@@ -62,10 +73,9 @@ function steepSlopes() {
       if (steep > TOO_STEEP) found.push({ from: { x: x - (east / steep) * 3, z: z - (south / steep) * 3 }, to: { x: x + (east / steep) * 2, z: z + (south / steep) * 2 } });
     }
   }
-  return found.filter(({ from, to }) => isOpen(from) && isOpen(to));
+  return found.filter(({ from, to }) => isOpen(from) && isOpen(to)).filter(isBare);
 }
 
-const start = crafted.start ?? map.places[0] ?? { x: 0, z: 0 };
 const flat = { x: map.places[0]?.x ?? 0, z: map.places[0]?.z ?? 0 };
 const say = (text) => process.stdout.write(`${text}\n`);
 
@@ -83,17 +93,17 @@ const hillWalks = evenly(steepSlopes(), SLOPES).map((hill) => ({ ...hill, ...wal
 const climbed = hillWalks.filter(({ climbed: up }) => up > 1.5);
 say(`slopes over 55 degrees: ${hillWalks.length}, walked up ${climbed.length}`);
 
-const targets = destinationsOf(map.places, map.buildings).filter(({ middle }) => isInside(middle)).map(({ name, middle }) => ({ name, spot: [middle.x, middle.z] }));
-const { stretches, cutOff } = stretchesTo(targets, walksFrom([start.x, start.z], map.lines));
-const began = performance.now();
-let steps = 0;
-const counted = { place: body.place, step: (input) => { steps += 1; return body.step(input); } };
-const stuck = stretches.map((stretch) => followStretch(counted, stretch)).filter(Boolean);
-const stepMs = (performance.now() - began) / Math.max(1, steps);
-say(`${targets.length} places, ${stretches.length} stretches of walk, ${Math.round(steps * TICK / 60)} minutes on foot: stuck ${stuck.length} times, ${stepMs.toFixed(3)} ms a tick`);
-for (const { x, z } of stuck.slice(0, SHOWN)) say(`  stuck at ${x.toFixed(1)},${z.toFixed(1)}`);
+const { targets, cutOff, outdoors } = routes();
+await close();
+const reports = await walkers;
+const total = (key) => reports.reduce((sum, report) => sum + report[key], 0);
+const halted = reports.flatMap((report) => report.stuck);
+const stuck = halted.filter(({ through }) => through === undefined);
+const stepMs = total("spent") / Math.max(1, total("steps"));
+say(`${targets.length} places, ${outdoors.length} stretches of walk outdoors, ${Math.round(total("steps") * TICK / 60)} minutes on foot: stuck ${stuck.length} times, ${stepMs.toFixed(3)} ms a tick`);
+for (const { x, z, to, beside } of stuck.slice(0, SHOWN)) say(`  stuck at ${x.toFixed(1)},${z.toFixed(1)} on the way to ${to.map((at) => at.toFixed(1)).join(",")} (${beside})`);
+for (const { x, z, through } of halted.filter(({ through }) => through !== undefined)) say(`the map draws a walk through ${through}, so one stops at ${x.toFixed(1)},${z.toFixed(1)}`);
 if (cutOff.length > 0) say(`no walk on the map leads to ${cutOff.join(", ")}`);
-await server.close();
 
 const faults = physicsFaults({ pushes, pace, jump, fall, ledges: { tried: ledgeWalks.length, jumped: lifted.length }, hills: { tried: hillWalks.length, climbed: climbed.length }, stuck, stepMs });
 for (const fault of faults) say(`  FAULT ${fault}`);

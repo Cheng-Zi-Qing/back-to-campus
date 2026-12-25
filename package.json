@@ -59,6 +59,7 @@
     "replica": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/replica.py"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
     "n8ao": "^2.1.2",
     "postprocessing": "^6.39.6",
     "three": "^0.188.0",

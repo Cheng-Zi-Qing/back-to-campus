@@ -9,10 +9,10 @@ What you see must also be what you feel: a trunk stops you, a kerb is a step, a 
 | Pace | 1.2 to 2.2 m/s on foot, about 6 m/s running | Weight: speed grows and fades, never jumps |
 | Up | A step of at most 0.35 m | Kerbs and stairs are walked, higher edges are jumped or walked around |
 | Slope | Slower uphill, no foothold above 50 degrees | The same |
-| Down | 9.81 m/s2, 3 m in 0.78 s | The same, with a dip of the eyes on landing |
+| Down | 9.81 m/s2, 3 m in 0.78 s | The same |
 | Jump | 0.25 to 0.7 m | A short press of the space bar; holding it still flies |
-| Things | Trunks, lamp posts, columns, walls, railings, benches | A solid for each, made from the map package and the landmark files, never placed by hand a second time |
-| Water | Wading gets slower with depth | The same |
+| Things | Trunks, lamp posts, walls, railings of bridges | A solid for each, made from the map package and the landmark files, never placed by hand a second time |
+| Water | Wading gets slower with depth, then one floats | The same; no wall at the waterline |
 
 - **Shapes come from the data.** One list of solids for every school; if something can be walked through, its shape is missing in that list
 - **Never lock anyone in.** A solid that is a little wrong is worse than none if it closes a path: the way from the start to every named place must be open
@@ -21,7 +21,7 @@ What you see must also be what you feel: a trunk stops you, a kerb is a step, a 
 
 ## The check
 
-`pnpm physics <school>` (about a quarter of a minute, no browser) sends a body through the campus:
+`pnpm physics <school>` (about a minute, no browser; four walkers share the walks) sends a body through the campus:
 
 1. Pushes against trees and every lamp from 2.5 m away
 2. Measures pace, stopping, a jump and a fall
@@ -30,3 +30,21 @@ What you see must also be what you feel: a trunk stops you, a kerb is a step, a 
 5. Measures the time of one tick
 
 The first run, on a point that slid over the ground, failed in ten ways: 235 of 235 trees and 27 of 27 lamps walked through, 57 of 120 edges climbed at once, 104 of 120 slopes walked up, 15 places to get stuck.
+
+A walk that the public map draws through a building is named in the report but is not a fault: nobody can follow it outdoors.
+
+## How it is built
+
+- `src/physics/solids.ts` lists the solids, `src/physics/nearbySolids.ts` keeps only the cells of 32 m around the body in the physics engine (Rapier), `src/physics/campusBody.ts` moves the body, `src/physics/stride.ts` decides the wanted speed, `src/walk/travel.ts` joins walking, jumping and flying
+- The engine is loaded after the first view; until then the plain walker in `src/walk/walker.ts` is used
+- Where a mapped walk is steeper in the terrain than one can climb, `src/physics/easedSlopes.ts` lays an unseen slope over it; where a mapped walk crosses a railing or a thin kerb wall, there is an opening
+
+Still missing: benches, bollards and columns that are drawn but not in the landmark walls, the sound and sway of steps, things that move.
+
+## Lessons
+
+- **Do not feed the moved distance back as the speed.** The slope takes a share of it every tick, so on 35 degrees the body came to a stop. Only a real collision may take speed away
+- **Test the body on a plain ramp first.** Ten places on the map looked like ten faults in the data; one ramp in a unit test showed one fault in the body
+- **Time the preparation before joining it to the page.** Comparing each railing with every walk took 21 seconds; comparing it with the walks in its cell takes 0.1
+- **Start every walk of the check from the same clean state.** The order in which solids were loaded changes the last digits, and where a walk begins against a wall those digits decide
+- **A search must step further than its cells are wide**, or the walker in the check believes it has already been everywhere

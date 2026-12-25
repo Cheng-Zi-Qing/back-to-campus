@@ -7,9 +7,11 @@ const STILL = { forward: 0, right: 0, heading: 0, isRunning: false, isJumping: f
 const DROP = 3;
 const ARRIVED = 0.9;
 const PATIENCE = 1.5;
-const DETOURS = [0.9, -0.9, 1.6, -1.6];
-const DETOUR_SECONDS = 1.2;
+const SEARCH = { cell: 0.8, turns: 8, seconds: 0.55, most: 900, reach: 45 };
 const PROGRESS = 0.25;
+const BACK_ON_WALK = 0.8;
+const PAST = 1.5;
+const MOST_DETOURS = 12;
 
 const headingTo = (from, to) => Math.atan2(from.x - to.x, from.z - to.z);
 const apart = (from, to) => Math.hypot(from.x - to.x, from.z - to.z);
@@ -73,25 +75,62 @@ export function walkInto(body, { from, to }) {
   return { jump, climbed: here.y - start.y, arrived: apart(here, to) < 0.5 };
 }
 
-export function followStretch(body, { from, to }) {
-  const target = { x: to[0], z: to[1] };
-  let here = body.place({ x: from[0], z: from[1] });
+const cellOf = ({ x, y, z }) => `${Math.round(x / SEARCH.cell)},${Math.round(y / 2)},${Math.round(z / SEARCH.cell)}`;
+
+function alongStretch({ from, to }, { x, z }) {
+  const [east, south] = [to[0] - from[0], to[1] - from[1]];
+  const long = Math.hypot(east, south) || 1;
+  const along = ((x - from[0]) * east + (z - from[1]) * south) / long;
+  return { along, aside: Math.abs((x - from[0]) * south - (z - from[1]) * east) / long, long };
+}
+
+function wayAround(body, blockedAt, stretch) {
+  const target = { x: stretch.to[0], z: stretch.to[1] };
+  const reached = alongStretch(stretch, blockedAt).along;
+  const isPast = (spot) => {
+    const { along, aside, long } = alongStretch(stretch, spot);
+    return apart(spot, target) < ARRIVED || (aside < BACK_ON_WALK && along > reached + PAST && along < long);
+  };
+  const seen = new Set([cellOf(blockedAt)]);
+  const open = [blockedAt];
+  while (open.length > 0 && seen.size < SEARCH.most) {
+    const nearest = open.reduce((best, spot, index) => (apart(spot, target) < apart(open[best], target) ? index : best), 0);
+    const [here] = open.splice(nearest, 1);
+    for (let turn = 0; turn < SEARCH.turns; turn++) {
+      let next = body.place(here);
+      for (const _ of ticks(SEARCH.seconds)) next = body.step({ ...STILL, forward: 1, isRunning: true, heading: (turn * 2 * Math.PI) / SEARCH.turns });
+      if (isPast(next)) return next;
+      if (seen.has(cellOf(next)) || apart(next, blockedAt) > SEARCH.reach) continue;
+      seen.add(cellOf(next));
+      open.push(next);
+    }
+  }
+  return undefined;
+}
+
+function walkOn(body, from, target) {
+  let here = body.place(from);
   let nearest = apart(here, target);
   let since = 0;
-  let tried = 0;
-  while (nearest > ARRIVED) {
+  while (nearest > ARRIVED && since <= PATIENCE) {
     here = body.step({ ...STILL, forward: 1, isRunning: true, heading: headingTo(here, target) });
     const left = apart(here, target);
     since = left < nearest - PROGRESS ? 0 : since + TICK;
     if (since === 0 || left < ARRIVED) nearest = left;
-    if (since <= PATIENCE) continue;
-    if (tried === DETOURS.length) return { x: here.x, z: here.z };
-    for (const _ of ticks(DETOUR_SECONDS)) here = body.step({ ...STILL, forward: 1, isRunning: true, heading: headingTo(here, target) + DETOURS[tried] });
-    tried += 1;
-    nearest = apart(here, target);
-    since = 0;
   }
-  return undefined;
+  return { here, hasArrived: nearest <= ARRIVED };
+}
+
+export function followStretch(body, stretch) {
+  const target = { x: stretch.to[0], z: stretch.to[1] };
+  let from = { x: stretch.from[0], z: stretch.from[1] };
+  for (let detour = 0; detour < MOST_DETOURS; detour++) {
+    const { here, hasArrived } = walkOn(body, from, target);
+    if (hasArrived) return undefined;
+    from = wayAround(body, here, stretch);
+    if (from === undefined || apart(from, target) < ARRIVED) return from === undefined ? { x: here.x, z: here.z } : undefined;
+  }
+  return { x: from.x, z: from.z };
 }
 
 const share = (part, all) => (all === 0 ? 0 : part / all);

@@ -16,7 +16,7 @@ export const WORDS = {
   drawnLook: { en: "Adventure look", zh: "冒险画风" },
   realLook: { en: "Realistic look", zh: "写实画风" },
   walk: { en: "Walk", zh: "走" },
-  fly: { en: "Fly up / down", zh: "上升 / 下降" },
+  fly: { en: "Jump, hold to fly / down", zh: "跳，按住飞起 / 下降" },
   dragKey: { en: "Drag", zh: "拖动" },
   look: { en: "Look around", zh: "转头" },
   spaceKey: { en: "Space / C", zh: "空格 / C" },
