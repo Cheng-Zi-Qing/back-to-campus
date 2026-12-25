@@ -6,7 +6,6 @@ import { loadSkyPicture } from "./atmosphere/skyPanorama";
 import { createDrawnSky, PAINTED_CLOUDS_URL } from "./look/drawnSky";
 import { addressInLook, lookFrom, otherLook } from "./look/look";
 import { createGrowth } from "./world/growth";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
@@ -36,7 +35,7 @@ import { createHeightGrid } from "./world/heightGrid";
 import { createLamps, lampPositions } from "./world/lamps";
 import { loadMapPackage, MapMissingError } from "./world/mapPackage";
 import type { Place } from "./world/mapPackage";
-import { loadPicture } from "./assets/loadPicture";
+import { loadPicture, sharpen } from "./assets/loadPicture";
 import { createSpeaker, translatePage } from "./app/language";
 import { createLoadingNote } from "./app/loadingNote";
 import { createAtlas } from "./app/atlas";
@@ -46,10 +45,8 @@ import type { Destination, Spot } from "./app/destinations";
 import { MAP_STYLES } from "./app/mapStyle";
 import { createCamera } from "./app/photo";
 import { createMinimap } from "./app/minimap";
-import { playOpening, shouldOpen } from "./app/opening";
-import type { Opening } from "./app/opening";
+import { closeEyes, shouldOpen } from "./app/opening";
 import { loadLandmarks, schoolIdFrom } from "./app/schoolLandmarks";
-import type { SchoolOpening } from "./app/schoolLandmarks";
 import { frontDoorOf } from "./world/buildings/frontDoor";
 import { createSigns, signRings } from "./world/signs/createSigns";
 import { createShopNames } from "./world/signs/shopNames";
@@ -90,9 +87,14 @@ languageButton.addEventListener("click", () => {
 });
 function explainMissingMap(error: unknown): never {
   loading.finish();
+  opening?.cancel();
   if (error instanceof MapMissingError) requirePresent(document.querySelector<HTMLElement>("#school"), "#school element").textContent = `${speaker.say("missingMap")} ${schoolId}`;
   throw error;
 }
+const seenKey = `back-to-campus.opening.${schoolId}`;
+const opening = shouldOpen({ search: window.location.search, hasPose: poseFromAddress() !== undefined, wasSeen: window.localStorage.getItem(seenKey) !== null, wantsStill: window.matchMedia("(prefers-reduced-motion: reduce)").matches })
+  ? closeEyes({ element: requirePresent(document.querySelector<HTMLElement>("#eyelids"), "#eyelids element"), onEnd: () => window.localStorage.setItem(seenKey, "yes") })
+  : undefined;
 const loading = createLoadingNote(requirePresent(document.querySelector<HTMLElement>("#loading"), "#loading element"), speaker);
 const [map, crafted, memories] = await Promise.all([loadMapPackage(schoolId).catch(explainMissingMap), loadLandmarks(schoolId), loadMemories(schoolId)]);
 const { summary } = map;
@@ -169,13 +171,9 @@ composer.addPass(new SMAAPass());
 let position: WalkerPosition = { x: 0, y: 0, z: 0 };
 let gaze = { heading: 0, pitch: 0 };
 let time: TimeOfDay = "day";
-let isOverhead = false;
 let isFlying = false;
+const AWAKE = { lift: 0, turn: 0, roll: 0 };
 const held = new Set<string>();
-const WALKING = ["forward", "back", "left", "right"] as const;
-const orbit = new OrbitControls(camera, renderer.domElement);
-orbit.enabled = false;
-orbit.maxPolarAngle = Math.PI * 0.47;
 
 type Pose = Pick<Place, "x" | "z" | "heading" | "pitch">;
 
@@ -209,15 +207,6 @@ async function changeTime(next: TimeOfDay): Promise<void> {
   document.body.dataset["lighting"] = next;
 }
 
-function toggleOverhead(): void {
-  isOverhead = !isOverhead;
-  orbit.enabled = isOverhead;
-  if (!isOverhead) return;
-  orbit.target.set(position.x, position.y, position.z);
-  camera.position.set(position.x - 90, position.y + 190, position.z + 210);
-  orbit.update();
-}
-
 function fitWindow(): void {
   renderer.setSize(window.innerWidth, window.innerHeight);
   composer.setPixelRatio(renderer.getPixelRatio());
@@ -239,7 +228,6 @@ window.addEventListener("keydown", (event) => {
   if (isKeyOf("up", event.code)) event.preventDefault();
   held.add(event.code);
   if (event.repeat) return;
-  if (isKeyOf("overhead", event.code) || (isOverhead && WALKING.some((action) => isKeyOf(action, event.code)))) toggleOverhead();
   if (isKeyOf("language", event.code)) speaker.toggle();
   if (isKeyOf("look", event.code)) switchLook();
   if (isKeyOf("photo", event.code)) void takePhoto();
@@ -247,7 +235,7 @@ window.addEventListener("keydown", (event) => {
   if (isKeyOf("time", event.code)) void changeTime(time === "day" ? "sunset" : "day");
 });
 renderer.domElement.addEventListener("pointermove", ({ buttons, movementX, movementY }) => {
-  if (isOverhead || buttons === 0) return;
+  if (buttons === 0) return;
   gaze = { heading: gaze.heading + movementX * LOOK_SPEED, pitch: clampPitch(gaze.pitch + movementY * LOOK_SPEED) };
 });
 
@@ -266,26 +254,22 @@ function walk(seconds: number): void {
   const up = axis(KEYS.up, KEYS.down);
   if (isFlying || up > 0) ({ position, isFlying } = stepFlyer(position, { ...input, up, pitch: gaze.pitch }, walkWorld.surfaceAt));
   else position = stepWalker(position, input, walkWorld);
-  lookFromEyes(gaze.pitch);
+  lookFromEyes(AWAKE);
 }
 
-function lookFromEyes(pitch: number): void {
+function lookFromEyes({ lift, turn, roll }: typeof AWAKE): void {
   camera.position.set(position.x, position.y + EYE_HEIGHT, position.z);
-  camera.rotation.set(pitch, gaze.heading, 0);
+  camera.rotation.set(gaze.pitch + lift, gaze.heading + turn, roll);
 }
 
 fitWindow();
-const visit = (place: Pose): void => {
-  if (isOverhead) toggleOverhead();
-  goTo(place);
-};
 const destinations = destinationsOf(withMemories(summary.places, memories), summary.buildings);
 const isTaken = (x: number, z: number): boolean => walkWorld.isBlocked(x, z, Number.POSITIVE_INFINITY);
 function walkUpTo(wanted: Spot, target: Spot): void {
   const free = nearestFree(wanted, isTaken);
   if (free === undefined) return;
   const isSame = free.x === target.x && free.z === target.z;
-  visit({ ...free, heading: isSame ? gaze.heading : facing(free, target), pitch: 0 });
+  goTo({ ...free, heading: isSame ? gaze.heading : facing(free, target), pitch: 0 });
 }
 const atlas = createAtlas(requirePresent(document.querySelector<HTMLDialogElement>("#atlas"), "#atlas element"), { speaker, area: summary.areaMeters, drawing: drawCampus, destinations }, {
   goToDestination: (destination: Destination) => {
@@ -294,7 +278,7 @@ const atlas = createAtlas(requirePresent(document.querySelector<HTMLDialogElemen
     const door = own === undefined ? undefined : frontDoorOf(own, terrain.heightAt);
     const arrival = spotBeforeSign([...signSpots, ...(door === undefined ? [] : [door])], destination, { trees: [...summary.trees, ...crafted.plants], isBlocked: isTaken });
     if (arrival !== undefined) return walkUpTo(arrival.stand, arrival.sign);
-    return place === undefined ? walkUpTo(street ?? middle, middle) : visit(place);
+    return place === undefined ? walkUpTo(street ?? middle, middle) : goTo(place);
   },
   goToSpot: (spot) => walkUpTo(spot, spot),
 });
@@ -337,12 +321,10 @@ cameraButton.addEventListener("click", () => {
   cameraButton.blur();
   void takePhoto();
 });
-const seenKey = `back-to-campus.opening.${schoolId}`;
-const opening = crafted.opening !== undefined && shouldOpen({ search: window.location.search, hasPose: poseFromAddress() !== undefined, wasSeen: window.localStorage.getItem(seenKey) !== null, wantsStill: window.matchMedia("(prefers-reduced-motion: reduce)").matches }) ? beginOpening(crafted.opening) : undefined;
-visit(poseFromAddress() ?? crafted.start ?? requirePresent(summary.places[0], "first place"));
+goTo(poseFromAddress() ?? crafted.start ?? requirePresent(summary.places[0], "first place"));
 window.addEventListener("hashchange", () => {
   const pose = poseFromAddress();
-  if (pose !== undefined) visit(pose);
+  if (pose !== undefined) goTo(pose);
 });
 await changeTime(time);
 growth.growWithin(position, FIRST_VIEW_METERS);
@@ -362,25 +344,25 @@ const still = new Set<Object3D>([ground.group, buildings.group, trees, grown]);
 const moving = scene.children.filter((child) => !still.has(child));
 function growRest(): void {
   if (document.body.dataset["grown"] !== undefined) return;
-  growth.growFor(isOverhead ? orbit.target : position, GROWTH_MS_PER_FRAME);
-  if (growth.isDone()) document.body.dataset["grown"] = "yes";
+  growth.growFor(position, GROWTH_MS_PER_FRAME);
+  if (!growth.isDone()) return;
+  document.body.dataset["grown"] = "yes";
+  void sharpenPictures();
 }
-function beginOpening({ caption, dress }: SchoolOpening): Opening {
-  const eyelids = requirePresent(document.querySelector<HTMLElement>("#eyelids"), "#eyelids element");
-  requirePresent(eyelids.querySelector("p"), "words on the eyelids").textContent = caption[speaker.language()];
-  scene.add(...dress(streamOf("orientation day")));
-  return playOpening({ element: eyelids, onEnd: () => window.localStorage.setItem(seenKey, "yes") });
+async function sharpenPictures(): Promise<void> {
+  if (map.sharpUrls === undefined) return;
+  await sharpen(ground.cover, map.sharpUrls.ground);
+  await sharpen(aerial, map.sharpUrls.aerial);
+  await sharpen(ground.surfaces, map.sharpUrls.roads);
+  document.body.dataset["sharp"] = "yes";
 }
 let previous = performance.now();
 let elapsedSeconds = 0;
 renderer.setAnimationLoop((now) => {
   const seconds = Math.min(MAX_FRAME_SECONDS, (now - previous) / 1000);
   previous = now;
-  if (isOverhead) orbit.update();
-  else if (opening?.isPlaying()) {
-    const { lift } = opening.advance(seconds);
-    lookFromEyes(gaze.pitch + lift);
-  } else walk(seconds);
+  if (opening?.isPlaying()) lookFromEyes(opening.advance(seconds));
+  else walk(seconds);
   elapsedSeconds += seconds;
   const breeze = breezeAt(elapsedSeconds, visitSeed);
   leafLight.wind.value = elapsedSeconds;
@@ -389,10 +371,10 @@ renderer.setAnimationLoop((now) => {
   atmosphere.blow(elapsedSeconds);
   drawnSky?.blow(elapsedSeconds);
   drawnSky?.seeFrom(camera.position.y - terrain.heightAt(camera.position.x, camera.position.z));
-  atmosphere.update(isOverhead ? orbit.target : new Vector3(position.x, position.y, position.z));
+  atmosphere.update(new Vector3(position.x, position.y, position.z));
   shafts.aim(camera, atmosphere.visibleSun, WEATHER[time].glow.shafts);
   ground.blades.follow(camera.position, { seconds: elapsedSeconds, breeze, veer: veerAt(elapsedSeconds, visitSeed) });
-  buildings.follow(isOverhead ? orbit.target : camera.position);
+  buildings.follow(camera.position);
   signs.follow(camera.position);
   shopNames.follow(camera.position);
   updateMinimap({ x: position.x, z: position.z, heading: gaze.heading });

@@ -21,6 +21,8 @@ class PackPicturesTest(unittest.TestCase):
             for name in ("ground", "roads"):
                 np.testing.assert_array_equal(np.asarray(Image.open(target / f"{name}.webp").convert("RGB")), noise)
             self.assertEqual(Image.open(target / "aerial.webp").size, (60, 40))
+            for name in ("ground", "roads", "aerial"):
+                self.assertEqual(Image.open(target / f"{name}-small.webp").size, (15, 10))
 
 
 if __name__ == "__main__":
