@@ -9,7 +9,7 @@ const texts = files.map((file) => ({ file, text: readFileSync(`${folder}/${file}
 const newest = newestYear(texts.map(({ text }) => text));
 const found = texts.map(({ file, text }) => ({ file, views: [...new Map(oldViews(text, newest).map((view) => [`${view.spot} ${view.heading}`, view])).values()] })).filter(({ views }) => views.length > 0);
 const total = found.reduce((sum, { views }) => sum + views.length, 0);
-process.stdout.write(`${total} views rest on old pictures; open each, use the newest date Street View offers nearby, or add 没有更新的 after the date\n`);
+process.stdout.write(`${total} views rest on old pictures; open each, use the newest date Street View offers nearby, or add "nothing newer" after the date\n`);
 for (const { file, views } of found) {
   process.stdout.write(`\n${file}\n`);
   for (const { year, spot, heading } of views) process.stdout.write(`  ${year}  https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${spot}&heading=${heading}\n`);

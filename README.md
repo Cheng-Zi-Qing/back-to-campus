@@ -99,4 +99,4 @@ The skills are in English; the detailed documents are in Chinese.
 - [Techniques and lessons](docs/DETAIL_PLAYBOOK.md), [the loop](docs/LOOP.md), [progress of the example](schools/ui/PROGRESS.md), [long sessions](docs/SESSIONS.md)
 - [Asset sources and licences](data/SOURCES.md)
 
-「推测」 in the documents marks anything built without photographic evidence.
+`guessed` in the documents marks anything built without photographic evidence.

@@ -1,59 +1,59 @@
-# Slater Residence Hall：照片对照清单
+# Slater Residence Hall: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-谷歌街景：北面 41.65848,-91.54524 朝 185 度、41.65844,-91.54487 朝 195 度，东北 41.65841,-91.54450 朝 225 度，西面 41.65804,-91.54588 朝 80 和 90 度（2025-08）；南面 41.65802,-91.54539 朝 10 度、41.65803,-91.54499 朝 0 和 40 度，东南 41.65802,-91.54446 朝 280 和 285 度（2015-10）；屋顶看谷歌卫星图（拍摄日期不明，2026 年查看）
+Google Street View: north side 41.65848,-91.54524 facing 185, 41.65844,-91.54487 facing 195, northeast 41.65841,-91.54450 facing 225, west side 41.65804,-91.54588 facing 80 and 90 (2025-08); south side 41.65802,-91.54539 facing 10, 41.65803,-91.54499 facing 0 and 40, southeast 41.65802,-91.54446 facing 280 and 285 (2015-10); for the roof see the Google satellite picture (date of capture unknown, viewed in 2026)
 
-位置：和 `Rienow Residence Hall` 同款，南北翻过来，往东移 2.3 米；激光的四面墙、雨篷、坡道和矮房都对得上，所以直接镜像同一座塔楼
+Position: the same design as `Rienow Residence Hall`, flipped north to south and moved 2.3 m east; the four walls, canopy, ramp and low block all match the laser scan, so the same tower is mirrored directly
 
-地址：325 Grand Avenue；建成年份：1968；屋顶 37.6 米
+Address: 325 Grand Avenue; year built: 1968; roof 37.6 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 5.3 米
-- 5.3 到 8.4 米
-- 8.4 到 37.6 米
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to 5.3 m
+- 5.3 to 8.4 m
+- 8.4 to 37.6 m
 
-公开地图上进这栋楼的地方（每一处都要在下面的清单里有一行）：
-- 车道通到墙：要有车库门或真的门洞 (-736.0, 336.8)
+Places on the public map that lead into this building (each one must have a row in the checklist below):
+- A driveway reaches the wall: there must be a garage door or a real doorway (-736.0, 336.8)
 
-## 东面
+## East side
 
-实测：长 28.4 米；北端地面 1.5，南端地面 3.6，两端相差 2.2 米；露出约 10 层和 9 层
+Measured: length 28.4 m; ground 1.5 at the north end, 3.6 at the south end, 2.2 m difference between the ends; about 10 and 9 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 正中一条通高窗带，每层两台空调 | 街景、激光 | 已做 | 位置沿用 Rienow 的测量 |
-| 矮房浅色墙面，三个扁圆拱里是整片玻璃 | 街景、激光 | 已做 | 实物拱底下还有一截砖墙，没分出来 |
+| One full-height window strip in the center, two air conditioners per storey | Street View, laser scan | done | Positions reuse the measurements of Rienow |
+| Light-colored walls of the low block, solid glass in three flat round arches | Street View, laser scan | done | The real building has another section of brick wall under the arches, not separated out |
 
-## 南面
+## South side
 
-实测：长 68.3 米；西端地面 4.9，东端地面 3.8，两端相差 1.1 米；露出约 9 层和 9 层
+Measured: length 68.3 m; ground 4.9 at the west end, 3.8 at the east end, 1.1 m difference between the ends; about 9 and 9 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 7 条通高窗带：最东一条只有西侧有空调，第三条只有东侧有，第四条没有 | 街景 | 已做 | 最西一条没看清，按同款两侧都有 |
-| 东南角退进 1 米的整片玻璃 | 街景、激光 | 已做 |  |
-| 长雨篷，凹进去的玻璃墙和双开门 | 街景、激光 | 已做 | 雨篷底下的灯没做 |
-| 七级宽台阶、五道扶手、往西的长坡道 | 街景、激光 | 已做 | 扶手做成两道横杆，实物更密 |
+| 7 full-height window strips: the easternmost has air conditioners on the west side only, the third on the east side only, the 4th has none | Street View | done | The westernmost one could not be made out; both sides given them as in the same design |
+| Solid glass at the southeast corner, set back 1 m | Street View, laser scan | done |  |
+| Long canopy, recessed glass wall and double door | Street View, laser scan | done | The lamps under the canopy are not made |
+| Seven wide steps, five handrails, long ramp to the west | Street View, laser scan | done | The handrail is made as two horizontal bars; the real one is denser |
 
-## 西面
+## West side
 
-实测：长 28.4 米；北端地面 4.3，南端地面 4.8，两端相差 0.6 米；露出约 9 层和 9 层
+Measured: length 28.4 m; ground 4.3 at the north end, 4.8 at the south end, 0.6 m difference between the ends; about 9 and 9 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 实砖墙，中间一道约 2.4 米宽的凹槽，里面是深色窗带 | 街景、激光 | 已做 | 被树挡住一半 |
-| 凹槽底下的门、平台和往南的坡道 | 街景、激光 | 已做 |  |
+| Solid brick wall with a recess about 2.4 m wide in the middle holding a dark window strip | Street View, laser scan | done | Half hidden by trees |
+| Door under the recess, platform and ramp going south | Street View, laser scan | done |  |
 
-## 北面
+## North side
 
-实测：长 68.3 米；西端地面 4.2，东端地面 1.3，两端相差 2.9 米；露出约 9 层和 10 层
+Measured: length 68.3 m; ground 4.2 at the west end, 1.3 at the east end, 2.9 m difference between the ends; about 9 and 10 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 7 条通高窗带，最东一条没有空调 | 街景 | 已做 |  |
-| 东北角退进 1 米的整片玻璃，塔楼东头高出一截 | 街景、激光 | 已做 |  |
-| 玻璃大门、11 级台阶、中间一道扶手、两边一段段降低的砖墙 | 街景反算、激光 | 已做 |  |
-| 石框窗，下面两扇灰色卷帘门和一扇小门 | 街景反算 | 已做 |  |
-| 门东边的矮砖房，灰色双开门 | 街景反算、激光 | 已做 |  |
-| 矮石花坛、长椅、垃圾箱、楼牌、灌木 | 街景反算 | 已做 | 楼牌误差约 2 米；路边红砖带的位置照卫星图换算，误差约 1 米，里面的小方块和小树没做 |
+| 7 full-height window strips, the easternmost has no air conditioners | Street View | done |  |
+| Solid glass at the northeast corner set back 1 m, the east end of the tower rises higher | Street View, laser scan | done |  |
+| Glass main door, 11 steps, a handrail in the middle, brick walls on both sides stepping down in sections | Solved backward from Street View, laser scan | done |  |
+| Stone-framed windows, two gray roller doors and one small door below | Solved backward from Street View | done |  |
+| Low brick house east of the door, gray double door | Solved backward from Street View, laser scan | done |  |
+| Low stone flower bed, benches, trash bin, building sign, shrubs | Solved backward from Street View | done | Building sign error about 2 m; the position of the red brick strip by the road is converted from the satellite picture, error about 1 m; the small squares and small trees in it are not made |

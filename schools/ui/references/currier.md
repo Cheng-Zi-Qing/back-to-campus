@@ -1,74 +1,74 @@
-# Currier Residence Hall：照片对照清单
+# Currier Residence Hall: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model until this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 东南街角、东面、南面：P1 学校楼宇目录照片 `data/raw/facades/ui/0044.jpg`（<https://facilities.uiowa.edu/building/0044>）
-- 南面、北面、东北角、东南角：谷歌街景 2015-10、2024-06（东面最好的一张：41.666403,-91.534560 朝西，正对装卸口）（下面的网址，自己看过）
-- 西面：步行街景 2015-10 能看到两翼的山墙；院子看不到，高度和屋顶形状用激光量
-- A1 航拍：老虎窗的数量和位置；L1 激光点云：屋檐约 18 米、屋脊约 22.3 米，中间矮楼约 8.6 米。照片只用来对照
+Photos (at least one for every side; state the year, author and license):
+- Southeast street corner, east side, south side: P1 photo from the university building directory `data/raw/facades/ui/0044.jpg` (<https://facilities.uiowa.edu/building/0044>)
+- South side, north side, northeast corner, southeast corner: Google Street View 2015-10, 2024-06 (the best one of the east side: 41.666403,-91.534560 facing west, straight at the loading bay) (web addresses below, checked by eye)
+- West side: the gables of the two wings show in Street View of 2015-10 from the walkway; the courtyard cannot be seen, its heights and roof shapes are measured from the laser scan
+- A1 aerial: number and positions of dormers; L1 laser point cloud: eaves about 18 m, ridge about 22.3 m, the low building in the middle about 8.6 m. The photos are only for comparison
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666621,-91.534579&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666366,-91.534579&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666111,-91.534579&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665816,-91.535534&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665816,-91.535239&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665816,-91.534944&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666621,-91.535899&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666366,-91.535899&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666111,-91.535899&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666916,-91.535534&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666916,-91.535239&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666916,-91.534944&heading=180&pitch=8>
+Google Street View (ask the user to open and screenshot; only for comparison and measuring, not downloaded, not put in the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666621,-91.534579&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666366,-91.534579&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666111,-91.534579&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665816,-91.535534&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665816,-91.535239&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.665816,-91.534944&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666621,-91.535899&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666366,-91.535899&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666111,-91.535899&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666916,-91.535534&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666916,-91.535239&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.666916,-91.534944&heading=180&pitch=8>
 
-地址：413 North Clinton Street；建成年份：1914；屋顶 20.6 米
+Address: 413 North Clinton Street; Year built: 1914; roof 20.6 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 8.6 米
-- 8.6 到 20.8 米
-- 20.8 到 24.8 米
+Segments measured by the laser scan (overhangs and doorways do not show):
+- Bottom segment up to 8.6 m
+- 8.6 to 20.8 m
+- 20.8 to 24.8 m
 
-## 东面
+## East side
 
-实测：长 94.4 米；北端地面 4.2，南端地面 3.1，两端相差 1.0 米；露出约 5 层和 5 层
+Measured: 94.4 m long; ground at the north end 4.2, at the south end 3.1, the two ends differ by 1.0 m; about 5 and 5 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 斜切街角的正门：石门框、铜雨棚、台阶 | P1 | 已做 | 台阶级数是目测 |
-| 白色栏杆和屋顶白色小顶盖 | P1 | 已做 |  |
-| 转角白石块、两道石线 | P1 | 已做 |  |
-| 窗下白板和空调 | P1 | 已做 | 哪几扇有是推测 |
-| 一排白色老虎窗 | P1、A1 | 已做 |  |
-| 门前双头路灯、台阶两边的砖墩、沿街矮砖墙 | P1、街景 | 已做 | 矮墙位置按激光的高差 |
-| 十级宽台阶，门前地面 4.8 米 | 街景、L1、地图 | 已做 |  |
-| 南段 9 列、中段 2 列、北段 9 列窗，一窄一宽交替；中段两侧转角石 | 街景 | 已做 |  |
-| 中段下沉装卸口：拱形车库门、小门、大门，两道阶梯形砖墙，水泥坡道 | 街景、L1 | 已做 |  |
-| 装卸口北边的台阶和拱顶门 | 街景 | 已做 |  |
+| Main door on the chamfered street corner: stone door frame, copper canopy, steps | P1 | done | Number of steps judged by eye |
+| White balustrade and small white cupola on the roof | P1 | done |  |
+| White stone quoins, two stone string courses | P1 | done |  |
+| White panels under the windows and air conditioners | P1 | done | Which windows have them is guessed |
+| Row of white dormer windows | P1, A1 | done |  |
+| Twin-head street lamps in front of the door, brick piers on both sides of the steps, low brick wall along the street | P1, Street View | done | Low wall position follows the height difference in the laser scan |
+| Ten wide steps, ground in front of the door 4.8 m | Street View, L1, map | done |  |
+| Windows: 9 columns in the south part, 2 in the middle part, 9 in the north part, alternating narrow and wide; quoins on both sides of the middle part | Street View | done |  |
+| Sunken loading bay in the middle part: arched garage door, small door, large door, two stepped brick walls, concrete ramp | Street View, L1 | done |  |
+| Steps and arch-topped door north of the loading bay | Street View | done |  |
 
-## 南面
+## South side
 
-实测：长 81.6 米；西端地面 2.2，东端地面 3.1，两端相差 0.9 米；露出约 5 层和 5 层
+Measured: 81.6 m long; ground at the west end 2.2, at the east end 3.1, the two ends differ by 0.9 m; about 5 and 5 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 底层拱窗，上面三层窗：西段 7 列、东段 9 列，一窄一宽交替 | P1、街景 | 已做 |  |
-| 凸出段三列窗，中间底层是拱形门洞，里面红门 | 街景 | 已做 |  |
-| 凸出一米的一段墙，转角石 | P1、A1 | 已做 |  |
-| 门前平台、四级台阶、铁栏杆 | 街景、L1 | 已做 | 往东的坡道没做栏杆 |
-| 门西边的砖围采光井，顶上盖格栅（顶面 5.2 米，井底 0.9 米） | 街景、A1、L1 | 已做 | 格栅的样子看不清 |
-| 东头的矮砖墙和野餐桌 | 街景 | 已做 | 桌子是三张、位置是推测 |
+| Arched windows on the ground floor, three storeys of windows above: 7 columns in the west part, 9 in the east part, alternating narrow and wide | P1, Street View | done |  |
+| Projecting section with three columns of windows, ground floor middle is an arched doorway with a red door inside | Street View | done |  |
+| Section of wall projecting one meter, quoins | P1, A1 | done |  |
+| Platform in front of the door, four steps, iron railing | Street View, L1 | done | Ramp to the east has no railing |
+| Brick-walled window well west of the door, covered with a grate (top at 5.2 m, bottom of the well 0.9 m) | Street View, A1, L1 | done | Look of the grate cannot be made out |
+| Low brick wall and picnic tables at the east end | Street View | done | There are three tables; positions are guessed |
 
-## 西面
+## West side
 
-实测：长 94.4 米；北端地面 -1.4，南端地面 2.2，两端相差 3.5 米；露出约 6 层和 5 层
+Measured: 94.4 m long; ground at the north end -1.4, at the south end 2.2, the two ends differ by 3.5 m; about 6 and 5 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 北翼山墙：两边转角石、两列窗、凸出的楼梯塔和一条玻璃砖、阶梯形女儿墙 | 院子街景 2015-10：41.66675,-91.53590 朝 90 度，41.66690,-91.53580 朝 120 度 | 已做 | 左半边女儿墙被树挡住，照右半边做 |
-| 南翼山墙：转角石、阶梯形女儿墙、红色铁逃生梯 | 街景 2015-10：41.66579,-91.53581 朝 40 度，激光 | 已做 | 逃生梯只看到侧面，层数按激光 |
-| 靠院子的半边屋顶几乎是平的，比街面多一层 | L1 | 已做 | 那一层的窗是推测 |
-| 院子矮楼西半边高 9.4 米、东半边 8.6 米；两座楼梯塔 | A1、L1 | 已做 | 矮楼的窗是推测 |
+| North wing gable: quoins on both sides, two columns of windows, projecting stair tower and a strip of glass block, stepped parapet | courtyard Street View 2015-10: 41.66675,-91.53590 facing 90, 41.66690,-91.53580 facing 120 | done | Left half of the parapet hidden by trees, made like the right half |
+| South wing gable: quoins, stepped parapet, red iron fire escape | Street View 2015-10: 41.66579,-91.53581 facing 40, laser scan | done | Fire escape seen only from the side; number of levels from the laser scan |
+| The roof half facing the courtyard is almost flat, one storey more than on the street side | L1 | done | Windows of that storey are guessed |
+| Courtyard low building, west half 9.4 m high, east half 8.6 m; two stair towers | A1, L1 | done | Windows of the low building are guessed |
 
-## 北面
+## North side
 
-实测：长 81.6 米；西端地面 -1.2，东端地面 4.2，两端相差 5.5 米；露出约 6 层和 5 层
+Measured: 81.6 m long; ground at the west end -1.2, at the east end 4.2, the two ends differ by 5.5 m; about 6 and 5 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 底层拱窗，上面三层窗；东段单窗，西段双窗、间距更大 | 街景 | 已做 | 最西头被树挡住，照旁边的排 |
-| 东西两段接缝处的转角石 | 街景 | 已做 |  |
-| 东北斜角：石框门、门上小铁栏、两侧拱窗和方窗 | 街景 | 已做 |  |
-| 墙脚两扇地下室窗 | 街景 | 已做 |  |
+| Arched windows on the ground floor, three storeys of windows above; single windows in the east part, double windows with wider spacing in the west part | Street View | done | The westernmost end is hidden by trees, laid out like its neighbors |
+| Quoins at the joint of the east and west parts | Street View | done |  |
+| Northeast chamfer: stone-framed door, small iron rail above the door, arched and square windows on both sides | Street View | done |  |
+| Two basement windows at the foot of the wall | Street View | done |  |

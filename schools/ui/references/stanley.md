@@ -1,79 +1,79 @@
-# Stanley Residence Hall：照片对照清单
+# Stanley Residence Hall: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 东面：没有，等街景截图
-- 南面：学校设施页 `0277`（东南角街上朝西北拍，反推相机在 x 45、z -497）
-- 门厅楼梯和楼梯下的入口：学校宿舍页 https://housing.uiowa.edu/residence-halls/stanley 的三张活动照片（2019 年秋，编号 0640、0742、0772），背景里能看清门、平台、花池、矮砖墙
-- 西南角：https://www.iowaheritage.org/items/show/33123 （1960 年代明信片，只有小图），看得见门厅西侧两面也有窄窗、塔楼旁有一列带挑板的窗
-- 西面：没有
-- 北面：没有
+Photos (at least one for every side, with year, author and license):
+- East side: none, needs a photo (waiting on a Street View screenshot)
+- South side: university facilities page `0277` (shot toward the northwest from the street at the southeast corner; the camera solved backward is at x 45, z -497)
+- Lobby stair and the entrance under the stair: three event photos from the university housing page https://housing.uiowa.edu/residence-halls/stanley (taken in 2019, fall; numbers 0640, 0742, 0772), where the doors, platform, flower beds and low brick wall show in the background
+- Southwest corner: https://www.iowaheritage.org/items/show/33123 (1960s postcard, small picture only), shows narrow windows on the two west faces of the lobby too, and a column of windows with projecting slabs beside the tower
+- West side: none
+- North side: none
 
-地址：10 East Davenport Street；建成年份：1966；屋顶 26.6 米
+Address: 10 East Davenport Street; year built: 1966; roof 26.6 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 11.1 米
-- 11.1 到 26.6 米
-- 26.6 到 31.9 米
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to 11.1 m
+- 11.1 to 26.6 m
+- 26.6 to 31.9 m
 
-## 东面
+## East side
 
-实测：长 91.3 米；北端地面 -0.2，南端地面 2.8，两端相差 3.0 米；露出约 7 层和 7 层
+Measured: length 91.3 m; ground -0.2 at the north end, 2.8 at the south end, 3.0 m difference between the ends; about 7 and 7 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 连接段平屋顶，8.3 米 | 激光 | 已做 | 墙面推测是砖 |
-| 宿舍楼的窗 | 0277 斜看到一排小窗，带空调 | 简化 | 窗的排法 |
-| 院子一侧进连接段的门，约 z -539 | 公开地图标了入口，小路直通到墙 | 已做 | 门的样式是推测 |
+| Flat roof of the link section, 8.3 m | Laser scan | done | The wall is guessed to be brick |
+| Dormitory windows | 0277 shows a row of small windows at an angle, with air conditioners | simplified | Layout of the windows |
+| Door into the link section on the courtyard side, about z -539 | The public map marks an entrance, a path runs straight to the wall | done | The style of the door is guessed |
 
-## 南面
+## South side
 
-实测：长 25.4 米；西端地面 0.4，东端地面 2.6，两端相差 2.2 米；露出约 7 层和 7 层
+Measured: length 25.4 m; ground 0.4 at the west end, 2.6 at the east end, 2.2 m difference between the ends; about 7 and 7 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 高出屋顶的实心砖塔，到 31.9 米 | 0277、激光 | 已做 | 外墙的细管和小雨遮 |
-| 门厅折板屋顶：八瓣，尖角 10.9 米，谷 8.9 米，中间圆盘 9.8 米 | 激光拟合，中位误差 0.05 米；0277 | 已做 | 屋顶接缝 |
-| 尖角挑出、底面是混凝土 | 0277 | 已做 |  |
-| 谷下的混凝土柱，八根 | 0277 看见三根，其余按对称推测 | 已做 |  |
-| 大玻璃：中间一根粗竖框，两侧各一根，谷高处一道横框 | 0277 | 已做 | 玻璃后面的圆形吊顶 |
-| 砖墙裙，到约 5.5 米 | 0277 反推 | 已做 |  |
-| 墙裙上三扇窄窗：正南、西南、西三面 | 0277、1960 年代明信片 | 已做 | 西北和北面看不到 |
-| 塔楼西侧一列窗，每扇上方有混凝土挑板 | 0277、明信片 | 已做 | 11 米以下推测没有 |
-| 矮屋顶边的栏杆 | 0277 | 已做 |  |
-| 楼梯平台下的平层入口：铝框玻璃门，带侧窗和上亮窗 | 0772 | 已做 | 位置误差约 0.5 米 |
-| 楼梯右边的矮砖墙，石压顶 | 0277、0742、航拍 | 已做 |  |
-| 楼梯左边两个混凝土花池 | 0277、0772 | 已做 | 尺寸目测 |
-| 路边树池，六个 | 0277 和 0772 看清两个，其余只有航拍上的深色方块 | 前两个已做，后四个推测 | 等街景 |
-| 入口楼梯：从 2.5 米上到 4.8 米平台 | 激光、0277 | 已做 |  |
-| 钢栏杆 | 0277 | 已做 |  |
-| 折起的雨棚和四根钢柱 | 激光、0277 | 已做 | 雨棚边的雨水槽 |
-| 平台尽头的玻璃门 | 推测：照片里被雨棚挡住 | 推测 | 等街景 |
-| 路边名牌 | 0277 | 简化 | 位置按通用规则放 |
+| Solid brick tower rising above the roof, up to 31.9 m | 0277, laser scan | done | Thin pipes and small rain hoods on the outer wall |
+| Folded-plate roof of the entrance lobby: eight petals, tips 10.9 m, valleys 8.9 m, central disc 9.8 m | Fitted to the laser scan, median error 0.05 m; 0277 | done | Roof joints |
+| The tips project, the underside is concrete | 0277 | done |  |
+| Concrete columns under the valleys, eight of them | 0277 shows three, the rest are guessed by symmetry | done |  |
+| Large glazing: one thick vertical mullion in the middle, one on each side, one horizontal bar at valley height | 0277 | done | Round ceiling behind the glass |
+| Brick dado wall, up to about 5.5 m | Worked out backward from 0277 | done |  |
+| Three narrow windows on the dado wall: due south, southwest and west faces | 0277, 1960s postcard | done | The northwest and north cannot be seen |
+| A column of windows on the west side of the tower, each with a concrete slab projecting above | 0277, postcard | done | Guessed that there are none below 11 m |
+| Railing at the edge of the low roof | 0277 | done |  |
+| Level entrance under the stair landing: aluminum-framed glass door, with sidelights and transom windows | 0772 | done | Position error about 0.5 m |
+| Low brick wall to the right of the stair, stone coping | 0277, 0742, aerial | done |  |
+| Two concrete flower beds to the left of the stair | 0277, 0772 | done | Sizes judged by eye |
+| Tree pits along the road, six | 0277 and 0772 show two clearly, the rest are only dark squares on the aerial | The first two are done, the last four are guessed | Needs a photo (waiting on Street View) |
+| Entrance stair: from 2.5 m up to the 4.8 m platform | Laser scan, 0277 | done |  |
+| Steel railing | 0277 | done |  |
+| Folded canopy and four steel columns | Laser scan, 0277 | done | Gutter at the edge of the canopy |
+| Glass door at the end of the platform | Guessed: hidden by the canopy in the photo | guessed | Needs a photo (waiting on Street View) |
+| Name sign by the road | 0277 | simplified | Placed by the general rule |
 
-## 西面
+## West side
 
-实测：长 91.3 米；北端地面 -4.9，南端地面 0.3，两端相差 5.2 米；露出约 9 层和 7 层
+Measured: length 91.3 m; ground -4.9 at the north end, 0.3 at the south end, 5.2 m difference between the ends; about 9 and 7 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 宿舍楼的墙和窗 | 推测：和东面一样 | 推测 | 等街景 |
+| Dormitory walls and windows | Guessed: the same as the east side | guessed | Needs a photo (waiting on Street View) |
 
-## 北面
+## North side
 
-实测：长 25.4 米；西端地面 -4.3，东端地面 -0.5，两端相差 3.9 米；露出约 9 层和 8 层
+Measured: length 25.4 m; ground -4.3 at the west end, -0.5 at the east end, 3.9 m difference between the ends; about 9 and 8 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 宿舍楼的墙和窗 | 推测 | 推测 | 等街景 |
+| Dormitory walls and windows | guessed | guessed | Needs a photo (waiting on Street View) |
 
-## 和 Burge Residence Hall 之间
+## Between it and Burge Residence Hall
 
-| 从北到南 | 依据 | 状态 |
+| From north to south | Evidence | State |
 |---|---|---|
-| 宽人行道，z -509 到 -505.6 | 0277、航拍 | 已做 |
-| 路缘石 | 0277 | 已做 |
-| 旧混凝土车行道，约 9 米宽，深色填缝 | 0277、航拍 | 已做；填缝的位置是推测 |
-| 两条白色停车线，间隔约 2.4 米 | 0277 | 已做；照片里线越过路缘，这里只画到路缘 |
-| `Burge` 一侧的人行道 | 公开地图 | 已做；航拍里被楼影盖住，宽度是推测 |
+| Wide sidewalk, z -509 to -505.6 | 0277, aerial | done |
+| Kerb | 0277 | done |
+| Old concrete drive, about 9 m wide, dark joint filler | 0277, aerial | Done; the position of the joint filler is guessed |
+| Two white parking lines, about 2.4 m apart | 0277 | Done; in the photo the lines cross the kerb, here they are drawn only up to the kerb |
+| Sidewalk on the `Burge` side | Public map | Done; covered by the building's shadow on the aerial, the width is guessed |

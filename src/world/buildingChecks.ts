@@ -17,7 +17,7 @@ const WAY_IN = 0.6;
 const PEEK = 0.05;
 const WALKED: ReadonlySet<string> = new Set(["footway", "path", "steps", "pedestrian"]);
 const DOOR_MATERIAL = /door|glass|window|curtain/i;
-const DONE = "已做";
+const DONE = "done";
 
 export function inwardAt(ring: Ring, { x, z }: LinkSpot): WallPoint {
   const feet = ring.map(([toX, toZ], index) => {
@@ -82,11 +82,11 @@ export function excuseFor(unseen: readonly UnseenDoor[], spot: Readonly<{ x: num
 export function openStates(checklist: string): OpenPart[] {
   return checklist.split("\n").reduce<Readonly<{ side: string; parts: OpenPart[] }>>(({ side, parts }, row) => {
     if (row.startsWith("## ")) return { side: row.slice(3).trim(), parts };
-    if (!row.startsWith("|") || row.startsWith("|--") || row.startsWith("| 部件")) return { side, parts };
+    if (!row.startsWith("|") || row.startsWith("|--") || row.startsWith("| Part")) return { side, parts };
     const [part = "", , state = "", missing = ""] = row.split("|").slice(1, -1).map((cell) => cell.trim());
     return { side, parts: state === DONE ? parts : [...parts, { side, part, state, missing }] };
   }, { side: "", parts: [] }).parts;
 }
 
-const OPENING = /门|窗|拱|入口|闸|通道/;
-export const unfinishedParts = (parts: readonly OpenPart[]): OpenPart[] => parts.filter(({ part, state }) => state === "没做" || OPENING.test(part));
+const OPENING = /\b(?:door|window|arch(?:es|ed|way)?\b|entrance|gate|passage|porch|portico)/i;
+export const unfinishedParts = (parts: readonly OpenPart[]): OpenPart[] => parts.filter(({ part, state }) => state === "missing" || OPENING.test(part));

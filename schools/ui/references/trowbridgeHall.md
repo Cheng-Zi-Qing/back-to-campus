@@ -1,43 +1,43 @@
-# Trowbridge Hall 东门：照片对照清单
+# Trowbridge Hall east entrance: photo checklist
 
-流程见 `docs/BUILDING.md`。只精做东面和南面的东段；其他面用普通生成。
+The procedure is in `docs/BUILDING.md`. Only the east face and the eastern stretch of the south face are crafted; the other faces use ordinary generation.
 
-照片：
-- 东面、南面：P1 学校楼宇目录照片 `data/raw/facades/ui/0029.jpg`（<https://facilities.uiowa.edu/building/0029>），从东南角往西北拍
-- 西面、北面：没有照片
-- L1 激光点云：檐口外沿在 x -12.5，墙顶 14.4 米；地图轮廓往西北偏约 1 米，已在 `outlines` 里改正
+Photos:
+- East and south sides: P1 university building directory photo `data/raw/facades/ui/0029.jpg` (<https://facilities.uiowa.edu/building/0029>), shot from the southeast corner toward the northwest
+- West and north sides: no photo
+- L1 laser point cloud: outer edge of the cornice at x -12.5, top of wall 14.4 m; the map outline is about 1 m off to the northwest, corrected in `outlines`
 
-## 东面
+## East side
 
-| 部件 | 依据 | 状态 | 备注 |
+| Part | Evidence | State | Notes |
 |---|---|---|---|
-| 南端往外凸的门廊段，两对砖壁柱 | P1 | 已做 |  |
-| 石柱头、石柱础 | P1 | 已做 | 线脚简化成几层石板 |
-| 大挑檐、白色压顶 | P1、L1 | 已做 |  |
-| 刻字石板 DENTISTRY | P1 | 已做 |  |
-| 石门框、涡卷托座、圆花、深灰双开门、门上楼名 | P1 | 已做 | 涡卷简化成两个圆柱加一块石板 |
-| 门上带石框的窗、顶层三联窗 | P1 | 已做 |  |
-| 五级石台阶 | P1 | 已做 |  |
-| 四个开间：三层窗，底层窗有石框和石楣 | P1 | 已做 |  |
-| 坡道和扶手、门前花坛 | P1 | 没做 |  |
+| Porch section projecting at the south end, two pairs of brick pilasters | P1 | done |  |
+| Stone capitals and stone column bases | P1 | done | The mouldings are simplified to a few layers of stone slabs |
+| Large overhanging eaves, white coping | P1, L1 | done |  |
+| Carved stone panel DENTISTRY | P1 | done |  |
+| Stone door frame, scrolled corbels, rosettes, dark gray double door, building name above the door | P1 | done | The scrolls are simplified to two cylinders and a stone slab |
+| Stone-framed window above the door, triple window on the top storey | P1 | done |  |
+| Five stone steps | P1 | done |  |
+| Four bays: three storeys of windows, the ground-floor windows with stone frames and stone lintels | P1 | done |  |
+| Ramp and handrail, flower beds in front of the entrance | P1 | missing |  |
 
-## 南面
+## South side
 
-| 部件 | 依据 | 状态 | 备注 |
+| Part | Evidence | State | Notes |
 |---|---|---|---|
-| 三排大窗、靠角的窄窗 | P1 | 已做 |  |
-| 墙顶白色压边 | P1 | 已做 |  |
-| 通往停车楼的混凝土天桥 | P1 | 没做 |  |
-| 一排石灰石方柱 | P1 | 没做 |  |
+| Three rows of large windows, narrow windows near the corner | P1 | done |  |
+| White edging along the top of the wall | P1 | done |  |
+| Concrete skybridge to the parking structure | P1 | missing |  |
+| A row of square limestone columns | P1 | missing |  |
 
-## 西面
+## West side
 
-| 部件 | 依据 | 状态 | 备注 |
+| Part | Evidence | State | Notes |
 |---|---|---|---|
-| 整面 | L1 | 推测 | 普通生成 |
+| Whole side | L1 | guessed | Ordinary generation |
 
-## 北面
+## North side
 
-| 部件 | 依据 | 状态 | 备注 |
+| Part | Evidence | State | Notes |
 |---|---|---|---|
-| 整面 | L1 | 推测 | 普通生成 |
+| Whole side | L1 | guessed | Ordinary generation |

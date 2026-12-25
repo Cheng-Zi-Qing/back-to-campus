@@ -1,71 +1,71 @@
-# Medical Education Research Facility ( MERF )：照片对照清单
+# Medical Education Research Facility ( MERF ): photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 西面：P1 学校楼宇目录照片 `data/raw/facades/ui/0447.jpg`（西南大门）；P2 教室网站的仰拍 <https://classrooms.uiowa.edu/merf-1155>
-- 南面：P3 施工方照片 <https://knutsonconstruction.com/case-study/medical-education-biomedical-research-facility>
-- 西面、屋顶：P4 学校 2023-07-05 无人机照片 <https://medicine.uiowa.edu/node/86>
-- 石拱连廊、院子：P5 学院 2024 年照片 <https://pbi.medicine.uiowa.edu/about>；P6 南边天桥 <https://medicine.uiowa.edu/node/86>
-- 东面、北面：没有照片
-- L1 激光点云；A1 航拍。照片只用来对照
+Photos (at least one for every side, with year, author and license):
+- West side: P1 university building directory photo `data/raw/facades/ui/0447.jpg` (southwest main door); P2 upward shot from the classroom website <https://classrooms.uiowa.edu/merf-1155>
+- South side: P3 contractor photo <https://knutsonconstruction.com/case-study/medical-education-biomedical-research-facility>
+- West side and roof: P4 university drone photo of 2023-07-05 <https://medicine.uiowa.edu/node/86>
+- Stone arcade and courtyard: P5 college photo taken in 2024 <https://pbi.medicine.uiowa.edu/about>; P6 skybridge on the south <https://medicine.uiowa.edu/node/86>
+- East and north sides: no photo
+- L1 laser point cloud; A1 aerial. Photos are used only for comparison
 
-石墙 25 米，屋顶设备层 29.1 米，尖角塔斜屋顶 28 到 30 米，扇形屋顶往外翘：西瓣 16 到 19 米、东瓣 14 到 17.5 米。地面从北端 2.7 米升到南端 7 米。
+Stone wall 25 m, rooftop plant storey 29.1 m, sloped roof of the pointed tower 28 to 30 m, fan-shaped roof flaring outward: west leaf 16 to 19 m, east leaf 14 to 17.5 m. The ground rises from 2.7 m at the north end to 7 m at the south end.
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662981,-91.544768&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662707,-91.544768&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662434,-91.544768&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662125,-91.545386&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662125,-91.545218&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662125,-91.545049&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662981,-91.545668&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662707,-91.545668&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662434,-91.545668&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663289,-91.545386&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663289,-91.545218&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663289,-91.545049&heading=180&pitch=8>
+Google Street View (ask the user to open them, look and take screenshots; used only for comparing and measuring, not downloaded, not put into the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662981,-91.544768&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662707,-91.544768&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662434,-91.544768&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662125,-91.545386&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662125,-91.545218&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662125,-91.545049&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662981,-91.545668&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662707,-91.545668&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662434,-91.545668&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663289,-91.545386&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663289,-91.545218&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663289,-91.545049&heading=180&pitch=8>
 
-地址：375 Newton Road；建成年份：未知；屋顶 27.8 米
+Address: 375 Newton Road; year built: unknown; roof 27.8 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 15.8 米
-- 15.8 到 25.0 米
-- 25.0 到 29.0 米
-- 25.0 到 28.6 米
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to 15.8 m
+- 15.8 to 25.0 m
+- 25.0 to 29.0 m
+- 25.0 to 28.6 m
 
-## 东面
+## East side
 
-实测：长 101.5 米；北端地面 2.9，南端地面 6.5，两端相差 3.7 米；露出约 7 层和 6 层
+Measured: length 101.5 m; ground 2.9 at the north end, 6.5 at the south end, 3.7 m difference between the ends; about 7 and 6 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 石墙方窗 | 没有照片 | 推测 | 照西面做 |
-| 底下两层往外凸约 2 米 | L1 | 推测 | 只知道体量 |
-| 接 `Carver Biomedical Research Building` 的连楼 | L1、A1 | 推测 | 墙面没有照片 |
-| 石拱连廊：六个灰褐斜斗窗、方门洞、东头一段青绿玻璃 | P4、P5、L1 | 已做 | 北侧的窗是推测；斜斗窗两侧的细节简化 |
+| Square windows in the stone wall | No photo | guessed | Made like the west side |
+| The bottom two storeys stick out about 2 m | L1 | guessed | Only the massing is known |
+| Link block to `Carver Biomedical Research Building` | L1, A1 | guessed | No photo of the walls |
+| Stone arcade: six gray-brown splayed hood windows, square doorway, a stretch of teal glass at the east end | P4, P5, L1 | done | The windows on the north side are guessed; details on both sides of the splayed hood windows are simplified |
 
-## 南面
+## South side
 
-实测：长 46.8 米；西端地面 7.0，东端地面 6.6，两端相差 0.5 米；露出约 6 层和 6 层
+Measured: length 46.8 m; ground 7.0 at the west end, 6.6 at the east end, 0.5 m difference between the ends; about 6 and 6 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 尖角叠层塔：玻璃带、铜板、尖挑檐、翘起的斜屋顶 | P1、P2、P3 | 已做 |  |
-| 扇形大厅：两瓣斜屋顶、铜板檐口和腰带、两层高玻璃 | P3、P4、L1 | 已做 |  |
-| 扇形外圈的矮檐 | L1、A1 | 推测 | 看不出是不是室内 |
-| 通往 `John W Eckstein Medical Research Building` 的铜板天桥，斜竖梃 | P6、L1 | 已做 | 桥墩位置误差约 1 米 |
+| Pointed stacked tower: glass bands, copper panels, sharp overhanging eaves, tilted sloped roof | P1, P2, P3 | done |  |
+| Fan-shaped hall: two-leaf sloped roof, copper cornice and belt, two-storey glass | P3, P4, L1 | done |  |
+| Low eaves around the outer ring of the fan | L1, A1 | guessed | Cannot tell whether it is indoors |
+| Copper skybridge to `John W Eckstein Medical Research Building`, slanted mullions | P6, L1 | done | The pier positions are off by about 1 m |
 
-## 西面
+## West side
 
-实测：长 101.5 米；北端地面 2.6，南端地面 7.1，两端相差 4.4 米；露出约 7 层和 6 层
+Measured: length 101.5 m; ground 2.6 at the north end, 7.1 at the south end, 4.4 m difference between the ends; about 7 and 6 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 两排方窗，每扇带遮阳条 | P1、P4 | 已做 |  |
-| 二层铜板腰带 | P1 | 已做 | 斜斗窗简化成方窗 |
-| 底层玻璃和石头墙脚 | P1 | 已做 |  |
-| 西南角玻璃塔，两条玻璃带 | P1、P2、P3 | 已做 |  |
-| 弧形铜板门头，四行字 | P1、P2 | 已做 | 字贴在平面上 |
-| 大门，玻璃门和两层雨棚 | P1 | 已做 |  |
+| Two rows of square windows, each with a sunshade | P1, P4 | done |  |
+| Copper belt on the second storey | P1 | done | The splayed hood windows are simplified to square windows |
+| Ground floor glass and stone plinth | P1 | done |  |
+| Glass tower at the southwest corner, two glass bands | P1, P2, P3 | done |  |
+| Curved copper head over the entrance, four lines of lettering | P1, P2 | done | The lettering is flat on the surface |
+| Main entrance, glass doors and two tiers of canopy | P1 | done |  |
 
-## 北面
+## North side
 
-实测：长 46.8 米；西端地面 2.7，东端地面 2.8，两端相差 0.1 米；露出约 7 层和 7 层
+Measured: length 46.8 m; ground 2.7 at the west end, 2.8 at the east end, 0.1 m difference between the ends; about 7 and 7 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 石墙方窗 | 没有照片 | 推测 |  |
-| 往外凸的底座 | L1 | 推测 | 只知道体量 |
+| Square windows in the stone wall | No photo | guessed |  |
+| Base that sticks out | L1 | guessed | Only the massing is known |

@@ -18,7 +18,7 @@
 - The overall design is in `docs/DESIGN.md`, the rollout plan in `docs/ROLLOUT.md`
 - Personal memories go only in `private/schools/<school>/memories.json` on the local machine, never in `places.json`, checklists, documents or commit messages; `places.json` holds public landmarks only
 - Do not commit conversation logs, photos, screenshots or textures derived from photos (exception: game pictures shown in the README go in `docs/images/`, without the interface or personal information); commit only web addresses and measured results; for how to find photos see `docs/PHOTOS.md`
-- Mark anything with no photo behind it as `推测` (guessed), and say so when reporting
+- Mark anything with no photo behind it as `guessed`, and say so when reporting
 - Do not make up names: names of buildings and grounds follow what Google Maps and public maps call them now; after changing a place or a name, run `pnpm names <school>`
 - After the user points out a problem, first discuss and settle what the problem is and what it should become, then build the tool and the method, and only then do the work
 - Invent nothing: do not draw a sign, door, window or sculpture that you have not seen in a photo or Street View; save what you have checked as golden cases (`docs/FEATURE.md`), and after changing a sign run `pnpm signs <school>`

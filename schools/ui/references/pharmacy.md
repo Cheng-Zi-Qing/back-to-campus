@@ -1,66 +1,66 @@
-# College of Pharmacy Building：照片对照清单
+# College of Pharmacy Building: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 东面：没有照片，只有激光和航拍
-- 南面：没有照片，只有激光和航拍
-- 西面：P1 学校楼宇目录照片 `data/raw/facades/ui/0106.jpg`；P2 建筑师 OPN 的西北角照片 <https://opnarchitects.com/portfolio/university-of-iowa-college-of-pharmacy>
-- 北面：P2；P3 施工方 Miron 的北面照片 <https://miron-construction.com/projects/university-of-iowa-college-of-pharmacy-new-facility>；P4 学院网站的外观照片 <https://pharmacy.uiowa.edu/our-new-building>
-- L1 激光点云；A1 航拍。照片只用来对照
+Photos (at least one for every side, with year, author and license):
+- East side: no photo, only laser scan and aerial
+- South side: no photo, only laser scan and aerial
+- West side: P1 university building directory photo `data/raw/facades/ui/0106.jpg`; P2 photo of the northwest corner by the architect OPN <https://opnarchitects.com/portfolio/university-of-iowa-college-of-pharmacy>
+- North side: P2; P3 photo of the north side by the contractor Miron <https://miron-construction.com/projects/university-of-iowa-college-of-pharmacy-new-facility>; P4 exterior photo on the college website <https://pharmacy.uiowa.edu/our-new-building>
+- L1 laser point cloud; A1 aerial. Photos are used only for comparison
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659748,-91.544448&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659538,-91.544448&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659329,-91.544448&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659063,-91.545375&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659063,-91.545090&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659063,-91.544806&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659748,-91.545733&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659538,-91.545733&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659329,-91.545733&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.660013,-91.545375&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.660013,-91.545090&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.660013,-91.544806&heading=180&pitch=8>
+Google Street View (ask the user to open them, look and take screenshots; used only for comparing and measuring, not downloaded, not put into the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659748,-91.544448&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659538,-91.544448&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659329,-91.544448&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659063,-91.545375&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659063,-91.545090&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659063,-91.544806&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659748,-91.545733&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659538,-91.545733&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.659329,-91.545733&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.660013,-91.545375&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.660013,-91.545090&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.660013,-91.544806&heading=180&pitch=8>
 
-地址：未知；建成年份：未知；屋顶 35.0 米
+Address: unknown; year built: unknown; roof 35.0 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 23.7 米
-- 23.7 到 35.0 米
-- 35.0 到 42.5 米
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to 23.7 m
+- 23.7 to 35.0 m
+- 35.0 to 42.5 m
 
-## 东面
+## East side
 
-实测：长 77.7 米；北端地面 5.7，南端地面 4.8，两端相差 0.9 米；露出约 8 层和 8 层
+Measured: length 77.7 m; ground 5.7 at the north end, 4.8 at the south end, 0.9 m difference between the ends; about 8 and 8 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 主楼端墙 | L1 | 推测 | 要照片 |
-| 小楼东墙、连廊东门 | L1 | 推测 | 要照片 |
-| 装卸区的矮棚 | L1、A1 | 简化 | 只有方盒子 |
+| End wall of the main block | L1 | guessed | Needs a photo |
+| East wall of the small block, east door of the link | L1 | guessed | Needs a photo |
+| Low shed of the loading area | L1, A1 | simplified | Only a plain box |
 
-## 南面
+## South side
 
-实测：长 78.8 米；西端地面 5.0，东端地面 4.7，两端相差 0.2 米；露出约 8 层和 8 层
+Measured: length 78.8 m; ground 5.0 at the west end, 4.7 at the east end, 0.2 m difference between the ends; about 8 and 8 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 米色墙和通高窗 | L1 | 推测 | 按北面的间距排，要照片 |
-| 深灰底层小窗 | P1 | 推测 | 只看到西端 |
+| Beige walls and full-height windows | L1 | guessed | Laid out at the spacing of the north side, needs a photo |
+| Dark gray small ground-floor windows | P1 | guessed | Only the west end is seen |
 
-## 西面
+## West side
 
-实测：长 77.7 米；北端地面 5.7，南端地面 5.0，两端相差 0.6 米；露出约 8 层和 8 层
+Measured: length 77.7 m; ground 5.7 at the north end, 5.0 at the south end, 0.6 m difference between the ends; about 8 and 8 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 主楼深灰墙、米色大板块挑出 | P1、P2 | 已做 |  |
-| 三道窄长窗，下面三个短窗 | P1、P2 | 已做 |  |
-| 转角玻璃盒子和深色屋檐 | P1、P2 | 已做 |  |
-| 三层小楼的斜玻璃墙 | P2、P3 | 已做 | 室内没做 |
-| 西门的白色门框 | P1、P2 | 已做 |  |
+| Dark gray walls of the main block, large beige panels projecting | P1, P2 | done |  |
+| Three narrow tall windows, three short windows below | P1, P2 | done |  |
+| Glass box at the corner and dark eaves | P1, P2 | done |  |
+| Sloped glass wall of the three-storey small block | P2, P3 | done | The interior is not made |
+| White door frame of the west door | P1, P2 | done |  |
 
-## 北面
+## North side
 
-实测：长 78.8 米；西端地面 5.6，东端地面 5.7，两端相差 0.1 米；露出约 8 层和 8 层
+Measured: length 78.8 m; ground 5.6 at the west end, 5.7 at the east end, 0.1 m difference between the ends; about 8 and 8 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 米色长板墙，通高窄窗，间距 6.6 米 | P2、P3 | 已做 | 最东一道被小楼挡住，是推测 |
-| 一二层凹进的大玻璃 | P1、P2 | 已做 |  |
-| 三层小楼深灰墙，横长窗、底层门窗 | P3、P4 | 已做 |  |
-| 东北角的露台缺口 | P3 | 简化 | 做成了窗 |
-| 金属球雕塑、耐候钢花箱、石坐墙 | P1、P2 | 没做 |  |
+| Long beige panel wall, full-height narrow windows at 6.6 m spacing | P2, P3 | done | The easternmost one is hidden by the small block, guessed |
+| Large recessed glazing on the first and second floors | P1, P2 | done |  |
+| Dark gray wall of the three-storey small block, long horizontal windows, ground-floor doors and windows | P3, P4 | done |  |
+| Terrace notch at the northeast corner | P3 | simplified | Made as windows |
+| Metal ball sculpture, weathering steel planters, stone seat wall | P1, P2 | missing |  |

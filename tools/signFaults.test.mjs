@@ -15,11 +15,11 @@ describe("signs need evidence", () => {
   });
 
   it("reports a sign whose evidence says it is a guess", () => {
-    expect(unprovenSigns([sign], [{ building: 1, evidence: "推测：没有照片拍到牌子" }])).toEqual([sign]);
+    expect(unprovenSigns([sign], [{ building: 1, evidence: "guessed: no photo shows the sign" }])).toEqual([sign]);
   });
 
   it("accepts a sign seen in a photograph", () => {
-    expect(unprovenSigns([sign], [{ building: 1, evidence: "facades/0048：花坛边" }])).toEqual([]);
+    expect(unprovenSigns([sign], [{ building: 1, evidence: "facades/0048: beside the flower bed" }])).toEqual([]);
   });
 });
 

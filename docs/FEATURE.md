@@ -68,7 +68,7 @@ The first uses the first two places in the school's `places.json`, shoots both l
 
 - **If it does not look like the place, the rule is probably wrong, not the material poor**. A slope that looks wrong is wrong in the buildings on the slope; coarse ground is wrong in the classification
 - **Storing "how far from the edge" is more useful than storing "is it or not"**: one set of data gives clean edges, rounded corners and kerb positions at once. Lake shores, lawn edges and paving edges can all use it
-- **Infer what cannot be seen from what is beside it, and stop when inferring too far**, and record it as `推测` (guessed)
+- **Infer what cannot be seen from what is beside it, and stop when inferring too far**, and record it as `guessed`
 - **Data is stored in segments**: when judging joins, turns and intersections, first consider that one line may be broken into several segments
 - **Things lying on the ground take their height from the drawn surface**, not from measured values
 - **Draw repeating patterns fine up close and fade them far away**, or they flicker or break up in the distance

@@ -1,68 +1,68 @@
-# Pappajohn Biological Discovery Building：照片对照清单
+# Pappajohn Biological Discovery Building: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model until this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 东面、南面：P1 学校楼宇目录照片 `data/raw/facades/ui/0025.jpg`；P2 学校新闻 2014 年落成照片 <https://now.uiowa.edu/news/2014/10/ui-dedicates-126-million-biomedical-hub>；P3 2016 年无人机照片 <https://iibi.uiowa.edu/news/2015/11/pappajohn-biomedical-discovery-building-earns-leed-gold-certification>
-- 西面：P4 学院网站 2024 年照片 <https://pbi.medicine.uiowa.edu/about>
-- 圆筒近景：P5 玻璃厂商的项目照片 <https://www.fireglass.com/gallery/university-of-iowa-john-and-mary-pappajohn-biomedical-discovery-building>
-- 北面：没有照片，只有激光和航拍
-- L1 激光点云；A1 航拍。照片只用来对照
+Photos (at least one for every side; state the year, author and license):
+- East side, south side: P1 photo from the university building directory `data/raw/facades/ui/0025.jpg`; P2 university news photo of the opening in 2014 <https://now.uiowa.edu/news/2014/10/ui-dedicates-126-million-biomedical-hub>; P3 drone photo in 2016 <https://iibi.uiowa.edu/news/2015/11/pappajohn-biomedical-discovery-building-earns-leed-gold-certification>
+- West side: P4 college website photo in 2024 <https://pbi.medicine.uiowa.edu/about>
+- Close-up of the cylinder: P5 glass maker's project photo <https://www.fireglass.com/gallery/university-of-iowa-john-and-mary-pappajohn-biomedical-discovery-building>
+- North side: no photo, only the laser scan and aerial
+- L1 laser point cloud; A1 aerial. The photos are only for comparison
 
-地图上的名字写成了 Biological，实际叫 Pappajohn Biomedical Discovery Building。楼斜了 6.7 度，全部在转正的坐标里量和建；地图轮廓比激光偏东约 3 到 7 米，还漏了南北两座玻璃塔、圆筒、门厅和临街底座，以激光为准。
+The name on the map is written as Biological; it is actually called Pappajohn Biomedical Discovery Building. The building is turned 6.7 degrees, and everything is measured and built in straightened coordinates; the map outline is about 3 to 7 m east of the laser scan and also leaves out the north and south glass towers, the cylinder, the lobby and the street-side base; the laser scan prevails.
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662747,-91.543643&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662567,-91.543643&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662388,-91.543643&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662142,-91.544149&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662142,-91.544023&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662142,-91.543896&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662747,-91.544403&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662567,-91.544403&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662388,-91.544403&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662992,-91.544149&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662992,-91.544023&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662992,-91.543896&heading=180&pitch=8>
+Google Street View (ask the user to open and screenshot; only for comparison and measuring, not downloaded, not put in the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662747,-91.543643&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662567,-91.543643&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662388,-91.543643&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662142,-91.544149&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662142,-91.544023&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662142,-91.543896&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662747,-91.544403&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662567,-91.544403&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662388,-91.544403&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662992,-91.544149&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662992,-91.544023&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662992,-91.543896&heading=180&pitch=8>
 
-地址：169 Newton Road；建成年份：未知；屋顶 38.4 米
+Address: 169 Newton Road; Year built: unknown; roof 38.4 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 33.8 米
-- 33.8 到 38.4 米
-- 38.4 到 42.9 米
+Segments measured by the laser scan (overhangs and doorways do not show):
+- Bottom segment up to 33.8 m
+- 33.8 to 38.4 m
+- 38.4 to 42.9 m
 
-## 东面
+## East side
 
-实测：长 66.5 米；北端地面 2.9，南端地面 2.3，两端相差 0.6 米；露出约 10 层和 10 层
+Measured: 66.5 m long; ground at the north end 2.9, at the south end 2.3, the two ends differ by 0.6 m; about 10 and 10 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 米色石材檐口挑出，檐下八个圆筒 | P1、P3 | 已做 |  |
-| 八列灰褐色凸窗，每列五层，两边窄窗 | P1、P2、L1 | 已做 |  |
-| 南端石墙上的通高窄窗 | P1、P2 | 已做 |  |
-| 深灰花岗岩底座，方窗 | P1、L1 | 已做 | 窗距按平均排，树后面的是推测；屋顶绿化没做 |
-| 门厅：青绿混色板、大玻璃、两行楼名 | P1、P2 | 已做 | 第三行小字没做 |
+| Beige stone cornice projecting, eight cylinders under the eaves | P1, P3 | done |  |
+| Eight columns of gray-brown bay windows, five storeys each, narrow windows on both sides | P1, P2, L1 | done |  |
+| Full-height narrow window in the stone wall at the south end | P1, P2 | done |  |
+| Dark gray granite base, square windows | P1, L1 | done | Window spacing laid out by average; those behind trees are guessed; roof planting not made |
+| Entrance hall: mixed blue-green panels, large glass, two lines of building name | P1, P2 | done | Third line of small text not made |
 
-## 南面
+## South side
 
-实测：长 35.1 米；西端地面 4.3，东端地面 2.3，两端相差 2.0 米；露出约 9 层和 10 层
+Measured: 35.1 m long; ground at the west end 4.3, at the east end 2.3, the two ends differ by 2.0 m; about 9 and 10 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 玻璃塔：四条玻璃带和遮阳板 | P1、P2 | 已做 |  |
-| 塔下凹进去的一层和圆柱 | P1、P4 | 已做 |  |
-| 矮楼 | P2 | 简化 | 斜切的玻璃没做 |
-| 椭圆花坛，刻着楼名 | P1 | 没做 | 原来用校园统一牌子代替，和实物不符，已撤 |
+| Glass tower: four glass bands and sunshades | P1, P2 | done |  |
+| Recessed storey under the tower and round columns | P1, P4 | done |  |
+| Low block | P2 | simplified | Slant-cut glass not made |
+| Oval planter bed, carved with the building name | P1 | missing | A campus standard sign was used in its place before; it did not match the real thing and has been removed |
 
-## 西面
+## West side
 
-实测：长 66.5 米；北端地面 6.9，南端地面 4.9，两端相差 2.0 米；露出约 9 层和 9 层
+Measured: 66.5 m long; ground at the north end 6.9, at the south end 4.9, the two ends differ by 2.0 m; about 9 and 9 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 五层方窗，每扇带遮阳板 | P4 | 已做 | 最下一排是推测 |
-| 顶层往里退 | L1 | 已做 | 顶层百叶没做 |
-| 两头石墙上的通高窄窗 | P4 | 已做 | 北头是推测 |
-| 圆筒 | P4、P5、L1 | 已做 | 窗的位置误差约 1 米 |
+| Five storeys of square windows, each with a sunshade | P4 | done | The lowest row is guessed |
+| Top storey set back | L1 | done | Top-storey louvres not made |
+| Full-height narrow windows in the stone walls at both ends | P4 | done | The north end is guessed |
+| Cylinder | P4, P5, L1 | done | Window positions off by about 1 m |
 
-## 北面
+## North side
 
-实测：长 35.1 米；西端地面 6.9，东端地面 3.0，两端相差 4.0 米；露出约 9 层和 10 层
+Measured: 35.1 m long; ground at the west end 6.9, at the east end 3.0, the two ends differ by 4.0 m; about 9 and 10 storeys show
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 玻璃塔 | P1、L1 | 推测 | 只看到东侧，照南塔做 |
-| 弧形矮楼 | P1、L1 | 推测 | 只看到东端 |
+| Glass tower | P1, L1 | guessed | Only the east side was seen; made like the south tower |
+| Curved low block | P1, L1 | guessed | Only the east end was seen |

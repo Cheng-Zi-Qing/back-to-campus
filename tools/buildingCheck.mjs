@@ -74,7 +74,7 @@ for (const { building, isBuilt, entries, sign, open } of reports) {
   const faults = entries.filter(({ fault }) => fault !== null);
   const unseen = entries.filter(({ excuse }) => (excuse ?? null) !== null);
   const count = (state) => open?.filter((part) => part.state === state).length ?? 0;
-  say(`${building.name ?? `${placeOf(building)?.name}, part ${building.id}`}: ${isBuilt ? `${entries.length - faults.length - unseen.length} of ${entries.length} mapped ways in are open${unseen.length === 0 ? "" : `, ${unseen.length} not seen on any picture`}` : "NOT CHECKED, no build function"}${sign}, ${open === null ? "no checklist" : `简化 ${count("简化")} 推测 ${count("推测")} 没做 ${count("没做")}`}`);
+  say(`${building.name ?? `${placeOf(building)?.name}, part ${building.id}`}: ${isBuilt ? `${entries.length - faults.length - unseen.length} of ${entries.length} mapped ways in are open${unseen.length === 0 ? "" : `, ${unseen.length} not seen on any picture`}` : "NOT CHECKED, no build function"}${sign}, ${open === null ? "no checklist" : `simplified ${count("simplified")}, guessed ${count("guessed")}, missing ${count("missing")}`}`);
   if (isBuilt) for (const { spot, kind, fault } of faults) say(`  ${kind} ${at(spot)}  ${fault}`);
   if (wanted !== undefined) for (const { spot, excuse } of unseen) say(`  not seen ${at(spot)}  ${excuse}`);
   if (wanted !== undefined) for (const { side, part, state, missing } of open ?? []) say(`  ${state}  ${side} ${part}  ${missing}`);

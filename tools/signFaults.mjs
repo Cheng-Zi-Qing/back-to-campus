@@ -1,4 +1,4 @@
-export const GUESS_WORD = "推测";
+const GUESS_WORD = /推测|\bguessed\b/i;
 export const SAME_SPOT_METERS = 4;
 export const OTHER_SIDE_DEGREES = 60;
 const ANSWERS = ["standing", "none", "unclear"];
@@ -6,7 +6,7 @@ const MONTH = /^\d{4}-\d{2}$/;
 
 export function unprovenSigns(shown, records) {
   const evidenceOf = new Map(records.map(({ building, evidence }) => [building, evidence]));
-  return shown.filter(({ building }) => !evidenceOf.get(building) || evidenceOf.get(building).includes(GUESS_WORD));
+  return shown.filter(({ building }) => !evidenceOf.get(building) || GUESS_WORD.test(evidenceOf.get(building)));
 }
 
 export function goldenFaults(cases, shown) {

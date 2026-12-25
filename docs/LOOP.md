@@ -15,7 +15,7 @@ For how to manage sessions and temporary files, see [SESSIONS.md](SESSIONS.md). 
 3. **Check**: before and after screenshots from the same position, `pnpm check` (types, web tests, build and data tests in one run), and a timing comparison. Compare with photos or measurements, not with a feeling
 4. **File what was learned**: put it away by the filing table in FEATURE.md; add newly found problems to the checklist of their stage, do not fix them on the side
 5. **Pass the gate**: `pnpm round` measures the whole school again. With no progress, or with something else broken, it does not record the round
-6. **Update `PROGRESS.md`**: move finished items to `已做` (done), with one sentence on what changed and what is still missing
+6. **Update `PROGRESS.md`**: move finished items to `done`, with one sentence on what changed and what is still missing
 
 ## How the score works
 
@@ -34,18 +34,18 @@ For how to manage sessions and temporary files, see [SESSIONS.md](SESSIONS.md). 
 **Goal: the whole campus in good shape (set by the user, 2026-12-23). Keep going as long as the list is not empty.**
 
 - A stage's list is empty: open the page and ask the user to look, and keep working on the next stage meanwhile, without waiting idle
-- Look at Street View yourself with the Chrome extension first, see [PHOTOS.md](PHOTOS.md). If you need what the user remembers, or Street View does not show it and you cannot go on without a screenshot from the user: mark the item `等用户` (waiting for the user) and do the next one
-- Still wrong after two rounds on the same item: write where it is stuck, mark it `卡住` (stuck), and do something else first
+- Look at Street View yourself with the Chrome extension first, see [PHOTOS.md](PHOTOS.md). If you need what the user remembers, or Street View does not show it and you cannot go on without a screenshot from the user: mark the item `(waiting for the user)` and do the next one
+- Still wrong after two rounds on the same item: write where it is stuck, mark it `(stuck)`, and do something else first
 - Report after every five finished items, then carry on
 - Deleting the user's things, committing code, publishing outside, spending money: ask first
 
 ### What counts as "the whole campus in good shape"
 
-- Every stage's list is empty, with only `等用户` items left
+- Every stage's list is empty, with only `(waiting for the user)` items left
 - Walking to each place from the landmark menu one by one, nothing up close is floating or clipping, no grass pokes through, there are no cracks
-- Every school building has been checked against at least one photo; those without a photo are marked `推测` (guessed) and listed for the user
+- Every school building has been checked against at least one photo; those without a photo are marked `guessed` and listed for the user
 - Patrol every three rounds: `pnpm patrol <school> <seed> <folder>` picks ten buildings at random, takes screenshots and joins them into one `sheet.jpg`; use a new seed each time, and add the faults you see to the list. If the list is empty but a patrol still finds faults, it is not finished
 
 ## Where progress is written
 
-One `schools/<school>/PROGRESS.md` per school: write an undone item as `- [ ]` and tick it when done; put `等用户` on one waiting for the user and `卡住` on a stuck one, and `pnpm harness <school>` skips them, and it does not suggest a building that such an item names. The `ui` one is the example.
+One `schools/<school>/PROGRESS.md` per school: write an undone item as `- [ ]` and tick it when done; put `(waiting for the user)` on one waiting for the user and `(stuck)` on a stuck one, and `pnpm harness <school>` skips them, and it does not suggest a building that such an item names. The `ui` one is the example.

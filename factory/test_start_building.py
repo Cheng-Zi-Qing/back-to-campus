@@ -25,9 +25,9 @@ class StartBuilding(unittest.TestCase):
 
     def test_lists_every_side_with_unfinished_rows(self):
         text = checklist(BUILDING, SLOPE, AREA)
-        for side in ("## 东面", "## 南面", "## 西面", "## 北面"):
+        for side in ("## East side", "## South side", "## West side", "## North side"):
             self.assertIn(side, text)
-        self.assertEqual(text.count("| 没做 |"), 12)
+        self.assertEqual(text.count("| missing |"), 12)
 
     def test_lists_every_mapped_way_into_the_building(self):
         summary = {
@@ -36,16 +36,16 @@ class StartBuilding(unittest.TestCase):
         }
         rows = ways_in(summary, RING).split("\n")
         self.assertEqual(len(rows), 3)
-        self.assertIn("车道", rows[0])
+        self.assertIn("driveway", rows[0])
         self.assertIn("(30.0, 30.0)", rows[0])
         self.assertIn("(10.0, 20.0)", rows[1])
         self.assertIn("(20.0, 10.0)", rows[2])
-        self.assertIn("要从照片里找", ways_in({"lines": [], "entrances": []}, RING))
+        self.assertIn("look for them in the photos", ways_in({"lines": [], "entrances": []}, RING))
 
     def test_personal_memories_come_from_the_private_file_only(self):
         with tempfile.TemporaryDirectory() as folder:
             file = Path(folder) / "memories.json"
-            self.assertEqual(remembered_note(file, "hall"), "还没有")
+            self.assertEqual(remembered_note(file, "hall"), "none yet")
             file.write_text(json.dumps({"places": [{"id": "hall", "note": "glass door"}]}))
             self.assertEqual(remembered_note(file, "hall"), "glass door")
 
@@ -53,7 +53,7 @@ class StartBuilding(unittest.TestCase):
         views = street_views({"latitude": 40.0, "longitude": -90.0}, RING).split("\n")
         self.assertEqual(len(views), 4)
         self.assertEqual([line.count("map_action=pano") for line in views], [3, 3, 3, 3])
-        west = next(line for line in views if "西面" in line)
+        west = next(line for line in views if "West side" in line)
         self.assertIn("heading=90", west)
         self.assertIn(",-90.000047", west)
 

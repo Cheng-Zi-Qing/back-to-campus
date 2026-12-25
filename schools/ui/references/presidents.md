@@ -1,64 +1,64 @@
-# Presidents Residence：照片对照清单
+# Presidents Residence: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 南面（正门）：P1 学校楼宇目录照片 `data/raw/facades/ui/0039.jpg`（<https://facilities.uiowa.edu/building/0039>）
-- 西面：P1 照片左边能看到阳光房的一角
-- 东面、北面：没有照片
-- L1 激光点云：檐口 15.7 米，正房屋脊 19.9 米，中段 19.4 米，东翼 17.9 米，门廊平顶 16 米，烟囱 21 米
+Photos (at least one for every side, with year, author and license):
+- South side (main entrance): P1 university building directory photo `data/raw/facades/ui/0039.jpg` (<https://facilities.uiowa.edu/building/0039>)
+- West side: a corner of the sunroom shows on the left of the P1 photo
+- East and north sides: no photo
+- L1 laser point cloud: cornice 15.7 m, main house ridge 19.9 m, middle section 19.4 m, east wing 17.9 m, flat porch roof 16 m, chimney 21 m
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668316,-91.533703&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668267,-91.533703&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668217,-91.533703&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668059,-91.534278&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668059,-91.534126&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668059,-91.533973&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668316,-91.534548&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668267,-91.534548&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668217,-91.534548&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668475,-91.534278&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668475,-91.534126&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668475,-91.533973&heading=180&pitch=8>
+Google Street View (ask the user to open them, look and take screenshots; used only for comparing and measuring, not downloaded, not put into the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668316,-91.533703&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668267,-91.533703&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668217,-91.533703&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668059,-91.534278&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668059,-91.534126&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668059,-91.533973&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668316,-91.534548&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668267,-91.534548&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668217,-91.534548&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668475,-91.534278&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668475,-91.534126&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.668475,-91.533973&heading=180&pitch=8>
 
-地址：102 Church Street；建成年份：未知；屋顶 17.9 米
+Address: 102 Church Street; year built: unknown; roof 17.9 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 16.4 米
-- 只有一段
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to 16.4 m
+- Only one tier
 
-## 东面
+## East side
 
-实测：长 18.3 米；北端地面 8.0，南端地面 7.8，两端相差 0.2 米；露出约 3 层和 3 层
+Measured: length 18.3 m; ground 8.0 at the north end, 7.8 at the south end, 0.2 m difference between the ends; about 3 and 3 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 东翼山墙和窗 | 无 | 推测 | 照南面的窗做 |
+| East wing gable and windows | None | guessed | Made like the windows of the south side |
 
-## 南面
+## South side
 
-实测：长 42.2 米；西端地面 8.2，东端地面 7.9，两端相差 0.4 米；露出约 3 层和 3 层
+Measured: length 42.2 m; ground 8.2 at the west end, 7.9 at the east end, 0.4 m difference between the ends; about 3 and 3 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 四根带凹槽的爱奥尼大柱和墙上壁柱 | P1 | 已做 |  |
-| 门廊檐口、石栏杆、石瓮 | P1 | 已做 |  |
-| 橙色木门、侧窗、扇形窗、尖顶门罩 | P1 | 简化 | 门罩里的浮雕没做 |
-| 放射形石过梁、石窗台、两道砖线 | P1 | 已做 |  |
-| 檐口齿饰和落水管 | P1 | 已做 |  |
-| 三个老虎窗 | P1 | 已做 |  |
-| 正门台阶和铁扶手 | P1 | 已做 |  |
-| 白色花箱 | P1 | 简化 | 箱里的小柏树没做 |
-| 高树篱和门前矮灌木 | P1 | 已做 |  |
-| 门廊吊灯、路灯柱、街边第二段台阶 | P1 | 没做 |  |
-| 东翼的窗 | 无 | 推测 | 照片里被树挡住 |
+| Four large fluted Ionic columns and wall pilasters | P1 | done |  |
+| Porch cornice, stone balustrade, stone urns | P1 | done |  |
+| Orange wooden door, sidelights, fanlight window, pointed door hood | P1 | simplified | The relief in the hood is not made |
+| Radiating stone lintels, stone window sills, two brick lines | P1 | done |  |
+| Cornice dentils and downpipes | P1 | done |  |
+| Three dormer windows | P1 | done |  |
+| Main entrance steps and iron handrail | P1 | done |  |
+| White planter boxes | P1 | simplified | The small cypresses in the boxes are not made |
+| Tall hedge and low shrubs in front of the door | P1 | done |  |
+| Porch pendant lamp, lamp post, second flight of steps by the street | P1 | missing |  |
+| Windows of the east wing | None | guessed | Hidden by trees in the photo |
 
-## 西面
+## West side
 
-实测：长 18.3 米；北端地面 7.2，南端地面 8.6，两端相差 1.4 米；露出约 3 层和 3 层
+Measured: length 18.3 m; ground 7.2 at the north end, 8.6 at the south end, 1.4 m difference between the ends; about 3 and 3 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 两层白色阳光房、细柱、屋顶木栏杆 | P1 | 已做 | 底层被树篱挡住，照上层推测 |
-| 山墙石压顶和大烟囱 | P1 | 已做 |  |
+| Two-storey white sunroom, thin columns, wooden railing on the roof | P1 | done | The ground floor is hidden by the hedge, guessed from the storey above |
+| Stone gable coping and large chimney | P1 | done |  |
 
-## 北面
+## North side
 
-实测：长 42.2 米；西端地面 7.0，东端地面 7.9，两端相差 0.9 米；露出约 3 层和 3 层
+Measured: length 42.2 m; ground 7.0 at the west end, 7.9 at the east end, 0.9 m difference between the ends; about 3 and 3 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 后翼和窗 | L1 | 推测 | 只有轮廓和高度 |
+| Rear wing and windows | L1 | guessed | Only outline and height |

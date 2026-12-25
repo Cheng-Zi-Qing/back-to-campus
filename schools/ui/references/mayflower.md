@@ -1,56 +1,56 @@
-# Mayflower Residence Hall：照片对照清单
+# Mayflower Residence Hall: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-2025-08 的谷歌街景：西面 41.67692,-91.53223 朝 100 度和 105 度、41.67657,-91.53234 朝 100、125、140 度、41.67621,-91.53244 朝 95 度；西南角 41.67594,-91.53252 朝 50 度和 68 度；西北角 41.67742,-91.53213 朝 138 度和 150 度；屋顶看谷歌卫星图（2026 年查看）。东面和院子没有街景，网上也没找到照片
+Google Street View in 2025-08: west side 41.67692,-91.53223 facing 100 and 105, 41.67657,-91.53234 facing 100, 125, 140, 41.67621,-91.53244 facing 95; southwest corner 41.67594,-91.53252 facing 50 and 68; northwest corner 41.67742,-91.53213 facing 138 and 150; roof seen in the Google satellite picture (viewed in 2026). The east side and courtyard have no Street View, and no photo was found online either
 
-地址：1110 North Dubuque Street；建成年份：1966（公开地图；Gazette 报道写 1968）；屋顶 10.0 米
+Address: 1110 North Dubuque Street; year built: 1966 (public map; a Gazette report says 1968); roof 10.0 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 -9.6 米
-- -9.6 到 10.0 米
-- 10.0 到 16.2 米
+Height bands measured by the laser scan (overhangs and openings cannot be seen):
+- bottom band up to -9.6 m
+- -9.6 to 10.0 m
+- 10.0 to 16.2 m
 
-公开地图上进这栋楼的地方（每一处都要在下面的清单里有一行）：
-- 车道通到墙：要有车库门或真的门洞 (334.1, -1640.5)
+Ways into this building on the public map (each one must have a row in the checklist below):
+- A drive leading to the wall: there must be a garage door or a real doorway (334.1, -1640.5)
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 东翼、连接段和西楼背面的窗带 | 没有照片，只在西北角街景里看到东翼朝院子的那一面 | 推测 | 照西面的做法排 |
-| 小店的单层屋顶，高到 -10.6 米 | 激光、卫星图 | 已做 | 墙面看不到 |
+| Window bands on the east wing, the link section and the back of the west block | no photo; only the courtyard face of the east wing is seen in the northwest corner Street View | guessed | laid out the way the west side is done |
+| Single-story roof of the small shop, rising to -10.6 m | laser scan, satellite picture | done | the walls cannot be seen |
 
-## 南面
+## South side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 西楼南端分两段，东段往外凸 2.3 米，整面棕砖，混凝土柱和横梁 | 激光、街景 | 已做 |  |
-| 凸出段朝西的窄墙：每层一扇深色窗，下面是砖 | 街景 | 已做 |  |
-| 绕到南端的坡道和栏杆 | 街景 | 已做 | 只做了西侧平台的矮墙，坡道没做 |
+| South end of the west block in two parts, the east part projecting 2.3 m, full brown brick face, concrete columns and beams | laser scan, Street View | done |  |
+| Narrow west-facing wall of the projection: one dark window per floor, brick below | Street View | done |  |
+| Ramp and railing going around to the south end | Street View | done | only the low wall of the west terrace is made; the ramp is not made |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 13 跨混凝土柱，每跨 10.13 米；七层，每层 2.86 米 | 街景、`photo:wall`、激光 | 已做 |  |
-| 每层：棕砖、深红窗框的窗带（每跨十扇）、混凝土横梁 | 街景 | 已做 |  |
-| 底层北边七跨玻璃，第四跨是正门：两副双开门、白色雨棚 | 街景 | 已做 |  |
-| 底层南边六跨：一扇门、两三扇窗交替，窗上是浅色板 | 街景 | 已做 | 树后面的两三扇按间隔排 |
-| 比草坪低的平台、矮墙和栏杆 | 激光、街景 | 已做 | 栏杆的铁网做成横杆 |
-| 门前的牌子 | 街景 | 已做 | 位置误差约 2 米 |
+| 13 bays of concrete columns, 10.13 m per bay; seven floors, 2.86 m per floor | Street View, `photo:wall`, laser scan | done |  |
+| Each floor: brown brick, window band with dark red frames (ten sashes per bay), concrete beam | Street View | done |  |
+| Seven northern bays of glass on the first floor, the fourth being the main door: two pairs of double doors, white canopy | Street View | done |  |
+| Six southern bays on the first floor: one door and two or three windows alternating, light-colored panels above the windows | Street View | done | the two or three behind the trees are laid out by the spacing |
+| Terrace lower than the lawn, low wall and railing | laser scan, Street View | done | the wire mesh of the railing is made as horizontal bars |
+| Sign in front of the door | Street View | done | position error about 2 m |
 
-## 北面
+## North side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 西楼北端：整面棕砖，中段往外凸 2.6 米，朝西的窄墙每层一条细长窗 | 街景、激光 | 已做 |  |
-| 东翼北端，做法相同 | 街景 | 已做 | 只看到西半边 |
-| 院子北口：单层玻璃门厅和混凝土檐口 | 街景、激光 | 已做 | 门的位置是目测 |
+| North end of the west block: full brown brick face, middle section projecting 2.6 m, one slender window per floor on the narrow west-facing wall | Street View, laser scan | done |  |
+| North end of the east wing, built the same way | Street View | done | only the west half was seen |
+| North mouth of the courtyard: single-story glass door vestibule and concrete cornice | Street View, laser scan | done | the door position is judged by eye |
 
-## 屋顶
+## Roof
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 平屋顶 10 米，深色压边 | 激光、街景 | 已做 |  |
-| 机房和外面一圈铁架 | 激光、卫星图、街景 | 已做 | 设备只做成一个方块 |
+| Flat roof 10 m, dark coping | laser scan, Street View | done |  |
+| Machine room and a ring of iron framing around it | laser scan, satellite picture, Street View | done | the equipment is made as a single block |

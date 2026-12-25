@@ -1,8 +1,8 @@
 const OPEN_ITEM = /^\s*- \[ \] (.+)$/gm;
-const SET_ASIDE = /等用户|waiting for the user|卡住|\(stuck\)/i;
+const SET_ASIDE = /waiting for the user|\(stuck\)/i;
 const LONGEST_ITEM = 160;
 
-const NEEDS_PHOTO = /等街景|缺街景|还缺街景|要照片|没有照片核对|有照片再|needs a photo/;
+const NEEDS_PHOTO = /needs a photo/i;
 const openItemsOf = (progress) => [...progress.matchAll(OPEN_ITEM)].map(([, item]) => item.trim());
 
 export const unchecked = (progress) => openItemsOf(progress).filter((item) => !SET_ASIDE.test(item));

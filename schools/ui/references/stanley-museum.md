@@ -1,80 +1,80 @@
-# Stanley Museum of Art：照片对照清单
+# Stanley Museum of Art: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 东面：P1 馆方照片 1652_003（傍晚正立面）；P2 BNIM 33901、33905；P3 学校设施页 0079
-- 南面：P4 馆方照片 1652_010（隔着 Burlington 街的正立面）
-- 西面：P5 BNIM 33900、33902（深色金属板）
-- 北面：P6 馆方照片 1652_009（东北角仰视），只看得到东半段
-- 谷歌街景 2025-08：G1 南面 41.65794,-91.53893 朝 0 度；G2 西南角 41.65795,-91.53941 朝 19、25、32 度；G3 西南角 41.65795,-91.53929 朝 20、27 度；G4 东南角 41.65794,-91.53832 朝 320、325 度。S1 谷歌卫星图（2026 年查看）
-- 停车场入口：图书馆的停车说明写着「在美术馆西北角，从西边进」 <https://www.lib.uiowa.edu/locations/main/parking>
-- 体块：D1 BNIM 的剖析图；A1 航拍 2021
-- 高度：H1 一层露台到女儿墙顶 59 英尺 2 英寸 <https://stanleymuseum.uiowa.edu/about/building>；激光扫的是施工基坑，不能用。一层标高 -12.15 米由 G1 反算：按原来的 -10.8 米，相机离路面 3.9 米，街景车只有 1.9 到 3.2 米；G4 里花园墙端头高 2.42 米、台阶约 11 级，三处吻合
-- 照片页：<https://stanleymuseum.uiowa.edu/about/building>、<https://www.bnim.com/projects/stanley-museum-of-art>
+Photos (at least one for every side, with year, author and license):
+- East side: P1 museum photo 1652_003 (main elevation at dusk); P2 BNIM 33901 and 33905; P3 university facilities page 0079
+- South side: P4 museum photo 1652_010 (main elevation across Burlington Street)
+- West side: P5 BNIM 33900 and 33902 (dark metal panels)
+- North side: P6 museum photo 1652_009 (upward view of the northeast corner), only the east half shows
+- Google Street View 2025-08: G1 south side 41.65794,-91.53893 facing 0; G2 southwest corner 41.65795,-91.53941 facing 19, 25, 32; G3 southwest corner 41.65795,-91.53929 facing 20, 27; G4 southeast corner 41.65794,-91.53832 facing 320, 325. S1 Google satellite picture (viewed in 2026)
+- Parking entrance: the library's parking note says "at the northwest corner of the art museum, enter from the west" <https://www.lib.uiowa.edu/locations/main/parking>
+- Massing: D1 BNIM's cutaway drawing; A1 aerial 2021
+- Heights: H1 first-floor terrace to the top of the parapet 59 ft 2 in <https://stanleymuseum.uiowa.edu/about/building>; the laser scan caught the construction pit and cannot be used. The first-floor level of -12.15 m is solved backward from G1: at the former -10.8 m the camera would be 3.9 m above the road, but a Street View car is only 1.9 to 3.2 m; in G4 the garden wall end is 2.42 m high and the steps number about 11, so three points agree
+- Photo pages: <https://stanleymuseum.uiowa.edu/about/building>, <https://www.bnim.com/projects/stanley-museum-of-art>
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658602,-91.538465&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658426,-91.538465&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658250,-91.538465&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658006,-91.538992&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658006,-91.538858&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658006,-91.538723&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658602,-91.539251&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658426,-91.539251&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658250,-91.539251&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658846,-91.538992&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658846,-91.538858&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658846,-91.538723&heading=180&pitch=8>
+Google Street View (ask the user to open them, look and take screenshots; used only for comparing and measuring, not downloaded, not put into the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658602,-91.538465&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658426,-91.538465&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658250,-91.538465&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658006,-91.538992&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658006,-91.538858&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658006,-91.538723&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658602,-91.539251&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658426,-91.539251&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658250,-91.539251&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658846,-91.538992&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658846,-91.538858&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.658846,-91.538723&heading=180&pitch=8>
 
-地址：未知；建成年份：2022；屋顶 -1.1 米
+Address: unknown; year built: 2022; roof -1.1 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 -1.1 米
-- 只有一段
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to -1.1 m
+- Only one tier
 
-## 东面
+## East side
 
-实测：长 65.4 米；北端地面 -14.9，南端地面 -15.2，两端相差 0.3 米；露出约 4 层和 4 层
+Measured: length 65.4 m; ground -14.9 at the north end, -15.2 at the south end, 0.3 m difference between the ends; about 4 and 4 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 悬在入口上方的二层，凸点砖纹 | P1、P2 | 已做 | 凸点是贴图和凹凸，不是真的突出来 |
-| 三层平砖墙，细伸缩缝 | P1 | 简化 | 缝没做 |
-| 东南角挖空的入口，木吊顶和筒灯 | P1、D1 | 已做 | 进深是估的 |
-| 大堂通高深色玻璃 | P1 | 已做 | 里面的彩色壁画、红椅子没做 |
-| 磨砂玻璃长带，一直伸到北侧矮翼 | P1、P2 | 已做 |  |
-| 三层露台缺口和玻璃栏板 | P2、D1 | 已做 |  |
-| 东北角三层玻璃转角 | P2、P6 | 已做 | 卷帘没做 |
-| 11 级大台阶、四道扶手 | P1、G4 | 已做 | 级数按 G4 数的，误差一级 |
-| 花坡 | P1、P3 | 简化 | 坡和矮灌木做了，没有开花的颜色 |
+| Second floor overhanging the entrance, studded brick texture | P1, P2 | done | The studs are a texture with bump, not really projecting |
+| Three storeys of flat brick wall, thin expansion joints | P1 | simplified | The joints are not made |
+| Hollowed-out entrance at the southeast corner, wood ceiling and downlights | P1, D1 | done | The depth is estimated |
+| Full-height dark glass of the lobby | P1 | done | The colored mural and red chairs inside are not made |
+| Long frosted glass band, running all the way to the low north wing | P1, P2 | done |  |
+| Third-floor terrace notch and glass balustrade | P2, D1 | done |  |
+| Three-storey glass corner at the northeast | P2, P6 | done | Roller blinds are not made |
+| 11 wide steps, four handrails | P1, G4 | done | The step count follows G4, off by one at most |
+| Flower slope | P1, P3 | simplified | The slope and low shrubs are made, without the flower colors |
 
-## 南面
+## South side
 
-实测：长 37.3 米；西端地面 -15.3，东端地面 -15.9，两端相差 0.6 米；露出约 4 层和 4 层
+Measured: length 37.3 m; ground -15.3 at the west end, -15.9 at the east end, 0.6 m difference between the ends; about 4 and 4 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 混凝土花园墙：东段矮 0.95 米，上面是磨砂玻璃栏板，端头是高墙和馆名；模板孔 | P4、G1、G4 | 已做 | 墙上的展览海报是临时的，没做 |
-| 墙前一排灌木和观赏草 | G1、G4 | 简化 | 西段的金色长草做成了灌木 |
-| 墙和楼之间的花坛 | S1 | 简化 | 只有土面，标高是推测 |
-| 三层大露台、玻璃栏板 | P4、A1 | 已做 |  |
-| 退后 3.4 米、和主楼一样高的玻璃房，竖条玻璃塔，后面一个小天井 | P4、G1、S1 | 已做 | 天井往下多深是推测 |
-| 一层磨砂玻璃和大堂玻璃 | P4 | 已做 |  |
+| Concrete garden wall: the east section is 0.95 m low with a frosted glass balustrade on top, the end is a tall wall with the museum name; formwork holes | P4, G1, G4 | done | The exhibition poster on the wall is temporary and not made |
+| A row of shrubs and ornamental grasses in front of the wall | G1, G4 | simplified | The golden tall grass of the west section is made as shrubs |
+| Flower bed between the wall and the building | S1 | simplified | Only a soil surface, the level is guessed |
+| Large third-floor terrace, glass balustrade | P4, A1 | done |  |
+| Glass room set back 3.4 m and as tall as the main block, vertical-strip glass tower, a small light court behind | P4, G1, S1 | done | How deep the light court goes is guessed |
+| First-floor frosted glass and lobby glass | P4 | done |  |
 
-## 西面
+## West side
 
-实测：长 65.4 米；北端地面 -13.7，南端地面 -15.9，两端相差 2.2 米；露出约 3 层和 4 层
+Measured: length 65.4 m; ground -13.7 at the north end, -15.9 at the south end, 2.2 m difference between the ends; about 3 and 4 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 西北角两块深色金属板，各有一扇卸货大门，门前三根黄色防撞柱 | P5、G2 | 已做 | 金属板上段透空的孔没做 |
-| 一层平砖墙，二层凸点砖，三层北段平砖 | G2、G3 | 已做 |  |
-| 三层 26.6 米长的磨砂玻璃 | G2、G3 | 已做 |  |
-| 停车场入口：双向车道、混凝土挡墙 | S1、图书馆的停车说明 | 简化 | 街景里被树挡住，洞口样子和坡度是推测 |
-| 一层楼板下敞开的窄缝：混凝土柱、钢索栏杆 | G2、G3 | 已做 |  |
-| 西南角通往停车场的室外楼梯 | G2、G3 | 已做 | 只看到上半截，级数是推测 |
-| 墙前五棵瘦高的小树 | G2 | 已做 |  |
-| 北端砖砌矮翼 | P5 | 已做 |  |
+| Two dark metal panel walls at the northwest corner, each with a large loading door, three yellow bollards in front of the door | P5, G2 | done | The perforations in the upper part of the metal panels are not made |
+| Flat brick on the first floor, studded brick on the second, flat brick on the north section of the third | G2, G3 | done |  |
+| A 26.6 m long frosted glass on the third floor | G2, G3 | done |  |
+| Parking entrance: two-way lanes, concrete retaining walls | S1, the library's parking note | simplified | Hidden by trees in Street View; the look of the opening and the slope are guessed |
+| Open slot under the first-floor slab: concrete columns, cable railing | G2, G3 | done |  |
+| Outside stair at the southwest corner leading to the parking | G2, G3 | done | Only the upper half is seen, the step count is guessed |
+| Five tall thin small trees in front of the wall | G2 | done |  |
+| Low brick wing at the north end | P5 | done |  |
 
-## 北面
+## North side
 
-实测：长 37.3 米；西端地面 -13.8，东端地面 -15.1，两端相差 1.3 米；露出约 4 层和 4 层
+Measured: length 37.3 m; ground -13.8 at the west end, -15.1 at the east end, 1.3 m difference between the ends; about 4 and 4 storeys exposed
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 矮翼砖墙、白色压顶；西半截是没有屋顶的院子 | P6、S1 | 已做 | 院子里的设备没做 |
-| 三层玻璃的长度 | P6 | 推测 | 只看得到东半段 |
-| 北门 | 地图 | 没做 | 地图上有一处门，没有照片 |
+| Brick walls of the low wing, white coping; the west half is a yard with no roof | P6, S1 | done | The equipment in the yard is not made |
+| Length of the third-floor glass | P6 | guessed | Only the east half shows |
+| North door | Map | missing | There is a door on the map, no photo |

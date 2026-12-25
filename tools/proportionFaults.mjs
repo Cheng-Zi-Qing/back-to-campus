@@ -27,5 +27,5 @@ export function uncheckedPlaces(places, { scored, checklists }) {
   ]);
 }
 
-const OPENING = /门|窗|拱|入口/;
-export const guessedOpenings = (parts) => parts.filter(({ state, part }) => state === "推测" && OPENING.test(part));
+const OPENING = /\b(?:door|window|arch(?:es|ed|way)?\b|entrance|gate|porch|portico)/i;
+export const guessedOpenings = (parts) => parts.filter(({ state, part }) => state === "guessed" && OPENING.test(part));

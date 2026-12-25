@@ -1,63 +1,63 @@
-# Van Allen Hall：照片对照清单
+# Van Allen Hall: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-2022-11 到 2025-08 的谷歌街景（四面都看过）：北面 41.66247,-91.53231 朝 180 度（2022-11）、41.66247,-91.53300 朝 130 度、41.66247,-91.53165 朝 235 度；西面 41.66218,-91.53303 朝 90 度和 41.66210,-91.53312 朝 95 度（2025-08）；南面 41.66162,-91.53195 朝 0 度、41.66163,-91.53207 朝 355 度（2015-10）；东面 41.66190,-91.53165 朝 290 度、41.66180,-91.53165 朝 235 度（2015-10）。窗、板缝和门用 `pnpm photo:wall` 量。
+Google Street View from 2022-11 to 2025-08 (all four sides looked at): north side 41.66247,-91.53231 facing 180 (2022-11), 41.66247,-91.53300 facing 130, 41.66247,-91.53165 facing 235; west side 41.66218,-91.53303 facing 90 and 41.66210,-91.53312 facing 95 (2025-08); south side 41.66162,-91.53195 facing 0, 41.66163,-91.53207 facing 355 (2015-10); east side 41.66190,-91.53165 facing 290, 41.66180,-91.53165 facing 235 (2015-10). Windows, panel joints and doors are measured with `pnpm photo:wall`.
 
-地址：30 North Dubuque Street；建成年份：未知；屋顶 22.9 米
+Address: 30 North Dubuque Street; year built: unknown; roof 22.9 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 2.0 米
-- 2.0 到 23.0 米
-- 23.0 到 26.6 米
-- 23.0 到 26.6 米
+Tiers measured by the laser scan (overhangs and doorways cannot be seen):
+- Base tier up to 2.0 m
+- 2.0 to 23.0 m
+- 23.0 to 26.6 m
+- 23.0 to 26.6 m
 
-主楼屋顶 23.1 米，边界按激光：东西 274.5 到 360.8，南北 -111.0 到 -88.4，比公开地图宽 1.3 米，低层整体往东南偏 0.7 米。
+Main block roof 23.1 m, boundary by the laser scan: east-west 274.5 to 360.8, north-south -111.0 to -88.4, 1.3 m wider than the public map, the low part shifted 0.7 m southeast as a whole.
 
-公开地图上没有标进楼的门，下面的门都来自街景。
+The public map marks no doors into the building; all the doors below come from Street View.
 
-## 北面
+## North side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 六层混凝土板墙，每块板一扇窗，板缝高度 4.2、7.95、11.7、15.4、19.1 米 | 街景、`photo:wall` | 已做 | 板面的水渍 |
-| 墙顶一圈短竖条 | 街景 | 已做 | 间距是推算的 |
-| 两座突出的砖楼梯塔，两侧各有一对错开的窄窗 | 激光、街景 | 已做 |  |
-| 三联细窗的竖条，下面是双开门 | 街景 | 已做 |  |
-| 砖基座，每列两扇窄窗，东段再有一排半地下小窗 | 街景 | 已做 |  |
-| 西边楼梯塔西侧的门 | 街景 | 已做 |  |
+| Six storeys of concrete panel wall, one window per panel, panel joint heights 4.2, 7.95, 11.7, 15.4, 19.1 m | Street View, `photo:wall` | done | Water stains on the panels |
+| A ring of short vertical bars at the top of the wall | Street View | done | The spacing is calculated |
+| Two projecting brick stair towers, each with a pair of staggered narrow windows on both sides | Laser scan, Street View | done |  |
+| Vertical bars of the triple thin window, double door below | Street View | done |  |
+| Brick base, two narrow windows per column, another row of half-basement small windows on the east section | Street View | done |  |
+| Door on the west side of the west stair tower | Street View | done |  |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 两片整面砖墙，中间一条混凝土竖带，每层五扇细窗 | 街景、`photo:wall` | 已做 |  |
-| 墙上的 `VAN ALLEN HALL` | 街景 | 已做 |  |
-| 挑出的混凝土雨篷，底面是一道弧拱落在两根支柱上；门厅玻璃和双开门 | 激光、街景 | 已做 | 支柱实物是斜的 |
-| 入口南侧立着的楼牌 | 街景 | 已做 |  |
-| 两侧矮砖花池和灌木 | 街景 | 已做 |  |
+| Two solid brick walls with a vertical concrete strip in the middle, five thin windows per storey | Street View, `photo:wall` | done |  |
+| `VAN ALLEN HALL` on the wall | Street View | done |  |
+| Projecting concrete canopy, its underside an arch resting on two struts; lobby glazing and double door | Laser scan, Street View | done | The real struts are slanted |
+| Building sign standing south of the entrance | Street View | done |  |
+| Low brick flower beds and shrubs on both sides | Street View | done |  |
 
-## 南面
+## South side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 主楼南面的板墙：西段十一列窗、一条三联细窗、东段七列窗 | 街景 41.66178,-91.53309 朝 40 度（2025-08）、41.66161,-91.53210 朝 335 度（2015-10） | 已做 | 列位误差约半米 |
-| 阶梯教室南门廊：厚混凝土檐板、井字梁底、四根方柱 | 激光、街景 | 已做 | 柱子位置误差约 1 米 |
-| 门廊下两段砖墙，中间缩进去的玻璃和三对门 | 街景 | 已做 |  |
-| 西边低层：平顶下露椽头，东墙一扇铁门和通风口 | 激光、街景 | 已做 | 北头另一扇门被车挡住 |
-| 两楼之间带一排窄窗的矮连廊 | 激光、街景 | 已做 | 前面的木栅栏没做 |
+| Panel wall of the south side of the main block: eleven columns of windows on the west section, one triple thin window, seven columns on the east section | Street View 41.66178,-91.53309 facing 40 (2025-08), 41.66161,-91.53210 facing 335 (2015-10) | done | Column position error about half a meter |
+| South porch of the lecture hall: thick concrete fascia, waffle-slab underside, four square columns | Laser scan, Street View | done | Column position error about 1 m |
+| Two sections of brick wall under the porch, recessed glass in the middle and three pairs of doors | Street View | done |  |
+| West low block: exposed rafter ends under the flat roof, an iron door and a vent on the east wall | Laser scan, Street View | done | Another door at the north end is hidden by a car |
+| Low link between the two blocks with a row of narrow windows | Laser scan, Street View | done | The wooden fence in front is not made |
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 整面砖墙，东北角凸出的一块，两侧有错开的窄窗，底下有门 | 激光、街景 | 已做 |  |
-| 东门厅：混凝土檐板、转角玻璃、朝南两对门、十级台阶 | 激光、街景 | 已做 | 台阶级数按画面数，扶手没做 |
-| 阶梯教室的整面砖墙和带凹格的混凝土檐带 | 激光、街景 | 已做 |  |
-| 门廊东墙北头的玻璃门 | 街景 | 已做 |  |
+| Solid brick wall, a projecting block at the northeast corner, staggered narrow windows on both sides, a door below | Laser scan, Street View | done |  |
+| East entrance hall: concrete fascia, corner glazing, two pairs of doors facing south, ten steps | Laser scan, Street View | done | The step count follows the picture, the handrail is not made |
+| Solid brick wall of the lecture hall and a concrete eaves band with recessed coffers | Laser scan, Street View | done |  |
+| Glass door at the north end of the porch east wall | Street View | done |  |
 
-## 屋顶
+## Roof
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 两座机房、两个白色圆顶、一面碟形天线 | 激光、航拍、街景 | 已做 | 机房的外墙材料是推测 |
+| Two plant rooms, two white domes, one dish antenna | Laser scan, aerial, Street View | done | The wall material of the plant rooms is guessed |

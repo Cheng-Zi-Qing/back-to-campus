@@ -1,49 +1,49 @@
-# Biology Building：照片对照清单
+# Biology Building: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model until this is filled in.
 
-2025-08 的谷歌街景：东面 41.66183,-91.53312 朝 270 度和 300 度、41.66210,-91.53312 朝 262 度、41.66237,-91.53315 朝 245 度；北面 41.66247,-91.53360 朝 180 度和 165 度；西北 41.66249,-91.53419 朝 125 度；南面 41.66130,-91.53349 朝 0 度、41.66128,-91.53375 朝 12 度、41.66128,-91.53390 朝 12 度；院子里 2015-10 的两张 41.66195,-91.53367 朝 0 度和 41.66209,-91.53368 朝 0 度、70 度；连接体东侧 41.66210,-91.53312 朝 292 度；屋顶看谷歌卫星图（2026 年查看）
+Google Street View of 2025-08: east side 41.66183,-91.53312 facing 270 and 300, 41.66210,-91.53312 facing 262, 41.66237,-91.53315 facing 245; north side 41.66247,-91.53360 facing 180 and 165; northwest 41.66249,-91.53419 facing 125; south side 41.66130,-91.53349 facing 0, 41.66128,-91.53375 facing 12, 41.66128,-91.53390 facing 12; in the courtyard two from 2015-10, 41.66195,-91.53367 facing 0 and 41.66209,-91.53368 facing 0 and 70; east side of the connector 41.66210,-91.53312 facing 292; for the roof see the Google satellite picture (viewed in 2026)
 
-地址：129 East Jefferson Street；建成年份：未知；屋顶按激光：南楼 13.15 米，老楼女儿墙 12.9 米
+Address: 129 East Jefferson Street; Year built: unknown; roof by laser scan: south building 13.15 m, old building parapet 12.9 m
 
-两栋楼共一个编号：南边是带肋的预制板楼，北边是石砌老楼，中间玻璃连接体。
+The two buildings share one number: to the south the ribbed precast-panel building, to the north the old stone building, with a glass connector between them.
 
-## 东面
+## East side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 南楼：入口两边各 20 列窗，三层板墙带竖肋、斜窗台和横檐，底层往里收 | 街景、`photo:wall` | 已做 | 板面水渍 |
-| 凸出的楼梯间体块，下面是双开门，两侧各一条玻璃 | 街景、`photo:wall` | 已做 |  |
-| 五级台阶、扶手、两边高出地面的花坛矮墙和灌木 | 激光、街景 | 已做 |  |
-| 连接体的玻璃幕墙，底下缩进去的门 | 街景 | 已做 | 底下被卡车挡住一半 |
-| 老楼：四列窗，底层石块横缝和放射形窗楣，檐口、女儿墙 | 街景、`photo:wall` | 已做 | 两个小雕饰没做 |
+| South building: 20 columns of windows on each side of the entrance, three storeys of panel wall with vertical ribs, sloped sills and horizontal cornices, ground floor set back | Street View, `photo:wall` | done | Water stains on the panels |
+| Projecting stair tower block, double doors below, a strip of glass on each side | Street View, `photo:wall` | done |  |
+| Five steps, handrails, low raised planter walls on both sides and shrubs | laser scan, Street View | done |  |
+| Glass curtain wall of the connector, recessed door at the bottom | Street View | done | Bottom half hidden by a truck |
+| Old building: four columns of windows, horizontal stone joints and radiating window lintels on the ground floor, cornice, parapet | Street View, `photo:wall` | done | Two small carved ornaments not made |
 
-## 北面
+## North side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 三层十二列窗，中间三列在四根壁柱之间，两侧两列是窄窗 | 街景、`photo:wall` | 已做 | 柱头简化成几层线脚 |
-| 正门：石门框、双开门、上面的盾形雕饰、二层窗的弧形山花 | 街景 | 已做 | 雕饰只有大形 |
-| 女儿墙上的石块和中间的顶饰 | 街景 | 已做 |  |
+| Three storeys of twelve window columns, the middle three between four pilasters, the two columns on each side are narrow windows | Street View, `photo:wall` | done | Capitals simplified to a few mouldings |
+| Main entrance: stone door frame, double doors, carved shield above, segmental pediment over the second-floor window | Street View | done | Carving is only the rough shape |
+| Stone blocks on the parapet and the middle crest | Street View | done |  |
 
-## 西面
+## West side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 老楼西墙四列窗，做法同东面 | 街景 | 已做 | 第四列被教堂挡住 |
-| 南楼西墙，做法同东面 | 街景 | 已做 | 北段被树挡住 |
+| West wall of the old building, four columns of windows, built like the east side | Street View | done | Fourth column hidden by the church |
+| West wall of the south building, built like the east side | Street View | done | North part hidden by trees |
 
-## 南面
+## South side
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 南楼南端：整块板墙，中间一条两列窗，底下的门、台阶和矮墙 | 街景、`photo:wall` | 已做 | 树后面的底层窗没画 |
-| 老楼南面：四根壁柱、正中的门和两根石柱、上面一高一矮两扇窗、顶上的盾徽 | 院子街景 2015-10、`photo:wall` | 已做 | 柱头和盾徽只有大形 |
-| 老楼南面其余八列窗，连接体东边三列 | 院子街景、Dubuque 街街景、`photo:wall` | 已做 | 连接体后面那一列看不到，没有画 |
-| 连接体西侧：整面玻璃、1.4 米高的雨棚、底层玻璃和门 | 激光、院子街景 | 已做 |  |
+| South end of the south building: a solid panel wall with a two-column strip of windows in the middle, the door, steps and low wall at the bottom | Street View, `photo:wall` | done | Ground-floor windows behind the trees not drawn |
+| South face of the old building: four pilasters, the central door and two stone columns, two windows above, one tall and one short, the crest at the top | courtyard Street View 2015-10, `photo:wall` | done | Capitals and crest are only the rough shape |
+| The other eight window columns on the south face of the old building, three columns east of the connector | courtyard Street View, Dubuque Street Street View, `photo:wall` | done | The column behind the connector cannot be seen, not drawn |
+| West side of the connector: full glass wall, canopy 1.4 m high, ground-floor glass and door | laser scan, courtyard Street View | done |  |
 
-## 屋顶
+## Roof
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 南楼三段机房和两条矮箱，老楼的缓四坡屋顶、带坡顶的机房和四根排风筒 | 激光、卫星图、街景 | 已做 | 机房外墙材料是推测 |
+| Three plant room sections and two low boxes on the south building; the old building's shallow hipped roof, plant room with pitched roof and four exhaust stacks | laser scan, satellite picture, Street View | done | Plant room wall material is guessed |

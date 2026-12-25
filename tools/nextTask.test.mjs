@@ -38,11 +38,11 @@ describe("what the agent should do next", () => {
     const planned = ["Bell Tower", "Boathouse"].map((name) => ({ id: name.toLowerCase().replace(" ", "-"), name, detail: "planned", hasChecklist: false }));
     const places = [...READY.places, ...planned];
     expect(nextOf({ places, waitingItems: ["`Bell Tower`: waiting for the user"] }).todo).toContain("Boathouse");
-    expect(nextOf({ places, waitingItems: ["`Bell Tower` 等用户", "Boathouse (stuck)"] }).name).toBe("open faults");
+    expect(nextOf({ places, waitingItems: ["`Bell Tower` (waiting for the user)", "Boathouse (stuck)"] }).name).toBe("open faults");
   });
 
   it("lists what waits for the user or is stuck", () => {
-    expect(waiting("- [ ] a (stuck)\n- [ ] b 卡住\n- [ ] c\n- [x] d 等用户\n- [ ] e 等用户\n")).toEqual(["a (stuck)", "b 卡住", "e 等用户"]);
+    expect(waiting("- [ ] a (stuck)\n- [ ] b\n- [ ] c\n- [x] d (waiting for the user)\n- [ ] e (waiting for the user)\n")).toEqual(["a (stuck)", "e (waiting for the user)"]);
   });
 
   it("does not accept a building made without a parts list", () => {
@@ -63,11 +63,11 @@ describe("what the agent should do next", () => {
   });
 
   it("leaves items that need a photo for last", () => {
-    expect(nextOf({ openItems: ["`Hall` 北面要照片", "fix the bridge"] }).todo).toContain("fix the bridge");
-    expect(nextOf({ openItems: ["`Hall` 北面要照片"] }).todo).toContain("Hall");
+    expect(nextOf({ openItems: ["`Hall` north side needs a photo", "fix the bridge"] }).todo).toContain("fix the bridge");
+    expect(nextOf({ openItems: ["`Hall` north side needs a photo"] }).todo).toContain("Hall");
   });
 
   it("reads open items from a progress file and skips finished ones and those waiting for the user", () => {
-    expect(unchecked("- [x] done\n- [ ] first\ntext\n- [ ] `Hall`：等用户给街景\n- [ ] gate (waiting for the user)\n  - [ ] second\n")).toEqual(["first", "second"]);
+    expect(unchecked("- [x] done\n- [ ] first\ntext\n- [ ] `Hall`: Street View (waiting for the user)\n- [ ] gate (waiting for the user)\n  - [ ] second\n")).toEqual(["first", "second"]);
   });
 });

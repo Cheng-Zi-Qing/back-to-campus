@@ -1,13 +1,13 @@
-# Iowa Memorial Union 旁的人行桥：对照清单
+# Footbridge next to Iowa Memorial Union: checklist
 
-照片：<https://www.facilities.uiowa.edu/campus-spaces/historical-marker-program/imu-pedestrian-bridge-and-fountain>（东端没有拍到）。文字同页：1935 年，钢梁桥，桥墩顺着水流，两端是粗面石灰石台阶。
-尺寸来自激光。检查：`pnpm inspect ui footbridge <文件夹>`，机位和答案在 `footbridge_views.json`。
+Photos: <https://www.facilities.uiowa.edu/campus-spaces/historical-marker-program/imu-pedestrian-bridge-and-fountain> (the east end is not pictured). Text on the same page: 1935, steel girder bridge, piers aligned with the current, rough-faced limestone steps at both ends.
+Sizes come from the laser scan. Check: `pnpm inspect ui footbridge <folder>`, camera positions and answers are in `footbridge_views.json`.
 
-| 部件 | 依据 | 状态 | 还差什么 |
+| Part | Evidence | State | Still missing |
 |---|---|---|---|
-| 桥面弧度、宽度、四对桥墩、灯柱 | 激光、照片 | 已做 | 灯的样子是目测 |
-| 绿色钢梁、加劲肋、竖杆栏杆 | 照片 | 已做 | 梁高是目测 |
-| 东端平台、南北石阶、花池 | 激光、文字 | 已做 | 石材排法和扶手是推测 |
-| 东端坡道 | 激光 | 已做 | 栏杆样式是推测 |
-| 北廊道（Iowa Memorial Union） | 激光 | 已做 | 砖墙和压顶是推测 |
-| 东端喷泉 | 1936 年级文字 | 没做 | 现在还在不在不知道 |
+| Deck curve, width, four pairs of piers, lamp posts | laser scan, photo | done | Look of the lamps judged by eye |
+| Green steel girders, stiffeners, picket railing | photo | done | Girder depth judged by eye |
+| East end platform, north and south stone steps, flower beds | laser scan, text | done | Stone coursing and handrails are guessed |
+| East end ramp | laser scan | done | Railing style is guessed |
+| North walkway (Iowa Memorial Union) | laser scan | done | Brick wall and coping are guessed |
+| East end fountain | Class of 1936 text | missing | Not known whether it is still there |

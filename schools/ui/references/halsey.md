@@ -1,73 +1,73 @@
-# Halsey Hall：照片对照清单
+# Halsey Hall: photo checklist
 
-流程见 `docs/BUILDING.md`。没填完不写模型。
+The process is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-照片（每一面至少一张，写明年份、作者、许可）：
-- 东面：P1 学校楼宇目录照片 `data/raw/facades/ui/0015.jpg`（年份、作者未注明，只用来对照）
-- 南面：P1 学校楼宇目录照片 `data/raw/facades/ui/0015.jpg`（年份、作者未注明，只用来对照）
-- 西面：没有照片
-- 北面：没有照片
-- 高度：L1 激光点云；A1 航拍
+Photos (at least one for every side, with year, author and license):
+- East side: P1 university building directory photo `data/raw/facades/ui/0015.jpg` (year and author not stated, used for comparison only)
+- South side: P1 university building directory photo `data/raw/facades/ui/0015.jpg` (year and author not stated, used for comparison only)
+- West side: no photo
+- North side: no photo
+- Heights: L1 laser scan point cloud; A1 aerial
 
-谷歌街景（请使用者打开看、截图；只用来对照和量尺寸，不下载，不放进游戏）：
-- 东面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662973,-91.536770&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662851,-91.536770&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662729,-91.536770&heading=270&pitch=8>
-- 南面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662522,-91.537372&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662522,-91.537210&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662522,-91.537047&heading=0&pitch=8>
-- 西面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662973,-91.537649&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662851,-91.537649&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662729,-91.537649&heading=90&pitch=8>
-- 北面：<https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663180,-91.537372&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663180,-91.537210&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663180,-91.537047&heading=180&pitch=8>
+Google Street View (ask the user to open and take screenshots; used only for comparison and measuring, not downloaded, not put into the game):
+- East side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662973,-91.536770&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662851,-91.536770&heading=270&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662729,-91.536770&heading=270&pitch=8>
+- South side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662522,-91.537372&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662522,-91.537210&heading=0&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662522,-91.537047&heading=0&pitch=8>
+- West side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662973,-91.537649&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662851,-91.537649&heading=90&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.662729,-91.537649&heading=90&pitch=8>
+- North side: <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663180,-91.537372&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663180,-91.537210&heading=180&pitch=8> <https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=41.663180,-91.537047&heading=180&pitch=8>
 
-地址：28 West Jefferson Street；建成年份：未知；屋顶 5.1 米
+Address: 28 West Jefferson Street; year built: unknown; roof 5.1 m
 
-激光测到的分段（看不出悬空和门洞）：
-- 底段到 -2.5 米
-- -2.5 到 6.4 米
+Height bands measured by the laser scan (overhangs and openings cannot be seen):
+- bottom band up to -2.5 m
+- -2.5 to 6.4 m
 
-## 东面
+## East side
 
-实测：长 45.2 米；北端地面 -6.0，南端地面 -6.8，两端相差 0.8 米；露出约 3 层和 3 层
+Measured: 45.2 m long; ground -6.0 at the north end, -6.8 at the south end, 0.8 m difference between the ends; about 3 and 3 floors showing
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 石托檐檐口，和南面相连 | P1 | 已做 | |
-| 一排大窗和下面的砖板 | P1 | 已做 | 靠北的几扇是照同样间距排的 |
-| 一层窗、两道石线脚 | P1 | 已做 | |
-| 红帽砖烟囱 | P1、L1 | 已做 | |
-| 落水管 | P1 | 没做 | |
+| Stone cornice on brackets, continuing from the south side | P1 | done | |
+| A row of large windows and the brick panels below | P1 | done | the few toward the north are laid out at the same spacing |
+| First-floor windows, two stone string courses | P1 | done | |
+| Red-capped brick chimney | P1, L1 | done | |
+| Downpipes | P1 | missing | |
 
-## 南面
+## South side
 
-实测：长 45.0 米；西端地面 -11.8，东端地面 -6.8，两端相差 5.0 米；露出约 5 层和 3 层
+Measured: 45.0 m long; ground -11.8 at the west end, -6.8 at the east end, 5.0 m difference between the ends; about 5 and 3 floors showing
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 三角山墙、斜石檐 | P1、L1 | 已做 | |
-| 山墙圆窗，四块锁石 | P1 | 简化 | 菱形窗棂做成方格 |
-| 托檐石一排的石檐口 | P1 | 已做 | |
-| 五扇三联大窗，中间一道厚横档 | P1 | 已做 | |
-| 窗间砖壁柱 | P1 | 简化 | 层层内凹的砖边做成两层 |
-| 窗下菱形砖板 | P1 | 已做 | 人字纹没做 |
-| 石门框，刻 WOMENS GYMNASIUM | P1 | 已做 | |
-| 门前平台、东西两段台阶、砖矮墙和墩 | P1、A1 | 简化 | 台阶级数和朝向由照片推测 |
-| 一层双联窗、小窗、地下室窗 | P1 | 已做 | 窗式空调没做 |
-| 石塔入口：双壁柱、窄格玻璃、凹进去的门 | P1、L1 | 已做 | |
-| 西侧矮楼的成对窄窗 | P1 | 已做 | |
-| 指示牌 | P1 | 已做 | |
+| Triangular gable, sloping stone cornice | P1, L1 | done | |
+| Round window in the gable, four keystones | P1 | simplified | the diamond glazing bars are made as a square grid |
+| Stone cornice with a row of brackets | P1 | done | |
+| Five large triple windows, with a thick transom across the middle | P1 | done | |
+| Brick pilasters between the windows | P1 | simplified | the stepped-back brick edges are made as two layers |
+| Diamond brick panels below the windows | P1 | done | the herringbone pattern is not made |
+| Stone door surround, carved WOMENS GYMNASIUM | P1 | done | |
+| Terrace in front of the door, flights of steps east and west, low brick walls and piers | P1, A1 | simplified | the number of steps and their direction are guessed from the photo |
+| First-floor paired windows, small windows, basement windows | P1 | done | the window air conditioners are not made |
+| Stone tower entrance: double pilasters, narrow-paned glass, recessed door | P1, L1 | done | |
+| Paired narrow windows of the low building on the west | P1 | done | |
+| Sign | P1 | done | |
 
-## 西面
+## West side
 
-实测：长 45.2 米；北端地面 -12.1，南端地面 -12.0，两端相差 0.1 米；露出约 5 层和 5 层
+Measured: 45.2 m long; ground -12.1 at the north end, -12.0 at the south end, 0.1 m difference between the ends; about 5 and 5 floors showing
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 矮楼成对窄窗 | P1 只见南面 | 推测 | 要照片 |
-| 主楼高出矮楼的一排大窗 | 无照片 | 推测 | 要照片 |
-| 主楼和矮楼之间的天井 | L1 | 已做 | |
+| Paired narrow windows of the low building | only the south side seen in P1 | guessed | needs a photo |
+| Row of large windows of the main building above the low building | no photo | guessed | needs a photo |
+| Light well between the main building and the low building | L1 | done | |
 
-## 北面
+## North side
 
-实测：长 45.0 米；西端地面 -12.0，东端地面 -6.0，两端相差 5.9 米；露出约 5 层和 3 层
+Measured: 45.0 m long; ground -12.0 at the west end, -6.0 at the east end, 5.9 m difference between the ends; about 5 and 3 floors showing
 
-| 部件（从上到下） | 依据 | 状态 | 还差什么 |
+| Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| 三角山墙和檐口 | L1 | 已做 | |
-| 窗 | 无照片 | 推测 | 要照片 |
-| 西北角小楼梯间 | L1 | 简化 | 没有窗 |
+| Triangular gable and cornice | L1 | done | |
+| Windows | no photo | guessed | needs a photo |
+| Small stair tower at the northwest corner | L1 | simplified | no windows |
