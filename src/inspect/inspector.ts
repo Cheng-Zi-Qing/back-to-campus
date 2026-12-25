@@ -27,12 +27,12 @@ const BESIDE_DECK_METERS = 25;
 type Spot = Readonly<{ x: number; z: number }>;
 type Campus = Readonly<{
   renderer: WebGLRenderer; scene: Scene; terrain: HeightGrid; world: WalkWorld; growAround: (spot: Spot, meters: number) => void;
-  solids: ReadonlySet<Object3D>; covers: readonly Object3D[]; decks: readonly Deck[]; walls: readonly Ring[]; trees: Parameters<typeof leavesOverBridges>[0]; lamps: readonly Spot[]; signs: readonly Spot[]; walks: Parameters<typeof walkFaults>[0];
+  solids: ReadonlySet<Object3D>; covers: readonly Object3D[]; decks: readonly Deck[]; walls: readonly Ring[]; trees: Parameters<typeof leavesOverBridges>[0]; lamps: readonly Spot[]; signs: readonly Spot[]; walks: Parameters<typeof walkFaults>[0]; waterLevel: number;
   camera: Camera; sun: Vector3; light: Vector3; blow: (seconds: number) => void;
 }>;
 export type Inspector = Readonly<{ walls: (views: readonly WallView[]) => number[]; colors: (spots: readonly Spot[], square: Readonly<{ meters: number; cells: number }>) => ReturnType<typeof colorsFromAbove>; edges: (view: Readonly<{ sight: Sight; lines: readonly SightLine[] }>) => SeenEdge[][]; heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; walkways: () => WalkFault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; mirrors: () => ReturnType<typeof skyInMirrors>; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
 
-export function createInspector({ renderer, scene, terrain, world, growAround, solids, covers, decks, walls, trees, lamps, signs, walks, camera, sun, light, blow }: Campus): Inspector {
+export function createInspector({ renderer, scene, terrain, world, growAround, solids, covers, decks, walls, trees, lamps, signs, walks, waterLevel, camera, sun, light, blow }: Campus): Inspector {
   return {
     edges: (view) => {
       const [x, , z] = view.sight.eye;
@@ -58,7 +58,7 @@ export function createInspector({ renderer, scene, terrain, world, growAround, s
       for (const { points } of decks) for (const spot of points) growAround(spot, BESIDE_DECK_METERS);
       scene.updateMatrixWorld();
       const leaves = leavesOverBridges(trees, decks, terrain.heightAt).map(({ x, z, height }) => ({ x, z, kind: "a tree grows through a bridge" as const, detail: `${height.toFixed(0)} m tall` }));
-      return [...leaves, ...piercedDecks(decks, solids), ...walkFaults(walks, world)];
+      return [...leaves, ...piercedDecks(decks, solids), ...walkFaults(walks, world, waterLevel)];
     },
     faults: ({ west, east, north, south }) => {
       const isWithin = ({ x, z }: Spot): boolean => x > west && x < east && z > north && z < south;
