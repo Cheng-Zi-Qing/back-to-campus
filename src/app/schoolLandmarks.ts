@@ -1,3 +1,4 @@
+import type { Shirt } from "../architecture/shirts";
 import type { PlanPoint } from "../architecture/parts";
 import type { RandomStreams } from "../random";
 import type { Deck } from "../world/bridges";
@@ -18,6 +19,7 @@ export type SchoolLandmarks = Readonly<{
   withOwnRoof: ReadonlySet<number>;
   withOwnWalls: ReadonlySet<number>;
   start?: StartPose;
+  crowd?: () => readonly Shirt[];
 }>;
 type LandmarkModules = Readonly<Record<string, () => Promise<SchoolLandmarks>>>;
 

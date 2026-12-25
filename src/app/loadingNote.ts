@@ -5,7 +5,7 @@ const LONGEST_WAIT_MS = 100;
 const COUNT_MS = 250;
 const WORTH_TELLING = 1e6;
 const FADE_MS = 700;
-const REACHED: Partial<Record<WordKey, number>> = { layingGround: 0.6, raisingBuildings: 0.9, drawingFirstView: 1 };
+const REACHED: Partial<Record<WordKey, number>> = { layingGround: 0.6, raisingBuildings: 0.9, drawingFirstView: 1, openEyes: 1 };
 const marks = import.meta.glob<string>("../../schools/*/logo.svg", { query: "?url", import: "default", eager: true });
 
 export type LoadingNote = Readonly<{ show: (step: WordKey) => Promise<void>; finish: () => void; fail: () => void }>;

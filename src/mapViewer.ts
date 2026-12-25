@@ -47,7 +47,10 @@ import type { Destination, Spot } from "./app/destinations";
 import { MAP_STYLES } from "./app/mapStyle";
 import { createCamera } from "./app/photo";
 import { createMinimap } from "./app/minimap";
+import { cheerAt, crowdAt } from "./app/dream";
 import { closeEyes, shouldOpen } from "./app/opening";
+import type { Opening } from "./app/opening";
+import { createCrowd } from "./architecture/crowd";
 import { loadLandmarks, schoolIdFrom } from "./app/schoolLandmarks";
 import { frontDoorOf } from "./world/buildings/frontDoor";
 import { createSigns, signRings } from "./world/signs/createSigns";
@@ -70,6 +73,7 @@ import "./style.css";
 const AERIAL_ANISOTROPY = 16;
 const FIRST_VIEW_METERS = 120;
 const GROWTH_MS_PER_FRAME = 30;
+const GROWTH_MS_WHILE_DREAMING = 4;
 const EYE_HEIGHT = 1.7;
 const LOOK_SPEED = 0.0032;
 const MAX_FRAME_SECONDS = 0.05;
@@ -152,6 +156,8 @@ const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource)
 scene.add(...builtOnce, ground.blades.mesh, trees, lamps.group, signs.group, shopNames.group);
 const grown = new Group();
 scene.add(grown, water.mesh);
+const crowd = opening === undefined || crafted.crowd === undefined ? undefined : createCrowd(crafted.crowd(), streamOf("crowd"));
+if (crowd !== undefined) scene.add(crowd.mesh);
 const growth = createGrowth([...landmarkPieces, ...buildings.pieces, ...createStreets(summary, { terrain, groundMaterial: ground.material, concrete: ground.concrete })], { now: () => performance.now(), place: (built) => {
   for (const part of built) {
     windowLights.addToBuildings(part);
@@ -357,7 +363,7 @@ const still = new Set<Object3D>([ground.group, buildings.group, trees, grown]);
 const moving = scene.children.filter((child) => !still.has(child));
 function growRest(): void {
   if (document.body.dataset["grown"] !== undefined) return;
-  growth.growFor(position, GROWTH_MS_PER_FRAME);
+  growth.growFor(position, opening?.isPlaying() ? GROWTH_MS_WHILE_DREAMING : GROWTH_MS_PER_FRAME);
   if (!growth.isDone()) return;
   document.body.dataset["grown"] = "yes";
   void sharpenPictures();
@@ -369,12 +375,23 @@ async function sharpenPictures(): Promise<void> {
   await sharpen(ground.surfaces, map.sharpUrls.roads);
   document.body.dataset["sharp"] = "yes";
 }
+const cheerRandom = streamOf("cheers");
+let isCrowdHere = crowd !== undefined;
+function dream(eyes: Opening, seconds: number): void {
+  lookFromEyes(eyes.advance(seconds));
+  if (crowd === undefined || !isCrowdHere) return;
+  const clock = eyes.isPlaying() ? eyes.clock() : Number.POSITIVE_INFINITY;
+  crowd.show({ seconds: clock, presence: crowdAt(clock) });
+  sound.cheer(cheerAt(clock), cheerRandom);
+  isCrowdHere = eyes.isPlaying();
+  if (!isCrowdHere) crowd.leave();
+}
 let previous = performance.now();
 let elapsedSeconds = 0;
 renderer.setAnimationLoop((now) => {
   const seconds = Math.min(MAX_FRAME_SECONDS, (now - previous) / 1000);
   previous = now;
-  if (opening?.isPlaying()) lookFromEyes(opening.advance(seconds));
+  if (opening?.isPlaying()) dream(opening, seconds);
   else walk(seconds);
   elapsedSeconds += seconds;
   const breeze = breezeAt(elapsedSeconds, visitSeed);
@@ -396,4 +413,8 @@ renderer.setAnimationLoop((now) => {
   growRest();
   composer.render();
 });
-requestAnimationFrame(loading.finish);
+if (opening === undefined) requestAnimationFrame(loading.finish);
+else {
+  await loading.show("openEyes");
+  opening.whenTouched(loading.finish);
+}
