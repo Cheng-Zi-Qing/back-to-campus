@@ -2,6 +2,7 @@ import { requirePresent } from "../invariant";
 import { penOf } from "../keptPicture";
 import type { Area, MapSummary } from "../world/mapPackage";
 import type { Spot } from "./destinations";
+import { isGold } from "./goldBuildings";
 import { paintRelief } from "./mapRelief";
 import type { MapStyle } from "./mapStyle";
 import { toScreen } from "./mapView";
@@ -22,8 +23,8 @@ export function createCampusDrawing(summary: MapSummary, { centimeters, style }:
   const paths = byWidth(above.filter(({ kind }) => WALKING.has(kind)));
   const lots = outline(summary.lots);
   const rails = trace(summary.rails.map(({ points }) => points));
-  const university = outline(summary.buildings.filter(({ isUniversity, isLandmark }) => isUniversity || isLandmark).map(({ ring }) => ring));
-  const others = outline(summary.buildings.filter(({ isUniversity, isLandmark }) => !isUniversity && !isLandmark).map(({ ring }) => ring));
+  const university = outline(summary.buildings.filter(isGold).map(({ ring }) => ring));
+  const others = outline(summary.buildings.filter((building) => !isGold(building)).map(({ ring }) => ring));
   const draw: CampusDrawing["draw"] = (context, view, size) => {
     const origin = toScreen(view, size, { x: 0, z: 0 });
     context.save();

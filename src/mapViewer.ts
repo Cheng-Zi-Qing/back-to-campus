@@ -51,6 +51,7 @@ import { createCampusDrawing } from "./app/campusDrawing";
 import type { CampusDrawing } from "./app/campusDrawing";
 import { destinationsOf, facing, nearestFree, nearestNamed, spotBeforeSign } from "./app/destinations";
 import type { Destination, Spot } from "./app/destinations";
+import { goldBuildings } from "./app/goldBuildings";
 import { MAP_STYLES } from "./app/mapStyle";
 import { createCamera } from "./app/photo";
 import { createMinimap } from "./app/minimap";
@@ -321,7 +322,7 @@ function walkUpTo(wanted: Spot, target: Spot): void {
   const isSame = free.x === target.x && free.z === target.z;
   goTo({ ...free, heading: isSame ? gaze.heading : facing(free, target), pitch: 0 });
 }
-const atlas = createAtlas(requirePresent(document.querySelector<HTMLDialogElement>("#atlas"), "#atlas element"), { speaker, area: summary.areaMeters, drawingNow, destinations }, {
+const atlas = createAtlas(requirePresent(document.querySelector<HTMLDialogElement>("#atlas"), "#atlas element"), { speaker, area: summary.areaMeters, drawingNow, destinations, gold: goldBuildings(summary.buildings) }, {
   goToDestination: (destination: Destination) => {
     const { place, street, middle } = destination;
     const own = summary.buildings.find(({ id }) => id === destination.buildingId);

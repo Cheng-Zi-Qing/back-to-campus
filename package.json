@@ -37,6 +37,7 @@
     "score": "node tools/score.mjs",
     "evidence": "node tools/evidence.mjs",
     "photos": "node tools/photos.mjs",
+    "desk": "node tools/desk.mjs",
     "recover": "node tools/recover.mjs",
     "trees": "node tools/trees.mjs",
     "sky": "node tools/sky.mjs",
