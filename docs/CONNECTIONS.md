@@ -72,7 +72,14 @@ The example is `Stanley Residence Hall` and `Burge Residence Hall`. The user sai
 | a tree grows through a bridge | the tree was planted without looking up; `clearOfBridges` draws the crown in to the edge of the bridge |
 | something stands through the bridge | a railing where another bridge joins, a neighbor's wall, a porch in the way of a corridor |
 | a wall across the walk | the outline is too large, the passage under a building is closed, the map draws the walk a meter too close to the wall (`path` in `streetFixes`), or the map has an indoor walk: look at Street View to tell which |
+| a walk under water | the scan put the bank below the river; `factory/dry_walks.py` raises it when the map is built, so rebuild the map |
 | a sudden drop | two pieces of ground of different height meet without a stair or a wall |
+
+Service drives are walked too, so a ramp into parking that ends at a wall or falls off an edge is reported. Every open place counts in `pnpm score` as worth a round of its own.
+
+A walk that is really indoors goes into `schools/<school>/golden/walkways.json` as `{ "indoors": [{ "x", "z", "evidence" }] }`; without evidence the check refuses the entry.
+
+Three causes explain most bridge ends that `pnpm bridges` reports. The map ends the bridge on the slope: `src/world/bridgeBanks.ts` carries the deck on to the top of the bank. The laser grid rounded a narrow bank off: `factory/abutments.py` fills its shoulders to the width of the bridge when the map is built. Stairs and ramps drawn as two short lines on top of each other: no rule can guess these, look at the satellite picture and Street View and make the structure by hand.
 
 For every building check what is easy to forget: ways into parking under the ground, loading docks, outside stairs, covered corridors, and whether each walk, lawn and road around it meets the next one.
 

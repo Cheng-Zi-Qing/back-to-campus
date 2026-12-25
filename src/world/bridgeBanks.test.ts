@@ -27,6 +27,19 @@ describe("bridge banks", () => {
     expect(reached.at(-1)?.y).toBeCloseTo(4.72);
   });
 
+  it("climbs to the top of the bank when the map ends the bridge on its slope", () => {
+    const heightAt = (x: number): number => (x < 0 ? 4.9 : x < 18 ? -3 : Math.min(6, 5 + (x - 20) * 0.4));
+    const reached = reachBothBanks(DECK, { width: 2, heightAt });
+    expect(reached.at(-1)?.y).toBeCloseTo(6.02);
+    expect(reached.at(-1)?.x).toBeGreaterThan(22);
+    expect(reached.filter(({ x }) => x > 20).every(({ x, y }) => y > heightAt(x))).toBe(true);
+  });
+
+  it("does not climb a hillside that goes on rising", () => {
+    const heightAt = (x: number): number => (x < 0 ? 4.9 : x < 18 ? -3 : 5 + (x - 20) * 0.4);
+    expect(reachBothBanks(DECK, { width: 2, heightAt }).at(-1)?.x).toBe(20);
+  });
+
   it("does not run out over a valley that never comes up", () => {
     expect(reachBothBanks(DECK, { width: 8, heightAt: () => -3 })).toEqual(DECK);
   });

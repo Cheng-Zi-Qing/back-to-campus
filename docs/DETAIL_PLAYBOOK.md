@@ -1180,3 +1180,9 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Steps vanish when the smoothed ground keeps its slope through them. Give the foot of every flight and of every low wall its own `terrainGrades` area, then look at it from the street
 - Silver panels made with a white material look like plaster. Compare them with something white in the same picture, such as the roof edge
 - Before trusting an aerial for a bed or a walk, take off the lean: here roofs stand about half their height too far north, while the ground is in its place
+
+## A check that measures by chance
+
+- `pnpm ground` compared the middle lightness of 80 random spots of road and walk. Streets are half dark asphalt and half pale concrete, so the middle of 80 spots jumped between 62 and 69, and a small change of the map drew 80 new spots: the check passed or failed by luck. With 400 spots it stays within 2. Before believing that a change broke a check, measure the version before the change with many more samples
+- A check in the browser fails without a number when the source is edited while it runs (the page reloads) or when the computer is overloaded (the page does not open in 60 seconds). That is no result: do not read it as a pass or as a fault
+- A mapped walk is a hand drawn line and can be a meter off. `pnpm walkways` therefore steps up to 1.5 m aside before it reports a wall, but never through one

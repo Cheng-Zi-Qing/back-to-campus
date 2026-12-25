@@ -1,10 +1,12 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 
-const LOCK = join(tmpdir(), "back-to-campus-browser.lock");
+const lockOf = (work) => join(tmpdir(), `back-to-campus-${work}.lock`);
+export const HEAVY_WORK = { browser: "browser", mapBuild: "map-build" };
 const LOOK_AGAIN_MS = 500;
+const CLOCK_DIGITS = 15;
 
 const holderOf = (file) => (existsSync(file) ? Number(readFileSync(file, "utf8")) : undefined);
 
@@ -35,7 +37,24 @@ export function giveBack(file, pid) {
   if (holderOf(file) === pid) rmSync(file, { force: true });
 }
 
-export async function takeTurn() {
-  while (!tryTurn(LOCK, { pid: process.pid, isAlive: isRunning })) await pause(LOOK_AGAIN_MS);
-  process.once("exit", () => giveBack(LOCK, process.pid));
+export function joinQueue(folder, { pid, arrived }) {
+  mkdirSync(folder, { recursive: true });
+  const ticket = join(folder, `${String(arrived).padStart(CLOCK_DIGITS, "0")}-${pid}`);
+  writeFileSync(ticket, "");
+  return () => rmSync(ticket, { force: true });
+}
+
+export function isNext(folder, { pid, isAlive }) {
+  const waiting = readdirSync(folder).toSorted().map((ticket) => Number(ticket.split("-")[1])).filter(isAlive);
+  return waiting[0] === pid;
+}
+
+export async function takeTurn(work = HEAVY_WORK.browser) {
+  const lock = lockOf(work);
+  const queue = `${lock}.queue`;
+  const leave = joinQueue(queue, { pid: process.pid, arrived: Date.now() });
+  process.once("exit", leave);
+  while (!isNext(queue, { pid: process.pid, isAlive: isRunning }) || !tryTurn(lock, { pid: process.pid, isAlive: isRunning })) await pause(LOOK_AGAIN_MS);
+  leave();
+  process.once("exit", () => giveBack(lock, process.pid));
 }
