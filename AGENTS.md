@@ -54,6 +54,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm harness <school>` | Show what is finished and what to do now |
 | `pnpm score <school> [--keep]` | Measure every hand-made place against the laser scan in half a minute: worst faults first, and what became worse |
 | `pnpm round <school> "<done>" "<learned>" <file>` | Record a finished round with its score before and after; refuses a round that improved nothing or damaged another place |
+| `pnpm recover <school> <folder>` | End the graphics process of the test browser once, as a sleeping computer or full graphics memory does, and compare the view before and after: leaves, light and the small map must come back. Run it after changing how textures are drawn or loaded |
 | `pnpm trees <school>` | Compare every tree as drawn with the laser scan: height, and how far the crown hangs down; with `golden/leaves.json` it also looks down on up to 400 broadleaf crowns and reports leaves of another season (about 40 seconds) |
 | `pnpm sky <school>` | Check the weather in both looks: shadows come from the sun, clouds never cover it, sunset clouds cool step by step away from the sun, the distance is not gray from the ground or from the air |
 | `pnpm floodlights <school>` | Measure a stadium's field and stands at sunset from the views in `golden/floodlights.json`, and check that no floodlight leaks outside |

@@ -1,4 +1,5 @@
 import { requirePresent } from "../invariant";
+import { penOf } from "../keptPicture";
 import type { Area, MapSummary } from "../world/mapPackage";
 import type { Spot } from "./destinations";
 import { paintRelief } from "./mapRelief";
@@ -118,8 +119,11 @@ function drawRelief({ area, centimeters, waterLevel }: Terrain, { terrain }: Map
   const canvas = document.createElement("canvas");
   canvas.width = area.east - area.west;
   canvas.height = area.south - area.north;
-  const context = requirePresent(canvas.getContext("2d"), "relief drawing context");
-  context.putImageData(new ImageData(paintRelief({ width: canvas.width, centimeters, waterLevel }, terrain), canvas.width), 0, 0);
+  const context = penOf(canvas, "relief drawing context");
+  const painted = new ImageData(paintRelief({ width: canvas.width, centimeters, waterLevel }, terrain), canvas.width);
+  const paint = (): void => context.putImageData(painted, 0, 0);
+  paint();
+  canvas.addEventListener("contextrestored", paint);
   return canvas;
 }
 

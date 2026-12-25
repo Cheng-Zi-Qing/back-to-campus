@@ -1,5 +1,6 @@
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
-import { requirePresent } from "../invariant";
+import { RepeatWrapping, SRGBColorSpace } from "three";
+import { keptTexture, penOf } from "../keptPicture";
+import type { KeptTexture } from "../keptPicture";
 import { randomBetween } from "../random";
 import type { Random } from "../random";
 import type { Facade } from "./riverside";
@@ -19,20 +20,20 @@ const FACADE_STYLES: Readonly<Record<Facade, FacadeStyle>> = {
   glass: { wall: "#5a3a30", trim: "#3b3330", window: "#33404f", windowWidth: 0.88, windowHeight: 0.8 },
 };
 
-export type FacadeTextures = Readonly<{ color: CanvasTexture; glow: CanvasTexture }>;
+export type FacadeTextures = Readonly<{ color: KeptTexture; glow: KeptTexture }>;
 
-export function drawTexture(width: number, height: number, draw: (context: CanvasRenderingContext2D) => void): CanvasTexture {
+export function drawTexture(width: number, height: number, draw: (context: CanvasRenderingContext2D) => void): KeptTexture {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  draw(requirePresent(canvas.getContext("2d"), "2D canvas context"));
-  const texture = new CanvasTexture(canvas);
+  draw(penOf(canvas, "2D canvas context"));
+  const texture = keptTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
 }
 
-const repeating = (texture: CanvasTexture): CanvasTexture => {
+const repeating = (texture: KeptTexture): KeptTexture => {
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
   return texture;
@@ -76,7 +77,7 @@ export function createFacadeTextures(facade: Facade, random: Random): FacadeText
   return { color: repeating(color), glow: repeating(glow) };
 }
 
-export function createGroundTexture(baseColor: string, random: Random): CanvasTexture {
+export function createGroundTexture(baseColor: string, random: Random): KeptTexture {
   return repeating(
     drawTexture(GROUND_PIXELS, GROUND_PIXELS, (context) => {
       context.fillStyle = baseColor;
@@ -86,7 +87,7 @@ export function createGroundTexture(baseColor: string, random: Random): CanvasTe
   );
 }
 
-export function createPavingTexture(random: Random): CanvasTexture {
+export function createPavingTexture(random: Random): KeptTexture {
   return repeating(
     drawTexture(GROUND_PIXELS, GROUND_PIXELS, (context) => {
       context.fillStyle = "#a59c90";

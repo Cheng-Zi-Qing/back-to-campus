@@ -1,5 +1,5 @@
-import { CanvasTexture, Group, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, Vector3 } from "three";
-import { requirePresent } from "../../invariant";
+import { Group, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, Vector3 } from "three";
+import { keptTexture, penOf } from "../../keptPicture";
 import { planBuilding } from "../buildings/massing";
 import type { GroundHeight } from "../buildings/massing";
 import { tintOf, wallFrame } from "../buildings/meshWriter";
@@ -66,7 +66,7 @@ function createLetters({ name, placement, wide, high, color }: NameSpot): Mesh {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(wide * PIXELS_PER_METER);
   canvas.height = Math.round(high * PIXELS_PER_METER);
-  const pen = requirePresent(canvas.getContext("2d"), "shop name canvas");
+  const pen = penOf(canvas, "shop name canvas");
   const fontOf = (size: number): string => `700 ${size}px Georgia, "Times New Roman", serif`;
   const tallest = canvas.height * LETTER_SHARE;
   pen.font = fontOf(tallest);
@@ -75,7 +75,7 @@ function createLetters({ name, placement, wide, high, color }: NameSpot): Mesh {
   pen.textAlign = "center";
   pen.textBaseline = "middle";
   pen.fillText(name, canvas.width / 2, canvas.height / 2);
-  const map = new CanvasTexture(canvas);
+  const map = keptTexture(canvas);
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;
   const letters = new Mesh(new PlaneGeometry(wide, high), new MeshStandardMaterial({ map, roughness: 0.6, transparent: true, depthWrite: false }));

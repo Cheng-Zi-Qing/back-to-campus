@@ -1,5 +1,6 @@
-import { CanvasTexture, NoColorSpace, RepeatWrapping, SRGBColorSpace } from "three";
-import { requirePresent } from "../invariant";
+import { NoColorSpace, RepeatWrapping, SRGBColorSpace } from "three";
+import { keptTexture, penOf } from "../keptPicture";
+import type { KeptTexture } from "../keptPicture";
 import { randomBetween } from "../random";
 import type { Random } from "../random";
 
@@ -9,7 +10,7 @@ export const SMOOTH_TILE_METERS = 6;
 export const WHOLE_TILE_METERS = 3;
 export const ROOF_TILE_METERS = 4;
 
-export type SurfaceTextures = Readonly<{ color: CanvasTexture; relief: CanvasTexture }>;
+export type SurfaceTextures = Readonly<{ color: KeptTexture; relief: KeptTexture }>;
 type Block = Readonly<{ x: number; y: number; width: number; height: number; hue: number; light: number; saturation: number; relief: number }>;
 
 export function createAshlarTextures(random: Random): SurfaceTextures {
@@ -284,11 +285,11 @@ function blankCanvas(size: number = SIZE): CanvasRenderingContext2D {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
-  return requirePresent(canvas.getContext("2d"), "2D canvas context");
+  return penOf(canvas, "2D canvas context");
 }
 
-function asTexture(context: CanvasRenderingContext2D, colorSpace: typeof SRGBColorSpace | typeof NoColorSpace): CanvasTexture {
-  const texture = new CanvasTexture(context.canvas);
+function asTexture(context: CanvasRenderingContext2D, colorSpace: typeof SRGBColorSpace | typeof NoColorSpace): KeptTexture {
+  const texture = keptTexture(context.canvas);
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
   texture.colorSpace = colorSpace;

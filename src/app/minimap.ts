@@ -14,6 +14,7 @@ export function createMinimap(button: HTMLElement, drawingNow: () => CampusDrawi
   const nearby = requirePresent(button.querySelector("#nearby"), "nearby label");
   let shown: Standing | undefined;
   let shownDrawing: CampusDrawing | undefined;
+  canvas.addEventListener("contextrestored", () => { shown = undefined; });
   return (standing) => {
     const drawing = drawingNow();
     if (shown !== undefined && drawing === shownDrawing && Math.hypot(shown.x - standing.x, shown.z - standing.z) < REDRAW_METERS && Math.abs(shown.heading - standing.heading) < REDRAW_RADIANS) return;

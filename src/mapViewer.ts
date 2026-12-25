@@ -252,6 +252,11 @@ async function changeTime(next: TimeOfDay): Promise<void> {
   document.body.dataset["lighting"] = next;
 }
 
+renderer.domElement.addEventListener("webglcontextrestored", () => {
+  atmosphere.rebakeLight();
+  void changeTime(time);
+});
+
 function fitWindow(): void {
   renderer.setSize(window.innerWidth, window.innerHeight);
   composer.setPixelRatio(renderer.getPixelRatio());

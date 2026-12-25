@@ -14,6 +14,7 @@ const SUN_DISTANCE = 300;
 
 export type Atmosphere = Readonly<{
   addTime: (time: TimeOfDay, picture: Texture) => void;
+  rebakeLight: () => void;
   setTime: (time: TimeOfDay, look?: Look) => void;
   update: (target: Vector3) => void;
   hideSky: () => void;
@@ -32,7 +33,7 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer): Atmosph
   const before = { value: 0 };
   const beforeShare = { value: 0 };
   const domeOf = (time: TimeOfDay, picture: Texture): Mesh => createPhotographedDome(time, { picture, sun: sunDirection(WEATHER[time].visibleSun), sunAcross: WEATHER[time].sky.sunAcross, clouds: { uDrift: drift, uBefore: before, uBeforeShare: beforeShare } });
-  const skies = new Map<TimeOfDay, Readonly<{ dome: Mesh; lighting: Texture }>>();
+  const skies = new Map<TimeOfDay, Readonly<{ dome: Mesh; bake: () => Texture; lighting: Texture }>>();
   const fillLight = new HemisphereLight();
   installRadialFog();
   scene.add(sun, sun.target, fillLight);
@@ -77,7 +78,11 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer): Atmosph
       const dome = domeOf(time, picture);
       dome.visible = false;
       scene.add(dome);
-      skies.set(time, { dome, lighting: bakeLighting(renderer, domeOf(time, picture)) });
+      const bake = (): Texture => bakeLighting(renderer, domeOf(time, picture));
+      skies.set(time, { dome, bake, lighting: bake() });
+    },
+    rebakeLight: () => {
+      for (const [time, sky] of [...skies]) skies.set(time, { ...sky, lighting: sky.bake() });
     },
     setTime: (time, look = "real") => {
       scene.environment = requirePresent(skies.get(time), `sky of ${time}`).lighting;
