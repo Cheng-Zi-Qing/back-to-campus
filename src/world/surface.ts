@@ -1,6 +1,6 @@
 import type { WalkWorld } from "../walk/walker";
-import { heightOnDeck } from "./bridges";
 import type { Deck } from "./bridges";
+import { deckSurface } from "./deckSurface";
 import type { HeightGrid } from "./heightGrid";
 import { isInsideRing } from "./rings";
 import type { Ring } from "./rings";
@@ -16,13 +16,14 @@ export function createWalkWorld(terrain: HeightGrid, buildings: readonly Readonl
     north: Math.min(...ring.map(([, z]) => z)) - BODY_RADIUS,
     south: Math.max(...ring.map(([, z]) => z)) + BODY_RADIUS,
   }));
+  const surfaces = decks.map(deckSurface);
   const around = [[BODY_RADIUS, 0], [-BODY_RADIUS, 0], [0, BODY_RADIUS], [0, -BODY_RADIUS]] as const;
   return {
     isBlocked: (x, z) =>
       bounded.some(({ ring, west, east, north, south }) => x > west && x < east && z > north && z < south && around.some(([dx, dz]) => isInsideRing(ring, x + dx, z + dz))),
     surfaceAt: (x, z, fromY) => {
       const ground = terrain.heightAt(x, z);
-      const reachable = decks.map((deck) => heightOnDeck(deck, x, z)).filter((y) => y !== null && y > ground && y < fromY + STEP_UP_METERS);
+      const reachable = surfaces.map((heightAt) => heightAt(x, z)).filter((y) => y !== null && y > ground && y < fromY + STEP_UP_METERS);
       return Math.max(ground, ...reachable.map((y) => y ?? ground));
     },
   };

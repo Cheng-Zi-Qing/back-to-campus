@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-const FORMAT = "1";
+const FORMAT = "2";
 
 export function packHeights(levels, columns) {
   const steps = levels.map((level, index) => {
@@ -11,8 +11,8 @@ export function packHeights(levels, columns) {
   });
   const packed = new Uint8Array(levels.length * 2);
   steps.forEach((step, index) => {
-    packed[index] = step & 0xff;
-    packed[levels.length + index] = (step >> 8) & 0xff;
+    packed[index * 2] = step & 0xff;
+    packed[index * 2 + 1] = (step >> 8) & 0xff;
   });
   return packed;
 }

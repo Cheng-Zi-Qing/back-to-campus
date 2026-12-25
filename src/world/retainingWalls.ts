@@ -2,7 +2,7 @@ import { BoxGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshStand
 import type { BufferGeometry, Material } from "three";
 import type { SurfaceTextures } from "../architecture/stoneTextures";
 import type { Surface } from "../assets/materials/loadSurface";
-import { heightOnDeck } from "./bridges";
+import { deckSurface } from "./deckSurface";
 import type { Deck } from "./bridges";
 import type { HeightGrid } from "./heightGrid";
 import { sheet, wallMaterial } from "./quays";
@@ -46,8 +46,8 @@ export const retainingWallDecks = (walls: readonly RetainingWall[]): Deck[] =>
   }));
 
 export function withFilledGround(terrain: HeightGrid, walls: readonly RetainingWall[]): HeightGrid {
-  const fills = retainingWallDecks(walls);
-  return { ...terrain, heightAt: (x, z) => fills.reduce((height, fill) => Math.max(height, heightOnDeck(fill, x, z) ?? height), terrain.heightAt(x, z)) };
+  const fills = retainingWallDecks(walls).map(deckSurface);
+  return { ...terrain, heightAt: (x, z) => fills.reduce((height, fill) => Math.max(height, fill(x, z) ?? height), terrain.heightAt(x, z)) };
 }
 
 export const retainingWallRings = (walls: readonly RetainingWall[]): Ring[] =>

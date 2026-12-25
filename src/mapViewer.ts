@@ -131,8 +131,11 @@ const renderer = createRenderer(requirePresent(document.querySelector<HTMLElemen
 const scene = new Scene();
 const camera = new PerspectiveCamera(58, 1, 0.2, 4000);
 camera.rotation.order = "YXZ";
-const [day, sunset, paintedClouds] = await Promise.all([loadSkyPicture(WEATHER.day.sky.url, SRGBColorSpace), loadSkyPicture(WEATHER.sunset.sky.url, SRGBColorSpace), look === "drawn" ? loadSkyPicture(PAINTED_CLOUDS_URL, NoColorSpace) : undefined]);
-const atmosphere = createAtmosphere(scene, renderer, { day, sunset });
+const [day, paintedClouds] = await Promise.all([loadSkyPicture(WEATHER.day.sky.url, SRGBColorSpace), look === "drawn" ? loadSkyPicture(PAINTED_CLOUDS_URL, NoColorSpace) : undefined]);
+const atmosphere = createAtmosphere(scene, renderer);
+atmosphere.addTime("day", day);
+let sunsetSky: Promise<void> | undefined;
+const prepareSunset = (): Promise<void> => (sunsetSky ??= loadSkyPicture(WEATHER.sunset.sky.url, SRGBColorSpace).then((picture) => atmosphere.addTime("sunset", picture)));
 if (look === "drawn") installDrawnShading();
 const drawnSky = paintedClouds === undefined ? undefined : createDrawnSky(scene, { sunDirection: atmosphere.visibleSun, clouds: paintedClouds, visitSeed });
 if (look === "drawn") renderer.toneMapping = NeutralToneMapping;
@@ -202,6 +205,8 @@ function goTo({ x, z, heading, pitch }: Pose): void {
 
 async function changeTime(next: TimeOfDay): Promise<void> {
   time = next;
+  if (next === "sunset") await prepareSunset();
+  if (time !== next) return;
   atmosphere.setTime(next);
   const dimmed = drawnSky === undefined ? 1 : (WEATHER[next].drawn.light ?? 1);
   if (drawnSky !== undefined) {
@@ -369,6 +374,7 @@ function growRest(): void {
   void sharpenPictures();
 }
 async function sharpenPictures(): Promise<void> {
+  await prepareSunset();
   if (map.sharpUrls === undefined) return;
   await sharpen(ground.cover, map.sharpUrls.ground);
   await sharpen(aerial, map.sharpUrls.aerial);

@@ -1,6 +1,7 @@
 import { DirectionalLight, FogExp2, HemisphereLight, Vector3 } from "three";
 import type { Mesh, Scene, Texture, WebGLRenderer } from "three";
 import { sunDirection } from "../sunset/sunDirection";
+import { requirePresent } from "../invariant";
 import { passingClouds } from "./cloudDrift";
 import { bakeLighting, createPhotographedDome } from "./photographedSky";
 import { installRadialFog } from "./radialFog";
@@ -11,6 +12,7 @@ const SHADOW_RADIUS = 95;
 const SUN_DISTANCE = 300;
 
 export type Atmosphere = Readonly<{
+  addTime: (time: TimeOfDay, picture: Texture) => void;
   setTime: (time: TimeOfDay) => void;
   update: (target: Vector3) => void;
   hideSky: () => void;
@@ -21,19 +23,18 @@ export type Atmosphere = Readonly<{
   visibleSun: Vector3;
 }>;
 
-export function createAtmosphere(scene: Scene, renderer: WebGLRenderer, pictures: Readonly<Record<TimeOfDay, Texture>>): Atmosphere {
+export function createAtmosphere(scene: Scene, renderer: WebGLRenderer): Atmosphere {
   const sun = createShadowingSun();
   const lightDirection = new Vector3(0, 1, 0);
   const visibleSun = new Vector3(0, 1, 0);
   const drift = { value: 0 };
   const before = { value: 0 };
   const beforeShare = { value: 0 };
-  const domeOf = (time: TimeOfDay): Mesh => createPhotographedDome(time, { picture: pictures[time], sun: sunDirection(WEATHER[time].visibleSun), sunAcross: WEATHER[time].sky.sunAcross, clouds: { uDrift: drift, uBefore: before, uBeforeShare: beforeShare } });
-  const domes = { day: domeOf("day"), sunset: domeOf("sunset") };
-  const lighting = { day: bakeLighting(renderer, domeOf("day")), sunset: bakeLighting(renderer, domeOf("sunset")) };
+  const domeOf = (time: TimeOfDay, picture: Texture): Mesh => createPhotographedDome(time, { picture, sun: sunDirection(WEATHER[time].visibleSun), sunAcross: WEATHER[time].sky.sunAcross, clouds: { uDrift: drift, uBefore: before, uBeforeShare: beforeShare } });
+  const skies = new Map<TimeOfDay, Readonly<{ dome: Mesh; lighting: Texture }>>();
   const fillLight = new HemisphereLight();
   installRadialFog();
-  scene.add(sun, sun.target, domes.day, domes.sunset, fillLight);
+  scene.add(sun, sun.target, fillLight);
 
   const shine = ({ sun: { color, intensity, elevationDegrees }, visibleSun: seen, fill, skyIntensity, exposure, haze }: Weather): void => {
     visibleSun.copy(sunDirection(seen));
@@ -49,8 +50,7 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer, pictures
     renderer.toneMappingExposure = exposure;
   };
   const showDome = (shown: TimeOfDay | undefined): void => {
-    domes.day.visible = shown === "day";
-    domes.sunset.visible = shown === "sunset";
+    for (const [time, { dome }] of skies) dome.visible = time === shown;
   };
   return {
     sun,
@@ -72,8 +72,14 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer, pictures
       sun.target.position.copy(target);
       sun.position.copy(target).addScaledVector(lightDirection, SUN_DISTANCE);
     },
+    addTime: (time, picture) => {
+      const dome = domeOf(time, picture);
+      dome.visible = false;
+      scene.add(dome);
+      skies.set(time, { dome, lighting: bakeLighting(renderer, domeOf(time, picture)) });
+    },
     setTime: (time) => {
-      scene.environment = lighting[time];
+      scene.environment = requirePresent(skies.get(time), `sky of ${time}`).lighting;
       shine(WEATHER[time]);
       showDome(time);
     },
