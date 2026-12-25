@@ -21,10 +21,10 @@ const LABEL_GAP = 7;
 const WHEEL_SPEED = 0.0016;
 
 export type AtlasActions = Readonly<{ goToDestination: (destination: Destination) => void; goToSpot: (spot: Spot) => void }>;
-type AtlasSource = Readonly<{ speaker: Speaker; area: Area; drawing: CampusDrawing; destinations: readonly Destination[] }>;
+type AtlasSource = Readonly<{ speaker: Speaker; area: Area; drawingNow: () => CampusDrawing; destinations: readonly Destination[] }>;
 export type Atlas = Readonly<{ toggle: (standing: Standing) => void; isOpen: () => boolean }>;
 
-export function createAtlas(dialog: HTMLDialogElement, { speaker, area, drawing: { draw, style }, destinations }: AtlasSource, { goToDestination, goToSpot }: AtlasActions): Atlas {
+export function createAtlas(dialog: HTMLDialogElement, { speaker, area, drawingNow, destinations }: AtlasSource, { goToDestination, goToSpot }: AtlasActions): Atlas {
   const find = <Kind extends Element>(selector: string): Kind => requirePresent(dialog.querySelector<Kind>(selector), selector);
   const [canvas, search, list] = [find<HTMLCanvasElement>("#atlas-map"), find<HTMLInputElement>("#search"), find<HTMLElement>("#places")];
   let view: MapView = { x: 0, z: 0, scale: OPENING_SCALE };
@@ -35,6 +35,7 @@ export function createAtlas(dialog: HTMLDialogElement, { speaker, area, drawing:
   const render = (): void => {
     if (!dialog.open) return;
     const { context, size } = fitCanvas(canvas);
+    const { draw, style } = drawingNow();
     draw(context, view, size);
     drawNames(context, { view, size, destinations, style });
     drawArrow(context, { ...toScreen(view, size, standing), heading: standing.heading, style });
