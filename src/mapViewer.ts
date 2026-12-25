@@ -466,8 +466,8 @@ renderer.setAnimationLoop((now) => {
 });
 if (opening === undefined) requestAnimationFrame(loading.finish);
 else {
-  await loading.show("openEyes");
   opening.whenTouched(loading.finish);
+  await loading.show("openEyes");
 }
 const visits = await countVisit({ schoolId, isAutomated: navigator.webdriver }, { memory: window.localStorage, ask: window.fetch.bind(window) });
 if (visits !== undefined) {
