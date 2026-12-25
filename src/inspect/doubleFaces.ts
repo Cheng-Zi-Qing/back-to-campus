@@ -8,6 +8,7 @@ type Speck = Readonly<{ material: string; depth: number; tilt: number; normal: V
 type Axis = "x" | "y" | "z";
 
 const CELL = 0.25;
+const OFF_THE_ROUND_SIZES = 0.3717;
 const TOO_CLOSE = 0.012;
 const SAME_WAY = 0.995;
 const COVERED_WITHIN = 0.6;
@@ -16,11 +17,13 @@ const SMALLEST = 0.3;
 const SEE_THROUGH = /glass/i;
 const ACROSS: Readonly<Record<Axis, readonly [Axis, Axis]>> = { x: ["y", "z"], y: ["x", "z"], z: ["x", "y"] };
 
-export function doubleFaces(parts: readonly PaintedPart[], groundAt: (x: number, z: number) => number): DoubleFace[] {
+export function doubleFaces(parts: readonly PaintedPart[], groundAt: (x: number, z: number) => number, isIndoors: (x: number, z: number) => boolean = () => false): DoubleFace[] {
   const cells = new Map<string, Speck[]>();
   for (const { material, geometry } of parts) for (const triangle of trianglesOf(geometry)) for (const [key, speck] of specksOn(triangle, material)) cells.set(key, [...(cells.get(key) ?? []), speck]);
   const fights = new Map<string, Vector3[]>();
+  const isCeiling = ({ normal, at }: Speck): boolean => normal.y < -SAME_WAY && isIndoors(at.x, at.z);
   for (const [key, specks] of cells) for (const [one, other] of fightsIn(specks, groundAt)) {
+    if (isCeiling(one)) continue;
     const pair = [...[one.material, other.material].toSorted(), key.slice(0, 2), Math.round(one.depth)].join(" ");
     fights.set(pair, [...(fights.get(pair) ?? []), one.at]);
   }
@@ -42,6 +45,9 @@ function* trianglesOf(geometry: BufferGeometry): Generator<Triangle> {
   }
 }
 
+const spotOf = (cell: number): number => (cell + OFF_THE_ROUND_SIZES) * CELL;
+const firstCell = (from: number): number => Math.ceil(from / CELL - OFF_THE_ROUND_SIZES);
+
 function* specksOn(triangle: Triangle, material: string): Generator<readonly [string, Speck]> {
   const normal = triangle.getNormal(new Vector3());
   if (normal.lengthSq() === 0) return;
@@ -49,10 +55,10 @@ function* specksOn(triangle: Triangle, material: string): Generator<readonly [st
   const [u, v] = ACROSS[axis];
   const corners = [triangle.a, triangle.b, triangle.c];
   const [fromU, toU, fromV, toV] = [Math.min(...corners.map((at) => at[u])), Math.max(...corners.map((at) => at[u])), Math.min(...corners.map((at) => at[v])), Math.max(...corners.map((at) => at[v]))];
-  for (let column = Math.ceil(fromU / CELL); column * CELL <= toU; column++) for (let row = Math.ceil(fromV / CELL); row * CELL <= toV; row++) {
+  for (let column = firstCell(fromU); spotOf(column) <= toU; column++) for (let row = firstCell(fromV); spotOf(row) <= toV; row++) {
     const at = new Vector3();
-    at[u] = column * CELL;
-    at[v] = row * CELL;
+    at[u] = spotOf(column);
+    at[v] = spotOf(row);
     at[axis] = triangle.a[axis] - (normal[u] * (at[u] - triangle.a[u]) + normal[v] * (at[v] - triangle.a[v])) / normal[axis];
     if (triangle.containsPoint(at)) yield [`${axis}${normal[axis] > 0 ? "+" : "-"}${column},${row}`, { material, depth: at[axis] * Math.sign(normal[axis]), tilt: Math.abs(normal[axis]), normal, at }];
   }

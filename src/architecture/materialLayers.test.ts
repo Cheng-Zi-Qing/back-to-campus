@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { inFirmLayer, isInFront, isSettled } from "./materialLayers";
 
 describe("which material wins where two lie in one plane", () => {
-  it.each([["smoothStone", "redBrick"], ["precast", "salmonBrick"], ["ashlar", "brick"], ["roof", "scoredBlock"], ["steel", "curtainGlass"], ["sash", "glass"], ["door", "sandPanel"], ["glass", "litInterior"], ["greyCurtain", "curtainGlass"], ["blind", "glass"], ["sash", "blind"]])("puts %s over %s", (front, back) => {
+  it.each([["smoothStone", "redBrick"], ["precast", "salmonBrick"], ["ashlar", "brick"], ["roof", "scoredBlock"], ["steel", "curtainGlass"], ["sash", "glass"], ["door", "sandPanel"], ["glass", "litInterior"], ["greyCurtain", "curtainGlass"], ["blind", "glass"], ["lightMetal", "paleMetal"], ["fin", "paleMetal"], ["precast", "concrete"], ["paleMetal", "limestonePanel"], ["sash", "blind"]])("puts %s over %s", (front, back) => {
     expect(isInFront(front, back)).toBe(true);
     expect(isSettled(front, back)).toBe(true);
   });
