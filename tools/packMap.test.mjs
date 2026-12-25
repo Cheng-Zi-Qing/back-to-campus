@@ -28,6 +28,17 @@ describe("roof heights", () => {
     for (let row = 6; row <= 13; row++) for (let column = 6; column <= 13; column++) expect(kept[row * 20 + column]).toBe(levels[row * 20 + column]);
   });
 
+  it("follow the outline of a slanted building, not the box around it", () => {
+    const slanted = onlyAtBuildings(levels, { area, columns: 20, buildings: [{ ring: [[2, 2], [4, 2], [18, 16], [18, 18], [16, 18], [2, 4]] }], margin: 1 });
+    expect(slanted[10 * 20 + 10]).toBe(levels[10 * 20 + 10]);
+    expect(slanted[3 * 20 + 16]).toBe(0);
+  });
+
+  it("stay in the outermost cells when a building reaches over the edge of the map", () => {
+    const over = onlyAtBuildings(levels, { area, columns: 20, buildings: [{ ring: [[8, -9], [12, -9], [12, -6], [8, -6]] }], margin: 1 });
+    expect([...over.slice(8, 12)]).toEqual([...levels.slice(8, 12)]);
+  });
+
   it("are left out elsewhere, and the given heights stay untouched", () => {
     expect(kept[0]).toBe(0);
     expect(kept[19 * 20 + 19]).toBe(0);

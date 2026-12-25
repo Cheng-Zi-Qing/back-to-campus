@@ -1,16 +1,19 @@
 import { BufferAttribute, BufferGeometry, Group, LOD, Mesh } from "three";
 import type { MeshStandardMaterial } from "three";
+import { breathe } from "../app/breathe";
 import { splitArea } from "./chunks";
 import type { HeightGrid } from "./heightGrid";
 import type { Area } from "./mapPackage";
 
 const CHUNK_METERS = 220;
+const CHUNKS_PER_BREATH = 12;
 const SKIRT_METERS = 2;
 const DETAIL_LEVELS = [{ cell: 2, from: 0 }, { cell: 5, from: 380 }, { cell: 10, from: 900 }] as const;
 
-export function createTerrain(terrain: HeightGrid, material: MeshStandardMaterial): Group {
+export async function createTerrain(terrain: HeightGrid, material: MeshStandardMaterial): Promise<Group> {
   const group = new Group();
-  for (const piece of splitArea(terrain.area, CHUNK_METERS)) {
+  for (const [index, piece] of splitArea(terrain.area, CHUNK_METERS).entries()) {
+    if (index % CHUNKS_PER_BREATH === 0) await breathe();
     const [x, z] = [(piece.west + piece.east) / 2, (piece.north + piece.south) / 2];
     const levels = new LOD();
     levels.position.set(x, 0, z);

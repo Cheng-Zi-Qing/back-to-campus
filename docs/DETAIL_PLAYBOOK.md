@@ -1181,3 +1181,8 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Send only what is read: roof heights are needed on and around buildings, 22 percent of the map
 - Before making a step faster, keep a fingerprint of its output; afterwards it must be the same byte for byte
 - Other programs change the times by seconds. Judge megabytes, order and freezes first, and compare times only when taken one after the other
+- To find who keeps the graphics card busy, ask for a fence (`fenceSync`) after every step and note when each one is done. Canvases drawn in 2D share the card's queue: a `filter` set for every single leaf kept it busy for 1 to 3 s, while leaf photos lit once in a few steps cost nothing and look the same
+- Compile the shaders first, wait for the fence, then send the pictures one by one; the other way round one call blocks the page for up to 2 s
+- Prove that data left out is not missed by computing the result with and without it, number by number. Pictures looked right while roofs across the edge of the map had changed
+- `pnpm check` writes an unpacked `dist`: build with `pnpm site` before timing
+- Cut long loops at places where nothing is half done and let the page breathe there, a dozen pieces at a time: a pause after every single piece adds up

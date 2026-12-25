@@ -14,6 +14,7 @@ export type Pipeline = Readonly<{ bloom: UnrealBloomPass; render: () => void }>;
 
 export function createRenderer(container: HTMLElement): WebGLRenderer {
   const renderer = new WebGLRenderer({ powerPreference: "high-performance" });
+  renderer.capabilities.getMaxAnisotropy();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = ACESFilmicToneMapping;

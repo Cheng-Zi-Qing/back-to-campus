@@ -12,7 +12,7 @@ const MAP = `public/schools/${schoolId}`;
 const LARGEST_FILE = 25 * 1024 * 1024;
 const WRANGLER = "wrangler@4.177.0";
 const CONFIG = ".wrangler/site.json";
-const ROOF_MARGIN = 4;
+const ROOF_MARGIN = 3;
 const TRY_PORT = "5313";
 const FOREVER = "public, max-age=31536000, immutable";
 const FOR_A_DAY = "public, max-age=86400, stale-while-revalidate=604800";

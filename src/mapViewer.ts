@@ -77,6 +77,7 @@ import { createShoreRocks } from "./world/shoreRocks";
 import { createStairs, planStairs } from "./world/stairs";
 import { createStreets } from "./world/streets/createStreets";
 import { campusWalkWorld } from "./world/campusGround";
+import { workAhead } from "./world/workAhead";
 import { createTrees } from "./world/trees";
 import { createWaterSurface } from "./world/water";
 import "./style.css";
@@ -120,7 +121,7 @@ const opening = shouldOpen({ search: window.location.search, hasPose: poseFromAd
 const loading = createLoadingNote(requirePresent(document.querySelector<HTMLElement>("#loading"), "#loading element"), { say: speaker.say, schoolId });
 for (const trouble of ["error", "unhandledrejection"] as const) window.addEventListener(trouble, loading.fail);
 askForSky(look);
-const arriving = Promise.all([loadMapPackage(schoolId).catch(explainMissingMap), loadLandmarks(schoolId), loadMemories(schoolId)]);
+const arriving = Promise.all([loadMapPackage(schoolId, (summary) => void workAhead(summary)).catch(explainMissingMap), loadLandmarks(schoolId), loadMemories(schoolId)]);
 loadLeafPhotos().catch(() => undefined);
 askForFirstPictures(picturesOf(schoolId));
 const renderer = createRenderer(requirePresent(document.querySelector<HTMLElement>("#stage"), "#stage element"));
@@ -432,11 +433,13 @@ if (new URLSearchParams(window.location.search).has("inspect")) {
 }
 const still = new Set<Object3D>([ground.group, buildings.group, trees, grown]);
 const moving = scene.children.filter((child) => !still.has(child));
+let isGrown = false;
 function growRest(): void {
-  if (document.body.dataset["grown"] !== undefined) return;
+  if (isGrown) return;
   growth.growFor(position, opening?.isPlaying() ? GROWTH_MS_WHILE_DREAMING : GROWTH_MS_PER_FRAME);
   if (!growth.isDone()) return;
-  document.body.dataset["grown"] = "yes";
+  isGrown = true;
+  void picturesArrived().then(() => { document.body.dataset["grown"] = "yes"; });
   void giveWeight();
   void sharpenPictures();
 }

@@ -121,10 +121,14 @@ export class MapMissingError extends Error {}
 
 const PACKED_VERSION = import.meta.env["VITE_MAP_VERSION"] as string | undefined;
 
-export async function loadMapPackage(schoolId: string): Promise<MapPackage> {
+export async function loadMapPackage(schoolId: string, whenRead: (summary: MapSummary) => void = () => undefined): Promise<MapPackage> {
   const address = addressIn(`/schools/${schoolId}`);
   const [summary, terrain, roofs] = await Promise.all([
-    fetchFile(address("map.json")).then(async (response) => mapSchema.parse(await response.json())),
+    fetchFile(address("map.json")).then(async (response) => {
+      const read = mapSchema.parse(await response.json());
+      whenRead(read);
+      return read;
+    }),
     fetchHeights(address, "terrain.i16"),
     fetchHeights(address, "roofs.i16"),
   ]);

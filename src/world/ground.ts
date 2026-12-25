@@ -13,9 +13,8 @@ import { createTerrain } from "./terrainMesh";
 import { DRAWN_GROUND_GLSL, FALLEN_LEAVES_GLSL } from "../look/drawnGround";
 import { splitArea } from "./chunks";
 import { LAWN_TONE_GLSL, NOISE_GLSL, PAVING_RELIEF_GLSL } from "./groundRelief";
-import { planBrickRoads } from "./brickRoads";
 import type { Area, MapPackage } from "./mapPackage";
-import { planPavingLay } from "./pavingLay";
+import { brickRoads, layOfPaving } from "./workAhead";
 
 const SURROUNDINGS_CELL = 20;
 const HORIZON_METERS = 1800;
@@ -181,18 +180,18 @@ export async function createGround(map: MapPackage, { terrain, aerial }: GroundS
       .replace("#include <normal_fragment_begin>", RELIEF_GLSL);
   };
   const blades = createGrassBlades({ area, coverMap, heightsCentimeters: map.terrain, aerial, aerialArea: asRectangle(map.summary.aerialMeters) }, random);
-  return { group: createTerrain(terrain, material).add(createSurroundings(terrain, material)), blades, material, concrete: sidewalk, surfaces: roadsMap, cover: coverMap };
+  return { group: (await createTerrain(terrain, material)).add(createSurroundings(terrain, material)), blades, material, concrete: sidewalk, surfaces: roadsMap, cover: coverMap };
 }
 
 function layTexture({ lines, areaMeters }: MapPackage["summary"]): DataTexture {
-  const { bytes, columns, rows } = planPavingLay(lines, areaMeters);
+  const { bytes, columns, rows } = layOfPaving(lines, areaMeters);
   const texture = new DataTexture(bytes, columns, rows);
   texture.needsUpdate = true;
   return texture;
 }
 
 function brickTexture({ lines, areaMeters }: MapPackage["summary"]): DataTexture {
-  const { bytes, columns, rows } = planBrickRoads(lines, areaMeters);
+  const { bytes, columns, rows } = brickRoads(lines, areaMeters);
   const texture = new DataTexture(bytes, columns, rows, RedFormat);
   texture.unpackAlignment = 1;
   texture.magFilter = LinearFilter;

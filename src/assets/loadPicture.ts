@@ -13,15 +13,20 @@ export async function loadPicture(url: string): Promise<Texture> {
 
 const onTheWay = new Set<Promise<void>>();
 
-export function pictureSoon(url: string): Texture<ImageBitmap | null> {
-  const texture = new Texture<ImageBitmap | null>(null);
-  texture.flipY = false;
-  const arrival = bitmapAt(url).then((bitmap) => {
+export function arrivesIn(texture: Texture, contents: Promise<ImageBitmap>): void {
+  const arrival = contents.then((bitmap) => {
+    texture.dispose();
     texture.image = bitmap;
     texture.needsUpdate = true;
   });
   onTheWay.add(arrival);
   arrival.then(() => onTheWay.delete(arrival), () => undefined);
+}
+
+export function pictureSoon(url: string): Texture<ImageBitmap | null> {
+  const texture = new Texture<ImageBitmap | null>(null);
+  texture.flipY = false;
+  arrivesIn(texture, bitmapAt(url));
   return texture;
 }
 
