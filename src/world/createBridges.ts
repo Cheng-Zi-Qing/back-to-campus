@@ -45,7 +45,7 @@ export function createBridges(decks: readonly Deck[], { terrain, waterLevel, con
   for (const deck of decks) {
     const frame = deckFrame(deck);
     const drawn = deckFrame({ points: withSunkenLips(deck.points, { width: deck.width, heightAt: terrain.heightAt }) });
-    const guards = guardsOf(deck, frame);
+    const guards = guardsOf(deck, frame, decks.filter((other) => other !== deck && other.kind !== "rail"));
     const top = deck.kind === "rail" ? steelOf(RAIL_STEEL) : deck.kind === "path" ? stone : PAVED_WITH_TAR.test(deck.street?.surface ?? "") ? tar : roadway;
     add(topOf(deck, drawn), top);
     add(sidesOf(deck, drawn), deck.kind === "rail" ? steelOf(RAIL_STEEL) : stone);
