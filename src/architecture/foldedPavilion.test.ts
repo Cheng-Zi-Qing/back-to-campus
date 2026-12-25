@@ -43,4 +43,13 @@ describe("folded pavilion", () => {
     expect(ring).toHaveLength(8);
     for (const [x, z] of ring) expect(Math.hypot(x - 5, z + 7)).toBeCloseTo(10, 5);
   });
+
+  it("turns the wall once more under every ridge when a bend is given", () => {
+    const bent: FoldedPavilion = { ...pavilion, bend: { reach: 9.8, windowed: [{ facet: 0, side: 1 }], footing: 1 }, skylight: 1.3 };
+    expect(pavilionRing(bent)).toHaveLength(16);
+    expect(Math.max(...heightsOf("frostedGlass", bent))).toBeGreaterThan(9.8);
+    expect(Math.min(...heightsOf("salmonBrick", bent))).toBeCloseTo(1, 5);
+    expect(heightsOf("curtainGlass", bent).length).toBe(3 * 36);
+    for (const geometry of build(bent).values()) expect(Array.from(geometry.getAttribute("position").array).every(Number.isFinite)).toBe(true);
+  });
 });

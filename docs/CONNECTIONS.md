@@ -35,6 +35,7 @@ The lists are leads, not conclusions. Look at the view or a photo for every item
 6. List what you step on in turn walking from A's door to B's door: threshold, steps, landing, sidewalk, kerb, roadway, opposite sidewalk. Give the evidence for each
 7. Change things according to the list; what can go in the data does not go in the code:
    - a path's category, surface and width: `streetFixes` in `school.json`
+   - a path's course: `path` in `streetFixes`, with the way number; a walk the public map does not have: `addedWalks`. Both in map meters, both with evidence. Steps end where the photo shows the last step; the flat part after them is a walk of its own
    - paths with no surface marked across the whole school: `usualRoadSurface` in `school.json`; look at five or more streets in Street View before writing it, and attach the evidence; if not written, they are drawn as asphalt. The aerial cannot tell asphalt from concrete, so do not use it to decide
    - parking lines seen in photos: `paintedStalls`
    - paving in front of doors, grass slopes: `pavedAreas`, `plantedAreas`
