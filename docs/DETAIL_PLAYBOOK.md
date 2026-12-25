@@ -1201,3 +1201,8 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - The first list was full of false alarms: samples on the round quarter meter counted walls that only meet along an edge (all 107 at Carver-Hawkeye Arena), and undersides closed up inside a building. Look at the model of the largest group before repairing any building; when nothing overlaps there, repair the check
 - A check must name what it could not look at. A missing import kept one building from being built, and the list became shorter as if it had been repaired
 - When two blocks of one building share a plane, ask which one really stands out: the satellite picture showed 1 m between the two bars of the pharmacy building, the laser scan 1.2 m
+
+## One bridge above another
+
+- The laser looks down and sees only the upper deck. A spiral ramp that dives under itself got the height of the upper turn (3.7 m of climb in 3.4 m of way), and a riverside trail under a railway bridge got the height of the rails. `factory/stacked_decks.py`: where two decks cross on the plan, the covered part keeps the slope between the heights seen on both sides; with nothing seen outside, it has no height and lies on the ground
+- "A walk under water" four times, four causes: beyond the edge of the ground, a drive that was not raised like the walks, a borrowed bridge height, and a walk that slides down the bank beside a bridge end instead of meeting it (a real gap of 1.7 m). Look at the aerial first: none of the four was in the river

@@ -92,5 +92,5 @@ const apart = (a: DeckPoint, b: DeckPoint): number => Math.hypot(a.x - b.x, a.z 
 
 function nameOf(part: Object3D & { material?: Material | readonly Material[] }): string {
   const material = [part.material].flat()[0] as Material | undefined;
-  return material?.name || part.name || part.parent?.name || "a part without a name";
+  return part.name || material?.name || part.parent?.name || "a part without a name";
 }

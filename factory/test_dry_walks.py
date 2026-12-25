@@ -18,6 +18,10 @@ class DryWalks(unittest.TestCase):
         self.assertGreaterEqual(ground[19:21, 10:30].min(), WATER + DRY - 0.01)
         self.assertEqual(ground[2, 20], -5.5)
 
+    def test_a_drive_at_the_shore_comes_out_of_the_water_too(self):
+        ground = raised_walks(np.full((40, 40), -5.5), [walk([(5, 20), (35, 20)], kind="service")], CANVAS, WATER)
+        self.assertGreaterEqual(ground[19:21, 10:30].min(), WATER + DRY - 0.01)
+
     def test_high_ground_stays_as_it_was_measured(self):
         ground = np.full((40, 40), -2.0)
         np.testing.assert_array_equal(raised_walks(ground, [walk([(5, 20), (35, 20)])], CANVAS, WATER), ground)
