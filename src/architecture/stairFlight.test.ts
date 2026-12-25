@@ -18,6 +18,12 @@ describe("a flight of stairs", () => {
     expect(bounds.max.y).toBeLessThan(5);
   });
 
+  it("leaves the rails out where a wide flight has its own", () => {
+    const kit = createMeshKit<FacadeMaterial>(new Set());
+    addStairFlight(kit, flightTo("south"), { ...LOOK, railAt: "none" });
+    expect(kit.build().has("lightMetal")).toBe(false);
+  });
+
   it.each([["south", [0.8, 0.1], [0.8, 3.9]], ["north", [0.8, 3.9], [0.8, 0.1]], ["east", [0.1, 0.8], [3.9, 0.8]], ["west", [3.9, 0.8], [0.1, 0.8]]] as const)("can be walked down towards the %s", (down, [highX, highZ], [lowX, lowZ]) => {
     const deck = flightDeck(flightTo(down));
     expect(heightOnDeck(deck, highX, highZ)).toBeCloseTo(4.95, 1);

@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { addLeafColumn, addModillionCornice, addPediment, CORNICE_REACH, quoinLevels } from "./classicalParts";
+import { addLeafColumn, addModillionCornice, addPediment, addRoundWindow, CORNICE_REACH, quoinLevels } from "./classicalParts";
 import type { FacadeMaterial } from "./facade";
 import { createMeshKit } from "./meshKit";
 import { facadeFrame } from "./parts";
@@ -41,5 +41,19 @@ describe("classical parts", () => {
     const heights = heightsOf((kit) => addModillionCornice(kit, frame, { eaves: 8, stone: "smoothStone" }));
     expect(Math.max(...heights)).toBeCloseTo(8);
     expect(Math.min(...heights)).toBeCloseTo(8 - CORNICE_REACH.down);
+  });
+});
+
+describe("a round window", () => {
+  const WINDOW = { x: 5, y: 3, radius: 0.5, ring: 0.2, out: 0.1, stone: "precast" } as const;
+  const materialsOf = (window: Parameters<typeof addRoundWindow>[2]): readonly FacadeMaterial[] => {
+    const kit = createMeshKit<FacadeMaterial>();
+    addRoundWindow(kit, frame, window);
+    return [...kit.build().keys()].sort();
+  };
+
+  it("has crossing bars unless the photo shows plain glass", () => {
+    expect(materialsOf(WINDOW)).toEqual(["glass", "precast", "sash"]);
+    expect(materialsOf({ ...WINDOW, hasBars: false })).toEqual(["glass", "precast"]);
   });
 });

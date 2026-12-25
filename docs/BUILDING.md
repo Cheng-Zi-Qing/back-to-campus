@@ -188,6 +188,11 @@ It automatically measures the length of the four sides, the ground height differ
 | Half-timbered gables, wood-framed windows flush on the wall | `src/architecture/halfTimber.ts` `addTimberedGable`, `addSurfaceWindow`; materials `darkTimber`, `stucco` |
 | Wood shingle roof | material `woodShingle`, with `addPitchedRoof` |
 | Low garden wall along a path with turns: closed corners, end caps, coping. Never lay it segment by segment, the outer corners stay open | `src/architecture/lowWall.ts` `addLowWall` |
+| Brick or stone wall of an old hall with its windows: curved stone brow, flat lintel, or a stone fan with a keystone; several lights, transom, louver, deep reveal | `src/architecture/browedWall.ts` `addBrowedWall` |
+| Railing along any path that climbs or falls (cheeks of steps, ramps, landings), with pickets or posts only | `src/architecture/slopedRail.ts` `addSlopedRail`; let people not walk through it with `slottedWallRings({ path, thick: 0.1 })` |
+| Slab between two heights: ramp, landing, stone cheek, coping | `src/architecture/slopedSlab.ts` `addSlopedSlab`, walked with `slabDeck` |
+| Freestanding stone wall on a curve with slots between piers | `src/architecture/slottedWall.ts` `addSlottedWall` |
+| Old style lantern post, wave-shaped bicycle rack | `src/architecture/lanternPost.ts` `addLanternPost`, `src/architecture/waveRack.ts` `addWaveRack` |
 | Dormitory wall: white paned windows with an air conditioner in the pane where it was seen, no stone frame | `src/architecture/dormWindow.ts` `addDormWall` |
 | Round pavilion with a folded roof; `bend` turns the wall once more under every tip, `skylight` puts a dome on the middle | `src/architecture/foldedPavilion.ts` `addFoldedPavilion` |
 | Low sign for a small building | add `"scale": 0.52` in `signs` in `school.json` |
