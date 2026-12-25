@@ -20,6 +20,7 @@ export const WINDOW_LOOKS: Readonly<Record<Look["windows"], WindowPattern>> = {
   tall: { window: { kind: "sash", width: 1.4, height: 2.9, sill: 0.85, depth: 0.22 }, bayMeters: 3.6, frame: "#ece8dc" },
   punched: { window: { kind: "fixed", width: 2.2, height: 1.9, sill: 0.9, depth: 0.18 }, bayMeters: 3.6, frame: DARK_FRAME },
   small: { window: { kind: "fixed", width: 1.15, height: 1.35, sill: 1.05, depth: 0.2 }, bayMeters: 3.4, frame: DARK_FRAME },
+  narrow: { window: { kind: "fixed", width: 0.7, height: 1.55, sill: 0.9, depth: 0.22 }, bayMeters: 1.45, frame: "#8f9492" },
   band: { window: { kind: "band", width: 5.7, height: 1.5, sill: 1, depth: 0.14, fills: "bay" }, bayMeters: 6, frame: DARK_FRAME },
   ribbon: { window: { kind: "band", width: 2, height: 1.7, sill: 1, depth: 0.24, fills: "bay", pierMeters: 1, paneMeters: 1.05 }, bayMeters: 8.2, frame: "#33373a" },
   strip: { window: { kind: "fixed", width: 1.5, height: 3.4, sill: 0.12, depth: 0.16, fills: "floor" }, bayMeters: 4.4, frame: DARK_FRAME },

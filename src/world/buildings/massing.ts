@@ -73,7 +73,7 @@ function roofRectsOf({ ring, roofForm, look }: Building): RoofRect[] {
   return [ridge ? alongRidge(main, ridge) : main, ...wings];
 }
 
-const upstairs = (recipe: Recipe, { roofPitch }: Building): Recipe => ({ ...recipe, pitch: roofPitch ?? recipe.pitch, groundFloor: "same", hasDoor: false, hasEntrance: false, hasPorch: false });
+const upstairs = ({ lowerWall: _, ...recipe }: Recipe, { roofPitch }: Building): Recipe => ({ ...recipe, pitch: roofPitch ?? recipe.pitch, groundFloor: "same", hasDoor: false, hasEntrance: false, hasPorch: false });
 
 export function massesOf(building: Building): Building[] {
   const towers = building.tiers.map(({ ring, base, top, slope }) => ({ ...building, ring: facingOut(ring), ground: base, eaves: top, isRoofMeasured: false, tiers: [], roofBoxes: [], ...slopedPart(slope) }));

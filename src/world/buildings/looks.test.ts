@@ -1,3 +1,4 @@
+import { requirePresent } from "../../invariant";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Building } from "../mapPackage";
@@ -66,6 +67,14 @@ describe("photographed looks", () => {
     for (const [index, { left }] of openings.slice(1).entries()) expect(left - (openings[index]?.right ?? 0)).toBeLessThan(0.3);
   });
 
+  it("sets narrow windows a meter and a half apart, taller than wide", () => {
+    const [first] = planWall(recipeFor(hall({ look: { wall: "concrete", tint: "#a19a8c", windows: "narrow" } })), wall, () => 0.9);
+    const { openings, top, bottom } = requirePresent(first, "a row of windows");
+    const [one, two] = [requirePresent(openings[0], "the first window"), requirePresent(openings[1], "the second window")];
+    expect(two.left - one.left).toBeLessThan(1.6);
+    expect(top - bottom).toBeGreaterThan(2 * (one.right - one.left));
+  });
+
   it("covers a glazed wall with glass from corner to corner and floor to floor", () => {
     const rows = planWall(recipeFor(hall({ look: { wall: "metal", tint: "#55707a", windows: "glazed" } })), wall, () => 0.1);
     const glass = rows.reduce((sum, { bottom, top, openings }) => sum + openings.reduce((wide, { left, right }) => wide + right - left, 0) * (top - bottom), 0);
@@ -77,6 +86,12 @@ describe("photographed looks", () => {
     const spaced = recipeFor(hall({ look: { wall: "concrete", tint: "#b5a999", windows: "punched", bayMeters: 5, panelJoints: "#6f675c" } }));
     expect(spaced).toMatchObject({ bayMeters: 5, panelJoints: surfaceTint("#6f675c") });
     expect(planWall(spaced, wall, () => 0.9)[0]?.openings).toHaveLength(8);
+  });
+
+  it("keeps the wall of the ground floor off the parts that stand on a roof", () => {
+    const upper = { ring: [[5, 5], [35, 5], [35, 15], [5, 15]] as Building["ring"], base: 8, top: 30 };
+    const { masses } = planBuilding(hall({ eaves: 8, tiers: [upper], look: { wall: "concrete", tint: "#a19a8c", windows: "narrow", lowerWall: { tint: "#3f4544", meters: 3.2 } } }), () => 0);
+    expect(masses.map(({ recipe }) => recipe.lowerWall !== undefined)).toEqual([true, false]);
   });
 
   it("uses the measured storey height", () => {
