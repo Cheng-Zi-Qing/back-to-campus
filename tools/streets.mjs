@@ -1,0 +1,27 @@
+import { readFile } from "node:fs/promises";
+import { aerialBox, asPicture, patchesOf, turnToDay } from "./fromAbove.mjs";
+import { launch, openMap } from "./openMap.mjs";
+import { roadLook, roadSpots, streetFaults } from "./streetFaults.mjs";
+
+const [schoolId] = process.argv.slice(2);
+if (!schoolId) throw new Error("usage: pnpm streets <school>");
+const BLOCKS = 8;
+const PATCH_METERS = 6;
+const base = `public/schools/${schoolId}`;
+const { aerialMeters: aerial, areaMeters: area, lines, trees } = JSON.parse(await readFile(`${base}/map.json`, "utf8"));
+const streets = [...Map.groupBy(roadSpots({ lines, trees, within: [aerial, area] }), ({ name }) => name)];
+const browser = await launch();
+const aerialPicture = asPicture(await readFile(`${base}/aerial.jpg`), "jpeg");
+const page = await openMap(browser, { schoolId, pose: "0,0,0,0", isInspected: true });
+await turnToDay(page);
+const spots = streets.flatMap(([, members]) => members);
+const drawn = await page.evaluate(([places, square]) => window.campusInspector.colors(places, square), [spots.map(({ spot }) => spot), { meters: PATCH_METERS, cells: BLOCKS }]);
+const photographed = await patchesOf(page, aerialPicture, BLOCKS, spots.map(({ spot }) => aerialBox(aerial, spot, PATCH_METERS)));
+const seen = spots.map((place, index) => ({ ...place, aerial: roadLook(photographed[index]), ours: roadLook(drawn[index]) }));
+for (const [name, looked] of Map.groupBy(seen, ({ name: street }) => street)) process.stdout.write(`${name}: ${looked.map(({ aerial: photo, ours }) => `aerial ${photo.color} ours ${ours.color}`).join(", ")}\n`);
+await browser.close();
+const faults = streetFaults(seen);
+process.stdout.write(`${seen.length} spots on ${streets.length} streets looked at from above\n`);
+for (const fault of faults) process.stdout.write(`  FAULT ${fault}\n`);
+process.stdout.write(faults.length > 0 ? "NOT PASSED\n" : "PASSED\n");
+if (faults.length > 0) process.exitCode = 1;

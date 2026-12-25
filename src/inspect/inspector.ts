@@ -6,6 +6,7 @@ import type { Ring } from "../world/rings";
 import type { WalkWorld } from "../walk/walker";
 import { buried, deckFaults, swallowed } from "./placement";
 import type { Fault } from "./placement";
+import { colorsFromAbove } from "./colorsFromAbove";
 import { crownsDrawn } from "./crowns";
 import type { Crown } from "./crowns";
 import { hazeOf, skyAt, skyInMirrors } from "./sky";
@@ -22,7 +23,7 @@ type Campus = Readonly<{
   solids: ReadonlySet<Object3D>; decks: readonly Deck[]; walls: readonly Ring[]; trees: readonly Spot[]; lamps: readonly Spot[]; signs: readonly Spot[];
   camera: Camera; sun: Vector3; light: Vector3; blow: (seconds: number) => void;
 }>;
-export type Inspector = Readonly<{ edges: (view: Readonly<{ sight: Sight; lines: readonly SightLine[] }>) => SeenEdge[][]; heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; mirrors: () => ReturnType<typeof skyInMirrors>; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
+export type Inspector = Readonly<{ colors: (spots: readonly Spot[], square: Readonly<{ meters: number; cells: number }>) => ReturnType<typeof colorsFromAbove>; edges: (view: Readonly<{ sight: Sight; lines: readonly SightLine[] }>) => SeenEdge[][]; heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; mirrors: () => ReturnType<typeof skyInMirrors>; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
 
 export function createInspector({ renderer, scene, terrain, world, growAround, solids, decks, walls, trees, lamps, signs, camera, sun, light, blow }: Campus): Inspector {
   return {
@@ -32,6 +33,7 @@ export function createInspector({ renderer, scene, terrain, world, growAround, s
       scene.updateMatrixWorld();
       return edgesSeen(renderer, { scene, solids }, view);
     },
+    colors: (spots, square) => colorsFromAbove(renderer, { scene, groundAt: terrain.heightAt }, spots, square),
     crowns: () => crownsDrawn(scene, terrain),
     sky: (seconds) => skyAt(renderer, { scene, sun, blow }, seconds),
     mirrors: () => skyInMirrors(renderer, { scene, sun, blow }),

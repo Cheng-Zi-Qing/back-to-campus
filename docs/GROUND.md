@@ -205,3 +205,19 @@ The aerial is the answer for how ground looks from straight above, for a lawn as
 
 - Stripes swap light and dark on the two sides of the viewer, so they cancel in an average over the whole picture; measure each half of the picture on its own
 - `pnpm grass` judges the realistic look by day, on lawns at least 72 m across that are clear of trees and buildings
+
+## Streets: what the aerial shows (2026-12-24)
+
+Pointed out by the user on South Clinton Street beside the mall: the public map called it asphalt with three lanes, and that is what was drawn. The aerial and Street View show pale concrete, angled parking on both sides, a painted median, zebra crossings and planted kerb bulges. The public map is a starting point; what is seen from above and from the street overrules it.
+
+| What you see | The law | How to check |
+|---|---|---|
+| Surface | A street from above is as light as the same street in the aerial. Concrete is pale, asphalt dark; old asphalt bleaches but stays darker than concrete | `pnpm streets <school>` looks down on every named street and compares with the aerial |
+| Width | The paved width runs from kerb to kerb, and includes parking. `lanes` counts moving lanes only | Aerial, then `streetFixes` |
+| Markings | Draw the lines that are there: a middle turn lane has yellow lines on both sides, but a street with parking on both sides and one lane each way has one double yellow line. Count lanes in Street View before trusting `lanes` | Street View, then `streetFixes` |
+| Crossings | Bars (zebra) or two lines, as the aerial shows | Aerial |
+| Parking | Angled or parallel stalls along the kerb are part of the street, with white lines | Aerial |
+
+- A fault found by `pnpm streets` is corrected in `streetFixes` in `school.json`, with the way number, the tags and the evidence (place and month of the Street View picture), then the map is rebuilt
+- Shadow is not asphalt: in the aerial the shade of buildings and trees is dark and bluish, sunlit paving always has more red than blue. The check judges only sunlit spots, takes their middle and needs at least three; a street wholly in shade is not judged
+- Cars in the aerial are left out by taking the middle color of the patch, not the average

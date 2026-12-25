@@ -6,15 +6,19 @@ const WHOLE = { left: 0, top: 0, right: 1, bottom: 1 };
 
 export const asPicture = (bytes, kind = "png") => `data:image/${kind};base64,${bytes.toString("base64")}`;
 
-export function blocksOf(page, picture, count, box = WHOLE) {
-  return page.evaluate(async ([data, { left, top, right, bottom }, size]) => {
+export function patchesOf(page, picture, count, boxes) {
+  return page.evaluate(async ([data, places, size]) => {
     const image = await createImageBitmap(await (await fetch(data)).blob());
-    const context = new OffscreenCanvas(size, size).getContext("2d");
-    context.drawImage(image, left * image.width, top * image.height, (right - left) * image.width, (bottom - top) * image.height, 0, 0, size, size);
-    const { data: bytes } = context.getImageData(0, 0, size, size);
-    return Array.from({ length: size * size }, (_, pixel) => [...bytes.slice(pixel * 4, pixel * 4 + 3)]);
-  }, [picture, box, count]);
+    const context = new OffscreenCanvas(size, size).getContext("2d", { willReadFrequently: true });
+    return places.map(({ left, top, right, bottom }) => {
+      context.drawImage(image, left * image.width, top * image.height, (right - left) * image.width, (bottom - top) * image.height, 0, 0, size, size);
+      const { data: bytes } = context.getImageData(0, 0, size, size);
+      return Array.from({ length: size * size }, (_, pixel) => [...bytes.slice(pixel * 4, pixel * 4 + 3)]);
+    });
+  }, [picture, boxes, count]);
 }
+
+export const blocksOf = async (page, picture, count, box = WHOLE) => (await patchesOf(page, picture, count, [box]))[0];
 
 export async function pictureFrom(page, { x, z, heading = 0 }, { pitch, meters, clip }) {
   await moveTo(page, [x, z, heading, pitch].join(","));
