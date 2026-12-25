@@ -1,12 +1,12 @@
 import { Box3, CanvasTexture, MeshStandardMaterial, Texture, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { isInsideRing } from "./rings";
-import { createRetainingWalls, retainingWallDecks, retainingWallRings } from "./retainingWalls";
+import { createRetainingWalls, retainingWallDecks, retainingWallRings, withFilledGround } from "./retainingWalls";
 import type { RetainingWall } from "./retainingWalls";
 
 const texture = new Texture();
 const canvasTexture = Object.assign(new Texture(), { isCanvasTexture: true }) as CanvasTexture;
-const look = { ground: new MeshStandardMaterial(), concrete: { color: texture, normal: texture, rough: texture, gain: new Vector3(1, 1, 1), tileMeters: 2 }, stone: { color: canvasTexture, relief: canvasTexture } };
+const look = { ground: new MeshStandardMaterial(), concrete: { color: texture, normal: texture, rough: texture, gain: new Vector3(1, 1, 1), tileMeters: 2 }, stone: { color: canvasTexture, relief: canvasTexture }, brick: new MeshStandardMaterial() };
 const wall: RetainingWall = { look: "stone", stations: [[10, 1, 4, 30, 0, 0], [10, 1, 4, 20, 0, 0], [10, 1, 4, 10, 0, 0]] };
 
 describe("retaining walls", () => {
@@ -27,6 +27,17 @@ describe("retaining walls", () => {
     expect(deck?.points.every(({ x, y }) => x < 10 && y > 4 && y < 4.1)).toBe(true);
     expect(retainingWallRings([wall]).some((ring) => isInsideRing(ring, 9.9, 20))).toBe(true);
     expect(retainingWallRings([wall]).some((ring) => isInsideRing(ring, 9, 20))).toBe(false);
+  });
+
+  it("carry a railing a metre above the high ground when they have one", () => {
+    const { max } = new Box3().setFromObject(createRetainingWalls([{ ...wall, look: "brick", hasRailing: true }], look));
+    expect(max.y).toBeCloseTo(5.1, 1);
+  });
+
+  it("raise the ground that trees behind the wall stand on", () => {
+    const area = { west: 0, east: 40, north: 0, south: 40 };
+    const filled = withFilledGround({ area, heightAt: () => 1 }, [wall]);
+    expect([filled.heightAt(9, 20), filled.heightAt(12, 20)].map((height) => Math.round(height))).toEqual([4, 1]);
   });
 
   it("add nothing when a school has none", () => {

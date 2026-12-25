@@ -35,6 +35,13 @@ def steepness(ground):
     return np.hypot(*np.gradient(ground))
 
 
+def looked_at(site, shape, banks):
+    seen = np.zeros(shape, bool)
+    for bank in banks:
+        seen[int(bank["north"] - site.north):int(bank["south"] - site.north), int(bank["west"] - site.west):int(bank["east"] - site.west)] = True
+    return seen
+
+
 def drops_without_a_wall(site, ground, covered, walls):
     explained = np.zeros(ground.shape, bool)
     for path in walls:
@@ -117,9 +124,9 @@ def main(school_id, box=None, level=None):
     if box is not None:
         print(json.dumps(simplify(traced_level(site, ground, tuple(map(float, box.split(","))), float(level)), TRACE_TOLERANCE)))
         return
-    covered = covered_cells(summary, site, ground) | far_from_landmarks(summary, site, ground.shape)
+    covered = covered_cells(summary, site, ground) | far_from_landmarks(summary, site, ground.shape) | looked_at(site, ground.shape, school.get("steepBanks", []))
     drops = drops_without_a_wall(site, ground, covered, [wall["path"] for wall in school.get("retainingWalls", [])])
-    print(f"{len(drops)} sudden drops near landmarks without a wall; look at each on Street View, a steep bank is not a wall")
+    print(f"{len(drops)} sudden drops near landmarks without a wall; look at each on Street View: a wall goes into retainingWalls, anything else into steepBanks with the reason")
     for drop in drops:
         print(f"  {drop.length:4d} m long, {drop.rise:.1f} m high at {drop.x},{drop.z}; middle height {drop.level:.1f}")
 

@@ -31,6 +31,7 @@ import { buildIatl } from "./iatl";
 import { IATL_ID, iatlWalls } from "./iatlPlan";
 import { kerbWalls } from "./iatlStreet";
 import { rienowBrick, rienowPlants } from "./rienowYard";
+import { tiledMaterial } from "../../../src/assets/materials/tiledMaterial";
 import { createBrickPaving } from "../../../src/world/brickPaving";
 import { buildWendellJohnson, WENDELL_JOHNSON_ID, wendellJohnsonDecks, wendellJohnsonLetters, wendellJohnsonWalls } from "./wendellJohnson";
 import { wendellJohnsonPlants } from "./wendellJohnsonYard";
@@ -56,7 +57,7 @@ import { createLettering, createSign } from "../../../src/architecture/lettering
 import { placedIn } from "../../../src/architecture/parts";
 import { createKinnickField } from "./kinnickField";
 import { buildKinnick, KINNICK_IDS, KINNICK_SIGNS, kinnickWalls } from "./kinnick";
-import { buildMainLibrary, MAIN_LIBRARY_ID, mainLibraryWalls } from "./mainLibrary";
+import { buildLibraryPlaza, buildMainLibrary, MAIN_LIBRARY_ID, mainLibraryWalls } from "./mainLibrary";
 import { buildMemorialUnion, MEMORIAL_UNION_ID, memorialUnionWalls } from "./memorialUnion";
 import { MEMORIAL_UNION_LETTERS, memorialUnionDecks } from "./memorialUnionEntrance";
 import { buildChemistry, CHEMISTRY_ID, chemistryFront, chemistryWalls } from "./chemistry";
@@ -160,7 +161,7 @@ async function createLandmarks(buildings: readonly Building[], terrain: HeightGr
     ...pieceAt(PAPPAJOHN_ID, () => [createParts(buildPappajohn(), facade)]),
     ...pieceAt(MEMORIAL_UNION_ID, () => [createParts(buildMemorialUnion(), facade), createSign(MEMORIAL_UNION_LETTERS)]),
     { ...middleOf(FOOTBRIDGE_AREA), build: () => [createParts(buildFootbridge(), facade)] },
-    ...pieceAt(MAIN_LIBRARY_ID, () => [createParts(buildMainLibrary(), facade)]),
+    ...pieceAt(MAIN_LIBRARY_ID, () => [createParts(buildMainLibrary(), facade), createParts(buildLibraryPlaza(), facade)]),
     ...pieceAt(STANLEY_MUSEUM_ID, () => [createParts(buildStanleyMuseum(), facade), createSign(STANLEY_MUSEUM_LETTERS)]),
     ...pieceAt(HALSEY_ID, () => [createParts(buildHalsey(), facade), createSign(HALSEY_LETTERS)]),
     ...pieceAt(VOXMAN_ID, () => [createParts(buildVoxman(), facade)]),
@@ -202,11 +203,6 @@ async function createLandmarks(buildings: readonly Building[], terrain: HeightGr
     ...pieceAt(STANLEY_HALL_ID, () => [createParts(buildStanleyLobby(), facade)]),
     ...pieceAt(CAPITOL_CENTER_ID, () => [createParts(buildCapitolCenter(terrain.heightAt), facade), ...MALL_SIGNS.map(createMallSign), ...createOfficeLettering()]),
   ];
-}
-
-function tiledMaterial({ color, normal, gain, tileMeters }: Surface): MeshStandardMaterial {
-  for (const texture of [color, normal]) texture.repeat.setScalar(1 / tileMeters);
-  return new MeshStandardMaterial({ map: color, normalMap: normal, color: new Color(gain.x, gain.y, gain.z), roughness: 0.92, side: DoubleSide });
 }
 
 function tinted(material: MeshStandardMaterial, tint: number): MeshStandardMaterial {

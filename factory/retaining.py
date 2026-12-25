@@ -5,12 +5,22 @@ import numpy as np
 from scipy import ndimage
 
 STATION_METERS = 1.0
-BESIDE, FURTHER = 1.6, 2.6
+SPREAD = 1.6
+FURTHER = 1
 STEEPEST_BANK = 0.7
-SMOOTH_STATIONS = 1.5
-FRONT_REACH = 1.6
-BACK_REACH = 3.0
-FACE_SHIFT = 1.4
+SMOOTH_METERS = 1.5
+BACK_REACH = 1.4
+LEAST_SHIFT, MOST_SHIFT = 1.4, 2.8
+GROUND_CELL = 2
+USUAL_FILL = 2.9
+
+
+def shift_behind(spread):
+    return min(max(spread, LEAST_SHIFT), MOST_SHIFT) if spread > SPREAD else LEAST_SHIFT
+
+
+def fill_behind(spread):
+    return round(shift_behind(spread) + GROUND_CELL + 0.2, 2) if spread > SPREAD else USUAL_FILL
 
 
 def stations_along(path):
@@ -40,24 +50,26 @@ def heights_at(site, ground, points):
 
 def measured_wall(site, ground, wall):
     points = stations_along(wall["path"])
-    (top, bank), (foot, apron) = (bank_beside(site, ground, points, left_of(points) * side) for side in (1, -1))
+    (top, bank), (foot, apron) = (bank_beside(site, ground, wall, points, left_of(points) * side) for side in (1, -1))
     if top.mean() < foot.mean():
         return measured_wall(site, ground, {**wall, "path": wall["path"][::-1]})
     rows = np.column_stack([points[:, 0], np.minimum(foot, top), top, points[:, 1], bank, apron])
-    return {"look": wall["look"], "stations": [[round(float(value), 2) for value in row] for row in rows]}
+    return {"look": wall["look"], "hasRailing": wall.get("hasRailing", False), "fill": fill_behind(wall.get("spread", SPREAD)), "stations": [[round(float(value), 2) for value in row] for row in rows]}
 
 
-def bank_beside(site, ground, points, outward):
-    near, far = (heights_at(site, ground, points + outward * distance) for distance in (BESIDE, FURTHER))
-    slope = ndimage.gaussian_filter1d(((far - near) / (FURTHER - BESIDE)).clip(-STEEPEST_BANK, STEEPEST_BANK), SMOOTH_STATIONS, mode="nearest")
-    return ndimage.gaussian_filter1d(near, SMOOTH_STATIONS, mode="nearest") - slope * BESIDE, slope
+def bank_beside(site, ground, wall, points, outward):
+    beside, smooth = wall.get("spread", SPREAD), wall.get("smooth", SMOOTH_METERS) / STATION_METERS
+    near, far = (heights_at(site, ground, points + outward * distance) for distance in (beside, beside + FURTHER))
+    slope = ndimage.gaussian_filter1d(((far - near) / FURTHER).clip(-STEEPEST_BANK, STEEPEST_BANK), smooth, mode="nearest")
+    return ndimage.gaussian_filter1d(near, smooth, mode="nearest") - slope * beside, slope
 
 
-def cut_at_wall(site, ground, stations):
+def cut_at_wall(site, ground, stations, spread):
+    reach, shift = spread + BACK_REACH, shift_behind(spread)
     cut = ground.copy()
     x, foot, top, z, bank, apron = np.array(stations).T
     points = np.column_stack([x, z])
-    columns, rows = (slice(max(0, int(values.min() - edge - BACK_REACH) - 1), int(values.max() - edge + BACK_REACH) + 2) for values, edge in ((x, site.west), (z, site.north)))
+    columns, rows = (slice(max(0, int(values.min() - edge - reach) - 1), int(values.max() - edge + reach) + 2) for values, edge in ((x, site.west), (z, site.north)))
     window = cut[rows, columns]
     cell_z, cell_x = np.mgrid[rows.start:rows.start + window.shape[0], columns.start:columns.start + window.shape[1]]
     cells = np.stack([cell_x + site.west + 0.5, cell_z + site.north + 0.5], axis=-1)
@@ -78,14 +90,14 @@ def cut_at_wall(site, ground, stations):
         low = np.where(closer, between(foot) + between(apron) * np.maximum(-out, 0), low)
         high = np.where(closer, between(top) + between(bank) * np.maximum(out, 0), high)
     known = np.isfinite(nearest)
-    front = known & (side >= -FRONT_REACH) & (side < FACE_SHIFT)
-    back = known & (side >= FACE_SHIFT) & (side <= BACK_REACH)
+    front = known & (side >= -spread) & (side < shift)
+    back = known & (side >= shift) & (side <= reach)
     cut[rows, columns] = np.where(front, low, np.where(back, high, window))
     return cut
 
 
 def with_retaining_walls(site, ground, walls):
     measured = [measured_wall(site, ground, wall) for wall in walls]
-    for wall in measured:
-        ground = cut_at_wall(site, ground, wall["stations"])
+    for wall, named in zip(measured, walls):
+        ground = cut_at_wall(site, ground, wall["stations"], named.get("spread", SPREAD))
     return ground, measured

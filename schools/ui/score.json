@@ -91,14 +91,7 @@
  "places": {
   "old-capitol": {
    "faults": [],
-   "placement": [
-    {
-     "x": -20.0375,
-     "z": -26.999999999999996,
-     "kind": "ground pokes through",
-     "detail": "0.1 m over the walking surface, along about 1 m"
-    }
-   ]
+   "placement": []
   },
   "biology-building": {
    "faults": [],
@@ -259,14 +252,7 @@
   },
   "jessup": {
    "faults": [],
-   "placement": [
-    {
-     "x": -20.0375,
-     "z": -26.999999999999996,
-     "kind": "ground pokes through",
-     "detail": "0.1 m over the walking surface, along about 1 m"
-    }
-   ]
+   "placement": []
   },
   "kinnick": {
    "faults": [],
@@ -1058,20 +1044,7 @@
   },
   "pappajohn": {
    "faults": [],
-   "placement": [
-    {
-     "x": 81.25,
-     "z": -147.68999999999997,
-     "kind": "ground pokes through",
-     "detail": "0.3 m over the walking surface, along about 1 m"
-    },
-    {
-     "x": 103.44999999999999,
-     "z": -147.68999999999997,
-     "kind": "ground pokes through",
-     "detail": "0.4 m over the walking surface, along about 1 m"
-    }
-   ]
+   "placement": []
   },
   "footbridge": {
    "faults": [],

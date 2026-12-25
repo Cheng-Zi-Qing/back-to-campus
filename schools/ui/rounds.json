@@ -457,5 +457,21 @@
     },
     "minutes": 28,
     "unmeasured": "The score compares buildings with the scan, not the ground around them; proved with pictures against Street View"
+  },
+  {
+    "round": 36,
+    "date": "2026-12-25",
+    "did": "Riverside Drive wall, library loading drive, ground poking through at four places",
+    "learned": "The drawn ground is a 2 m mesh: walls need the ground lowered 2.8 m behind them and a fill strip on top",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1040,
+      "is": 800
+    },
+    "plain": {
+      "was": 86,
+      "is": 86
+    },
+    "minutes": 22
   }
 ]
