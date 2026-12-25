@@ -1178,6 +1178,8 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - The number before `y` in a Street View address is the **vertical** field of view. Read as horizontal, every distance comes out twice as long
 - Measure a turned building in its own frame (origin at its center, axes along its walls). A wall is then one number and repeated windows line up at once; `createTurnedSite` turns the finished model
 - Where a face shows no corner the scan knows, solve three panoramas together with shared unknown windows: one camera alone was off by up to 1 m, together they missed by 4 pixels
+- A depth push for glass must not grow with the slope of the view (`polygonOffsetFactor` 0): seen from the side it pushed door panes behind their solid frame and doors turned into black boards
+- Compare from the solved camera of the owner's photo as well. From one spot across the river the wrong color of the tower tops and of the skybridge was plain at once, after eight close views had missed it
 - Before calling a wall unseen, search for pictures as well (`docs/PHOTOS.md`): the owner's own page about the building had a 4032 pixel photo of courts that no panorama shows. Solve its camera from roof corners like that of a panorama, with the focal length as one more unknown. It also showed that windows copied from memory of the neighboring wall were 0.11 m off per column
 - A scanned ground that climbs toward a garage or a tall wall is smeared by the scan. If the pavement in Street View is level, flatten it with `terrainGrades`
 

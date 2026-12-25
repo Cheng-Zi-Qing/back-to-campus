@@ -59,6 +59,8 @@ The example is `Stanley Residence Hall` and `Burge Residence Hall`. The user sai
 
 For a crafted building with its own decks, write one test in `schools/<school>/tests/` that walks every way to every door, there and back, with `walkRoute` (`src/world/walkRoute.ts`): it reports a wall across the way, a drop and a rise, with their coordinates. `pnpm bridges` sees only the bridges of the public map. `schools/ui/tests/catlettWalks.test.mjs` is the model.
 
+- Walking the middle of a way misses its edges. The same test also runs `deckFaults` over the building's own decks: every deck end has to lead on, or stop at a wall or a railing
+- A wall in `walls` stops people at every height, so a railing on a landing would also bar the ground below it. Give railings to `rails` instead: `railBlocks` (`src/world/railBlocks.ts`) turns the paths that draw them into barriers that work at their own height only
 - A stair and its landings are **one** deck line. A deck reaches half its width past each end, so a landing made as a deck of its own hangs over the first steps
 - A bridge line on the map is not always an open bridge. Compare its scanned heights with the ground at both ends: 3 to 4 m too high at an end means that they are the roof of a closed bridge, and the floor is a storey lower
 - A short bridge line beside a parking ramp is mostly a link from a stair landing to one floor of the ramp. The landings of the stair in the scan tell which floor
