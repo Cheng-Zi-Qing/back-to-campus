@@ -50,6 +50,21 @@ Do not build the next layer until the one below is right.
 
 Layers 1 to 3 decide whether it looks like the place; layers 4 to 6 decide how fine it is.
 
+### Every piece of hard ground has a name
+
+Judge the ground as a whole before any single spot: `pnpm ground <school>` (about half a minute). It was written after 48% of Iowa's slabs turned out to lie where no walk, plaza or sidewalk is: everything gray in the aerial had become one plaza.
+
+| Kind | Where | Made of |
+|---|---|---|
+| Road | Mapped streets, drives and parking lots | Asphalt, concrete or brick, by the map and the aerial |
+| Walk | Mapped walks and 1.5 m beside them, plazas, `pavedAreas`, and 5 m beside a street (sidewalks nobody mapped, `guessed`) | Slabs |
+| Yard | Any other hard ground: behind houses, loading bays, unmapped parking, between buildings | Plain concrete or asphalt without joints, by how light the aerial is in the sun |
+| Lawn | Everything else | Grass |
+
+- A yard needs proof: hard ground seen in the sun. A thin strip, a piece under 25 m2, or one hidden in shade that mostly borders on grass is grass
+- Limits: at most 5% of the slabs without a reason, at most 100 scraps under 25 m2 alone in the grass, road and walk, walk and yard at least 8 apart in lightness from above
+- Do not paint concrete streets as asphalt to tell them apart: tires and dirt make a concrete street a little darker than its sidewalk, and that is enough
+
 ## 3. Edge recipes
 
 Whether ground looks detailed depends mostly on its edges. Wherever any two kinds of ground meet, use this table; do not write them one by one:

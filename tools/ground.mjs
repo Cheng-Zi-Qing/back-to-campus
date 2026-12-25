@@ -1,0 +1,30 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { turnToDay } from "./fromAbove.mjs";
+import { lookOf, mixedUp } from "./groundFaults.mjs";
+import { launch, openMap } from "./openMap.mjs";
+
+const [schoolId] = process.argv.slice(2);
+if (!schoolId) throw new Error("usage: pnpm ground <school>");
+const SQUARE = { meters: 1.5, cells: 6 };
+const folder = mkdtempSync(join(tmpdir(), "campus-ground-"));
+const file = join(folder, "spots.json");
+const { status } = spawnSync("uv", ["run", "-q", "--no-project", "--python", "3.12", "--with-requirements", "factory/requirements.txt", "python", "factory/ground_kinds.py", schoolId, file], { stdio: "inherit", env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" } });
+if (status !== 0 && status !== 1) throw new Error("factory/ground_kinds.py failed");
+const spots = JSON.parse(readFileSync(file, "utf8"));
+rmSync(folder, { recursive: true });
+
+const browser = await launch();
+const page = await openMap(browser, { schoolId, pose: "0,0,0,0", isInspected: true });
+await turnToDay(page);
+const seen = await page.evaluate(([kinds, square]) => Object.fromEntries(Object.entries(kinds).map(([kind, places]) => [kind, window.campusInspector.colors(places, square)])), [spots, SQUARE]);
+await browser.close();
+const looks = Object.fromEntries(Object.entries(seen).map(([kind, patches]) => [kind, lookOf(patches)]));
+process.stdout.write(`lightness from above: ${Object.entries(looks).map(([kind, light]) => `${kind} ${light?.toFixed(0) ?? "none"}`).join(", ")}\n`);
+const faults = mixedUp(looks);
+for (const fault of faults) process.stdout.write(`  FAULT ${fault}\n`);
+const isWrong = status !== 0 || faults.length > 0;
+process.stdout.write(isWrong ? "NOT PASSED\n" : "PASSED\n");
+if (isWrong) process.exitCode = 1;
