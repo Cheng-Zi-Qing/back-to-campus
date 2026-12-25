@@ -134,20 +134,20 @@ export function addDownlights(kit: Kit, height: number, overhang: Overhang): voi
   }
 }
 
-export type GlassRibbon = Readonly<{ path: Outline; bottom: number; top: number; bay: number }>;
+export type GlassRibbon = Readonly<{ path: Outline; bottom: number; top: number; bay: number; glass?: FacadeMaterial; post?: FacadeMaterial }>;
 const POST = { wide: 0.07, deep: 0.16 } as const;
 const RAIL_HIGH = 0.08;
 
-export function addGlassRibbon(kit: Kit, { path, bottom, top, bay }: GlassRibbon): void {
-  addWall(kit, { path, closed: false, bottom, top, material: "clearGlass" });
+export function addGlassRibbon(kit: Kit, { path, bottom, top, bay, glass = "clearGlass", post: postMaterial = "steel" }: GlassRibbon): void {
+  addWall(kit, { path, closed: false, bottom, top, material: glass });
   for (const [low, high] of [[bottom, bottom + RAIL_HIGH], [top - RAIL_HIGH, top]] as const) {
-    kit.add("steel", sweepGeometry({ path, closed: false, profile: [{ out: 0, y: low }, { out: POST.deep / 2, y: low }, { out: POST.deep / 2, y: high }, { out: 0, y: high }] }));
+    kit.add(postMaterial, sweepGeometry({ path, closed: false, profile: [{ out: 0, y: low }, { out: POST.deep / 2, y: low }, { out: POST.deep / 2, y: high }, { out: 0, y: high }] }));
   }
   path.slice(1).forEach((to, index) => {
     const frame = facadeFrame(requirePresent(path[index], "ribbon point"), to);
     const bays = Math.max(1, Math.ceil(frame.width / bay - 1e-6));
     for (let post = index === path.length - 2 ? 0 : 1; post <= bays; post++) {
-      kit.add("steel", new BoxGeometry(POST.wide, top - bottom, POST.deep), placedIn(frame, (post * frame.width) / bays, (bottom + top) / 2, 0));
+      kit.add(postMaterial, new BoxGeometry(POST.wide, top - bottom, POST.deep), placedIn(frame, (post * frame.width) / bays, (bottom + top) / 2, 0));
     }
   });
 }
