@@ -1,1061 +1,1061 @@
-# 细节还原思路集
+# Detail Playbook
 
-做每一处细节时试过什么、哪种行、为什么，都记在这里。目的是下一栋楼、下一所学校不重走弯路。
+What was tried for each detail, which way worked and why, is all recorded here. The goal is that the next building and the next school do not repeat the same detours.
 
-- 流程和验收标准在 [DESIGN.md](DESIGN.md) 4.4 节，这里只写办法和教训
-- 某栋楼还差什么，写在 `schools/<学校>/references/<楼>.md`
-- **怎么维护**：每一轮对照照片改完，把新试出来的办法和失败的办法都补进来，再向用户汇报。失败的也要写，写清为什么失败
+- The process and acceptance criteria are in section 4.4 of [DESIGN.md](DESIGN.md); this file only covers methods and lessons
+- What a given building still lacks is written in `schools/<school>/references/<building>.md`
+- **How to maintain it**: after each round of changes against photos, add the newly tried methods that worked and those that failed, then report to the user. Write down failures too, and state clearly why they failed
 
-## 1. 先量，再做
+## 1. Measure first, then build
 
-| 问题 | 行不通 | 行得通 | 为什么 |
+| Problem | What does not work | What works | Why |
 |---|---|---|---|
-| 两边对不上，不知道错在哪 | 估一个机位，左右摆着看 | 取石缝、墙角等控制点解机位，误差压到 1～2 像素，再把两张图半透明叠起来 | 机位差一点，所有尺寸都跟着错，还会误以为是模型的问题 |
-| 照片是裁过的一角 | 让相机直接看向裁剪区中心 | 相机保持整张照片的朝向，只取画面的一块（`setViewOffset`） | 直接转过去，透视的倾斜方式就变了 |
-| 比例没有基准 | 猜楼高 | 找重复的等距构件，例如石块层高 | 重复构件多，误差能平均掉；但绝对值仍要用实测楼高校准 |
-| 看不出出挑多少 | 按常见比例猜（檐口猜 0.58 米） | 转角处两个方向出挑相等，解出唯一的数（0.38 米） | 猜错 20 厘米，整条檐壁就全落进阴影 |
-| 看不出墙退进去多深 | 看着像多少就写多少 | 用上下对齐的窗中线、影子的长度互相验证 | 单张照片里，深度和左右位置会互相混淆 |
-| 凹还是凸 | 凭印象（窗边做成了凸框） | 看亮边在哪侧：朝着太阳的面亮，背着的暗 | 太阳方向已知时，亮边能唯一判定凹凸 |
-| 自动检查位置 | 整张图做频率匹配：被前景树枝带偏，重合的图报出 71 厘米 | 比较明暗变化的方向，分九格各自匹配，匹配不可靠的标「看不清」 | 检查工具也要先用已知的偏移验证，再相信它报的数 |
+| The two do not line up, and you cannot tell where the error is | Estimate a camera position and compare side by side by eye | Take control points such as stone joints and wall corners to solve the camera position, push the error down to 1–2 pixels, then overlay the two images semi-transparently | If the camera position is slightly off, every size is off with it, and you will mistake it for a model problem |
+| The photo is a cropped corner | Aim the camera straight at the center of the cropped area | Keep the camera oriented as for the whole photo and take only one part of the frame (`setViewOffset`) | Turning straight to it changes how the perspective leans |
+| No reference for scale | Guess the building height | Find repeated, equally spaced elements, such as stone course height | With many repeated elements the error averages out; but the absolute value still has to be calibrated with the measured building height |
+| Cannot tell how far something projects | Guess from common proportions (cornice guessed at 0.58 m) | At a corner the projection is equal in both directions, which solves to a single number (0.38 m) | A wrong guess of 20 cm puts the whole entablature into shadow |
+| Cannot tell how deep a wall is set back | Write down what it looks like | Cross-check with the center lines of windows aligned above each other and the length of shadows | In a single photo, depth and left-right position get confused with each other |
+| Recessed or raised | Go by impression (window surrounds were made as raised frames) | Look at which side the bright edge is on: the face toward the sun is bright, the face away is dark | When the sun direction is known, the bright edge uniquely decides recessed or raised |
+| Automatic position check | Frequency matching on the whole image: thrown off by foreground branches, it reported 71 cm on images that coincided | Compare the direction of light-dark changes, match nine cells separately, and mark unreliable matches as "cannot tell" | A checking tool also has to be verified with a known offset before you trust the numbers it reports |
 
-## 2. 石头的质感
+## 2. The texture of stone
 
-| 试过 | 结果 | 结论 |
+| Tried | Result | Conclusion |
 |---|---|---|
-| 通用石材贴图铺满 | 像贴纸 | 不用 |
-| 程序生成的颗粒 | 像灰泥，不像石头 | 只在贴近看时叠一点 |
-| 扫描的石灰石贴图 | 有大理石般的纹路，和真楼不符 | 只用在没有照片的面 |
-| 从照片切下 85 块真石头随机拼 | 石纹对了，排列不对 | 用在照片没拍到的墙 |
-| 按解出的机位把整面墙拉正，原位贴回 | 石缝、色差、水渍、弧形石纹逐块对应 | **首选**。照片里被挡住的部分再用上一种补 |
+| Tiling a generic stone texture everywhere | Looks like a sticker | Do not use |
+| Procedurally generated grain | Looks like stucco, not stone | Only add a little when viewed up close |
+| Scanned limestone texture | Has marble-like veining that does not match the real building | Only use on sides with no photo |
+| Cutting 85 real stones out of photos and assembling them at random | The grain is right, the arrangement is wrong | Use on walls the photos did not capture |
+| Rectifying the whole wall with the solved camera position and pasting it back in place | Stone joints, color differences, water stains and curved stone grain correspond block by block | **First choice**. Fill the parts hidden in the photo with the previous method |
 
-要点：
-- 从照片取的石面自带光照，要按每个朝向各自的平均亮度归一，否则和场景光重复
-- 圆柱要按圆柱面展开，再除掉左右的明暗渐变；背面用镜像补，接缝藏在看不到的一侧
-- 取石面时石缝的暗边会一起取进来，每块上下各缩 2 厘米
-- 贴图里已有的竖缝不用再建模；宽 2 厘米以上的横缝要真的凹进去，因为它有影子
-- 被灌木、路灯、树枝挡住的区域要避开，否则叶子会印在墙上
+Key points:
+- Stone faces taken from photos carry their own lighting; normalize by the average brightness of each orientation, or it doubles up with the scene light
+- Unroll cylinders along the cylindrical surface, then divide out the left-right light gradient; fill the back by mirroring and hide the seam on the side that cannot be seen
+- When taking a stone face, the dark edges of the joints come along; shrink each block by 2 cm at the top and bottom
+- Vertical joints already in the texture need no modeling; horizontal joints wider than 2 cm must really be recessed, because they cast a shadow
+- Avoid areas blocked by shrubs, street lamps and branches, or leaves get printed on the wall
 
-## 3. 线脚和雕饰
+## 3. Moldings and carved ornament
 
-- **线脚**：画出断面，沿墙扫一圈，转角自动对接。断面里每个转折都要有，少一个转折就少一条影线
-- **上方出挑、下方内收**：线脚要不要发暗，取决于上面那层挑出多少。把下层做成鼓出来的，它就会被照亮，和照片相反
-- **墙面留边**：石墩四周的边只高出 2.5 厘米，但亮暗两条竖线全靠它
-- **涡卷**：一根由粗到细的管子绕 2.7 圈，加后面的卷轴。卷轴两端要封口，否则影子是空心的
-- **卵与箭纹**：先认出纹样名称再做。没认出来时做成了叶片，怎么调都不像
-- **檐底「回」字方框**：试了三次。凸起的弯折线条被照亮，成了浅色；贴底面的深色细条像画上去的；两次都是没认出纹样就动手。第三次用机位把天花板拉正，才看出是同心方框逐级凹进去。照片里只看得到左边和后边两道暗边，是因为从右前方仰视只能看到凹坑的这两面侧壁
-- **看不清的图案先拉正**：水平的天花板、竖直的墙都能用同一个机位拉正，再量格子大小和间距。重复的图案要拿相邻开间核对间距
-- **雕饰做多细**：以最近的观看距离为准，小于 1 个像素的不建模
+- **Moldings**: draw the profile and sweep it along the wall, and corners join automatically. Every turn in the profile must be there; one missing turn means one missing shadow line
+- **Projecting above, receding below**: whether a molding should read dark depends on how far the layer above projects. Make the lower layer bulge out and it gets lit, the opposite of the photo
+- **Margin on the wall face**: the border around a stone pier stands out only 2.5 cm, but the two vertical lines, one bright and one dark, depend entirely on it
+- **Scrolls**: one tube tapering from thick to thin, wound 2.7 turns, plus the roll behind it. Cap both ends of the roll, or the shadow is hollow
+- **Egg-and-dart**: identify the name of the pattern before making it. When it was not identified, it was made as leaves, and no amount of adjusting made it look right
+- **Nested square fret frames under the eaves**: tried three times. Raised bent lines got lit and came out light; thin dark strips flush with the soffit looked painted on; both times work started without identifying the pattern. The third time the ceiling was rectified with the camera position, which showed concentric squares stepping inward. The photo shows only two dark edges, left and back, because looking up from the front right you can only see those two side walls of the recess
+- **Rectify unclear patterns first**: horizontal ceilings and vertical walls can both be rectified with the same camera position, then measure the cell size and spacing. For repeated patterns, check the spacing against the adjacent bay
+- **How fine to make ornament**: go by the closest viewing distance; do not model anything smaller than 1 pixel
 
-## 4. 光和影
+## 4. Light and shadow
 
-- 太阳方向从照片反推：石墩的竖影定左右角度，檐口的横影定高度。样板从 25° 改到 53° 后，阴影立刻有了照片的层次
-- 受光面和阴影面分开比颜色。只比平均值时，受光面偏暗、阴影偏亮会互相抵消，看着数字对、画面却是平的
-- 阴影偏亮，减环境光；受光面偏暗，提石头底色。不要靠调曝光同时解决两件事
-- 影子边缘有锯齿：缩小投影范围、提高投影分辨率。薄片构件双面都投影
+- Infer the sun direction from the photo: the vertical shadows of the stone piers fix the horizontal angle, the horizontal shadow of the cornice fixes the elevation. After the sample went from 25° to 53°, the shadows immediately had the depth of the photo
+- Compare color separately for lit and shaded faces. Comparing only the average, a lit face that is too dark and a shaded face that is too bright cancel out, so the numbers look right but the picture is flat
+- Shadows too bright, reduce ambient light; lit faces too dark, raise the stone base color. Do not try to solve both at once by adjusting exposure
+- Jagged shadow edges: shrink the shadow projection area and raise the shadow resolution. Thin sheet elements cast shadows from both sides
 
-## 5. 窗
+## 5. Windows
 
-- 窗框是三级线脚，不是一块板；中间竖框比两边宽一倍以上
-- 玻璃不能是灰绿色，也不能是纯黑。深色底加一层对面树影的倒影，随视角移动
-- 树影的大小按一扇窗的视角来定，太大像云，太小像噪点
-- 空调、封板、百叶、窗帘是认得出这栋楼的细节，按照片逐扇写，不随机
+- A window frame is a three-step molding, not a flat board; the center mullion is more than twice as wide as the sides
+- Glass must not be gray-green, nor pure black. A dark base plus a layer of reflection of the trees opposite, which moves with the view angle
+- Size the tree reflections for the viewing angle of one window; too large looks like clouds, too small like noise
+- Air conditioners, boarded panels, louvers and curtains are the details that make this building recognizable; write them window by window from the photos, not at random
 
-## 6. 常见的画面毛病
+## 6. Common picture faults
 
-| 现象 | 原因 | 办法 |
+| Symptom | Cause | Fix |
 |---|---|---|
-| 墙角一列脏斑 | 两面墙的石块在转角处完全重合，明暗计算被埋住 | 两边各错开 3～4 毫米 |
-| 窗框边一条黑缝 | 石头侧面没有盖到窗框后面 | 侧面石块多伸进去 15 厘米 |
-| 影子像镂空的花 | 卷轴没封口，或薄片只有单面投影 | 封口，并双面投影 |
-| 页面白屏 | 给几十万笔逐笔加模糊，显卡撑不住 | 全部画完后整张模糊一次 |
-| 下方整条檐壁发黑 | 檐口线脚分层出挑太多，把太阳挡住了 | 先收檐口断面，不要去调光 |
-| 生成模型时长忽长忽短，像是卡死 | 电脑睡眠，进程几乎没在跑 | 比较进程的处理器时间和经过时间；生成时用 `caffeinate -i` |
-| 生成模型越来越慢 | 每加一块石头都重新扫描全部石头 | 直接算出每块的顶点 |
-
-## 7. 做事的顺序
-
-1. 列部件清单，再动手。没列就做，一定会漏（第一次漏了回纹、圆盘、空调、百叶）
-2. 先对位置，再对凹凸，再对光影，最后对颜色。顺序反了会返工
-3. 每轮至少看三种距离：全貌、一个开间、一个构件
-4. 只改清单里的项，改完在清单里写明还差什么
-5. 没逐条核对，不说「对得上」
-
-## 成片建筑的配方（2026-12-23）
-
-- **先分类型，再给配方**：类型在编译地图时定（`factory/describe_buildings.py`），配方在网页里按建筑编号取随机数（`src/world/buildings/recipe.ts`），所以同一栋每次都一样
-- **屋檐高度不能直接用激光测的边缘高度**：坡屋顶边缘往里量，会偏高。用屋顶高度的中位数减去半个屋顶高差
-- **坡屋顶拆成矩形**：先找最大的矩形，再补侧翼。侧翼撞进主屋顶的那一头不能画山墙和封檐板，否则墙上会多出斜线
-- **叠在屋顶上的塔楼不是底层**：橱窗、门、门廊只给落地的那一层
-- **航拍取屋顶颜色要先去掉树冠**：树遮住大半时宁可不取
-- **远处的窗要在墙上留洞，不要贴在墙外**：远处深度精度不够，贴上去会闪
-- **掉帧先分部分量**：这次以为是新建筑拖慢，量出来大头是树。加了 420 米外的第三级树以后才回到 60 帧
-
-## 坡地、门和指示牌（2026-12-23，用户指出后返工）
-
-- **总落差对，不等于坡对**：`Old Capitol` 西侧一共降 13 米，早就对了，但挡墙和台阶在编译地图时被平滑成了一个斜面。有挡墙的地方要看激光点云的断面，按标高分层（广场 −0.8、中层 −1.5、下层走道 −3.0、草坪 −3.4），不能只看两头的高差
-- **做法**：`school.json` 的 `terrainCuts` 把那块地面挖低，再用单独的模型搭平台、台阶、栏杆（`schools/ui/landmarks/westTerrace.ts`）
-- **能走才算做完**：测试里让人从广场沿两边台阶走到草坪，并确认不会从弧形墙掉下去
-- **普通台阶跟着地面走**：每一级的高度直接由该处地面取整得到，不按起点和终点连直线，否则中间会悬空或被土埋住（`src/world/stairs.ts`）
-- **精做的楼也要逐项对照片**：西侧两座楼的底层原来做到 9.7 米，照片上约 6 米；窗距 3.5 米应为 4.2 米；门一扇都没有。手里早有照片，是没有逐条核对
-- **一座楼的四面不一样**：`MacLean Hall`、`Jessup Hall` 西面是圆柱，东面是方壁柱；门在东面第 4 和第 12 开间，西面正中是三个拱
-- **找不到资料的门用统一做法**：校园建筑在朝街一面正中放突出的门廊，标高取门外地面，挡住的窗去掉。位置是推测，精做时按照片改
-- **指示牌**：只立照片或街景里真看到的，位置和依据写进 `school.json` 的 `signs`；程序不自己立牌子。曾经给每栋大学楼自动立一块，133 块里只有 14 块有依据。牌面文字走近 70 米内才生成，免得占显存
-- **牌子的位置从街景量**：`fov` 是竖直视角，焦距 = 半个画面高 ÷ tan(fov ÷ 2)；从两个点各量一个方位角，两线相交就是位置。能看到石边在哪一侧，就知道哪面是正面（正面看石边在左）
-- **测帧数先看机器负载**：别的程序占满处理器时，绝对帧数不能用，改成同一时刻逐项开关对比
-
-## 分级下坡的楼（2026-12-23，用户用 `Seamans Center` 指出）
-
-- **坡“看着不对”，先查坡上的楼**：地面高程和官方数据只差几厘米，错的是楼。`Seamans Center` 屋顶分三级往坡下降，却被整栋拉到同一高度，西边多出三层，把坡挡没了。同样的错一共 106 栋
-- **原因**：用屋顶边缘高度的中位数当整栋的高度，低的那截被抬高
-- **做法**：从面积够大的最低一级屋顶开始，往上逐级叠（`factory/tiers.py` 的 `lowest_level`）；上层墙贴近外墙时吸附到外墙线上
-- **正门可能在上层**：低的那截在上坡一侧埋在土里，门要开在上层墙上（`withHillsideEntrance`）；选门时离街道近的墙优先，否则会选到内院
-- **使用者的生活记忆是最好的检验**：一句「三层都在坡里」就能换算成高差去核对。记忆只留在本机，文档里只写核对出来的数
-
-## 坡上的大楼要按照片精做（Seamans Center）
-
-- **先看照片再动手**：同一栋楼由五段不同年代的房子拼成（老石楼、`Mechanical Engineering` 翼楼、现代楼、玻璃大厅、架空的加建楼），通用配方只会给出一面同样的墙。照片在 `data/raw/photos3`，来源和授权在 `sources.json`
-- **激光只看得到屋顶，看不到悬空**：加建楼按屋顶量是一整条，实际北段两层、南段三层，底下能穿过去。凡是有悬空、门洞、玻璃大厅的楼，必须有正面照片
-- **玻璃里要有东西**：自习室、楼名墙、中间楼板做出来，透明玻璃才像真的；室内地面要把地形挖低，否则草会冒进来
-- **分段尺寸用激光高度图量**：把轮廓叠在一米一格的高度图上，按同一高度的矩形分段，不靠航拍图，航拍里高楼会歪
-- **窗户固定在楼层上，不跟着地面走**：被坡埋住的部分裁掉，剩下不到 0.9 米就不开窗。这样往坡下走，楼层才会一层层露出来
-- **踩过的坑**：只量窗户中点的地面，宽窗靠上坡的一角会埋进土里，要量两端；上层体块不能带地基，否则会盖住下层的窗；叠图前先核对航拍图的横纵比例，比例错了轮廓会落到别的街区
-
-## `University Capitol Center`：没有照片的那扇门（2026-12-23）
-
-- 朝工院的门没有一张公开照片，但学校发的楼层平面图上有。平面图给出门的位置、宽度、退进去多深；同一栋楼另一侧的门有照片，形状相同，拿来定样式。**搜不到照片时，先找楼层平面图，再看同一栋楼里有没有同款**
-- 平面图换算成米：用轮廓上两个已知的墙角定比例，再拿第三个墙角核对。深度要从门洞所在的那面墙量，不是从最外的墙角量（第一版因此多退了 3 米，被测试拦下）
-- 用户说「这扇门」时，先确认是哪一面。照片最多的一面往往不是用户记得的一面
-- 斜墙上的砖会被拉宽。平的材质按墙的真实方向铺，用 `createMeshKit` 的 `planar` 名单
-- 门洞做成公共零件：`src/architecture/recessedEntrance.ts`
-- **用户发来两张街景后，猜的部分错了一半**：长墙其实有一排窗、四个装卸口，门旁有蓝字招牌，北段还有第二扇门（`International Programs`）。同款部件可以定样式，定不了整面墙
-- 街景截图反推相机：两个已知墙角加屋顶线，误差十几厘米。窗距 3.23 米、柱距 9.7 米，都是这样读出来的
-- 凹进去的部件，材质要双面，否则从侧面看是空的；墙根到路边要铺地，否则会冒草
-
-## 拼接：台阶、平台和楼、地面怎么接（2026-12-23，`Old Capitol` 西侧平台，用户指出）
-
-- **挖低地形会往外多塌约 2 米**：画面里地面是 2 米一格，挖坑的边会带着旁边一格一起斜下去。盖在上面的石板，每边要比坑多伸出 2.5 米，埋进没挖的地面里，否则板边悬空露出侧面
-- **平台要一直做到墙根**：按激光点云逐格看平地延伸到哪里，不按台阶的宽度估。楼和台阶之间剩一条缝，一定会露馅
-- **两块不同高度的地相接，中间必有墙、栏杆或坡**：点云在那里会有一排比地面高 0.3 到 1 米的点，那就是墙顶或栏杆
-- **石板下面和周围的地要标成铺地**（`school.json` 的 `pavedAreas`），否则草从板里冒出来，板边和草地相交成锯齿
-- **检查方法**：沿每块板的边走一圈，看画出来的地面是不是高过板面；这条已写成测试
-
-## 石栏杆（2026-12-23，`Old Capitol` 西侧，照片 27、35、37）
-
-- **公共零件**：`src/architecture/balustrade.ts`。直段用 `addBalustradeRun`，弧段用 `addBalusters` 沿折线等距放柱，墩子用 `addPedestal`
-- **从照片读五样**：柱子的轮廓（肚子在下三分之一）、柱子上下的方块、墩子的凹框、压顶分几层、墩子下面的墙有没有分层
-- **弧墙不要用一段段直墙拼**：接头外侧会张开成黑缝。把截面沿整条弧线扫一遍，做成一体
-- **弧面要平滑**：`sweepGeometry` 遇到转角小于 20 度的折线，自动当成圆弧，石缝按弧长排；大于 20 度的保持棱角。弧线至少分 24 段
-- **凹框要够深**：凹 3 厘米在画面里看不出，5.5 厘米才有影子
-- **石头的凹凸主要靠积垢看出来**：正对着光时没有影子，单靠加深没用。照片里压顶下面、凹框上沿都是黑的。用 `withGrime(几何体, 位置 => 0 到 1)` 标出积垢的地方，`weatherStone` 会自动变暗；上沿最重，两侧次之，下沿最轻，墙脚不加
-- **小件用整块石材**：墙面贴图每半米就有一道缝，切在墩子和柱子上很假。零件加进去时标 `"whole"`，用 `createWholeStoneTextures`；墙、压顶、台阶仍用有缝的
-- **墙和墩子要互相插进去**：两段各自算起点，中间容易留缝。测试从外面水平打一排射线，每 5 厘米一条，都必须碰到墙
-
-## 街道的边和标线（2026-12-23，在 `Capitol Street` 试出来的）
-
-- **地面粗，先查规则，不要先换贴图**：原来的三个毛病都是规则错。树冠底下一律算草，街上就长出一坨坨草；混凝土马路和人行道算同一类，连成一片；边线来自模糊的图
-- **图里存「离边多远」，不存「是不是」**：同样每像素 0.5 米，前者近看是清楚的线，后者是糊的。路缘石也从同一份数据取轮廓，不会和路面错位
-- **树冠底下看不见的地面，照旁边看得见的算**；离得太远（6 米以上，树林里面）才算草
-- **街角的圆弧**：只在两条不同方向的路相交处补圆，不能全图一起做，否则窄的中央绿化带会被填平
-- **一条街常被存成好几段**：判断路口要看方向是否不同，只看「有几条线相接」会让黄线无故断开
-- **路缘石不用改地形**：地形网格是 2 米一格，做不出 15 厘米的台阶。在路边立一条石头，背后用一片缓坡接回地面，用同一种地面材质，看不出接缝
-- **贴在地上的线要按画出来的三角面取高度**，不能按更细的测量值，否则一段浮起一段埋住
-- **混凝土路面不能放大人行道的贴图**：刮痕会变成一米长。用沥青的颗粒加混凝土的颜色
-- **分块要大**：街道切成 110 米一块比 160 米一块更慢，切得越碎每帧要管的物体越多。先量再决定切多细
-- **油漆磨损只在近处画**，远处会让实线看着像虚线
-
-## 随机数：每样东西用自己的（2026-12-23）
-
-- 一条随机数序列由大家轮流取，前面多取一个，后面的全变。表现是改了一栋楼，远处的树换了颜色
-- 用 `src/random.ts` 的 `createRandomStreams(种子)`，按名字取：`streamOf("river")`。加新系统就起新名字，不借别人的
-- 成批摆放的东西按自己的位置或编号取：`streamOf(`tree ${x},${z}`)`。增减一个，其余不动
-- 这样前后对比图里的变化才都是这次改动带来的
+| A column of dirty spots at a wall corner | The stone blocks of the two walls overlap exactly at the corner, and the shading calculation is buried | Stagger each side by 3–4 mm |
+| A black gap along the window frame | The side of the stone does not extend behind the frame | Extend the side stones 15 cm further in |
+| Shadows look like openwork flowers | The roll is not capped, or a thin sheet casts shadow from one side only | Cap it, and cast shadows from both sides |
+| Page goes white | Blurring hundreds of thousands of strokes one by one; the GPU cannot take it | Blur the whole image once after everything is drawn |
+| The whole entablature below turns black | The cornice moldings project too far in layers and block the sun | Pull in the cornice profile first; do not adjust the lighting |
+| Model generation time swings between long and short, as if hung | The computer is asleep and the process is barely running | Compare the process CPU time with elapsed time; use `caffeinate -i` while generating |
+| Model generation gets slower and slower | Every added stone rescans all the stones | Compute the vertices of each block directly |
+
+## 7. Order of work
+
+1. List the parts before starting. Working without a list is sure to miss things (the first time missed the meander band, the roundels, the air conditioners and the louvers)
+2. Match position first, then recesses and projections, then light and shadow, and color last. Doing it in reverse means rework
+3. In each round, look from at least three distances: the whole, one bay, one element
+4. Change only the items on the checklist, and afterwards write on the checklist what is still missing
+5. Do not say "it matches" without checking item by item
+
+## Recipe for buildings in bulk (2026-12-23)
+
+- **Classify first, then assign a recipe**: the type is set when the map is compiled (`factory/describe_buildings.py`), and the recipe in the web page draws random numbers by building number (`src/world/buildings/recipe.ts`), so the same building is the same every time
+- **Do not use the edge height measured by the laser scan directly as eave height**: on a pitched roof, measuring slightly in from the edge reads high. Use the median roof height minus half the roof height difference
+- **Split pitched roofs into rectangles**: find the largest rectangle first, then add the wings. The end of a wing that runs into the main roof must not get a gable or fascia board, or an extra slanted line appears on the wall
+- **A tower stacked on a roof is not the ground floor**: give storefronts, doors and porches only to the floor that touches the ground
+- **Remove tree canopies before taking roof color from aerials**: when trees cover most of it, better not to take a color at all
+- **Cut holes in the wall for distant windows; do not stick them on the outside**: depth precision is not enough at a distance, and stuck-on windows flicker
+- **When frame rate drops, measure by part first**: this time new buildings were thought to be the slowdown, but measuring showed most of it was trees. It returned to 60 fps only after adding a third tree level beyond 420 m
+
+## Slopes, doors and signs (2026-12-23, reworked after the user pointed them out)
+
+- **A correct total drop does not mean a correct slope**: the west side of `Old Capitol` drops 13 m in total, which had long been right, but the retaining walls and steps were smoothed into one incline when the map was compiled. Where there are retaining walls, look at cross-sections of the laser point cloud and layer by elevation (plaza −0.8, middle level −1.5, lower walkway −3.0, lawn −3.4); looking only at the height difference between the two ends is not enough
+- **Method**: `terrainCuts` in `school.json` digs that patch of ground lower, then a separate model builds the platforms, steps and railings (`schools/ui/landmarks/westTerrace.ts`)
+- **Done only when it can be walked**: in the test, have a person walk from the plaza down the steps on both sides to the lawn, and confirm they cannot fall off the curved wall
+- **Ordinary steps follow the ground**: the height of each step comes directly from rounding the ground height at that point, not from a straight line between start and end, or the middle floats or is buried in earth (`src/world/stairs.ts`)
+- **Crafted buildings also have to be compared with photos item by item**: the ground floor of the two buildings on the west side had been made 9.7 m, about 6 m in the photos; window spacing of 3.5 m should have been 4.2 m; there was not a single door. The photos had been on hand all along; they had not been checked item by item
+- **The four sides of a building differ**: `MacLean Hall` and `Jessup Hall` have round columns on the west side and square pilasters on the east; the doors are in the 4th and 12th bays on the east side, and in the middle of the west side are three arches
+- **Doors with no source get a uniform treatment**: campus buildings get a projecting porch in the middle of the side facing the street, with its elevation taken from the ground outside the door, and the windows it covers are removed. The position is a guess; correct it from photos when crafting the building
+- **Signs**: put up only those actually seen in photos or Street View, with position and evidence written into `signs` in `school.json`; the program does not put up signs on its own. It once automatically gave every university building a sign, and only 14 of 133 had any evidence. Sign text is generated only when you walk within 70 m, to save video memory
+- **Measure sign positions from Street View**: `fov` is the vertical field of view, focal length = half the frame height ÷ tan(fov ÷ 2); measure a bearing from each of two points, and where the two lines cross is the position. Seeing which side the stone edge is on tells which face is the front (seen from the front, the stone edge is on the left)
+- **Check machine load before measuring frame rate**: when other programs fill the CPU, absolute frame rates are unusable; switch to toggling items one by one at the same moment and comparing
+
+## Buildings that step down a slope (2026-12-23, pointed out by the user with `Seamans Center`)
+
+- **If a slope "looks wrong", check the buildings on it first**: ground elevation differed from official data by only a few centimeters; the error was in the buildings. The roof of `Seamans Center` steps down the slope in three levels, but the whole building was pulled to one height, adding three floors on the west and blocking the slope from view. 106 buildings had the same error
+- **Cause**: the median of roof edge heights was used as the height of the whole building, which raised the low part
+- **Method**: start from the lowest roof level with a large enough area and stack upward level by level (`lowest_level` in `factory/tiers.py`); when an upper wall is close to the outer wall, snap it to the outer wall line
+- **The main entrance may be on an upper level**: the low part is buried in earth on the uphill side, and the door has to open in the upper wall (`withHillsideEntrance`); when choosing the door, prefer walls close to the street, or an inner courtyard gets chosen
+- **A user's lived memory is the best test**: one sentence, "three floors are inside the slope", converts into a height difference to check. The memory stays only on the local machine; documents record only the numbers that were verified
+
+## Large buildings on a slope must be crafted from photos (Seamans Center)
+
+- **Look at photos before starting**: one building is assembled from five sections of different periods (the old stone building, the `Mechanical Engineering` wing, the modern building, the glass hall, the raised addition), and a generic recipe would give only one uniform wall. The photos are in `data/raw/photos3`, with sources and licenses in `sources.json`
+- **The laser scan sees only roofs, not overhangs**: measured by its roof, the addition is one continuous strip, but in fact the north section has two floors and the south section three, and you can pass underneath. Any building with an overhang, a passageway opening or a glass hall must have frontal photos
+- **There must be things behind the glass**: build the study room, the building-name wall and the intermediate floor slabs, and only then does clear glass look real; dig the terrain lower for the indoor floor, or grass pokes through
+- **Measure section sizes with the laser height map**: overlay the outline on a height map with one cell per meter and split it into rectangles of equal height, without relying on aerials, where tall buildings lean
+- **Windows are fixed to floors and do not follow the ground**: clip the part buried by the slope, and if less than 0.9 m remains, open no window. Then, going down the slope, the floors come into view one by one
+- **Pitfalls hit**: measuring the ground only at the middle of a window leaves the uphill corner of a wide window buried, so measure both ends; an upper volume must not carry a foundation, or it covers the windows below; before overlaying, check the aspect ratio of the aerial, because a wrong ratio puts the outline on another block
+
+## `University Capitol Center`: the door with no photo (2026-12-23)
+
+- The door facing the engineering college has not a single public photo, but it is on the floor plan the university publishes. The plan gives the door's position, width and how deep it is set back; the door on the other side of the same building has a photo and the same shape, so it was used to set the style. **When no photo can be found, look for the floor plan first, then see whether the same building has a matching one**
+- Converting the floor plan to meters: set the scale with two known wall corners on the outline, then check with a third corner. Measure depth from the wall the doorway is in, not from the outermost corner (the first version set it back 3 m too far because of this and was stopped by a test)
+- When the user says "this door", first confirm which side it is on. The side with the most photos is often not the side the user remembers
+- Brick on a slanted wall gets stretched. Lay flat materials along the true direction of the wall, using the `planar` list of `createMeshKit`
+- The doorway was made into a shared part: `src/architecture/recessedEntrance.ts`
+- **After the user sent two Street View pictures, half of the guessed part was wrong**: the long wall actually has a row of windows and four loading bays, there is a sign with blue lettering beside the door, and the north section has a second door (`International Programs`). A matching part can set the style, but it cannot settle a whole wall
+- Solving the camera from a Street View screenshot: two known wall corners plus the roof line give an error of a dozen or so centimeters. Window spacing of 3.23 m and column spacing of 9.7 m were both read this way
+- Recessed parts need double-sided materials, or they look empty from the side; pave from the wall base to the road edge, or grass pokes through
+
+## Joining: how steps and platforms meet buildings and the ground (2026-12-23, the platform on the west side of `Old Capitol`, pointed out by the user)
+
+- **Digging the terrain lower collapses about 2 m further out**: the ground in the picture has one cell per 2 m, and the edge of a pit drags the neighboring cell down with it at a slant. A slab laid over it has to extend 2.5 m beyond the pit on every side and bury into the undug ground, or the edge floats and shows its side
+- **The platform must run all the way to the wall base**: check cell by cell in the laser point cloud how far the flat ground extends; do not estimate from the width of the steps. A gap left between the building and the steps is bound to show
+- **Where two pieces of ground at different heights meet, there must be a wall, railing or slope between**: the point cloud there has a row of points 0.3 to 1 m above the ground, which is the wall top or railing
+- **The ground under and around slabs must be marked as paving** (`pavedAreas` in `school.json`), or grass grows out of the slab, and the slab edge and lawn intersect in a sawtooth
+- **How to check**: walk a circle along the edge of each slab and see whether the drawn ground is higher than the slab surface; this is now a test
+
+## Stone balustrades (2026-12-23, west side of `Old Capitol`, photos 27, 35, 37)
+
+- **Shared part**: `src/architecture/balustrade.ts`. Use `addBalustradeRun` for straight runs, `addBalusters` to place balusters equally spaced along a polyline for curved runs, and `addPedestal` for piers
+- **Read five things from the photos**: the baluster profile (the belly is in the lower third), the square blocks above and below the baluster, the sunken frame of the pier, how many layers the coping has, and whether the wall below the pier is layered
+- **Do not assemble a curved wall from straight segments**: the outer side of the joints opens into black gaps. Sweep the cross-section along the whole arc and make it one piece
+- **Curved faces must be smooth**: `sweepGeometry` automatically treats a polyline with turns under 20 degrees as an arc, laying stone joints by arc length; turns over 20 degrees stay sharp. Divide an arc into at least 24 segments
+- **The sunken frame must be deep enough**: a 3 cm recess cannot be seen in the picture; 5.5 cm is needed for a shadow
+- **The relief of stone shows mainly through grime**: facing the light there is no shadow, and deepening alone is useless. In the photos, under the coping and along the top of the sunken frame are black. Mark where grime collects with `withGrime(geometry, position => 0 to 1)`, and `weatherStone` darkens it automatically; heaviest on the top edge, next on the sides, lightest on the bottom edge, none at the wall foot
+- **Small parts use whole stone**: the wall texture has a joint every half meter, which looks very fake cutting across piers and balusters. Mark parts `"whole"` when adding them and use `createWholeStoneTextures`; walls, copings and steps still use the jointed one
+- **Walls and piers must penetrate each other**: two segments each compute their own start, and a gap is easily left between. The test fires a row of horizontal rays from outside, one every 5 cm, and all must hit the wall
+
+## Street edges and markings (2026-12-23, worked out on `Capitol Street`)
+
+- **Rough ground: check the rules first, do not swap textures first**: all three original faults were wrong rules. Everything under a tree canopy counted as grass, so clumps of grass grew on the street; concrete roads and sidewalks counted as one class and merged into one sheet; edge lines came from a blurry image
+- **Store "how far from the edge" in the image, not "whether it is"**: at the same 0.5 m per pixel, the former is a clear line up close and the latter is mush. The kerb also takes its outline from the same data, so it cannot be offset from the road surface
+- **Ground hidden under a canopy counts as the visible ground beside it**; only if too far away (6 m or more, inside woods) does it count as grass
+- **Rounded street corners**: add rounding only where two roads of different directions cross; it cannot be done on the whole map at once, or narrow central medians get filled in
+- **One street is often stored as several segments**: judge an intersection by whether directions differ; looking only at "how many lines meet" breaks the yellow line for no reason
+- **The kerb needs no terrain change**: the terrain mesh has one cell per 2 m and cannot make a 15 cm step. Stand a strip of stone at the road edge and join it back to the ground behind with a gentle slope, using the same ground material, and no seam shows
+- **Lines stuck on the ground must take their height from the drawn triangles**, not from finer measurements, or one stretch floats and another is buried
+- **Concrete road surfaces cannot use an enlarged sidewalk texture**: the scratches become a meter long. Use asphalt grain with concrete color
+- **Make chunks large**: cutting streets into 110 m pieces is slower than 160 m pieces; the finer the cut, the more objects to manage each frame. Measure before deciding how fine to cut
+- **Draw paint wear only up close**; far away it makes solid lines look dashed
+
+## Random numbers: each thing uses its own (2026-12-23)
+
+- With one random sequence that everyone takes from in turn, taking one more earlier changes everything after. It showed as changing one building and distant trees changing color
+- Use `createRandomStreams(seed)` in `src/random.ts` and take by name: `streamOf("river")`. A new system gets a new name; do not borrow another's
+- Things placed in bulk take by their own position or number: `streamOf(`tree ${x},${z}`)`. Add or remove one and the rest do not move
+- This way every change in before-and-after pictures comes from the current change
 
-## 屋顶高度：先去掉树（2026-12-23）
+## Roof height: remove the trees first (2026-12-23)
 
-代码在 `factory/roof_cover.py`，换学校直接可用。
+The code is in `factory/roof_cover.py`, usable as is for another school.
 
-- **激光能穿过树叶**：同一格里高点是树冠，低点是屋顶。高低差超过 1.5 米就用低点。只看离地 2.2 米以上的点，否则会取到墙根
-- **树冠太密看不穿**：小楼的屋顶不会比屋面中段高出“半个楼宽加 2 米”，超出的用周围屋面补。教堂除外
-- **高楼会误伤**：玻璃和外墙会反射出低处的假点。比 28 米还高的不可能是树；大楼有两成以上都“透光”，也不是树
-- **去掉一个错误，会露出它遮住的另一个**：树没了以后，坡顶被当成“上面又盖一层”，门廊把檐口拉低。所以每次重建地图，都要逐栋比较前后的檐口、屋顶和分层，不能只看目标数字
-- **照片可以当标准答案**：从照片数层数，再校准檐口的算法，比凭感觉调参数可靠
-- 航拍的绿色对判断屋顶上的树帮助不大：冒尖的小楼里，一半以上的屋面几乎没有绿色
+- **The laser can pass through leaves**: in one cell the high point is the canopy and the low point is the roof. When the difference exceeds 1.5 m, use the low point. Look only at points more than 2.2 m above ground, or the wall base gets taken
+- **Canopy too dense to see through**: the roof of a small building will not be higher than the middle of the roof surface by more than "half the building width plus 2 m"; fill the excess from the surrounding roof. Churches are excepted
+- **Tall buildings get hit by mistake**: glass and outer walls can reflect false low points. Anything taller than 28 m cannot be a tree; a large building where more than 20% "lets light through" is not a tree either
+- **Removing one error exposes another it was hiding**: once the trees were gone, pitched roof tops were treated as "another level on top", and porches pulled the eaves down. So every time the map is rebuilt, compare eaves, roofs and levels building by building, before and after; do not look only at the target number
+- **Photos can serve as the reference answer**: counting floors from photos and then calibrating the eave algorithm is more reliable than tuning parameters by feel
+- Aerial green is not much help in judging trees on roofs: among the small buildings that stick up, more than half the roof surfaces have almost no green
 
-## 坡屋顶的形状（2026-12-23）
+## The shape of pitched roofs (2026-12-23)
 
-代码：`factory/roof_form.py` 判断，`src/world/buildings/pitchedRoof.ts` 画。
+Code: `factory/roof_form.py` judges, `src/world/buildings/pitchedRoof.ts` draws.
 
-- **用整片屋面去套模型**：人字顶、转向的人字顶、四面坡各套一遍，误差最小的胜出。只看屋脊两端不行，地图轮廓包含门廊，两端常落在门廊上
-- **打分要对着问题选**：判断屋脊朝向时忽略最差的四分之一（门廊）；判断四面坡时不能忽略，被忽略的恰好是两端的斜面，改成每点误差封顶 1 米
-- **拿不准就保持人字顶**，明显更好（误差低于七成三）才改判。有照片时在 `looks` 里写 `"roof": "hip"` 或 `"gable"`，照片优先
-- 自动判断对照片的结果：8 栋人字顶错 1 栋（`110 East Bloomington`），5 栋四面坡认出 1 栋，其余靠照片
-- **侧翼屋顶在主屋脊处收住**，否则会从另一侧坡面穿出来
+- **Fit models to the whole roof surface**: try a gable, a turned gable and a hip roof in turn, and the one with the smallest error wins. Looking only at the two ends of the ridge does not work: map outlines include porches, and the ends often fall on a porch
+- **Choose the scoring for the question**: when judging ridge orientation, ignore the worst quarter (porches); when judging a hip roof you cannot ignore it, because what gets ignored is exactly the slopes at the two ends, so instead cap the error at 1 m per point
+- **When unsure, keep the gable**, and change the verdict only when clearly better (error below 73%). When there is a photo, write `"roof": "hip"` or `"gable"` in `looks`; the photo takes priority
+- Results of the automatic judgment against photos: 1 of 8 gables wrong (`110 East Bloomington`), 1 of 5 hip roofs recognized, the rest relies on photos
+- **A wing roof stops at the main ridge**, or it pokes out of the slope on the other side
 
-## 背光的墙：缺的是地面反光（2026-12-23）
+## Unlit walls: what is missing is light reflected from the ground (2026-12-23)
 
-- 现象：背光的砖墙发蓝发黑。照片里同样背光的砖是暖棕色
-- 原因：天空图只有天空。竖着的墙有一半对着地面，晒亮的地面会反上来暖光，画面里没有这一半
-- 做法：白天加一盏只从地面往上照的半球光（`atmosphere.ts` 的 `DAY.fill`），天空那一半设成黑色，免得重复加亮
-- **不要用提高曝光或环境光来救**：那样晒着的面会过曝，影子会变灰变蓝
-- 先量再调：找整面背光的官方照片，量墙的亮度，再试三档强度取最接近的。照片里影子本来就深，同一面砖墙影子里约是亮处的三分之一，不要提到看着舒服为止
+- Symptom: unlit brick walls look bluish and blackish. In photos, brick that is likewise unlit is warm brown
+- Cause: the sky image has only sky. Half of a vertical wall faces the ground, the sunlit ground reflects warm light up, and the picture lacks that half
+- Method: in daytime add a hemisphere light that shines only upward from the ground (`DAY.fill` in `atmosphere.ts`), with the sky half set to black to avoid brightening twice
+- **Do not rescue it by raising exposure or ambient light**: then sunlit faces overexpose and shadows turn gray and blue
+- Measure before tuning: find an official photo of a fully unlit side, measure the wall brightness, then try three intensities and take the closest. Shadows in photos are dark to begin with, about one third of the lit part on the same brick wall; do not raise them until they look comfortable
 
-## 形状特别的屋顶：先拟合激光，再看照片（2026-12-23）
+## Roofs with unusual shapes: fit the laser first, then look at photos (2026-12-23)
 
-来自 `Stanley Residence Hall` 的八瓣折板门厅。
+From the eight-petal folded-plate entrance hall of `Stanley Residence Hall`.
 
-- 照片里的峰和谷，我第一眼把位置看反了（以为尖角在每条边中间）。激光原始点按角度分组一看就清楚
-- 做法：写出屋顶的公式（中心、中间高度、脊和谷的坡度、转角），用原始点拟合。中位误差 0.05 米就说明形状猜对了；误差大就换一种形状，不要硬调
-- 规则对称的楼，照片反推相机会有几个一样好的解。用旁边不对称的东西（楼梯、隔壁楼的墙角、高塔）选出唯一的一个
-- 反推出相机后，照片里任何一条线的高度都能算出来，比如墙裙顶到 5.5 米
-- 零件：`src/architecture/foldedPavilion.ts`，角数、脊谷高度、挑出、墙裙都是参数
-- 通用体块和精做部分重叠时，在 `school.json` 的 `outlines` 里把精做的那块从轮廓里去掉
+- At first glance I got the positions of peaks and valleys in the photos backwards (thinking the sharp points were in the middle of each side). Grouping the raw laser points by angle made it clear at once
+- Method: write out the formula of the roof (center, mid height, slope of ridges and valleys, rotation angle) and fit it to the raw points. A median error of 0.05 m means the shape was guessed right; if the error is large, try another shape instead of forcing the tuning
+- For a regular symmetric building, solving the camera from a photo has several equally good solutions. Use something asymmetric nearby (stairs, the wall corner of the next building, a tower) to pick the single one
+- Once the camera is solved, the height of any line in the photo can be computed, for example the top of the wainscot at 5.5 m
+- Part: `src/architecture/foldedPavilion.ts`; number of corners, ridge and valley heights, projection and wainscot are all parameters
+- When a generic volume overlaps a crafted part, remove the crafted piece from the outline in `outlines` in `school.json`
 
-## 屋顶是坡是平：量平坦面积，不量陡的面积（2026-12-23）
+## Pitched or flat roof: measure the flat area, not the steep area (2026-12-23)
 
-- **教训**：旧规则数“够陡的格子过半没有”，缓坡公寓全被漏掉，画成平顶盒子；数据挪 1 米就有一百多栋翻转
-- **做法**：每个格子在周围 5 米内拟合一个平面，坡度小于 0.12 算平；平的不到四成就是坡顶。翻转少了一半
-- **坡度也要量**：判对了坡顶，还用固定坡度画，缓坡会变尖顶。`roofPitch` 是每栋的实测中位数
-- **怎么选指标**：不要只看稳不稳。把几种规则意见不一的楼画成一张图（航拍、高度、阴影、剖面），亲眼标真假，再算谁对得多
-- 用独栋房和店铺当参照不可靠：很多店铺后半截真是坡顶
+- **Lesson**: the old rule counted "whether more than half the cells are steep enough", missed all the low-slope apartments and drew them as flat-topped boxes; moving the data by 1 m flipped more than a hundred buildings
+- **Method**: fit a plane to each cell within 5 m around it; a slope under 0.12 counts as flat; if less than 40% is flat, the roof is pitched. Flips were cut by half
+- **Measure the slope too**: with the pitched roof judged right but drawn with a fixed slope, gentle roofs become sharp. `roofPitch` is the measured median of each building
+- **How to choose a metric**: do not look only at stability. Draw the buildings on which several rules disagree into one sheet (aerial, height, hillshade, section), mark true or false by eye, then count which gets more right
+- Using detached houses and shops as references is unreliable: the back half of many shops really is pitched
 
-## 墙上一道发亮的细线，先怀疑是缝（2026-12-23）
+## A thin bright line on a wall: suspect a gap first (2026-12-23)
 
-- 远看像反光或线脚，走到墙根抬头看，才发现能看见天：上层比下层宽，悬挑处没有底面
-- **判断方法**：把镜头移近、仰头 25 度再拍一张。是缝就会变宽，是反光不会
-- **规矩**：凡是叠起来的体块，每一块都要自带底面；测试会检查每栋错层楼的每一层
+- From afar it looks like a reflection or a molding; only on walking to the wall base and looking up do you find you can see the sky: the upper level is wider than the lower, and the overhang has no underside
+- **How to judge**: move the camera closer, tilt up 25 degrees and take another shot. A gap gets wider, a reflection does not
+- **Rule**: for all stacked volumes, every block must carry its own underside; the test checks every level of every stepped building
 
-## 同一种零件，大小要跟着楼走（2026-12-23）
+## The same kind of part must be sized to the building (2026-12-23)
 
-- 名牌全校园一个尺寸，放在大楼前正好，放在小房子前比门还高
-- 正面不到 30 米、高不到 9.5 米的楼用 0.52 倍的矮牌，优先放在离墙 7 米左右的路边
-- 路灯、台阶、入口这类重复摆放的零件，都要各挑一栋最大的和一栋最小的看一遍
+- One nameplate size for the whole campus is just right in front of a large building, but in front of a small house it is taller than the door
+- Buildings with a front under 30 m and height under 9.5 m use a 0.52x low sign, preferably placed by the road about 7 m from the wall
+- For repeatedly placed parts such as street lamps, steps and entrances, pick the largest building and the smallest building for each and look at both
 
-## 一栋看着怪，先数全校园有多少栋（2026-12-23）
+## When one building looks odd, first count how many on the whole campus (2026-12-23)
 
-- `Kuhl House` 没有门，本以为是个别坡地问题；一数才发现近三百栋没有门或橱窗，另有三百多栋的门悬在窗台高度
-- **做法**：写一段脚本，把每栋的状态分成「没有、埋着、悬空、正常」再计数；修完再数一次；最后变成测试留下
-- 门和窗不能共用一行的高度：窗跟着楼层走，门跟着门前地面走
+- `Kuhl House` had no door, thought to be an isolated slope problem; counting showed nearly three hundred buildings with no door or storefront, and more than three hundred others with doors floating at windowsill height
+- **Method**: write a script that classifies each building as "none, buried, floating, normal" and counts them; count again after fixing; finally keep it as a test
+- Doors and windows cannot share one line's height: windows follow the floors, doors follow the ground in front
 
-## 楼的「地面」有好几个（2026-12-23）
+## A building has several "grounds" (2026-12-23)
 
-- 楼的 `ground` 是轮廓内的低点，门前人行道常常高 0.4 到 0.7 米；凡是贴着街的东西（橱窗、车库门、店门、招牌）都从街边地面算起，不能用楼的 `ground`
-- 「被埋就删掉」的规则会悄悄吃掉整面橱窗。删东西的规则都要配一个全校园计数的测试（`campusDoors.test.ts`，缺门上限 2%）
+- A building's `ground` is a low point inside the outline, and the sidewalk in front of the door is often 0.4 to 0.7 m higher; everything along the street (storefronts, garage doors, shop doors, signboards) is computed from the street-side ground, not the building's `ground`
+- The rule "delete if buried" silently eats whole storefronts. Every rule that deletes things needs a test that counts across the whole campus (`campusDoors.test.ts`, missing-door limit 2%)
 
-## 店面怎么拼（2026-12-23）
+## How to assemble a shopfront (2026-12-23)
 
-- 零件都在 `src/world/buildings/shopfront.ts`：`withShopDoors` 每五块橱窗配一扇门，门占一块玻璃的左侧，剩下的留作窄窗；`planFascia` 算横条位置，画横条和写店名共用它
-- 店名在 `src/world/signs/shopNames.ts`，走近 90 米才画字。只写地图里有的名字，以 `Building` 结尾的是楼名，不写；没有名字就空着，不编
-- 雨篷按整块橱窗算，门和旁边的窄窗共用一片（`awningSpans`）
+- All the parts are in `src/world/buildings/shopfront.ts`: `withShopDoors` gives one door for every five storefront windows, the door takes the left side of one pane, and the rest is left as a narrow window; `planFascia` computes the position of the fascia band, shared by drawing the band and writing the shop name
+- Shop names are in `src/world/signs/shopNames.ts`, and text is drawn only when you come within 90 m. Write only names that are in the map; those ending in `Building` are building names and are not written; with no name, leave it blank, do not invent one
+- Awnings are computed by whole storefront windows, and a door and the narrow window beside it share one (`awningSpans`)
 
-## 入口看年代（2026-12-23）
+## Entrances depend on the era (2026-12-23)
 
-- `entranceStyleOf`（`src/world/buildings/entrance.ts`）：1945 年及以前用石头门框，1946 到 1989 年用混凝土平雨棚加细钢柱，1990 年起用玻璃门斗；没有年份时，上下推拉窗算老楼，玻璃幕墙、竖条窗、金属墙算新楼，其余算中间一档
-- 依据是名录照片：`Medical Laboratories`、`Daum Residence Hall`、`Bowen Science Building`、`College of Public Health Building`、`Petersen Residence Hall`；测试里写着这些楼名
-- `metal` 材质带墙板的瓦楞纹，细框、薄板、把手这类小零件用 `paint`
+- `entranceStyleOf` (`src/world/buildings/entrance.ts`): 1945 and earlier use a stone doorframe, 1946 to 1989 a flat concrete canopy on thin steel posts, 1990 onward a glass vestibule; with no year, sash windows count as old, curtain walls, vertical strip windows and metal walls count as new, and the rest as the middle group
+- The evidence is directory photos: `Medical Laboratories`, `Daum Residence Hall`, `Bowen Science Building`, `College of Public Health Building`, `Petersen Residence Hall`; the test names these buildings
+- The `metal` material has the corrugation of wall panels; small parts such as thin frames, thin plates and handles use `paint`
 
-## 用途和大小是两回事（2026-12-23）
+## Use and size are two different things (2026-12-23)
 
-- 学校名下的楼不都是教学楼：`128 Grove St.` 这类是买下来的民房。先看大小再定门窗尺度（`recipe.ts` 的 `isCottage`），名字和用途只决定要不要立指示牌
-- 屋顶是坡是平仍用实测，不跟着住宅的默认走
+- Not every building the university owns is a teaching building: ones like `128 Grove St.` are bought houses. Look at size first to set the scale of doors and windows (`isCottage` in `recipe.ts`); name and use only decide whether to put up a sign
+- Pitched or flat roof still uses the measurement, not the residential default
 
-## 屋顶和墙对不齐（2026-12-23）
+## Roof and walls do not line up (2026-12-23)
 
-- 屋顶由几个规整的长方形拼成，墙按真实轮廓走，两者差几十厘米就露出天。不去改屋顶，把墙补到屋顶底面（`underRoof.ts`）
-- 第一版测试全过，图上缝还在：墙角附近被误当成山墙跳过了。**测试过了也要回去看最初发现问题的那张图**
-- 山墙只看位置不够，还要看墙是不是和屋脊垂直
-- 数全校园的缝：从墙顶上方 6 厘米处水平打一条线，穿过去就是缝；先排除落在屋顶板厚度里的点，不然误报占九成以上（839 处里只有 28 处是真的）
+- The roof is assembled from a few regular rectangles while the walls follow the real outline, and a difference of a few tens of centimeters shows the sky. Leave the roof alone and extend the walls up to the underside of the roof (`underRoof.ts`)
+- The first version of the test passed completely, but the gap was still in the picture: the area near wall corners was mistaken for a gable and skipped. **Even when the test passes, go back and look at the picture where the problem was first found**
+- For gables, position alone is not enough; also check whether the wall is perpendicular to the ridge
+- Counting gaps across the whole campus: fire a horizontal ray from 6 cm above the wall top, and passing through means a gap; first exclude points that fall within the roof slab thickness, or false alarms are over 90% (only 28 of 839 were real)
 
-## 场馆（2026-12-23）
+## Sports venues (2026-12-23)
 
-- 素墙只是占位。找到照片后，把楼名从 `school.json` 的 `types.venue` 里拿出来，在 `looks` 写一行，它就按校舍的办法得到门、窗、牌子
-- 两种场馆常见的窗：`high`（只有顶层一排窗，下面是实墙）、`hall`（底层实墙，上面整片玻璃）
-- **屋顶长出尖刺，先看照片上屋顶有没有外露的钢架**：激光打在钢架上，会被当成屋面。在外观里写 `roofScan`：`none` 是屋面不用激光数据，`tiers` 是只保留大的分段；真正的钢架用 `roofTruss`（格距、高度、颜色）画出来
-- 建筑师官网的作品页照片最全，先搜「楼名 + architect」
+- A plain wall is only a placeholder. Once a photo is found, take the building name out of `types.venue` in `school.json` and write one line in `looks`, and it gets doors, windows and signs the way school buildings do
+- Two window types common in venues: `high` (one row of windows on the top floor only, solid wall below), `hall` (solid wall on the ground floor, one sheet of glass above)
+- **When spikes grow out of a roof, first check in photos whether it has exposed steel trusses**: the laser hits the trusses and they are taken as roof surface. Write `roofScan` in the look: `none` means the roof does not use laser data, `tiers` keeps only the large sections; draw the real trusses with `roofTruss` (spacing, height, color)
+- The project pages on architects' websites have the most complete photos; search "building name + architect" first
 
-## 弯曲挑出的现代楼（2026-12-23，`Hancher Auditorium`）
+## Modern buildings with curved cantilevers (2026-12-23, `Hancher Auditorium`)
 
-- 激光从上往下打，只看得见最外面的轮廓，挑出多少、哪里悬空都看不出来。这类楼先找**一层平面和剖面**：建筑师的作品页、ArchDaily、Archello 常有
-- 图纸没有可读的尺寸也能用：剖面用两个激光量过的高度定比例，再拿第三个高度核对；平面用三四个墙角和地图轮廓对齐，看剩下的误差
-- 平面图里的虚线就是上面挑出的边，实线是玻璃
-- 整栋楼拆成「一条带子 + 退进的玻璃」反复叠：每层写一条轮廓、一个底高、一个顶高，不写成整块体块
-- 轮廓只有十几米一个点，直接画会看出折角。`smoothOutline` 只磨圆缓弯，超过 35 度的尖角保留
-- 玻璃要透，后面放一圈发暖光的内墙，檐底直接当天花板，傍晚才像照片里那样亮
-- 钢板每块的深浅只差一点点（亮度 80 到 83）；差到 8 就像石头
-- **看到细缝先对照片再改**：河边看到的橙色月牙缝是上层檐底，照片里也有；我先当成穿模改了，又退回去
+- The laser scans from above and sees only the outermost outline, so it cannot show how far things project or where they overhang. For such buildings first find the **ground floor plan and sections**: architects' project pages, ArchDaily and Archello often have them
+- Drawings without readable dimensions can still be used: set the scale of a section with two heights measured by laser, then check with a third; align a plan to the map outline with three or four corners and look at the remaining error
+- The dashed line on a floor plan is the edge that projects above, the solid line is glass
+- Break the whole building into "a band + recessed glass" stacked repeatedly: write one outline, one bottom height and one top height per floor, not one solid volume
+- The outline has a point only every dozen or so meters, and drawing it directly shows kinks. `smoothOutline` rounds only gentle bends and keeps sharp angles over 35 degrees
+- The glass must be clear, with a ring of warm-lit inner wall behind it and the soffit used directly as the ceiling, so that at dusk it glows as in the photos
+- The shades of the steel panels differ only very slightly (brightness 80 to 83); a difference of 8 looks like stone
+- **When you see a thin gap, compare with photos before changing anything**: the orange crescent gap seen from the riverside is the soffit of the upper level, and it is in the photos too; I first changed it as clipping, then reverted
 
-## 屋顶皱得像铁皮（2026-12-23，`Lindquist Center`）
+## A roof wrinkled like sheet metal (2026-12-23, `Lindquist Center`)
 
-- 屋顶皱褶多半不是反光误差：先把激光高度按 5 米一格印成数字表，三段平的一眼就看出来
-- 判断一片高起的部分是不是真的一段楼，要拿**它自己最低的一级**和边缘台阶比，不拿整片的较高处比，不然两级退台会被整片否掉（`factory/tiers.py`）
-- 改通用规则后，列出全校园前后哪几栋变了，逐栋看是变好还是变坏
-- 新测试一定要在旧规则下跑一次并看到失败；这次第一版测试改前就能过，等于没测
+- Roof wrinkles are mostly not reflection error: first print the laser heights as a table of numbers on a 5 m grid, and the three flat sections are obvious at a glance
+- To judge whether a raised area is really a section of the building, compare **its own lowest level** with the edge step, not the higher part of the whole area, or a two-level setback is rejected entirely (`factory/tiers.py`)
+- After changing a generic rule, list which buildings on the whole campus changed, before and after, and check one by one whether they got better or worse
+- A new test must be run once under the old rule and seen to fail; this time the first version of the test passed before the change, which amounts to no test
 
-## 十字相交的山墙屋顶（2026-12-23，`Hawkeye Indoor Track Facility`）
+## Cross-gabled roofs (2026-12-23, `Hawkeye Indoor Track Facility`)
 
-- 激光图上几条红色的脊交叉、墙边一排绿色的低谷，就是十字山墙。只需要三个高度：谷、山墙尖、正中，再加横脊的条数
-- 先拿公式和激光拟合，误差过关才写模型；这栋 97% 的点差不到 0.28 米
-- 屋顶高度只写一个函数（`roofHeightAt`），墙、玻璃、砖墩的顶都从它取，屋顶和墙就不会漏缝
-- 重复的装饰板（菱形格）数照片里的行列数，不按感觉定大小；格子要尖对尖，留空太多就不像
+- Several red ridges crossing in the laser image with a row of green valleys along the wall is a cross gable. Only three heights are needed: valley, gable peak and center, plus the number of cross ridges
+- Fit the formula to the laser data first and write the model only when the error passes; for this building 97% of points are within 0.28 m
+- Write the roof height as a single function (`roofHeightAt`), and take the tops of walls, glass and brick piers from it, so no gap opens between roof and walls
+- For repeated decorative panels (diamond lattice), count the rows and columns in the photo instead of sizing by feel; the diamonds must meet tip to tip, and too much empty space does not look right
 
-## 由几个体块拼成的大楼（2026-12-23，`Hansen Football Performance Center`）
+## Large buildings assembled from several volumes (2026-12-23, `Hansen Football Performance Center`)
 
-- `roofs.i16` 里，已经拆成分段的地方会被压平，不能拿来量高度；量精做的楼要回到原始激光（`survey.read_cloud`）按 1 米一格取最高点
-- 先把激光高度和航拍各印一张同比例的图，体块边界直接读出来：四角坐标、檐口、屋脊、女儿墙
-- 屋顶边和墙边不重合的地方就是挑檐：两张图相减能量出挑多少，还能看出是不是斜的
-- 建筑师的轴测图没有尺寸，也能按比例排出窗的位置
-- 球队标志是商标，不画；普通文字可以做
+- In `roofs.i16`, places already split into sections get flattened and cannot be used to measure height; to measure a crafted building, go back to the raw laser data (`survey.read_cloud`) and take the highest point per 1 m cell
+- First print the laser heights and the aerial as two images at the same scale, and read volume boundaries straight off them: corner coordinates, eaves, ridges, parapets
+- Where the roof edge and the wall edge do not coincide is an overhang: subtracting the two images measures how far it projects, and also shows whether it is slanted
+- Architects' axonometric drawings have no dimensions, but window positions can still be laid out by proportion
+- Team logos are trademarks and are not drawn; plain lettering can be made
 
-## 外露钢架和重复网格（2026-12-23，`Carver-Hawkeye Arena`）
+## Exposed steel trusses and repeating grids (2026-12-23, `Carver-Hawkeye Arena`)
 
-- 开工先跑 `factory/building_scan.py`，几秒出两张同比例的图，体块、标高、挑檐直接读
-- 格距和方向不要目测：把高处的激光点投到转了角度的坐标里，扫一遍角度和间距，取重复性最强的一组。这里得到 9.1 米、20.3 度
-- 转角小体块用激光高度分出来，再描外轮廓，比照片估准
-- 建筑外形常常中心对称，量出一半可以拿另一半核对
-- 加建部分找建筑师和幕墙公司的项目页，正面照片和材料名都有
+- Run `factory/building_scan.py` first when starting; in seconds it outputs two images at the same scale, from which volumes, elevations and overhangs are read directly
+- Do not eyeball grid spacing and direction: project the high laser points into rotated coordinates, sweep angles and spacings, and take the set with the strongest repetition. Here that gave 9.1 m and 20.3 degrees
+- Separate the small corner volumes by laser height, then trace their outlines; more accurate than estimating from photos
+- Building shapes are often centrally symmetric, so measuring half lets you check against the other half
+- For additions, look for the project pages of the architect and the curtain wall company, which have frontal photos and material names
 
-## 有塔有圆楼的老石头楼（2026-12-23，`Johnson County Courthouse`）
+## Old stone buildings with towers and round turrets (2026-12-23, `Johnson County Courthouse`)
 
-- 老公共建筑先查 Wikimedia Commons 的分类页：常有同一天拍的一整套，四面和局部都有，用接口一次取全
-- 小楼把激光高度逐格打印成表：屋脊、坡度、圆楼中心、塔的边直接数格子
-- 塔上的分层用照片量：先拿激光的塔宽定比例，再从塔尖往下量
-- 史迹名录登记表写着石料、屋面材料和年代，定颜色比看照片可靠
-- 复杂屋顶拆成几个「四个角加一条脊」的块互相穿插，不用算交线
-- 圆楼用 18 个面，窗开在其中几个面上，近看也圆；檐口和锥顶用 32 个面
+- For old public buildings, check the Wikimedia Commons category page first: there is often a full set taken on the same day, covering all four sides and details, and the API fetches them all at once
+- For a small building, print laser heights cell by cell as a table: ridges, slopes, turret centers and tower sides are read by counting cells
+- Measure the levels on a tower from photos: first set the scale with the tower width from the laser, then measure down from the tip
+- The historic register nomination form states the stone, roofing material and period, which is more reliable for color than looking at photos
+- Break a complex roof into several "four corners plus one ridge" blocks that interpenetrate, with no need to compute intersection lines
+- Turrets use 18 faces, with windows on some of them, and look round even up close; eaves and cone roofs use 32 faces
 
-## 平屋顶上的机房和尖刺（2026-12-23）
+## Plant rooms and spikes on flat roofs (2026-12-23)
 
-- 激光直接铺成屋面，机房会变成帐篷，隔壁高楼蹭进来的一条会变成几米高的尖刺。做法：先去掉隔壁的（`without_next_door`），再把高出屋面一米以上的一块块认出来，换成方盒（`factory/roof_boxes.py`、`src/world/buildings/roofBoxes.ts`）
-- 又细又高的（桅杆、树枝）直接去掉，不画成方盒；缓坡保持激光原样
-- 方盒至少离外墙一格，不然会悬在墙外。小的用浅灰金属板，超过 160 平方米的用本楼的墙
-- **给画面用的数据和给判断用的数据要分开存**：压平后的 `roofs.i16` 拿去判断坡顶，`Danforth Chapel` 这类坡顶全认不出。判断一律读 `data/raw/<学校>/roof_scan.i16`
-- 改全校园的数据，改前先备份 `map.json`，改后逐栋比较字段，只该变的变了才算完
-- 截图里看见怪东西，先查机位是不是站在楼里面
+- Laying laser data directly as the roof surface turns plant rooms into tents, and a strip bleeding in from a tall neighbor becomes spikes several meters high. Method: first remove the neighbor's part (`without_next_door`), then recognize each block that stands more than one meter above the roof and replace it with a box (`factory/roof_boxes.py`, `src/world/buildings/roofBoxes.ts`)
+- Remove thin tall things (masts, branches) outright instead of drawing them as boxes; keep gentle slopes as the laser has them
+- Keep boxes at least one cell from the outer wall, or they hang outside the wall. Small ones use light gray metal panel; those over 160 square meters use the building's own wall
+- **Data for the picture and data for judgments must be stored separately**: feeding the flattened `roofs.i16` to the pitched roof judgment fails to recognize any pitched roof like `Danforth Chapel`. Judgments always read `data/raw/<school>/roof_scan.i16`
+- When changing data for the whole campus, back up `map.json` before the change, and afterwards compare fields building by building; it is done only when only what should change has changed
+- When you see something odd in a screenshot, first check whether the camera is standing inside a building
 
-## 高段伸出外墙（2026-12-23）
+## High sections sticking out past the outer wall (2026-12-23)
 
-- 只把角吸附到外墙线不够：两个角之间的直线会从凹槽上抄近路。跨出去的那段要沿外墙走（`factory/ring_fit.py` 的 `kept_inside`）
-- 墙线和外墙只差一两厘米时会漏算交点，贴着墙线的外墙角也要当分界点
-- 只改轮廓的规则，先拿现成的 `map.json` 直接试算，两秒出结果；对了再重建地图
-- 新测试第一次跑就通过，说明没测到，要换成真出过错的那种形状
+- Snapping only the corners to the outer wall line is not enough: the straight line between two corners cuts across a recess. The stretch that steps outside must follow the outer wall (`kept_inside` in `factory/ring_fit.py`)
+- When a wall line and the outer wall differ by only a centimeter or two, intersections get missed, so outer wall corners lying on the wall line also count as dividing points
+- For rules that change only outlines, try them directly on the existing `map.json` first, with results in two seconds; rebuild the map once they are right
+- A new test that passes on the first run tested nothing; switch to the kind of shape that actually went wrong
 
-## 车道尽头的门（2026-12-23）
+## Doors at the end of driveways (2026-12-23)
 
-- 地图里 `service` 车道的端点落在墙上，就是车库门、卸货口或船库门的位置，不用猜（`factory/gates.py`）。沿墙走的不算；穿过停车楼的，进出各开一个；穿过普通楼的当作画错
-- 门画在哪一级墙上，看车道的地面高度（`src/world/buildings/gates.ts`）：比一楼低的是地下车库，开在地基那段；比底层高的开在上一级
-- 正门和车库门抢同一处时，车库门往旁边挪，最多 3 米
-- 全校园的规则配一条全校园的测试（`campusGates.test.ts`），失败时列出是哪栋、地面多高、墙多高，一眼能看出漏的原因
+- Where the end of a `service` driveway in the map lands on a wall is the position of a garage door, loading bay or boathouse door, with no need to guess (`factory/gates.py`). Those running along the wall do not count; through a parking ramp, open one for entry and one for exit; through an ordinary building, treat it as a drawing error
+- Which wall level the door is drawn on depends on the ground height of the driveway (`src/world/buildings/gates.ts`): lower than the first floor is an underground garage, opened in the foundation section; higher than the ground floor opens one level up
+- When the main entrance and a garage door compete for the same spot, move the garage door aside, at most 3 m
+- A campus-wide rule comes with a campus-wide test (`campusGates.test.ts`) that on failure lists which building, how high the ground and how high the wall, so the cause of the miss is visible at a glance
 
-## 傍晚窗里亮灯（2026-12-23）
+## Lit windows at dusk (2026-12-23)
 
-- 贴图坐标的整数部分是「哪间房」，小数部分是「房间里的位置」（`src/architecture/windowRooms.ts`）。着色器按房间掷骰子决定亮不亮、什么颜色，不用给每扇窗单独建材质或灯
-- 超过 4.6 米宽的玻璃按 3.6 米一间自动分格；同一扇窗的玻璃和窗帘用同一间房，亮灭一致
-- 整扇一样亮会像贴白纸：要上亮下暗、两边压暗，颜色偏橙；画面会把亮色冲淡，颜色要比想要的更浓
-- 新做的精做楼，玻璃材质起对名字就有灯
+- The integer part of the texture coordinate is "which room", the fractional part is "position within the room" (`src/architecture/windowRooms.ts`). The shader rolls dice per room to decide whether it is lit and what color, with no need for a separate material or light per window
+- Glass wider than 4.6 m is split automatically into bays of 3.6 m; the glass and curtain of one window use the same room, so they light up and go out together
+- A whole window lit evenly looks like pasted white paper: make the top bright and the bottom dim, darken both sides, and lean the color toward orange; the picture washes out bright colors, so the color must be richer than what you want
+- On a new crafted building, naming the glass material correctly gives it lights
 
-## 体育场看台（2026-12-23）
+## Stadium stands (2026-12-23)
 
-- 点云直接铺成面，栏杆、人和记分牌都会变成尖刺。看台应该读一条剖面（从前沿到后沿每米的中位高度），记成几个折点，再由 `addSeating` 做出台阶
-- 折线形的看台按后墙的折线分块，相邻两块共用转角的边，不会裂缝
-- 一处地标由几栋楼组成时，在 `places.json` 里写 `madeOf`，全部算精做
-- 看台底下的地面会顶穿座位：`survey.py` 的 `under_stands` 把它压到座位下面 1.2 米
-- 测试直接拿十几个点的激光高度对座位高度，漏做一块马上就能发现（北看台中段就是这样抓到的）
-- 看照片先看年份：北看台 2019 年重建，更早的照片不能用
-- 拍照和巡查不要同时开三个以上浏览器，显卡会丢画面，报错看起来像模型坏了
+- Laying the point cloud directly as surfaces turns railings, people and the scoreboard into spikes. Read a section for stands (median height per meter from front edge to back edge), record it as a few break points, then let `addSeating` make the steps
+- Stands shaped as a polyline are split into blocks along the bends of the back wall, and adjacent blocks share the corner edge, so no cracks appear
+- When a place consists of several buildings, write `madeOf` in `places.json`, and all count as crafted
+- The ground under the stands pushes up through the seats: `under_stands` in `survey.py` presses it to 1.2 m below the seats
+- The test compares laser heights at a dozen or so points directly against seat heights, so a missed block is found at once (this is how the middle section of the north stand was caught)
+- Check the year of photos first: the north stand was rebuilt in 2019, and earlier photos cannot be used
+- Do not run three or more browsers at once for photos and patrol; the GPU drops frames, and the errors look as if the model is broken
 
-## 过街连廊和附楼（2026-12-23）
+## Skywalks and annexes (2026-12-23)
 
-- 没有名字的建筑不能只看面积归类。先看地图标签：`man_made=bridge`、`corridor`、`layer` 大于 0 的都是架空的；再看邻居：和大楼共用一面墙的是附楼，不是住宅
-- 激光能验证是不是架空：轮廓里同时有大片地面回波和屋顶回波，中间几乎是空的，就是连廊；中间每一米都有回波，就是实心楼
-- 连廊的步道在地图里还有一条线，不去掉就会在楼里再画一座桥
-- 柱子要在知道道路的地方算（`factory/skywalks.py`），被路挡住就沿墙挪，挪不开就不立
-- 画面里出现悬空的框、断开的细线，先查相机是不是站在楼里。`pnpm shots` 现在会提醒
+- Buildings with no name cannot be classified by area alone. Look at map tags first: `man_made=bridge`, `corridor`, and `layer` greater than 0 are all elevated; then look at neighbors: one that shares a wall with a large building is an annex, not a house
+- The laser can verify whether it is elevated: if the outline has both large areas of ground returns and roof returns, with the middle nearly empty, it is a skywalk; if every meter in the middle has returns, it is a solid building
+- The skywalk's walkway is also a line in the map, and unless removed it draws a second bridge inside the building
+- Columns must be computed where the roads are known (`factory/skywalks.py`); if a road is in the way, move along the wall, and if it cannot be moved clear, do not place it
+- When floating frames or broken thin lines appear in the picture, first check whether the camera is standing inside a building. `pnpm shots` now warns about this
 
-## 雨棚和凉亭（2026-12-23）
+## Canopies and shelters (2026-12-23)
 
-- 地图标签 `building=roof` 是平顶雨棚，`amenity=shelter` 才是公园凉亭，两种不能共用一个样子
-- 激光扫到的雨棚面会混进上方的楼和树，屋顶高度取中位数，画成平板，不用扫描的起伏
-- 架空的东西（连廊、雨棚、凉亭）下面都要能走，统一由 `blocksWalkers` 决定
-- 小灯用 `LAMP_UV` 写一块玻璃就会在傍晚亮，不用另加光源
+- The map tag `building=roof` is a flat canopy, `amenity=shelter` is a park shelter, and the two cannot share one look
+- The canopy surface scanned by the laser mixes with the buildings and trees above, so take the median roof height and draw it as a flat slab, without the scanned undulation
+- Everything elevated (skywalks, canopies, shelters) must be walkable underneath, decided uniformly by `blocksWalkers`
+- A small lamp lights up at dusk by writing a piece of glass with `LAMP_UV`; no extra light source is needed
 
-## 折板混凝土楼（`Hardin Library for the Health Sciences`，2026-12-23）
+## Folded concrete buildings (`Hardin Library for the Health Sciences`, 2026-12-23)
 
-- 一栋楼怎么加窗都不像时，先找照片：不像往往是外形错了，不是窗少了
-- 学校设施处的 `named-building` 页面有正门大照片，比名录里的图清楚；图书馆、档案馆页面常有建成时的老照片和立面图
-- 沿每条外墙往里 0.7、1.7、3 米各读一排激光高度，墙顶是平的、折的还是斜的一眼能看出来；只看整栋的平均高度看不到
-- 用照片反推机位：量几个墙角在照片里的横向位置，换算成角度，和地图上的墙角对。能确定照片拍的是哪一面，大门在哪个凹角
-- 步道的尽头就是门。地图里的步道终点和照片互相印证
-- 混凝土的贴图本身偏黄，再乘照片取的颜色会变成软木色；底色要往灰里调，再加几道横缝，才像现浇混凝土
-- 同时最多开一个拍照程序：三个一起开，画面全白，不是模型坏了
+- When a building looks wrong however windows are added, find photos first: not looking right is often a wrong shape, not missing windows
+- The `named-building` pages of the university's facilities office have large photos of the main entrance, clearer than the directory images; library and archive pages often have old photos from completion and elevation drawings
+- Read a row of laser heights 0.7, 1.7 and 3 m in from each outer wall, and whether the wall top is flat, folded or slanted is visible at a glance; the average height of the whole building does not show it
+- Solve the camera position from a photo: measure the horizontal position of a few wall corners in the photo, convert to angles, and match them to the corners on the map. This determines which side the photo shows and which inside corner holds the main entrance
+- The end of a walkway is a door. Walkway endpoints in the map and photos corroborate each other
+- The concrete texture itself is yellowish, and multiplying it by a color taken from the photo turns it cork-colored; shift the base color toward gray and add a few horizontal joints, and it looks like cast-in-place concrete
+- Run at most one photo program at a time: with three started together the pictures are all white, and it is not the model being broken
 
-## 门开在哪（2026-12-23）
+## Where the door opens (2026-12-23)
 
-- 证据分四级：照片或文字查实的（`knownDoors`）> 地图标的入口点（`entrance`）> 走到墙边的步道和台阶 > 朝最近的马路猜
-- 一开始只按马路猜，爱荷华 52 栋有证据的楼里有 42 栋的正门猜错 6 米以上。换学校先取入口点，再看步道
-- 一栋楼只有一个正门（门牌跟着它走），其余都是侧门
-- 楼改过名时按地址查旧名：`Graduate College Building` 就是老 `Art Building`，用旧名才找得到照片
+- Evidence has four grades: verified by photo or text (`knownDoors`) > entrance point marked on the map (`entrance`) > walkways and steps that reach the wall > guess toward the nearest road
+- At first doors were guessed from roads only, and among 52 Iowa buildings with evidence, the main entrance had been guessed wrong by 6 m or more for 42. For a new school, take entrance points first, then walkways
+- A building has only one main entrance (the house number follows it); the rest are side doors
+- When a building has been renamed, search the old name by address: `Graduate College Building` is the old `Art Building`, and only the old name finds the photos
 
-## 老 Art Building（2026-12-23）
+## The old Art Building (2026-12-23)
 
-- 正对立面的照片可以当尺子：用地图上的立面宽度除以像素宽，得到每米多少像素，再量门、窗、石线的高度；最后拿激光的檐口高度核对，两边差不到 0.2 米才用
-- 在墙前加一座带门洞的石门时，后面的砖墙也要留同样大的洞，横向石线要在门两侧断开，否则洞里看到的是砖
-- 一栋楼由很多平顶方块拼成时，先按激光把每块的顶高列成表，再写模型；矮的连接走廊最容易漏
-- 从室内往外拍的老照片能看清花格和门的分格，比外面拍的清楚
+- A photo facing the elevation head-on can serve as a ruler: divide the elevation width on the map by the pixel width to get pixels per meter, then measure the heights of doors, windows and stone lines; finally check against the laser eave height, and use it only if the two differ by less than 0.2 m
+- When adding a stone doorway with an opening in front of a wall, leave an equally large hole in the brick wall behind, and break the horizontal stone lines on both sides of the door, or you see brick in the opening
+- When a building is made of many flat-topped blocks, first tabulate the top height of each from the laser data, then write the model; low connecting corridors are the easiest to miss
+- Old photos taken from indoors looking out show latticework and door divisions more clearly than those taken from outside
 
-## Pappajohn Business Building（2026-12-23）
+## Pappajohn Business Building (2026-12-23)
 
-- 地图轮廓上每隔一段就凸出一米的小方块，多半是转角塔；用航拍和激光核对后，直接拿凸角当塔的位置
-- 一栋楼的墙有固定节奏时，先写「一段墙怎么分开间」，再列出每一段墙的起止点；这样 18 段墙只有一份做法
-- 突出来的塔，侧面也要从地面做到顶，否则斜着看会漏出一条天空；正对着看发现不了，要从拐角看
-- 用带颜色的贴图调石材时，调色要比照片淡很多，贴图本身已经偏黄
+- Small squares jutting out one meter at intervals along the map outline are mostly corner towers; after checking against aerials and the laser, use the projecting corners directly as tower positions
+- When a building's walls have a fixed rhythm, first write "how one stretch of wall divides into bays", then list the start and end of each stretch; then 18 stretches have only one method
+- A projecting tower must have its sides built from ground to top too, or a strip of sky leaks through when viewed at an angle; head-on viewing does not reveal it, so look from the corner
+- When tuning stone with a colored texture, make the tint much paler than the photo; the texture itself is already yellowish
 
-## 砖墙整体偏暗（2026-12-23）
+## Brick walls too dark overall (2026-12-23)
 
-- 比颜色要比同样受光的面：照片和我们的画面都用 `factory/wall_colors.py` 量，只比 `sunlit` 那一栏。这次照片是 `#9a6d5c`，改完是 `#886352` 到 `#9d6753`
-- 向阳面对上了、背阴面仍偏暗，就是天光的问题，不要再调砖色，否则向阳面会过亮
-- 砖色进画面前会先压暗、再降饱和；改默认色之前先看这两步，不要直接拿照片颜色去比代码里的数
-- 手填过大类的楼曾被取图工具当成「已知」跳过，结果最有名的二十来栋反而没有照片。「填过」不等于「照照片填过」
-- 重算地图的脚本要能连跑两次结果一样；这次第二次跑少了一扇门，是因为轮廓已被换过
+- Compare color on faces lit the same way: measure both the photo and our picture with `factory/wall_colors.py`, comparing only the `sunlit` column. This time the photo was `#9a6d5c`, and after the change it is `#886352` to `#9d6753`
+- If the sunward face matches but the shaded face is still dark, the problem is the sky light; do not tune the brick color again, or the sunward face becomes too bright
+- Brick color is darkened and then desaturated before it reaches the picture; before changing the default color, look at these two steps, and do not compare photo colors directly with the numbers in the code
+- Buildings whose category was filled in by hand were once skipped by the image fetch tool as "known", and as a result some twenty of the most famous had no photos. "Filled in" does not equal "filled in from a photo"
+- A script that recomputes the map must give the same result when run twice in a row; this time the second run lost one door, because the outline had already been replaced
 
-## 背阴的墙太暗（2026-12-23）
+## Shaded walls too dark (2026-12-23)
 
-- 先量再调：在照片里各框一块背阴墙和向阳墙，算亮度比；框里不要带窗，不要框斜着受光的面，这两种会让比值失真
-- 白天的墙有三份光：太阳、天空贴图、地面反光。背阴墙只吃后两份，调 `src/atmosphere/atmosphere.ts` 里 `DAY` 的 `skyIntensity` 和 `fill`，不要动曝光，否则天空和草地一起变
-- 调完同时看三样：背阴砖墙、向阳砖墙、白石楼的门廊阴影。阴影层次没了就是补过头
-- 白天和晚霞是两套参数，改一套后另一套也要拍一张确认
+- Measure before tuning: box a patch of shaded wall and of sunward wall in the photo and compute the brightness ratio; do not include windows in the box, and do not box obliquely lit faces, both of which distort the ratio
+- A wall in daytime has three sources of light: sun, sky texture, ground bounce. A shaded wall gets only the last two; tune `skyIntensity` and `fill` in `DAY` in `src/atmosphere/atmosphere.ts`, and do not touch exposure, or sky and grass change together
+- After tuning, look at three things together: shaded brick wall, sunward brick wall, porch shadow of a white stone building. If the shadow depth is gone, you have overdone the fill
+- Daytime and sunset are two sets of parameters; after changing one, shoot the other too to confirm
 
-## 一栋楼高低两段，各有各的屋顶（2026-12-23）
+## One building with a high and a low section, each with its own roof (2026-12-23)
 
-- 坡屋顶按「段」判，不按「栋」判：主楼坡顶、附楼平顶很常见。做法在 `factory/tier_roofs.py`，结果存在每段的 `slope` 里，画图时自动用
-- `roof_scan.i16` 里高出来的段已被抹成地面高度，不能再拿它量这些段的屋顶；要在 `survey.py` 拆段时量原始激光
-- 分清坡顶和机房杂物：六成以上的面坡度一致、几乎没有平的部分才算坡顶。只看「有没有坡度」会把停车楼和设备间全算进来，这次误报 50 多处
-- 照片比激光优先：`looks` 里填了 `roof` 就照填的来，平顶、坡顶都一样
-- 调判据时先把每段的原始高度存成一个文件，反复试只要一秒；不要每改一次就重建一遍地图
-- 檐口要推回墙边再用：激光在墙内一米多处量到的已经偏高，坡度会跟着被压低
+- Judge pitched roofs by "section", not by "building": a pitched main building with a flat annex is common. The method is in `factory/tier_roofs.py`, the result is stored in the `slope` of each section, and drawing uses it automatically
+- The raised sections in `roof_scan.i16` have been wiped to ground height and cannot be used to measure the roofs of these sections; measure the raw laser data when `survey.py` splits the sections
+- Telling pitched roofs from plant room clutter: it is pitched only if over 60% of faces have consistent slope and there is almost no flat part. Looking only at "is there any slope" counts all parking ramps and equipment rooms; this time there were more than 50 false alarms
+- Photos take priority over the laser: if `roof` is filled in `looks`, follow it, for flat and pitched alike
+- When tuning the criterion, first store the raw height of each section in a file, and repeated trials take only one second; do not rebuild the map after every change
+- Push the eave back to the wall edge before using it: what the laser measures a meter or more inside the wall is already high, and the slope gets pressed lower with it
 
-## 窗玻璃白天发黑（2026-12-23）
+## Window glass black in daytime (2026-12-23)
 
-- three.js 里材质的 `envMapIntensity` 对 `scene.environment` 不起作用，会被 `scene.environmentIntensity` 覆盖；写了等于没写，也不报错。只有给材质单独设 `envMap` 才有用
-- 调玻璃反射用 `MeshPhysicalMaterial` 的 `ior`。普通材质正对着只反射 4%，双层玻璃有四个面，约 15%；按真实反射率定，不用凭感觉调
-- 统一用 `src/architecture/windowGlass.ts` 的 `createWindowGlass`，只传底色；晚上亮灯靠材质名字认，自己新建材质会漏掉灯光
-- 参数改了画面没变，先去渲染器源码里查它有没有被用到，再接着调
+- In three.js the material's `envMapIntensity` has no effect on `scene.environment` and is overridden by `scene.environmentIntensity`; writing it is the same as not writing it, with no error. It works only when `envMap` is set on the material itself
+- Tune glass reflection with the `ior` of `MeshPhysicalMaterial`. An ordinary material reflects only 4% head-on; double glazing has four surfaces, about 15%; set it by the real reflectance, no tuning by feel
+- Uniformly use `createWindowGlass` in `src/architecture/windowGlass.ts`, passing only the base color; night lighting is recognized by material name, so creating your own material misses the light
+- If a parameter is changed and the picture does not change, first check in the renderer source whether it is used at all, then keep tuning
 
-## 老教学楼一眼像不像（2026-12-23）
+## Does an old teaching building look right at a glance (2026-12-23)
 
-- 先看四样，按这个顺序补：屋顶的山墙、层数、檐下的宽檐板、门在哪一面。这四样对了就认得出来，窗眉和雕花是后面的事
-- 层数从照片数，别信默认层高。老楼一层常有 5 米，按默认 3.9 米会多画出两排小窗
-- 山墙不用逐栋写坐标：凸在最外面、宽 5 到 14 米的墙段就是山墙的位置，`src/world/buildings/projectingGables.ts` 自动找
-- 激光拆出来的高段，沿外墙走的地方要用地图轮廓的拐角（`factory/tiers.py` 的 `follow_ring`），否则凸出一米的墙段会被抹平或变斜
+- Look at four things first and add them in this order: roof gables, number of floors, the wide frieze band under the eaves, which side the door is on. With these four right it is recognizable; window hoods and carving come later
+- Count floors from photos and do not trust the default floor height. A floor in an old building is often 5 m, and the default 3.9 m draws two extra rows of small windows
+- Gables need no per-building coordinates: wall segments that stick out furthest and are 5 to 14 m wide are gable positions, found automatically by `src/world/buildings/projectingGables.ts`
+- In high sections split out by the laser, places that run along the outer wall must use the corners of the map outline (`follow_ring` in `factory/tiers.py`), or a wall segment projecting one meter is flattened or slanted
 
-## 一批老楼一起补样式（2026-12-23）
+## Adding styles to a batch of old buildings together (2026-12-23)
 
-- 先把同类楼的照片排成一张大图，找共同缺的那一样，做成一个选项，再逐栋填数；比一栋一栋抠快得多。这次共同缺的是平屋顶的石檐口
-- 1930 年以前的校舍几乎都有檐口：宽檐板约 0.8 到 1.4 米，压顶外挑半米多。少了它，红砖楼看起来都像仓库
-- 每栋填四个数就够：`floorMeters`、`friezeMeters`、`trim`、`windows`。照片看不清的不填，保持默认
+- First lay the photos of buildings of the same kind into one large sheet, find the one thing they all lack, make it an option, then fill in numbers building by building; much faster than working on them one at a time. This time what they all lacked was the stone cornice of a flat roof
+- School buildings from before 1930 almost all have cornices: a frieze band of about 0.8 to 1.4 m, with the coping projecting half a meter or more. Without it, red brick buildings all look like warehouses
+- Four numbers per building are enough: `floorMeters`, `friezeMeters`, `trim`, `windows`. Do not fill in what photos do not show clearly; keep the default
 
-## 坡上的楼，底层窗别直接删（2026-12-23）
+## Buildings on a slope: do not just delete ground floor windows (2026-12-23)
 
-- 楼层从整栋楼最低处的地面数起，上坡那几面的底层窗台会落在地面以下。整扇删掉就剩一大片空墙，这是坡地校园最常见的假
-- 做法在 `src/world/buildings/wallPlan.ts` 的 `planHillsideWall`：露出来够 0.8 米就缩成半地下矮窗，不够就在这一层里往上提；窗头对齐，窗台离地 0.3 米
-- 楼层线不能跟着每面墙的地面走，否则转角两边对不上；只动窗，不动楼层
+- Floors are counted from the lowest ground of the whole building, so the ground floor sills on the uphill sides fall below ground. Deleting whole windows leaves a large blank wall, the most common fakery on a sloping campus
+- The method is in `planHillsideWall` in `src/world/buildings/wallPlan.ts`: if 0.8 m or more shows, shrink to a low half-basement window; if not enough, raise it within that floor; window heads aligned, sill 0.3 m above ground
+- Floor lines must not follow the ground of each wall, or the two sides of a corner do not match; move only windows, not floors
 
-## 坡屋顶为什么会漏（2026-12-23）
+## Why pitched roofs get missed (2026-12-23)
 
-- 先出激光高度图和航拍并排看（`factory/building_scan.py`），一眼就知道哪几翼是坡的，再去改判断
-- 三个漏法：同一高度段里坡顶和平顶混在一起；上面立着小楼梯间；老虎窗把坡面打碎。对应 `factory/sloped_wings.py` 的切分、`MOST_ON_TOP`，和 `factory/tier_roofs.py` 的 `climbs_from_the_eaves`
-- 判断坡顶最稳的依据：高度是不是随离屋檐的距离一起升高（相关 0.75 以上），比逐格比坡度抗干扰
-- 剩下的部分真是平的才切开，否则一个四坡顶会被切碎（`Calvin Hall` 踩过）
-- 改判断之后，列出全校前后不同的楼逐个看，这次只有 7 栋变化，没有误伤
-- `dormers` 数量在 5 个以上时，会沿每一翼朝外排一整圈；少于 5 个只放在主屋顶上
+- First output the laser height map and view it beside the aerial (`factory/building_scan.py`), and you know at a glance which wings are pitched, then go change the judgment
+- Three ways of missing: pitched and flat mixed in one height section; a small stair tower standing on top; dormers breaking up the slope. They correspond to the splitting in `factory/sloped_wings.py`, `MOST_ON_TOP`, and `climbs_from_the_eaves` in `factory/tier_roofs.py`
+- The most reliable basis for judging a pitched roof: whether height rises with distance from the eaves (correlation 0.75 or more), which resists noise better than comparing slope cell by cell
+- Cut only when the remaining part really is flat, or a hip roof gets chopped up (`Calvin Hall` hit this)
+- After changing the judgment, list the buildings across the university that differ before and after and look at each; this time only 7 changed, with no collateral damage
+- With 5 or more `dormers`, they line a full circle facing outward along each wing; with fewer than 5 they go only on the main roof
 
-## 分期加建的大楼怎么拆（2026-12-23，`Iowa Memorial Union`）
+## How to break down a large building added in phases (2026-12-23, `Iowa Memorial Union`)
 
-- 学生活动中心、医院这类楼是一期一期接出来的，每一期样式不同。先查校史里的加建年表，再对激光高度图分块，每一期一套窗和檐口；全楼套一种窗必然不像
-- 一张斜角照片够做两面：用激光测的墙顶高度和地面高差当尺子，先算每米多少像素，再读每排窗的上下沿
-- 看得见的两面逐扇做，其余几期用 `addWindowedBlock` 按间距排窗，并在清单里标「推测」
-- 弧形玻璃厅：只取地图轮廓上那几个凸出的点，`smoothOutline` 顺成曲线，上下各加一条挑出的金属边
+- Buildings such as student unions and hospitals were extended phase by phase, each in a different style. First check the timeline of additions in the university history, then split the laser height map into blocks, one set of windows and cornices per phase; one window type on the whole building is sure to look wrong
+- One oblique photo is enough for two sides: use the laser-measured wall top height and ground height difference as a ruler, compute pixels per meter first, then read the top and bottom edges of each row of windows
+- Do the two visible sides window by window; for the other phases use `addWindowedBlock` to lay out windows by spacing, and mark them `推测` (guessed) on the checklist
+- Curved glass hall: take only the few projecting points on the map outline, smooth them into a curve with `smoothOutline`, and add a projecting metal edge above and below
 
-## 大挑檐的楼怎么定尺寸（2026-12-23，`Main Library`）
+## How to size buildings with large overhangs (2026-12-23, `Main Library`)
 
-- 激光测的屋顶边比地图轮廓大一圈，多出来的就是挑檐；屋顶边一圈比中间高的那一条是檐板的厚边
-- 主体墙先整圈往里收，再在每一面单独加墩子和竖片，凹凸自然就有了；墙角不用逐个算
-- 普通楼改成精做，会从「普通校舍」的统计里消失：地图上的门不再管它。照片里有牌子的，写进 `school.json` 的 `signs`；门在模型里自己做
-- 旧测试拿某一栋真楼当例子时，楼一改精做测试就会红。先查是不是真少了东西，断言要改先问用户
+- The roof edge measured by laser is a ring larger than the map outline, and the excess is the overhang; a strip around the roof edge higher than the middle is the thick edge of the fascia
+- Pull the whole ring of the main walls inward first, then add piers and fins on each side separately, and the recesses and projections come naturally; corners need not be computed one by one
+- When an ordinary building becomes crafted, it disappears from the "ordinary school building" statistics: doors on the map no longer manage it. Where photos show signs, write them into `signs` in `school.json`; make the doors in the model yourself
+- When an old test uses a real building as an example, the test goes red as soon as the building becomes crafted. First check whether something is really missing; ask the user before changing assertions
 
-## 新楼先找建筑师的网页（2026-12-23，`Stanley Museum of Art`）
+## For a new building, first find the architect's page (2026-12-23, `Stanley Museum of Art`)
 
-- 近二十年的楼，建筑师和馆方的项目页常有四面正立面照片、剖析图，甚至实测尺寸，比街景好用。先搜「楼名 + 建筑师」
-- 正立面照片几乎没有透视，可以直接当图纸量：用地图上的楼宽定出每米多少像素，再量各层高度。两面各量一次，加起来和公布的总高对一下
-- 激光图里楼的位置比四周还低，说明扫的是基坑，高度和地面都不能用
-- 挖空、缺口多的楼，把每层当成一个多边形轮廓来写（`edgesOf`），缺口自然就有墙；玻璃贴在实墙外面一层，不用真的开洞
+- For buildings of the last twenty years, the project pages of architects and museums often have frontal elevation photos of all four sides, cutaway drawings and even measured dimensions, more useful than Street View. Search "building name + architect" first
+- Frontal elevation photos have almost no perspective and can be measured directly like drawings: set pixels per meter from the building width on the map, then measure each floor height. Measure two sides once each, add up the floor heights and check them against the published total height
+- If the building's position in the laser image is lower than its surroundings, the scan caught the excavation pit, and neither height nor ground is usable
+- For buildings with many cutouts and notches, write each floor as a polygon outline (`edgesOf`), and the notches naturally get walls; glass sits one layer outside the solid wall, with no need to really cut holes
 
-## 古典砖楼的正立面（2026-12-23，`Chemistry Building`）
+## The front of a classical brick building (2026-12-23, `Chemistry Building`)
 
-- 先数窗的列数，写成测试，再定间距；被路灯挡住的那列也要算进去
-- 转角石只在真正的外角上；两翼和中段相接的内角没有，照照片逐个角核对
-- 砖墙外贴一层石面时，窗洞内侧还是砖，要另贴石衬
-- 激光地面在长墙根下会凹下去一两米（墙边没有点）。照片里墙根是平的，就用 `terrainGrades` 沿墙根抬平
+- Count the window columns first and write it as a test, then set the spacing; the column blocked by a street lamp must be counted too
+- Quoins only on true outer corners; the inner corners where the two wings meet the middle section have none; check corner by corner against photos
+- When a stone facing is applied over a brick wall, the inside of the window openings is still brick, and stone linings must be applied separately
+- The laser ground dips a meter or two at the base of long walls (no points next to the wall). In photos the wall base is level, so use `terrainGrades` to raise it flat along the wall base
 
-## 从斜着拍的照片量尺寸（2026-12-23，`Halsey Hall`）
+## Measuring sizes from an obliquely taken photo (2026-12-23, `Halsey Hall`)
 
-- 墙两端的竖线高度之比就是远近之比 `r`（近端高除以远端高）。照片里从远端算起的横向比例 `t`，换成墙上的真实比例是 `s = t·r / (t·r + 1 − t)`
-- 先拿窗检查：换算后窗距应当相等，左右对称，门在正中。对不上就是 `r` 用反了
-- 竖向尺寸：同一条竖线上按比例量，用激光测到的檐口高和地面高定出每像素多少米
-- 门前台阶：按两头地面高差各算级数，坡上两段台阶不一样长；同时写进 `landmarkDecks`，人才能走上去，外侧矮墙写进 `landmarkWalls`
+- The ratio of the heights of the vertical lines at the two ends of a wall is the distance ratio `r` (near end height divided by far end height). A horizontal proportion `t` counted from the far end in the photo converts to the true proportion on the wall as `s = t·r / (t·r + 1 − t)`
+- Check with the windows first: after conversion the window spacing should be equal, left and right symmetric, the door in the middle. If not, `r` was used backwards
+- Vertical sizes: measure by proportion on the same vertical line, using the laser-measured eave height and ground height to set meters per pixel
+- Steps before the door: compute the number of steps at each end from the ground height difference, so the two flights on a slope differ in length; also write them into `landmarkDecks` so a person can walk up, and write the low outer walls into `landmarkWalls`
 
-## 玻璃大厅的现代楼（2026-12-23，`Voxman Music Building`）
+## Modern buildings with glass halls (2026-12-23, `Voxman Music Building`)
 
-- 建筑媒体的项目页（如 metalocus、arch2o）常有几十张照片和各层平面图。先拼成一张缩略图挑正立面、材料特写和平面图，再放大看
-- 夜景正立面最有用：窗位、玻璃分格、室内颜色一次看全，直接按像素量
-- 透明玻璃后面要有东西：地板、后墙、天花、白柱、一道斜楼梯就够，不用做细
-- 室内的光只在傍晚开：白天满亮会发黄。材质名写 `ROOM_SURFACE`，由 `windowLights.ts` 统一调
-- 陶板的横缝要在贴图里留够宽（约 4 厘米），否则远看像木纹
+- Project pages on architecture media (such as metalocus, arch2o) often have dozens of photos and floor plans. First assemble a thumbnail sheet to pick front elevations, material close-ups and plans, then enlarge them
+- Night views of the front are the most useful: window positions, glass divisions and interior colors all at once, measured directly in pixels
+- There must be things behind clear glass: floor slabs, back wall, ceiling, white columns and one slanted stair are enough, no need for fine detail
+- Interior light comes on only at dusk: fully bright in daytime turns yellowish. Name the material `ROOM_SURFACE`, and `windowLights.ts` adjusts it uniformly
+- Horizontal joints of terracotta panels must be left wide enough in the texture (about 4 cm), or from afar it looks like wood grain
 
-## 每层都不一样的楼（2026-12-23，`Visual Arts Building`）
+## Buildings where every floor differs (2026-12-23, `Visual Arts Building`)
 
-- 有各层平面图时，直接从图上读转角坐标：用楼的总宽换算比例，定一个角当原点，写成「沿正面几米、往里几米」，再统一转到地图坐标。斜着放的楼也只用想两个方向
-- 验证平面图读得对不对：顶层轮廓和地图轮廓比面积差，写成测试（这栋不到 6%）
-- 层高靠两处对：激光测到的露台高度，和正面照片里左右两端的比例，取中间值
-- 露台栏板不用手摆：下层的墙边落在上层采光井里的那一段，就是栏板的位置
-- 穿孔板后面的窗白天几乎看不见，傍晚才亮：贴一块薄板，颜色偏冷，用来抵消白天剩下的那点暖光
-- 金属板不要用石头贴图的污渍和深浅块，否则像砌石
-- 斜着放的墙，贴图要用 `createMeshKit(new Set([材质]))` 按墙面方向铺，否则横向会被拉长
+- When there are floor plans, read corner coordinates directly from them: convert the scale with the total building width, set one corner as origin, write "so many meters along the front, so many meters in", then convert all to map coordinates. Even a building set at an angle needs only two directions to think about
+- To verify the plan was read correctly: compare the area difference between the top floor outline and the map outline, written as a test (under 6% for this building)
+- Match floor heights from two places: the laser-measured terrace height, and the proportions at the left and right ends in the frontal photo, taking the middle value
+- Do not place terrace parapets by hand: the stretch where the lower floor's wall edge falls within the light well of the upper floor is the parapet position
+- Windows behind perforated panels are almost invisible in daytime and light up only at dusk: stick a thin sheet with a cool color to offset the little warm light left in daytime
+- Metal panels must not use the stains and light-dark blocks of the stone texture, or they look like masonry
+- For walls set at an angle, lay textures along the wall direction with `createMeshKit(new Set([material]))`, or they get stretched horizontally
 
-## 斜着拍的照片怎么量间距（2026-12-23，`College of Pharmacy Building`）
+## How to measure spacing from obliquely taken photos (2026-12-23, `College of Pharmacy Building`)
 
-- 一面墙往远处缩：先量墙近端和远端在照片里的高度 hn、hf。照片上走到 t（0 到 1）的地方，实际离近端的比例是 t·hf ÷ ((1−t)·hn + t·hf)
-- 量出来的窗应该等距（这栋每 6.6 米一道），等距就说明算对了；被挡住的窗按同样间距补，标推测
-- 长条板要压住深浅差（明度差 6 以内）、行高 0.4 米，差大了远看像毛石
-- 巡查和拍照不要同时跑：两个浏览器加一个扫描会挤爆显卡，报「Shader Error」，画面不能用。先单独重跑，还报错才是材质坏了
+- A wall shrinking into the distance: first measure the heights hn and hf of the near and far ends of the wall in the photo. At the point t (0 to 1) along the photo, the actual proportion from the near end is t·hf ÷ ((1−t)·hn + t·hf)
+- The measured windows should be equally spaced (one every 6.6 m for this building), and equal spacing shows the calculation is right; fill blocked windows at the same spacing and mark them `推测`
+- For long boards, keep the shade difference down (lightness difference within 6) and row height 0.4 m; with a large difference it looks like rubble stone from afar
+- Do not run patrol and photos at the same time: two browsers plus one scan overload the GPU, report "Shader Error", and the pictures are unusable. Rerun alone first; only if it still errors is the material broken
 
-## 窗子错开、没有规律的立面（2026-12-23，`Psychological and Brain Sciences Building`）
+## Elevations with staggered, irregular windows (2026-12-23, `Psychological and Brain Sciences Building`)
 
-- 找一张正对着墙拍的照片，用整面墙的高度换算出每米多少像素，再把每扇窗的左右两边读成米，按楼层写成表（`psychologyWindows.ts`）。表和造型分开放，改窗只改表
-- 层高先从照片量，再用剖面图核对；两边差半成以内，以照片量的为准
-- 窗和窗上方的遮阳屏当成一组：屏从窗顶到上一层窗台
-- 看不清每一列的墙，用「一行楼层一串 0 和 1」写，标推测
-- 建筑师网站常有平面图和剖面图，先找图再量照片，能省很多推算
-- 地图轮廓可能是旧的或偏的：和激光对一下，偏了就以激光为准，测试里写明偏移
-- 混凝土不要拿人行道的贴图调色，会发黄
+- Find a photo taken square-on to the wall, use the height of the whole wall to get pixels per meter, then read the left and right edges of every window in meters and write them as a table by floor (`psychologyWindows.ts`). Keep the table apart from the modeling, so fixing a window only changes the table
+- Measure floor height from a photo first, then check it against the section drawing; if the two differ by less than 5%, go with the photo measurement
+- Treat a window and the sunshade above it as one group: the shade runs from the window head to the sill of the floor above
+- For a wall where you cannot make out every column, write it as "one string of 0s and 1s per floor row", and mark it `推测` (guessed)
+- Architects' websites often have floor plans and sections; look for drawings before measuring photos, it saves a lot of working out
+- Map outlines may be old or off: compare with the laser scan, and if they are off, go by the laser scan and state the offset in the test
+- Do not tint concrete from the sidewalk texture, it turns yellowish
 
-## 斜着放的楼先转正再量（2026-12-23，`Pappajohn Biomedical Discovery Building`）
+## Square up a building set at an angle before measuring (2026-12-23, `Pappajohn Biomedical Discovery Building`)
 
-- 拿一条最长的直边算出夹角，把激光点和航拍一起转正，再按 1 米一格打印最高点。转正后每一段的边界都是整齐的一行一列，能直接抄成平面表
-- 模型也在转正的坐标里建，最后整栋转过去（`turnedSite.ts`），不用每面墙算斜角
-- 地图轮廓会漏掉矮楼、塔楼和圆筒：看激光里轮廓外面还有没有高出地面的整块
-- 楼层高：用照片里一列窗的间距除以整面墙的高度，再和激光量到的屋顶核对
-- 混色板不要按一个颜色抖动，照片里数出五六种颜色当调色盘，随机挑；太艳时先降饱和度
-- 地图上的楼名可能写错，以学校网站为准，用指示牌的 `title` 改正
+- Take one of the longest straight edges, work out its angle, rotate the laser points and the aerial together, then print the highest point in 1 m cells. Once squared, the boundary of every section is a clean row or column and can be copied straight into a plan table
+- Build the model in the squared coordinates too and rotate the whole building at the end (`turnedSite.ts`), so you do not work out a slant angle for every wall
+- Map outlines can miss low wings, towers and drums: check the laser scan for whole blocks standing above ground outside the outline
+- Floor height: divide the spacing of a column of windows in a photo by the height of the whole wall, then check against the roof measured by the laser scan
+- Do not jitter a blended panel around one color; count five or six colors in the photo, use them as a palette and pick at random; if it is too vivid, lower the saturation first
+- The building name on the map can be wrong; go by the school's website and correct it with the sign's `title`
 
-## 往外斜的墙和玻璃（2026-12-23，`Carver Biomedical Research Building`）
+## Walls and glass that lean outward (2026-12-23, `Carver Biomedical Research Building`)
 
-- 给墙脚和墙头两条线，中间按高度插值；窗、字、门都放进贴着斜面的坐标里，不手算角度
-- 普通幕墙玻璃往外斜之后照到的是浅色地面，整面会变成灰白色的实墙。朝地面的玻璃用 `groundFacingGlass`：颜色深、反光弱
-- 旧铜板的深浅差很小：颜色之间亮度差 10 以内、饱和度 13 以下。差得大就成了拼色砖
-- 字牌的画布固定宽 1024 像素，字号按「字高 ÷ 牌宽 × 1024」算；牌子一加宽，字号就要跟着减，不然上半截会被切掉
-- 同一处写第二遍时就抽成零件：上一轮的遮阳方窗这一轮又用到，已经抽出来，两栋共用
+- Give one line at the foot of the wall and one at the top, and interpolate by height in between; put windows, lettering and doors into coordinates that lie on the slope, and do not work out angles by hand
+- Ordinary curtain wall glass, once tilted outward, reflects the light-colored ground, and the whole face turns into a gray-white solid wall. For glass that faces the ground use `groundFacingGlass`: dark color, weak reflection
+- Old copper panels differ very little in shade: keep brightness within 10 between colors and saturation below 13. With bigger differences it turns into multicolored brick
+- The sign canvas has a fixed width of 1024 pixels, and the font size is computed as "letter height ÷ sign width × 1024"; when you widen a sign, the font size has to go down with it, or the top half gets cut off
+- The second time you write the same thing, extract it into a part: the square sunshade window from the last round was used again this round, so it has been extracted and both buildings share it
 
-## 翘起的斜屋顶（2026-12-23，`Medical Education Research Facility`）
+## Tipped-up sloping roofs (2026-12-23, `Medical Education Research Facility`)
 
-- 每块斜屋顶在激光里挑三个隔得远的点，直接解出斜面，屋顶、玻璃上沿、测试都用同一个斜面
-- 激光一格一格打印出来能看出屋顶分几瓣：相邻两格突然差 1 米以上就是另一瓣
-- 屋顶要往里缩出墙时，和别的体块相接的那条边不能缩，要伸进对方体内，否则留一条能看穿的缝
-- 玻璃带落地的楼，最下面一截单独做石头墙脚，不要让腰带的材料拖到地面
-- 平的字牌贴在弧面上，两头会陷进去：往外推的距离要大于弧面中间鼓出来的高度
+- For each sloping roof pick three widely spaced points in the laser scan and solve the plane directly; the roof, the top edge of the glass and the test all use the same plane
+- Printing the laser scan cell by cell shows how many leaves the roof is split into: where two neighboring cells suddenly differ by more than 1 m, that is another leaf
+- When a roof is pulled in from the wall, the edge that meets another mass must not be pulled in; it has to reach into that mass, or a see-through gap is left
+- For a building where the glass band reaches the ground, make the bottom strip a separate stone base; do not let the material of the belt course drag down to the ground
+- A flat sign stuck on a curved face sinks in at both ends: push it out by more than the height the middle of the curve bulges
 
-## 连廊和天桥（2026-12-23，医学院院子）
+## Links and skybridges (2026-12-23, medical school courtyard)
 
-- 学院网站的活动照片、新闻照片常常拍到楼的背面：做完一栋后，把同一页的其他照片也看一遍，这次就补上了两处原来写「推测」的墙
-- 重复的开间从激光里数：沿着廊子的方向每 2 米打印一次，凸出来的盒子会按固定间距出现
-- 能走过去的廊子，碰撞只放桥墩，并写一条「从门洞走过去」的测试
-- 验收时找出照片的拍摄位置，用同一个机位截图，对得上才算完
-- `pnpm check` 旁边最多同时跑一组截图。跑两组时，看台测试超过 5 秒超时；遇到超时先单独重跑，不改测试的时限
+- Event and news photos on the college website often catch the back of a building: after finishing one, look through the other photos on the same page too; this time that filled in two walls that had been marked `推测` (guessed)
+- Count repeating bays from the laser scan: print every 2 m along the direction of the gallery, and the projecting boxes show up at a fixed spacing
+- For a gallery you can walk past under, put collision only on the piers, and write a test for "walk through the opening"
+- At acceptance, work out where the photo was taken from and take a screenshot from the same position; it is done only when the two match
+- Run at most one set of screenshots alongside `pnpm check`. With two sets running, the stadium stands test exceeded its 5 second timeout; on a timeout, first rerun it alone, do not change the test's time limit
 
-## 斜着放的对称楼（2026-12-23，Eckstein）
+## Symmetrical buildings set at an angle (2026-12-23, Eckstein)
 
-- 楼斜着时先算最长那条边的角度，把激光高度按转正后的坐标打印出来，退层、塔、拱顶的边界一眼能看出来
-- 地图轮廓可能只画了一部分：这次激光里的柱廊和砖亭都在轮廓外面，以激光为准，再单独加碰撞
-- 离地近的玻璃会映出浅色地面，看着像一条灰墙；最低一排换成朝地面的深色玻璃
-- 截图提示「站在楼里」就换机位，那张图不能用来验收
+- When a building is at an angle, first work out the angle of the longest edge and print the laser scan heights in the squared coordinates; the boundaries of setbacks, towers and vaults show at a glance
+- The map outline may cover only part of the building: this time the colonnade and brick pavilions in the laser scan were all outside the outline; go by the laser scan and add collision for them separately
+- Glass close to the ground reflects the light-colored ground and looks like a gray wall; swap the lowest row for dark ground-facing glass
+- If a screenshot reports "standing inside a building", move the camera; that picture cannot be used for acceptance
 
-## 同一组楼一起做（2026-12-23，医学院行政楼）
+## Doing a group of buildings together (2026-12-23, medical school administration building)
 
-- 动手前先用地图编号核对楼名，不看位置猜：上一轮把 `College of Medicine Administration Building` 叫成了旁边的 `Medical Education Building`
-- 相邻的楼常是同一套材料。做第二栋时把第一栋里的墙、门亭提成公共零件，第一栋同时改用，再截一张第一栋的图确认没变
-- 墙上的字要写一条「朝向街道」的测试；`facadeFrame` 的两个端点写反，字就朝到背面，正面什么也看不到
+- Before starting, check building names by map ID, do not guess from position: the last round called `College of Medicine Administration Building` by the name of its neighbor `Medical Education Building`
+- Neighboring buildings often share one set of materials. When making the second one, extract the walls and door kiosk of the first into shared parts, switch the first to use them too, and take another screenshot of the first to confirm nothing changed
+- For lettering on a wall, write a "faces the street" test; if the two end points of `facadeFrame` are written the wrong way round, the lettering faces the back and nothing shows on the front
 
-## 大树底下的老楼（2026-12-23，Medical Education Building）
+## Old buildings under big trees (2026-12-23, Medical Education Building)
 
-- 树冠盖住屋顶时，激光会把树当成楼，自动生成的屋顶就乱。先对照航拍分清哪里是树，屋脊高度只取没被树盖住的一段
-- 老楼多半能找到刚建成时的老照片，那时树还小，正面看得最全；用激光轮廓核对是不是同一栋
-- 坡屋顶的贴图要沿着屋檐铺，不能用通用的平铺方式，不然屋脊南北向的那些屋顶石板会竖着排
-- 照片里的石板颜色差别其实很小，几种颜色的深浅差控制在 8 以内，再大就像马赛克
+- When tree crowns cover the roof, the laser scan treats the trees as building and the generated roof comes out a mess. First compare with the aerial to tell which parts are trees, and take the ridge height only from the stretch not covered by trees
+- For most old buildings you can find an old photo from when they were just built, when the trees were still small and the front was most fully visible; check against the laser scan outline that it is the same building
+- The texture of a pitched roof has to run along the eaves; the generic tiling cannot be used, or on roofs with a north-south ridge the slates stand vertically
+- The slate colors in photos actually differ very little; keep the shade difference between the colors within 8, any more and it looks like mosaic
 
-## 石头小房子（2026-12-23，Obermann Center）
+## Small stone houses (2026-12-23, Obermann Center)
 
-- 小房子最先露馅的是石块大小：整齐的大石块像积木。碎石墙每排高度、每块宽度都不同，约三成的石块再上下劈成两块
-- 石块的角只削掉一成左右；削到三成就成了鹅卵石
-- 巡查里两栋楼有同一个毛病，就改共用贴图，不单独修一栋
-- 加新的墙面种类要改四处：`mapPackage.ts` 的可选值、`recipe.ts`、`meshWriter.ts`、`surfaces.ts`，类型检查会提醒 `looks.ts`
+- What gives a small house away first is the stone size: neat large stones look like toy blocks. In a rubble wall every course height and every stone width is different, and about three in ten stones are further split into an upper and a lower piece
+- Cut only about 10% off the stone corners; at 30% they turn into cobblestones
+- If the patrol finds the same fault on two buildings, change the shared texture, do not fix one building alone
+- Adding a new wall surface kind means changing four places: the allowed values in `mapPackage.ts`, `recipe.ts`, `meshWriter.ts` and `surfaces.ts`; the type check will remind you about `looks.ts`
 
-## 普通小房子的细节（2026-12-23）
+## Details of ordinary small houses (2026-12-23)
 
-- 随机加的零件只给没有照片依据的楼；`looks` 里写了外观的楼照片说了算，不再随机加
-- 新加的随机要用自己的种子，不能插进原来的随机序列，否则全校园房子的颜色和窗户都会变
-- 砖色一律经过同一道减饱和；新加一种砖色时漏掉这步，会比旁边的砖艳很多
-- 牌子上的门牌号若像邮编（五位数、52 开头），先查学校目录页，再写进 `addressFixes`
+- Add random parts only to buildings with no photo evidence; for a building whose appearance is written in `looks`, the photo decides and nothing random is added
+- New randomness must use its own seed and must not be inserted into the existing random sequence, or the colors and windows of houses across the whole campus change
+- All brick colors go through the same desaturation; if a newly added brick color skips this step, it is far more vivid than the brick next to it
+- If the house number on a sign looks like a ZIP code (five digits starting with 52), check the school's directory page first, then write it into `addressFixes`
 
-## 有斜切街角的大楼（2026-12-23，Currier Residence Hall）
+## A large building with a chamfered street corner (2026-12-23, Currier Residence Hall)
 
-- 三翼各做一段坡屋顶，街角那块屋顶做得更高、更深，把两翼的屋顶头盖住，就不用算屋顶相交
-- 做台阶前先看地图里有没有 `steps`：有的话地图会自动画，再做一遍就会叠在一起
-- 山墙和墙不在同一个面上时，中间有细缝，抬头能看见阁楼里的东西。山墙往下多盖 0.25 米，朝外的面顶点顺序要和山墙一致，反了就等于没画
-- 找不到小杂物的来源时，把截图放大：颜色和形状能说明看到的是什么，比猜快
+- Give each of the three wings its own section of pitched roof, and make the roof over the corner higher and deeper so it covers the roof ends of the two wings; then you do not need to compute roof intersections
+- Before building steps, check whether the map has `steps`: if it does, the map draws them automatically, and building them again makes the two overlap
+- When the gable and the wall are not in the same plane, there is a thin slit between them, and looking up you can see things in the attic. Carry the gable 0.25 m further down; the vertex order of the outward face must match the gable's, and reversed it is as if it were not drawn
+- When you cannot find where a small stray object comes from, enlarge the screenshot: color and shape tell you what you are looking at, faster than guessing
 
-## L 形老宅和斜向山墙（2026-12-23，Bedell Entrepreneurship Learning Laboratory）
+## L-shaped old house and diagonal gable (2026-12-23, Bedell Entrepreneurship Learning Laboratory)
 
-- 先认清照片是从哪个角拍的：越靠近镜头，墙的上沿越高。上沿往右升的是左边那面墙，往右降的是右边那面。再和激光图里烟囱的位置对一遍
-- 激光图里的屋脊可能是斜的：两翼交角处的山墙朝着 45 度，用 `createTurnedSite` 单独建
-- 目录里搜不到的楼，换旧名字搜：这栋在目录里叫 `Entrepreneurship Learning Laboratory`
-- 下载照片前先确认编号不是空的，下载后用 `file` 看是不是图片
+- First work out which corner the photo was taken from: the closer to the camera, the higher the top edge of the wall. If the top edge rises to the right, it is the left wall; if it falls to the right, it is the right one. Then check against the chimney positions in the laser scan image
+- A ridge in the laser scan image may be diagonal: the gable where the two wings meet faces 45 degrees, so build it separately with `createTurnedSite`
+- For a building not found in the directory, search under its old name: this one is listed as `Entrepreneurship Learning Laboratory`
+- Before downloading a photo, confirm the ID is not empty; after downloading, use `file` to see that it is a picture
 
-## 普通楼上加一面精做立面（2026-12-23，Medical Laboratories）
+## Adding one crafted facade to an ordinary building (2026-12-23, Medical Laboratories)
 
-- 大楼只有一面有照片时，不必整栋重做：在那面墙前加一层立面，其他面留给普通生成
-- 定方位要找至少两样照片和航拍都有的东西：这次是两翼内侧的钢楼梯、屋顶机房和门前大树
-- 立面里凸出的墙段，凸出要大于窗洞深度（0.28 米），否则玻璃会落到后面那层墙里
-- 模型台阶要放在激光测到的坡面上方，下面的地面标成铺地，草才不会长出来
-- 照片里的石灰石偏灰，用 `agedStone` 配 `precast`；`buffStone` 太黄
-- 改了新立面的砖色，要同时调这栋楼普通墙的颜色，两边才接得上
+- When only one face of a large building has photos, there is no need to redo the whole building: add a facade layer in front of that wall and leave the other faces to ordinary generation
+- To fix the orientation, find at least two things present in both the photo and the aerial: this time the steel stairs on the inner sides of the two wings, the rooftop plant room and the big tree in front of the door
+- A projecting stretch of wall in the facade must project by more than the window reveal depth (0.28 m), or the glass falls into the wall layer behind
+- Put the model steps above the slope measured by the laser scan, and mark the ground below as paving so grass does not grow up through
+- The limestone in the photo is grayish; use `agedStone` with `precast`; `buffStone` is too yellow
+- After changing the brick color of a new facade, adjust the color of this building's ordinary walls at the same time, or the two sides do not join up
 
-## 从斜拍的照片量一面墙（2026-12-23，Trowbridge Hall）
+## Measuring a wall from an angled photo (2026-12-23, Trowbridge Hall)
 
-- 照片斜着拍时，墙越远越矮。先量近端和远端的墙高（像素），中间按直线变化；沿墙的实际距离正比于「离近端的像素 ÷ 该处墙高」，再用激光量到的墙长定比例
-- 地图轮廓和激光差得多时，先在学校配置的 `outlines` 里改正，再加立面，两层墙才不会错开
-- 看到头顶有奇怪的板子，先查镜头是不是站在楼的轮廓里：墙只画外面，从里面能看穿
-- 门楣上的刻字可能是旧名，放大照片看清再写
+- In a photo taken at an angle, the wall gets shorter the farther away it is. First measure the wall height (in pixels) at the near end and the far end, with a straight-line change in between; the real distance along the wall is proportional to "pixels from the near end ÷ wall height at that point", and then set the scale with the wall length measured by the laser scan
+- When the map outline differs a lot from the laser scan, correct it first in `outlines` in the school config, then add the facade, so the two wall layers do not end up offset
+- If you see odd slabs overhead, first check whether the camera is standing inside a building's outline: walls are drawn only on the outside and can be seen through from inside
+- Carved lettering over a door may be an old name; enlarge the photo and read it before writing it
 
-## 小教堂（2026-12-23，Danforth Chapel）
+## Small chapel (2026-12-23, Danforth Chapel)
 
-- 有尖塔、钟楼的小楼，普通生成做不出来，全校只有几栋，直接精做
-- `addGablePeak` 的压边会比给的高度高 0.12 米，上面盖坡顶时山墙要压低约 0.3 米，不然砖会从屋顶里露出来；檐下的砖线脚也要低于屋面
-- 楼转了 45 度时，清单里先写清「南面」指哪一面
+- Ordinary generation cannot make small buildings with a spire or bell tower; there are only a few on the whole campus, so craft them directly
+- The coping of `addGablePeak` sits 0.12 m higher than the height given; when a pitched roof goes on top, lower the gable by about 0.3 m, or the brick pokes out through the roof; the brick moulding under the eaves must also be below the roof surface
+- When a building is turned 45 degrees, first state in the checklist which face `南面` (south side) refers to
 
-## 小房子照照片改（2026-12-23）
+## Changing small houses to match photos (2026-12-23)
 
-- 先定正面朝哪：名录照片里的烟囱、大树、车道，和航拍、激光高度图上的位置对一遍。自动选的街道可能错，用 `frontsToward` 改
-- 地图轮廓常把门廊算进主楼，墙就会一路长到屋檐高。用 `outlines` 只留主楼，门廊交给 `porch`
-- `doorAt`、`porchEnds` 都从站在屋外的人的左手边算起，0 到 1
-- 带门廊的轮廓会拉低平均屋顶高度，墙高直接用照片里门的高度（约 2.03 米）量，写 `wallMeters`
+- First decide which way the front faces: compare the chimney, big trees and driveway in the directory photo with their positions in the aerial and the laser scan height map. The automatically chosen street may be wrong; change it with `frontsToward`
+- Map outlines often count the porch as part of the main building, and the wall then runs all the way up to eave height. Use `outlines` to keep only the main building and leave the porch to `porch`
+- `doorAt` and `porchEnds` are both counted from the left hand of a person standing outside, 0 to 1
+- An outline with a porch drags down the average roof height, so measure wall height directly from the door height in the photo (about 2.03 m) and write `wallMeters`
 
-## 一片小楼一起改（2026-12-23）
+## Changing a cluster of small buildings together (2026-12-23)
 
-- 先把每栋的名录照片、航拍、激光高度图、现在的画面拼成三张大图一起看，一轮能改四栋
-- 树盖住楼时激光高度图读不出边线，用照片里的门（约 2.03 米高）当尺子量正面宽度
-- 接近正方形的四坡顶要写 `ridge`，不然老虎窗会开到侧面
-- 门开在正面得分最高的那段墙上；要换一段，就把 `frontsToward` 的点往那边挪
-- 同时跑截图和全部检查，看台测试会超时：先跑检查，再截图
+- First combine each building's directory photo, aerial, laser scan height map and current rendering into three large sheets and view them together; one round can change four buildings
+- When trees cover a building and the edges cannot be read from the laser scan height map, measure the width of the front using the door in the photo (about 2.03 m high) as a ruler
+- A nearly square hip roof needs `ridge` written, or the dormer opens on the side
+- The door opens on the wall segment that scores highest as a front; to switch segments, move the `frontsToward` point that way
+- Running screenshots and the full check at the same time makes the stadium stands test time out: run the check first, then take screenshots
 
-## 一条地图记录画了两栋楼（2026-12-23，110 East Bloomington）
+## One map record drawing two buildings (2026-12-23, 110 East Bloomington)
 
-- 同一个编号出现两次时，按名字写的 `looks`、`outlines` 会两栋一起改。用 `unnamed` 把不是照片里的那栋去掉名字
-- 顺序是先去重、再去名字：反过来，没名字的重复轮廓会留下，两层墙叠在一起闪
+- When the same ID appears twice, `looks` and `outlines` written by name change both together. Use `unnamed` to remove the name from the one that is not the building in the photo
+- The order is to remove duplicates first, then remove names: the other way round, the unnamed duplicate outline stays, and two wall layers overlap and flicker
 
-## 临河的楼（2026-12-23，C. Maxwell Stanley Hydraulics Laboratory）
+## Riverside building (2026-12-23, C. Maxwell Stanley Hydraulics Laboratory)
 
-- 墙脚要一直做到河床以下，水面才接得上；斜面墙脚用 `addLoft`，上口小下口大
-- 照片从对岸平视时，用激光高度图上的两个高度（塔顶、翼顶）算每米多少像素，窗的上下沿就都能读出来
-- 深色的洞用 `darkRoof`，不要用 `interior`：它是亮着灯的室内色，会发白
-- 画面里浮着没头没尾的框线，先查相机是不是站进了楼里
-- 名录里的名字常和地图不同，用关键词模糊找一遍，再按编号取照片
+- The foot of the wall has to go all the way down below the riverbed for the water surface to meet it; for a battered foot use `addLoft`, small at the top and large at the bottom
+- When the photo looks level from the opposite bank, use two heights from the laser scan height map (tower top, wing top) to work out pixels per meter, and the top and bottom of every window can then be read
+- Use `darkRoof` for dark openings, not `interior`: that is a lit indoor color and looks washed out
+- When frame lines with no start or end float in the view, first check whether the camera has stepped inside a building
+- Names in the directory often differ from the map; do a fuzzy search by keyword, then fetch the photo by ID
 
-## 大柱门廊的老宅（2026-12-23，Presidents Residence）
+## Old house with a tall-columned portico (2026-12-23, Presidents Residence)
 
-- `addBox` 的 `back`、`front` 都是离墙面的坐标，墙外为正、墙里为负；不是「往里退多少」。写反现在会报错；但 `back` 是正数时盒子会浮在墙外，不会报错，要自己看
-- 同一张照片里前后两层的比例不同：门廊柱子一层、墙面一层，分别用已知宽度算每米多少像素
-- 屋顶挑檐用「轮廓往外放、挑檐设零」的写法，檐口线脚才不会从屋面里戳出来
-- 檐口高度要量：做高了会盖住二层窗的石过梁
+- `back` and `front` of `addBox` are both coordinates from the wall face, positive outside the wall and negative inside it; they are not "how far to set back". Writing them the wrong way round now raises an error; but when `back` is positive the box floats outside the wall without an error, so look for yourself
+- The two layers, front and back, have different scales in the same photo: the portico columns are one layer and the wall another, so work out pixels per meter separately from a known width for each
+- For roof overhangs, use the form "push the outline out and set the eave overhang to zero", so the cornice mouldings do not poke through the roof
+- Measure the cornice height: made too high it covers the stone lintels of the second-floor windows
 
-## 船库和河岸（2026-12-23，Beckwith Boathouse）
+## Boathouse and riverbank (2026-12-23, Beckwith Boathouse)
 
-- 从对岸拍照对比时，镜头要在水面以上；水面只有朝上的一面，从水下看是透明的，会误以为没有水
-- 走路规则：脚下低于水位就挡住，已经在水里的可以走出来；桥和码头是 `Deck`，不受影响（`src/world/surface.ts` `withWater`）
-- 屋顶哪里开始翘，用激光高度图按整栋的朝向转正后逐行读，一条斜线就能看出来
-- 石板颜色先看照片里的冷暖再选材质，默认的浅石板在太阳下会发白
+- When comparing against a photo taken from the opposite bank, the camera must be above the water; the water has only an upward face and is transparent from below, which makes it look as if there were no water
+- Walking rule: you are blocked if the ground underfoot is below the water level, and if already in the water you can walk out; bridges and docks are `Deck` and are not affected (`src/world/surface.ts` `withWater`)
+- Where the roof starts to tip up can be read row by row from the laser scan height map after squaring it to the building's orientation; one diagonal line shows it
+- For slate color, look at whether it reads warm or cool in the photo before choosing the material; the default light slate looks washed out in the sun
 
-## 太阳不能穿过楼（第 86 轮）
+## The sun must not pass through buildings (round 86)
 
-现象：楼的影子里有一排排整齐的亮方块，或背阴的墙缝里有断续的亮线。
+Symptom: rows of neat bright squares in a building's shadow, or broken bright lines in the seams of walls facing away from the sun.
 
-- 亮方块：窗玻璃没有投影，阳光从对面的窗穿出来。精做建筑一律用 `src/architecture/partMeshes.ts` 的 `createParts`，不透明的零件全部投影，不按名字挑
-- 亮线：平屋顶是只朝上的单片，three.js 算阴影时默认画背面，朝太阳的单片会被剔掉，等于没有屋顶。单片的面要写 `shadowSide: DoubleSide`
-- 检查方法：站在楼的背阴面拍一张白天的照片，影子里不该有规则的亮块
+- Bright squares: the window glass casts no shadow, so sunlight comes out through the window on the opposite side. Crafted buildings always use `createParts` from `src/architecture/partMeshes.ts`; all opaque parts cast shadows, and they are not picked by name
+- Bright lines: a flat roof is a single sheet facing only up, and three.js by default draws the back face when computing shadows, so a single sheet facing the sun is culled, which is the same as having no roof. Single-sheet faces need `shadowSide: DoubleSide`
+- How to check: stand on the shaded side of the building and take a daytime picture; there should be no regular bright patches in the shadow
 
-## 一个轮廓里有几栋楼（第 86 轮）
+## Several buildings in one outline (round 86)
 
-- 地图常把整片医院画成一个轮廓。在 `school.json` 的 `splitFootprints` 写切口的两个点，每块写编号、名字和一个在楼里的点 `inside`；切开后各自配 `looks`
-- `inside` 不能落在天井里，落错会直接报错
-- 高出屋顶的塔只做露出来的部分，楼本身留给普通建筑
-- 远处的塔用 `ZOOM=3 pnpm shots …` 拍；能看到塔的位置用屋顶高度算，不要猜
+- The map often draws a whole hospital complex as one outline. In `splitFootprints` in `school.json`, write the two points of each cut, and for each piece the ID, the name and a point `inside` the building; after cutting, give each its own `looks`
+- `inside` must not fall in a courtyard; a wrong placement raises an error directly
+- For a tower rising above the roof, make only the exposed part, and leave the building itself to ordinary buildings
+- Shoot distant towers with `ZOOM=3 pnpm shots …`; work out the positions where the tower can be seen from the roof height, do not guess
 
-## 混凝土病房楼的带形窗（第 87 轮）
+## Ribbon windows on concrete hospital ward blocks (round 87)
 
-- `looks` 里写 `"windows": "ribbon"`：每 8.2 米一段，段间留 1 米墙墩，段内每 1.05 米一根竖梃；配 `panelJoints` 画预制板缝
-- `base` 只在地图量出单独矮底层时才用；整栋一样高时，它会套到整面墙。改完一定拍一张
-- 没名字的楼可以用地图编号当 `looks` 的键，也可以写进 `types`
-- 高楼旁边夹的木板墙“住宅”多半是玻璃连接体，先对照照片
+- Write `"windows": "ribbon"` in `looks`: one section every 8.2 m with a 1 m pier between sections, and a mullion every 1.05 m within a section; add `panelJoints` to draw the precast panel joints
+- Use `base` only when the map shows a separate low ground floor; when the whole building is one height, it gets applied to the whole wall. Always take a picture after changing it
+- A building with no name can use its map ID as the `looks` key, and can also be written into `types`
+- A boarded "house" squeezed in beside a tall building is most likely a glass link; compare with a photo first
 
-## 路上的碎片和牌子（第 88 轮）
+## Scraps and signs on the roads (round 88)
 
-- 几条路和停车场拼起来，中间会剩下不到 5 平方米的小洞，每个洞都会被围一圈路缘石和盲道垫。`without_potholes` 在算路面时填掉；里面有树的留着
-- 自动摆放的东西除了避开路和楼，还要避开停车场（地图包里的 `lots`）。先按严格规则找位置，找不到再放宽
-- 巡查看到一处不对，先统计全校有几处，再改规则，不单独挪那一个
+- Where several roads and parking lots are pieced together, small holes of less than 5 square meters are left between them, and every hole gets ringed with a kerb and a tactile warning pad. `without_potholes` fills them when computing the pavement; those with a tree inside are kept
+- Automatically placed things must avoid parking lots (`lots` in the map package) as well as roads and buildings. First look for a position under strict rules, and relax them only if none is found
+- When the patrol sees something wrong in one place, first count how many there are across the whole campus, then change the rule; do not move just that one
 
-## 换一所学校时先怀疑数据（第 90 轮）
+## When switching to another school, suspect the data first (round 90)
 
-- 生成没报错不代表对。先看几个总数：树、楼、水面格数，和航拍一眼能看到的比
-- 颜色阈值是按一张清楚的航拍调的。别的航拍先校准到同样的颜色，不为每所学校改阈值
-- 偏移量落在搜索范围的边上，就是没量到，要放宽再量
+- Generating without errors does not mean it is right. First look at a few totals: trees, buildings and water cells, compared with what is obvious at a glance in the aerial
+- The color thresholds were tuned on one clear aerial. Calibrate other aerials to the same colors first; do not change the thresholds for each school
+- If an offset lands on the edge of the search range, it was not measured; widen the range and measure again
 
-## 分树种先看激光是哪天飞的（第 91 轮）
+## Before separating tree types, see which day the laser scan was flown (round 91)
 
-- 落叶季飞的：打到地面的点少就是针叶树。长叶后飞的：阔叶树也挡光，要再看形状，针叶树低处的点多，阔叶树的点集中在树冠顶
-- 夏天航拍的颜色分不出针叶和阔叶，两所学校都试过，各组几乎没有差别
+- Flown in the leafless season: where few points reach the ground, it is a conifer. Flown after leaf-out: broadleaf trees block the light too, so look at the shape as well; conifers have many points low down, while broadleaf points concentrate at the top of the crown
+- Color in summer aerials cannot separate conifers from broadleaf trees; both schools were tried, and the groups showed almost no difference
 
-## 地图没画的房子从激光补（第 92 轮）
+## Filling in houses the map does not draw, from the laser scan (round 92)
 
-- 屋顶点先转到房子自己的方向，再描方格轮廓，近似在一条线上的边合并成一条；八成填满外框的直接用矩形
-- 填缝只填一格，填多了邻居会连成一栋；还连着的按细脖子断开
-- 清理噪点用方形，不用菱形，菱形会削掉直角
-- 贴着已有建筑的碎块只收方正的大块，院子和平台常被激光标成屋顶
-- 每次改完把轮廓叠在航拍上看六处，总数看不出连栋和漏栋
+- Rotate the roof points into the house's own direction first, then trace a grid outline, and merge edges that lie roughly on one line into one; where 80% of the bounding box is filled, use a rectangle directly
+- Close gaps of only one cell; closing more joins neighbors into one building; those still joined are broken at thin necks
+- Clean up noise with a square, not a diamond; a diamond cuts off right angles
+- Fragments touching existing buildings are kept only when they are large squarish blocks; courtyards and terraces are often marked as roof by the laser scan
+- After every change, overlay the outlines on the aerial and look at six places; totals do not reveal joined or missing buildings
 
-## 湖面（第 94 轮）
+## Lake surface (round 94)
 
-- 先找实拍再调色。原来直接用了河的发黑橄榄绿，远处只剩天空倒影，所以发灰
-- 照片量到的颜色：离岸远处 `(70,125,172)`，中间 `(79,142,175)`，近岸 `(128,158,167)`，内湖 `(114,150,144)`。来源：维基共享资源 2021-05-07 西北大学湖岸航拍；西北大学 2023 年学生湖边照片
-- 照片颜色不能直接当水色填：还要叠倒影和色调映射。填进去、截图、和照片并排，再改
-- 颜色按离岸距离渐变，不按水深：激光测不到水底
-- 浪要细、要拉长、方向一致；只有又大又圆的浪会像油
-- 碎浪只出现在和大湖连通的岸边（`findOpenWater`），半宽 8 米以内的窄水道不通浪，内湖没有。用"150 米外够不够宽"判断会漏掉海湾里的沙滩
-- 用户给的两张照片是最终标准：顺光高处 `(65,168,180)`，迎光近处 `(28,84,90)`，贴着天边才是深蓝。只照航拍压灰会不对
-- 同一片水顺光和迎光差两三倍亮度，要按视线和太阳的夹角调水色，不能只有一个颜色
+- Find real photos before adjusting color. The river's blackish olive green had been used as is, so far off only the sky's reflection was left, and it looked gray
+- Colors measured from photos: far from shore `(70,125,172)`, middle `(79,142,175)`, near shore `(128,158,167)`, inner lake `(114,150,144)`. Sources: Wikimedia Commons aerial of the Northwestern University lakefront, 2021-05-07; student lakeside photos from Northwestern University, 2023
+- A photo color cannot be filled in directly as the water color: reflection and tone mapping are still added on top. Fill it in, take a screenshot, put it side by side with the photo, then change it
+- The color grades with distance from shore, not with water depth: the laser scan cannot measure the bottom
+- Waves must be fine, stretched and aligned in one direction; big round waves alone look like oil
+- Breaking waves appear only on shores connected to the big lake (`findOpenWater`); narrow channels with a half width under 8 m let no waves through, and the inner lake has none. Judging by "is it wide enough 150 m out" misses the beaches in bays
+- The two photos given by the user are the final standard: seen from high up with the sun behind `(65,168,180)`, close up facing the light `(28,84,90)`, and dark blue only right along the horizon. Going by the aerial alone and graying it down is wrong
+- The same water differs in brightness by two or three times between sun behind and facing the light; adjust the water color by the angle between the view and the sun, it cannot be a single color
 
-## 水面质感（第 95 轮）
+## Water surface texture (round 95)
 
-- "像贴画"的原因：一张小波纹图反复拉伸，近看是糊的，明暗也不分面
-- 试过不行的：二十几个正弦波相加会出现交叉网格；再把坐标扭弯会变成大理石漩涡
-- 可用的做法：`createWaveTile` 按风浪分布叠几千个波，浪尖尖、浪谷平，四边能拼接；同一块用 53、17、6.7、2.3 米四种大小叠四层，方向和速度各不同
-- 倒影要按粗糙度取几个点平均，并且不许取到地平线以下，否则出现等高线一样的细线
-- 浅水要画水底：石头、沙纹、光网，随深度和视线变淡；沙滩边只有沙，别处有石头
-- 判断质感要放大局部和照片并排，看整张缩略图看不出来
+- Why it "looked like a sticker": one small ripple image stretched over and over, blurry up close, with no light and dark between faces
+- Tried and did not work: adding twenty-odd sine waves produces a criss-cross grid; bending the coordinates on top of that turns into marble swirls
+- What works: `createWaveTile` stacks several thousand waves following a wind-wave distribution, with sharp crests and flat troughs, and tiles on all four sides; the same tile is layered four times at sizes of 53, 17, 6.7 and 2.3 m, each with its own direction and speed
+- The reflection must be averaged over several points according to roughness, and must not sample below the horizon, or thin lines like contour lines appear
+- Shallow water needs a drawn bottom: stones, sand ripples and caustics, fading with depth and view angle; beaches have only sand along the edge, other places have stones
+- To judge texture, enlarge a portion and put it side by side with the photo; looking at the whole thumbnail does not show it
 
-## 河面（第 96 轮）
+## River surface (round 96)
 
-- 河和湖不能共用一套参数，只共用波面和倒影的做法（`waterShading.ts`）。用户明确指出两者质感和颜色都不同
-- 爱荷华河：看不见底，近处 `(109,107,103)` 到 `(139,142,136)`；倒影清楚、上下拉长；风吹皱的只有几片。来源：维基共享资源 `Iowa River` 分类
-- 晚霞时水体要比白天暗得多，倒影才会像镜子；否则近处发粉发浑
-- 浪的坡度：湖约 0.04–0.14，河约 0.01–0.06
+- River and lake cannot share one set of parameters; they share only the method for the wave surface and reflection (`waterShading.ts`). The user pointed out clearly that the two differ in both texture and color
+- Iowa River: the bottom is not visible, close up `(109,107,103)` to `(139,142,136)`; reflections are clear and stretched vertically; only a few patches are ruffled by wind. Source: Wikimedia Commons `Iowa River` category
+- At sunset the water body has to be much darker than in daytime for the reflection to look like a mirror; otherwise the near water turns pink and murky
+- Wave slope: lake about 0.04–0.14, river about 0.01–0.06
 
-## 岸边石头（第 100 轮）
+## Shore stones (round 100)
 
-- 石面不贴图，按石头自身坐标算颗粒，每块石头错开，不会重复
-- **颗粒要粗中细齐全**：只有粗的像云斑，只有坑点像奶酪孔。每米 31、72、170 粒三档叠加才像石头；比一个像素还细的要淡掉，否则远处会闪
-- 湿痕按离水面的高度加深，边缘用石面起伏打散
-- 陡坡：石头数量按坡面实际面积加，不按俯视面积；石头沿坡面的垂直方向摆，否则会埋进坡里
-- 石头大小、颜色和湿痕高度没有近景照片，是推测
+- Stone faces are not textured; the grain is computed in the stone's own coordinates, offset per stone, so it does not repeat
+- **The grain needs coarse, medium and fine**: coarse alone looks like cloud blotches, pits alone look like holes in cheese. Three layers of 31, 72 and 170 grains per meter stacked together look like stone; anything finer than a pixel must be faded out, or it flickers in the distance
+- Wet marks darken according to height above the water, with the edge broken up by the relief of the stone face
+- Steep slopes: add stones by the actual area of the slope face, not the plan area; set stones perpendicular to the slope, or they get buried in it
+- Stone size, color and wet mark height have no close-up photo and are `推测` (guessed)
 
-## 打开页面变快（2026-12-24）
+## Making the page open faster (2026-12-24)
 
-见到画面从约 8.1 秒降到 3.5 秒，约 7 秒全部补完；补完后的画面没变（逐像素比过，只有云、树叶、草在动）。
+The time until the view appears dropped from about 8.1 seconds to 3.5 seconds, and everything is filled in by about 7 seconds; the finished view did not change (compared pixel by pixel, only clouds, leaves and grass move).
 
-- **不动的东西只算一次位置**：校园有两万多个物体，每帧画好几遍，每遍都重算。现在 `scene.matrixWorldAutoUpdate = false`，每帧只更新 `moving` 里的几组。以后往地面、楼、树、精做建筑里加会动的东西，要自己调用 `updateMatrixWorld`
-- **成片的点按行判断**：判断一片格子在不在轮廓里用 `insideAlong`，不要逐点用 `isInsideRing`；改完用校验值证明几何逐字节相同
-- **图片用 `loadPicture`**：在后台线程解码；同一张大图只加载一次，航拍图原来加载了两次
-- **环境遮蔽关掉 `transparencyAware`**：否则每帧多画两遍、多走四遍整个场景，而这里的透明物体只有招牌字和路面标线
-- 试过没用：提前编译着色程序，总时间没变，已撤掉
-- **先近后远**：楼、屋顶、街道、精做建筑都交出带位置的 `Piece`，由 `src/world/growth.ts` 先建身边 120 米内的，其余每帧花约 30 毫秒由近到远补上。新加的大件也交 `Piece`，不要直接建好。精做建筑在 `landmarks/index.ts` 里用 `pieceAt(编号, () => [...])`
-- 全部补完后 `document.body.dataset.grown` 才有值，截图和巡查工具都等它，不会拍到半成品
-- **两两比较之前先比范围**：`reachOf` 加 `touches`，台阶选址因此从约 306 毫秒降到 27 毫秒，结果不变
+- **Compute the position of things that do not move only once**: the campus has more than twenty thousand objects, drawn several times per frame and recomputed every time. Now `scene.matrixWorldAutoUpdate = false`, and each frame updates only the few groups in `moving`. When you later add something that moves to the ground, buildings, trees or crafted buildings, call `updateMatrixWorld` yourself
+- **Decide large patches of points by row**: to tell whether a patch of cells is inside an outline use `insideAlong`, do not call `isInsideRing` point by point; after changing it, use a checksum to prove the geometry is byte-for-byte identical
+- **Load images with `loadPicture`**: they are decoded on a background thread; each large image is loaded only once, where the aerial used to be loaded twice
+- **Turn off `transparencyAware` in ambient occlusion**: otherwise every frame draws twice more and walks the whole scene four more times, while the only transparent objects here are sign lettering and road markings
+- Tried and useless: compiling the shader programs in advance did not change the total time, and it has been removed
+- **Near first, far later**: buildings, roofs, streets and crafted buildings all hand over `Piece`s with a position; `src/world/growth.ts` first builds those within 120 m of you and fills in the rest from near to far at about 30 ms per frame. New large items also hand over a `Piece`, do not build them outright. For crafted buildings use `pieceAt(id, () => [...])` in `landmarks/index.ts`
+- `document.body.dataset.grown` has a value only after everything has been filled in; the screenshot and patrol tools wait for it, so they never capture a half-built scene
+- **Compare extents before comparing pairs**: with `reachOf` and `touches`, choosing step positions dropped from about 306 ms to 27 ms, with the same result
 
-## 位置、门和连接（2026-12-24）
+## Positions, doors and connections (2026-12-24)
 
-方法和这次的判断过程在 `docs/CONNECTIONS.md`。可以直接用的零件：
+The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts ready to use:
 
-- `src/architecture/wallDoors.ts`：给一个墙上的点、朝外的方向、地面高度，就开一扇玻璃门。任何角度都行
-- `factory/roof_alignment.py`：楼的轮廓自动移到激光屋顶下，门和小路跟着走
-- `src/world/links.ts`：入口、小路、门、两栋楼之间的路怎么查
-- 缩小的树放在离镜头 3 米内，叶片会显得很大；门口的树池要离门 5 米以上
+- `src/architecture/wallDoors.ts`: give it a point on a wall, the outward direction and the ground height, and it opens a glass door. Any angle works
+- `factory/roof_alignment.py`: moves building outlines under the laser scan roofs automatically, and doors and paths follow
+- `src/world/links.ts`: how entrances, paths, doors and the way between two buildings are looked up
+- A scaled-down tree placed within 3 m of the camera shows very large leaves; tree pits at a door must be more than 5 m from the door
 
-## 车库、飞行和蓝调晚霞（2026-12-24）
+## Garages, flying and blue-hour sunsets (2026-12-24)
 
-- **门洞不能是贴在墙上的深色板**：墙上留洞（`gateways`），里面做进深、地面和顶，再把楼内的地形用 `terrainCuts` 切平，否则从门里能看到草
-- **先找原图**：网页上的缩略图看不清入口，同一张照片的原图往往就在 `files/` 目录下，放大后能看清挡墙、限高牌和柱子
-- **一处不对，先怀疑整面墙的尺寸**：车库不对时量出底座和窗台都偏高约 1 米
-- 查地图上的线有没有通到墙时，先用范围筛掉远处的线，再比较端点；顺序反了，3 秒的检查会跑一分钟以上
-- **调晚霞先看 `docs/reference` 里用户自己的照片**，量出每个高度的颜色再写：高空 `#2664c0`，中段 `#5da0eb`，云底 `#e55466` 到紫，橘色只在日落方向的地平线上。凭感觉调的第一版偏灰，被退回
-- **云不要用代码算，也不要用圆球堆**：试过体积云、拉长的条云、圆球堆的积云，用户都说不真实、分布不符合自然。真实全景里的分布天然是对的，只需要校色
-- 只有两种天气：晴天（`sunny_cumulus.jpg`，蓝天积云）和晚霞（`evening_scattered.jpg`，零星的云）。颜色在 `src/atmosphere/photographedSky.ts`；离太阳越远，云越暗越偏蓝紫，否则整片天都是粉的
-- 冒险画风的云是同一张晴天全景经过笔触滤镜得到的（`factory/sky_pictures.py`），存成明暗和遮挡两层，颜色由 `src/atmosphere/weather.ts` 的 `drawn` 决定
-- 全景图里的太阳要转到场景太阳的方位（`sunTurn`）
-- 换天空一定要抬头看一张、朝背光面看一张，只看平视会漏掉问题
-- **换天空后要重调打光**：灰天用的太阳 6.2、地面反光 4.6 放到蓝天下，石墙会照成一片白、没有影子；现在是 4.7 和 2.2。改完看一面受光的石墙和一面背光的砖墙
-- 雾用不带橘光的蓝灰色，否则远处会发黄
-- **两个时间的太阳要差得开**：晴天在方位 144°、高 47°，日落在 257°、高 4°
-- 声音在 `src/sound/`，由代码合成。温柔的风 = 去掉 210 赫兹以下的轰鸣和 900 赫兹以上的嘶声，一阵一阵起伏，左右耳不同步；只调小音量没有用；钟声做过，用户不要
+- **A doorway cannot be a dark panel stuck on the wall**: leave a hole in the wall (`gateways`), build depth, floor and ceiling inside, then cut the terrain inside the building flat with `terrainCuts`, or grass shows through the door
+- **Find the original image first**: thumbnails on web pages do not show entrances clearly; the original of the same photo is often right under the `files/` directory, and enlarged it shows the retaining wall, clearance sign and columns
+- **When one thing is wrong, suspect the dimensions of the whole wall first**: when the garage was wrong, measuring showed the base and sills were both about 1 m too high
+- When checking whether a line on the map reaches a wall, first filter out distant lines by extent, then compare end points; in the reverse order a 3-second check runs for more than a minute
+- **To tune a sunset, first look at the user's own photos in `docs/reference`**, measure the color at each height, then write it: high sky `#2664c0`, middle `#5da0eb`, cloud bases `#e55466` to purple, and orange only on the horizon in the direction of sunset. The first version, tuned by feel, was grayish and was rejected
+- **Do not compute clouds in code, and do not pile them up from spheres**: volumetric clouds, stretched strip clouds and cumulus piled from spheres were all tried, and the user said each looked unreal and that the distribution did not match nature. The distribution in real panoramas is naturally right and only needs color correction
+- There are only two kinds of weather: clear (`sunny_cumulus.jpg`, blue sky with cumulus) and sunset (`evening_scattered.jpg`, scattered clouds). The colors are in `src/atmosphere/photographedSky.ts`; the farther from the sun, the darker and more blue-violet the clouds, or the whole sky is pink
+- The clouds of the drawn look are the same clear-day panorama passed through a brush stroke filter (`factory/sky_pictures.py`), stored as two layers, light-and-dark and occlusion, with the color decided by `drawn` in `src/atmosphere/weather.ts`
+- The sun in the panorama must be rotated to the bearing of the scene's sun (`sunTurn`)
+- After changing the sky, always take one picture looking up and one toward the side away from the light; looking only at eye level misses problems
+- **Retune the lighting after changing the sky**: the sun at 6.2 and ground bounce at 4.6 used for a gray sky, put under a blue sky, light stone walls into a white sheet with no shadows; they are now 4.7 and 2.2. After a change, look at one lit stone wall and one shaded brick wall
+- Use a blue-gray with no orange light for fog, or the distance turns yellowish
+- **The suns at the two times must be far apart**: clear day at bearing 144°, height 47°, sunset at 257°, height 4°
+- Sound is in `src/sound/`, synthesized by code. A gentle wind = remove the rumble below 210 Hz and the hiss above 900 Hz, rise and fall in gusts, with the left and right ears out of step; only turning the volume down does not help; a bell was made, the user does not want it
 
-## 桥头、平台和对照检查（2026-12-24）
+## Bridgeheads, decks and comparison checks (2026-12-24)
 
-- **量激光只用 `survey.read_cloud`**：`sourceOffsets` 是要减掉的。自己另写一份换算，把符号弄反了，整座桥偏了 2.0 米和 1.4 米，看图看不出来，`pnpm inspect` 第一次跑就报了
-- **新做一层平台，会把原来自动放的东西埋在底下**：标识牌、路灯、一楼最低一排窗。做完先看 `pnpm score` 有没有 "buried under a floor"，再站到平台上看墙根
-- **平台的「可走」范围用几条宽带拼**：带子之间漏一角，人就掉下去；带子压到坡道上，人会被一下抬上平台。测试要沿坡道、台阶和每个角各走一遍
-- **猜的台阶用激光沿走向取高度来证实**：从一头到另一头每 0.7 米取一次，中间高、两边低就是双跑台阶
-- **地图轮廓会把楼前的露天院子也算进楼里**，生成出来是一块一米多高的实心台子。`pnpm score` 会报「多出来」，航拍上是铺地：在 `school.json` 的 `outlines` 里去掉院子那几个角，再 `pnpm school <学校> --rebuild`（约 1 分半）
-- **平屋顶的屋面在女儿墙里面，不和墙顶齐平**：激光分层里点最多的是屋面，点很少的那层是女儿墙顶。`addSlabRoof` 用 `surface`，`addFlatTop` 和 `addParapetBlock` 用 `drop`
-- **直墙平台会被 1 米的地面网格抹成土包**：地面上有「鼓包」时先看激光点，是平台就用 `terrainGrades` 压平，再手工做直墙
-- 桥面高度两头没有测到时，要降到地面，不能照抄最近的高度；否则坡道尽头悬空
-- 走在折线桥面上，按离得最近的一段取高度；取第一段会在转折处跳一下
-- 手工件替换自动生成的桥和台阶：在 `landmarks` 的 `ownedAreas` 里写范围
+- **Use only `survey.read_cloud` to measure the laser scan**: `sourceOffsets` has to be subtracted. Writing a separate conversion of your own got the sign backwards and shifted the whole bridge by 2.0 m and 1.4 m; it could not be seen in pictures, and the first run of `pnpm inspect` reported it
+- **A newly made deck buries what used to be placed automatically underneath**: signs, street lamps, the lowest row of first-floor windows. After making one, first check `pnpm score` for "buried under a floor", then stand on the deck and look at the foot of the walls
+- **Piece together the "walkable" area of a deck from a few wide strips**: if a corner is missed between strips, the person falls through; if a strip presses onto a ramp, the person is lifted onto the deck all at once. The tests must walk every ramp, stair and corner
+- **Confirm guessed stairs with laser scan heights taken along the run**: sample every 0.7 m from one end to the other; high in the middle and low at both sides means a double-flight stair
+- **Map outlines count the open courtyard in front of a building as part of the building**, which generates as a solid block more than 1 m high. `pnpm score` reports "extra", and the aerial shows paving: remove those courtyard corners in `outlines` in `school.json`, then `pnpm school <school> --rebuild` (about 1.5 minutes)
+- **The surface of a flat roof is inside the parapet, not level with the top of the wall**: the layer with the most points in the laser scan slices is the roof surface, and the layer with very few points is the top of the parapet. `addSlabRoof` uses `surface`, `addFlatTop` and `addParapetBlock` use `drop`
+- **A straight-walled deck gets smeared into a mound by the 1 m ground grid**: when there is a "bulge" in the ground, first look at the laser points; if it is a deck, flatten it with `terrainGrades`, then build the straight walls by hand
+- Where bridge deck height was not measured at the two ends, it has to come down to the ground and cannot copy the nearest height; otherwise the end of the ramp floats
+- When walking on a polyline bridge deck, take the height from the nearest segment; taking the first segment causes a jump at the bend
+- Handmade parts replace the automatically generated bridges and stairs: write the range in `ownedAreas` of `landmarks`
 
-## 公共工具、会动的云和全新安装（2026-12-24）
+## Shared tools, moving clouds and fresh installs (2026-12-24)
 
-- **一种天气的数字都在 `src/atmosphere/weather.ts`**：太阳、补光、曝光、雾、水面、灯和窗的亮度。换天空时整组一起看，不要只改一个
-- 天空球用 `createSkyDome`，朝太阳的亮带用着色器里的 `glowOf`；点到线段、路线、轮廓的距离用 `src/world/segments.ts`，Python 用 `tiers.nearest_on`，不要再抄一份公式
-- **照片天空的云怎么动**：太阳就在照片里，整片转动会出现两个太阳。写实版让云在 10 度内慢慢来回，越靠近太阳动得越少；冒险画风的太阳是单独画的，云一直往一个方向飘。都在 `cloudDrift.ts`
-- **证明整理没有改变画面**：整理前拍两套、整理后拍一套。天空和楼应当逐像素一致；草和树叶随风动，两套整理前的图之间也有差别，所以要按高度分段比
-- **本机能跑不等于别人能跑**：本机一直有旧的地图数据，下载坏了也看不出来。改了下载、生成或依赖后，要从 GitHub 拉一份全新的，照 README 走一遍
-- 指定日期的 OpenStreetMap 大查询会让公共服务器内存不足，所以按类别拆开问。服务器中途放弃时也会返回 200 和一部分数据，只有 `remark` 字段说明没做完，必须当成失败重试
-- **风声用真实录音，不用代码合成**：合成的噪声调了四次，用户始终觉得不温柔。选录音看三点：起伏平稳、没有鸟叫和人声、高低频均匀。`Freesound`、`BigSoundBank` 不许自动下载，用互联网档案馆里标为公共领域的
-- **草、树叶和风声共用 `breezeAt`**（`src/atmosphere/breeze.ts`）：同一阵风来时草动得大、声音变响变亮，间歇时一起静下来。每一阵的间隔、强弱、起落快慢和风向都随机，每次打开都不同；每 54 秒里固定有一阵强、一阵中、一阵弱，顺序打乱，所以随机但不会一直狂吹或一直没风。新加会随风动的东西也要用它
-- **晚霞的云要少**：用户嫌云面积太大。选全景图时先按方位量云量，四个方向都要看；太阳周围的白光会被当成云，所以离太阳越近，判定为云的门槛越高
+- **All the numbers for one kind of weather are in `src/atmosphere/weather.ts`**: sun, fill light, exposure, fog, water surface, brightness of lamps and windows. When changing the sky, look at the whole set together, do not change just one
+- Use `createSkyDome` for the sky sphere, and `glowOf` in the shader for the bright band toward the sun; use `src/world/segments.ts` for distances from a point to a segment, route or outline, and `tiers.nearest_on` in Python; do not copy the formula again
+- **How clouds in a photographed sky move**: the sun is in the photo, so rotating the whole thing would give two suns. The realistic look lets the clouds move slowly back and forth within 10 degrees, moving less the closer to the sun; the sun of the drawn look is drawn separately, so the clouds keep drifting in one direction. Both are in `cloudDrift.ts`
+- **Proving a cleanup did not change the picture**: take two sets before the cleanup and one set after. Sky and buildings should match pixel for pixel; grass and leaves move with the wind and differ even between the two sets taken before, so compare in height bands
+- **Running on this machine does not mean others can run it**: this machine always has the old map data, so a broken download cannot be seen. After changing downloads, generation or dependencies, pull a fresh copy from GitHub and follow the README through once
+- A large OpenStreetMap query for a given date runs the public server out of memory, so ask in separate categories. When the server gives up partway it still returns 200 and part of the data, and only the `remark` field says it did not finish; it must be treated as a failure and retried
+- **Use real recordings for wind sound, not code synthesis**: the synthesized noise was tuned four times and the user never found it gentle. Judge a recording on three points: steady rise and fall, no birdsong or voices, even highs and lows. `Freesound` and `BigSoundBank` do not allow automated downloading; use recordings marked public domain in the Internet Archive
+- **Grass, leaves and wind sound share `breezeAt`** (`src/atmosphere/breeze.ts`): when a gust comes, the grass moves more and the sound gets louder and brighter, and in the lulls they all go quiet together. The interval, strength, speed of rise and fall and wind direction of each gust are random, different every time the page is opened; every 54 seconds always has one strong, one medium and one weak gust in shuffled order, so it is random but never blows hard nonstop or stays windless. Anything newly added that moves with the wind must use it too
+- **Few clouds at sunset**: the user found the cloud area too large. When choosing a panorama, first measure cloud cover by bearing and look in all four directions; the white glare around the sun is taken for cloud, so the closer to the sun, the higher the threshold for counting something as cloud
 
-## 树冠、晚霞云色和雾（2026-12-24）
+## Tree crowns, sunset cloud color and fog (2026-12-24)
 
-- **树高对了，树还是可能不像**：Iowa Avenue 的街树总高和激光一致，毛病在树冠一直垂到 1 米，真树从 3 到 4 米才开始。`pnpm trees <学校>` 同时比树顶和树冠下缘；下缘存在地图的 `crownBase` 里
-- **两边要用同一个口径**：激光量的是叶子高度的 5% 处，模型第一次按最低一片叶子去对，树冠抬高了 2 米，成了蘑菇。现在两边都取 5%，由 `crownEdges` 统一算
-- 树冠抬高时，树干要在地下多接一段，否则树会浮起来
-- **云色按离太阳的角度取，不按云自己的明暗取**：只按明暗，整片天就是三种颜色。五个色标在 `weather.ts` 的 `lowSunClouds`
-- 云边透光：朝太阳的方向走几步，数一数中间隔了多少云，隔得少的地方亮
-- **雾的浓度不能只在地面看**：地面上刚好的雾，从空中往下看整个校园是灰的。冒险画风原来 500 米外只剩 33% 的颜色
-- 规则和检查见 [SKY.md](SKY.md)
-- **风声的响度以用户认可的为准**（2026-12-24）：阵风约 -40 分贝，比间歇响 14 分贝。改了风声就跑 `pnpm wind`。用户说太响或听不到时，先请用户看一眼电脑音量，再决定改不改
+- **With the tree height right, a tree can still look wrong**: the total height of the street trees on Iowa Avenue matched the laser scan; the fault was that the crowns hung all the way down to 1 m, while the real trees start at 3 to 4 m. `pnpm trees <school>` compares both the treetop and the lower edge of the crown; the lower edge is stored in `crownBase` in the map
+- **Both sides must use the same measure**: the laser scan measures the 5% point of leaf heights, and the model was first matched by its single lowest leaf, which raised the crowns by 2 m and turned them into mushrooms. Now both take 5%, computed in one place by `crownEdges`
+- When a crown is raised, the trunk needs an extra length below ground, or the tree floats
+- **Take cloud color by the angle from the sun, not by the cloud's own brightness**: by brightness alone the whole sky is three colors. The five color stops are in `lowSunClouds` in `weather.ts`
+- Light through cloud edges: walk a few steps toward the sun and count how much cloud lies between; places with little are bright
+- **Fog density cannot be judged from the ground alone**: fog that is just right on the ground makes the whole campus gray when looking down from the air. The drawn look used to keep only 33% of the color beyond 500 m
+- For rules and checks see [SKY.md](SKY.md)
+- **The loudness of the wind sound follows what the user approved** (2026-12-24): gusts at about -40 dB, 14 dB louder than the lulls. After changing the wind sound run `pnpm wind`. When the user says it is too loud or cannot be heard, first ask them to check the computer volume, then decide whether to change it
 
-## 名字以现实为准（2026-12-24）
+## Names follow reality (2026-12-24)
 
-- 小地图下面的名字原来取 60 米内墙最近的楼，站在金顶正前方却显示 `Macbride Hall`；45 个地标周围 39% 的点都报错楼。现在楼旁 15 米内才显示楼名，否则显示脚下场地的名字，再没有就不显示
-- 公开地图里的楼名会过时（`Spence Laboratories of Psychology` 早就改名）。和谷歌地图对一遍，不同的写进 `school.json` 的 `nameFixes`；改名后，同一份配置里按旧名写的 `looks` 等也要改
-- 场地的边界：公园和体育场从公开地图自动取，缺的写进 `school.json` 的 `grounds`，带来源
+- The name under the minimap used to take the building with the nearest wall within 60 m, so standing right in front of the gold dome showed `Macbride Hall`; around 45 landmarks, 39% of points reported the wrong building. Now a building name shows only within 15 m of the building, otherwise the name of the grounds underfoot, and otherwise nothing
+- Building names in public maps go out of date (`Spence Laboratories of Psychology` was renamed long ago). Compare with Google Maps once and write the differences into `nameFixes` in `school.json`; after a rename, the `looks` and other entries in the same config written under the old name have to change too
+- Boundaries of grounds: parks and stadiums are taken automatically from public maps; write the missing ones into `grounds` in `school.json`, with the source
 
-## 日落（2026-12-24）
+## Sunset (2026-12-24)
 
-- 先量照片再定目标：用户照片里地面的亮度只有天空的 0.00 到 0.05，我们原来是 0.36 和 0.78。换云的颜色救不了，毛病在地面太亮
-- 冒险画风的地面和树不经过写实的天空，要单独压暗（`weather.ts` 里 `drawn.light`），树叶的透光也要一起乘
-- 查云和天空谁亮，晴空要取同一方向上出现次数最多的颜色。取「红色最少的一刻」会把暗云当成晴空，暗云反而被报成发亮
+- Measure photos first, then set the target: in the user's photos the brightness of the ground is only 0.00 to 0.05 of the sky, ours was 0.36 and 0.78. Changing cloud color cannot save it; the fault is that the ground is too bright
+- Ground and trees in the drawn look do not go through the realistic sky and have to be darkened separately (`drawn.light` in `weather.ts`), and the light through leaves has to be multiplied too
+- To find whether cloud or sky is brighter, take as clear sky the color that appears most often in the same direction. Taking "the moment with the least red" treats dark cloud as clear sky, and dark cloud is then reported as glowing
 
-## 一阵风（2026-12-24）
+## A gust of wind (2026-12-24)
 
-- 风向散在七个文件的着色器里，湖浪和草差了 115 到 155 度，草浪和树上的阵风还是反的。数字写死在着色器里，检查就看不到；提成数据后一次全报出来
-- `噪声(位置 + 时间 × v)` 的花纹是朝 -v 走的，`sin(时间 + k·位置)` 也是朝 -k 走
-- 地图是旧版本生成的，新检查会报错（`nu` 的树冠 29% 不合格）。先 `pnpm school <学校> --rebuild` 再判断
+- Wind direction was scattered across the shaders of seven files: lake waves and grass differed by 115 to 155 degrees, and the grass waves even ran opposite to the gusts in the trees. With numbers hard-coded in shaders, checks cannot see them; once lifted into data, they were all reported at once
+- The pattern of `noise(position + time × v)` travels toward -v, and `sin(time + k·position)` also travels toward -k
+- The map was generated by an old version, so a new check reports errors (29% of tree crowns at `nu` fail). First `pnpm school <school> --rebuild`, then judge
 
-## 体育场（2026-12-24）
+## Stadium (2026-12-24)
 
-- 看台上半段的激光点没有分类。只用「地面」和「建筑」两类点，整块看台会被当成「不知道」跳过；查缺块要用所有类别的点
-- 球场的中心用两侧看台前沿的中点核对：谷歌卫星图上球场东西两侧的空隙几乎相等，我们偏了 3.4 米，一眼就能看出来
-- 航拍在学校西边缘比激光偏东约 5 米。那里的横向位置以激光为准，航拍只用来看形状
-- 街景截图可以换算尺寸：先用已知的墙高和离墙距离校准，再量拱门、旗杆。相邻两张街景量出的间距一致，才算数
-- 斜着切的看台不能只裁前后两条边，裁完侧边会歪，露出一块三角形的洞；角上要单独补一块
+- The laser points on the upper half of the stands are unclassified. Using only the "ground" and "building" classes, a whole block of stands is skipped as "unknown"; to look for missing blocks use points of all classes
+- Check the center of the field with the midpoint of the front edges of the stands on both sides: in the Google satellite picture the gaps east and west of the field are almost equal, and ours was off by 3.4 m, visible at a glance
+- On the west edge of the school the aerial is about 5 m east of the laser scan. There, go by the laser scan for sideways position, and use the aerial only for shape
+- Street View screenshots can be converted to dimensions: first calibrate with a known wall height and distance from the wall, then measure arches and flagpoles. A spacing counts only when two neighboring Street View pictures give the same value
+- Stands cut at a slant cannot be trimmed only along the front and back edges; after trimming, the sides are skewed and a triangular hole shows; the corner needs its own patch
 
-## 日落的云和暗部（2026-12-24）
+## Sunset clouds and shadows (2026-12-24)
 
-- 检查要先看它截到的画面。查竖条的第一版在传送后没等落地，镜头留在街上，量到的是楼，修好以后还报同样的数，才发现量错了。新检查必须在新旧两版上给出不同的数
-- 照片的暗部直接放大会露出压缩方块。只按颜色比例判断云时，先看看灰霾落在哪一边
-- 照片里逆光的云，中间暗、边上亮。换成日落颜色后像甜甜圈，照片明暗的占比要压低，明暗主要按太阳方向重算
+- A check has to look at the picture it captured first. The first version of the check for vertical stripes did not wait for landing after the teleport, the camera stayed in the street and it measured a building; it reported the same number after the fix, which is how the wrong measurement was found. A new check must give different numbers on the old and new versions
+- Brightening the shadows of a photo directly reveals compression blocks. When judging cloud by color ratios alone, first see which side the haze falls on
+- A backlit cloud in a photo is dark in the middle and bright at the edges. With sunset colors swapped in it looks like a doughnut; lower the share of the photo's light and dark, and recompute light and dark mainly from the sun direction
 
-## 照街景量入口（2026-12-24，`Pappajohn Business Building` 车库）
+## Measuring an entrance from Street View (2026-12-24, `Pappajohn Business Building` garage)
 
-- 改过一次还说不对，就别再凭眼睛调，把照片上每条边的像素和同机位的画面逐条比。车库第一版 31 条边里 23 条不对，最大差 3 米
-- 街景标的相机位置会偏。这次偏 1.8 米，直接用会让所有尺寸小 9%。用两座激光测过的塔反算，再拿路面高度验算
-- 一张斜拍照片里被挡住的边，写「推测」还不够：门洞的南边就是这么错的。换到正面能看见以后要重新量
-- 立在墙前面的东西要两个机位交会才知道远近
-- 找边只看「前后断开」会漏掉两个面相接的折线（门洞的侧壁、柱脚），所以工具看的是坡度变化，不是断开
-- 石材颜色和反射有关系：环境光偏黄，再准的石头颜色看起来都是黄的。先把天修对，再调石头
+- If it has been changed once and is still said to be wrong, stop adjusting by eye and compare the pixels of every edge in the photo, one by one, with the view from the same camera position. In the first version of the garage 23 of 31 edges were wrong, by up to 3 m
+- The camera position given by Street View can be off. This time it was off by 1.8 m, and using it directly makes every dimension 9% too small. Work it back from two towers measured by the laser scan, then verify with the pavement height
+- For an edge hidden in an angled photo, writing `推测` (guessed) is not enough: that is how the south edge of the doorway went wrong. Once you move to a place where it can be seen square-on, measure it again
+- For something standing in front of a wall, its distance is known only by intersecting two camera positions
+- Finding edges only by "a break between front and back" misses folds where two faces meet (side walls of a doorway, column bases), so the tool looks at changes of slope, not breaks
+- Stone color and reflection are related: with yellowish ambient light, even an accurate stone color looks yellow. Fix the sky first, then tune the stone
 
-## 做完不等于做好（2026-12-24，`Kinnick Stadium` 重做）
+## Done is not the same as done well (2026-12-24, `Kinnick Stadium` redo)
 
-- 上一版清单里自己写着「没做」「简化」，却没有检查拦下来，就当做完了。现在 `building:check` 点名一栋时会不通过
-- 先看激光阴影图再动手：36 个看台出入口、六根高杆灯、南面两个通道，高度图上看不出，阴影图上一眼就数得清
-- 检查报的最后几处别急着写成例外。北看台上层只报了一处小缺口，沿着看台把激光展开一看，是整排六个出入口都没做
-- 接缝不要留到地面：激光里的缝有底。留深了，「多出窄缝」的检查会报
-- 用错年份的照片比没照片更糟。北看台 2019 年重建，旁边那段街景还停在 2015 年。先看拍摄年月，再对照激光的飞行年份
-- 街景里的相机位置，用激光测过的不动的东西反算；会搬的东西（灯杆）不能当基准
-- 层与层之间常常是敞开的暗空间，不是墙。拿不准时找场内照片，不要用砖墙补洞
-- 同机位对照要让画面里的建筑大小一致，机位太近会让每样东西看着都「差不多」
+- The checklist of the previous version itself said `没做` (missing) and `简化` (simplified), but no check stopped it, so it was taken as done. Now `building:check` fails when a single building is named
+- Look at the laser scan shadow image before starting: the 36 stand entrances, six high-mast lights and two passages on the south side cannot be made out in the height map, and can be counted at a glance in the shadow image
+- Do not be quick to write off the last few places a check reports as exceptions. The upper north stand reported only one small gap; unrolling the laser scan along the stand showed that a whole row of six entrances had not been made
+- Do not leave joints reaching the ground: the slits in the laser scan have a bottom. Left too deep, the "extra narrow slit" check reports it
+- A photo from the wrong year is worse than no photo. The north stand was rebuilt in 2019, and the Street View stretch beside it still stops at 2015. First look at the capture month, then compare with the year the laser scan was flown
+- Work back the camera position in Street View from immovable things measured by the laser scan; things that get moved (light poles) cannot serve as a reference
+- Between floors there is often open dark space, not wall. When unsure, find photos from inside the venue; do not patch holes with brick wall
+- A comparison from the same camera position needs the buildings in the picture to be the same size; a position that is too close makes everything look "about right"
 
-## 老石头楼的脏和体块（2026-12-24，`Seamans Center`）
+## Grime and massing of old stone buildings (2026-12-24, `Seamans Center`)
 
-- 真实石墙本身很匀，黑痕只在窗台和线脚下面。整面墙随机撒云斑，远看像发霉。贴图的斑减到三成，流痕用 `addSillStain`
-- 比墙面颜色时，两个框的实际大小要一样，里面不能有树叶、窗、天空和水印。第一次框进了树叶，工具说通过，是错的
-- 山墙的位置用激光沿屋檐走一遍就知道：最高的那一米就是山墙尖。照透视估的偏了 8 米，正好切到两边的窗
-- 屋面和女儿墙要分开量：激光格子的中位数是屋面，最高点是女儿墙。混在一起，整栋楼会高 1 米
-- 窗不是均匀排的。正对墙面拍一张街景，按像素换出每扇窗的位置，写成数组
+- Real stone walls are very even, with black marks only under sills and mouldings. Scattering cloud blotches at random over a whole wall looks like mildew from a distance. Cut the blotches in the texture to three tenths, and use `addSillStain` for run marks
+- When comparing wall colors, the two boxes must be the same actual size and contain no leaves, windows, sky or watermark. The first time leaves got into the box, and the tool said it passed, which was wrong
+- Walk the laser scan once along the eaves to find the gable position: the highest meter is the gable peak. The estimate by perspective was off by 8 m, cutting right into the windows on both sides
+- Measure roof surface and parapet separately: the median of a laser scan cell is the roof surface, and the highest point is the parapet. Mixed together, the whole building comes out 1 m too high
+- Windows are not evenly spaced. Take a Street View picture square-on to the wall, convert pixels into the position of each window and write them as an array
 
-## 石头教学楼的屋顶（2026-12-24，广场四栋）
+## Roofs of stone academic buildings (2026-12-24, four buildings on the quad)
 
-- 从地面看不见的屋顶，飞起来第一眼就看见。手工做墙的楼默认是平顶，要自己画屋顶：`addHippedQuad` 给四个角和一个坡度，几块叠在一起，天沟自然就对
-- 坡度沿横剖面量：每米一格的中位数，从檐沟到屋脊除以距离。一栋楼各翼的坡度是同一个数
-- 公开地图的轮廓在转角有半米的小缺口时，立面会被切成几段，窗就少了。轮廓和航拍一样是整齐的长方形时，直接写四个角
-- 屋面颜色看航拍，不看激光；航拍里楼顶会歪出去一两米，位置以激光为准
+- A roof that cannot be seen from the ground is seen at first glance once you fly. Buildings with handmade walls are flat-topped by default, so draw the roof yourself: give `addHippedQuad` four corners and a pitch, stack several pieces, and the valleys come out right on their own
+- Measure pitch along the cross section: the median of each 1 m cell, from eave gutter to ridge, divided by the distance. All wings of one building have the same pitch
+- When the public map outline has small half-meter notches at the corners, the facade is cut into several segments and windows go missing. When the outline is a neat rectangle like in the aerial, write the four corners directly
+- Take roof color from the aerial, not the laser scan; in the aerial, roofs lean out by a meter or two, so go by the laser scan for position
 
-## 路面是什么材料（2026-12-24）
+## What material the road surface is (2026-12-24)
 
-- 公开地图里大多数路没写路面，写了的也会错：`West Washington Street` 标沥青，街景是混凝土
-- 试过用航拍的亮度分沥青和混凝土：拿 155 条有标注的路检验，两种的中位数一样（176），分不出来，放弃。下结论前先拿已知答案检验方法
-- 办法：先看五条以上的街，写 `usualRoadSurface`；不一样的单条写 `streetFixes`；都要有依据
-- 晒旧的沥青是浅灰，不是黑。量法：同一张阴天街景里，路面和人行道的亮度比。`Jefferson Street` 是 0.85，原来画成 0.33。晴天的照片要避开楼影
+- Most roads in public maps have no surface written, and those that do can be wrong: `West Washington Street` is tagged asphalt, and Street View shows concrete
+- Tried separating asphalt from concrete by brightness in the aerial: tested on 155 tagged roads, the two kinds had the same median (176), so it cannot tell them apart and was given up. Before drawing conclusions, test the method on known answers first
+- The way: first look at five or more streets and write `usualRoadSurface`; single ones that differ go into `streetFixes`; both need evidence
+- Weathered asphalt is light gray, not black. How to measure: in the same overcast Street View picture, the brightness ratio of pavement to sidewalk. `Jefferson Street` is 0.85 and had been drawn as 0.33. In sunny photos avoid building shadows
 
-## 普通楼画矮了（2026-12-24）
+## Ordinary buildings drawn too low (2026-12-24)
 
-- 木板墙的房子原来一律封顶 6.4 米，是怕树冠把屋顶量高。结果屋顶看得很清楚的四层公寓也被压成两层，全校 210 栋偏矮 1.5 米以上
-- 现在每栋楼带 `isRoofClear`：一米格里激光最高点和最低点差不到 1 米的格子占八成，就按激光的檐口画。树林里这个差是 15 到 25 米，屋面是 0.2 米
-- 量法先拿已知的树和已知的屋顶试一遍。这次第一版对所有楼都给满分，一试树林就露馅：numpy 倒序写入会被改回正序，取最大最小要用 `np.maximum.at`、`np.minimum.at`
-- 分数把毛病记在最近的地标名下，不一定是那栋楼的错，先看坐标上是谁
+- Boarded houses used to be capped at 6.4 m across the board, for fear that tree crowns would make the measured roof too high. As a result, four-story apartments with clearly visible roofs were also squashed to two stories, and 210 buildings across the campus were more than 1.5 m too low
+- Now every building carries `isRoofClear`: if in eight tenths of the 1 m cells the highest and lowest laser points differ by less than 1 m, it is drawn to the laser eave height. In woods this difference is 15 to 25 m, on a roof surface 0.2 m
+- Try a measuring method on a known tree and a known roof first. This time the first version gave every building full marks, and one try on woods exposed it: a numpy write in reverse order gets turned back into forward order; use `np.maximum.at` and `np.minimum.at` for max and min
+- The score books a fault under the name of the nearest landmark, which is not necessarily that building's fault; first see who is at the coordinates
 
-## 桥（2026-12-24）
+## Bridges (2026-12-24)
 
-- 桥头露水：公开地图的桥停在桥台边上，那里的岸坡已经往河里斜了。桥面要继续往岸上伸，直到整个路宽都踩在地上；只看中线会漏掉一边（`src/world/bridgeBanks.ts`）
-- 桥头最后一米压进路面，画出来才没有台阶；只改画面，不改走路的高度
-- 栏杆一节节错开，是激光高度有 0.1 米抖动，而且每节都水平摆。先抹平高度，再让栏杆顺着桥面走
-- 人行道和车行道在公开地图里是两条线，中间会漏水。平行、同高、间隙小于 2.6 米的并成一体（`src/world/bridgeNeighbours.ts`）
-- 有些天桥激光没标成「桥」，原来就贴在地上画。从普通点里找一层平的（0.35 米内占四成半）；挨着楼的不算，免得抓到廊子的屋顶；和已确认的桥连着的算
-- 从桥下穿过的小路会量到上面那座桥的高度，要删掉；但两头的点是接口，不能删
-- 桥拱几跨：用街景里两个桥墩的方向角和已知的桥两端反算
+- Water showing at the bridgehead: the bridge in the public map stops at the edge of the abutment, where the bank already slopes into the river. The deck has to keep extending onto the bank until the whole road width rests on the ground; looking only at the centerline misses one side (`src/world/bridgeBanks.ts`)
+- Press the last meter at the bridgehead into the pavement so that no step shows; change only the drawing, not the walking height
+- Railings stepping out of line section by section come from a 0.1 m jitter in the laser heights, and each section being placed level. Smooth the heights first, then run the railing along the deck
+- Sidewalk and roadway are two lines in the public map, and water leaks between them. Those that are parallel, at the same height and less than 2.6 m apart are merged into one (`src/world/bridgeNeighbours.ts`)
+- Some skybridges are not marked as "bridge" by the laser scan and used to be drawn flat on the ground. Look for a flat layer among ordinary points (45% within 0.35 m); those next to buildings do not count, to avoid catching gallery roofs; those connected to confirmed bridges count
+- A path passing under a bridge measures the height of the bridge above and must be removed; but the points at both ends are connections and cannot be removed
+- How many spans a bridge arch has: work it back from the bearing angles of two piers in Street View and the known bridge ends
 
-## 混凝土路的板缝（2026-12-24）
+## Slab joints on concrete roads (2026-12-24)
 
-- 用着色器按世界坐标画格子，路一斜就穿帮。板缝要跟着路走：和车道线一样，沿路和垂直路各画一组细条（`src/world/streets/planJoints.ts`）
-- 街景里的样子：缝是直的，大约五米一道；四成灌了黑沥青，宽约 5 厘米（比例是估的），其余是很细的浅色锯缝
-- 细线在远处会闪，25 到 75 米之间淡出；路口里不画
+- Drawing a grid in a shader from world coordinates gives itself away as soon as a road runs at a slant. Joints must follow the road: like lane lines, draw one set of thin strips along the road and one across it (`src/world/streets/planJoints.ts`)
+- How it looks in Street View: the joints are straight, about one every five meters; four tenths are filled with black asphalt sealant, about 5 cm wide (the ratio is estimated), and the rest are very thin light-colored saw cuts
+- Thin lines flicker in the distance, so fade them out between 25 and 75 m; do not draw them inside intersections
 
-## 人行道的板缝（2026-12-24）
+## Slab joints on sidewalks (2026-12-24)
 
-- 人行道和路一样，板缝要跟着小路走。地面是一整块着色器，不能逐条画，所以在浏览器里从 `lines` 算一张小图：每平方米记板缝朝向、板宽、边从哪里起（`src/world/pavingLay.ts`），不用多下载文件
-- 坐标离原点上千米，角度和板宽差一点，缝就偏半米。相位要用压缩之后的角度和板宽来算
-- 人行道上孤立的、不到 8 平方米又没有树的草片是航拍误判，生成地图时铺掉；只看整块孤立的，不要把草坪的尖角磨掉
+- Sidewalks are like roads: the slab joints must follow the path. The ground is one whole shader and cannot be drawn strip by strip, so compute a small image in the browser from `lines`: for each square meter record the joint direction, slab width and where the edge starts (`src/world/pavingLay.ts`), with no extra file to download
+- Coordinates are more than a kilometer from the origin, so a slight error in angle or slab width shifts the joint by half a meter. The phase has to be computed with the angle and slab width after compression
+- Isolated grass patches on sidewalks, under 8 square meters and with no tree, are aerial misreadings and are paved over when the map is generated; look only at whole isolated patches, do not grind off the sharp corners of lawns
 
-## 老宿舍楼的屋顶和墙面坐标（2026-12-24，`Currier Residence Hall`）
+## Roof and wall coordinates of an old dorm (2026-12-24, `Currier Residence Hall`)
 
-- 坡屋顶先看剖面再选零件：沿垂直屋脊的方向每米取一个中位数。街面 18 → 22 米、院子面 21 → 22 米，说明靠院子那半边多一层、屋顶几乎是平的，不是对称坡顶
-- 同一格里激光高低两层都有点（大多 5.2 米、少数 0.9 米），是盖着格栅的采光井，不是露天的坑，也不是平地。高的看中位数，低的看最低 20%
-- `facadeFrame(起点, 终点)` 按顺时针走外墙，墙面坐标的 0 在终点。写反了，窗洞还在，但窗框、石线会全部缩进墙里；拍一张正面就能看出来
-- 学校的老楼常是分几次盖的：接缝处有转角石，两边窗距不一样，不要整面平均排
-- 找一张正对着墙拍的街景：画面和墙平行时，像素和米是固定比例，一张图就能量出整面墙的窗列、门和接缝。先用两列已知间距的窗算出每米多少像素，再量其他的
-- 检查说「没建」而画面里明明有，先怀疑检查：一栋楼分几块返回时，`building:check` 曾经一块都没看到
+- For a pitched roof, look at the section before choosing parts: take one median per meter in the direction perpendicular to the ridge. 18 → 22 m on the street face and 21 → 22 m on the courtyard face show that the courtyard half has one more story and its roof is nearly flat, not a symmetrical pitch
+- When one cell has laser points at both a high and a low level (mostly 5.2 m, a few 0.9 m), it is a light well covered with a grating, not an open pit and not flat ground. For the high level look at the median, for the low level the bottom 20%
+- `facadeFrame(start, end)` walks the outer wall clockwise, and 0 of the wall coordinates is at the end point. Written the wrong way round, the window openings are still there, but the frames and stone courses all shrink into the wall; one picture of the front shows it
+- Old university buildings were often built in several stages: there are quoins at the joint and the window spacing differs on the two sides, so do not space the whole face evenly
+- Find a Street View picture taken square-on to the wall: when the image is parallel to the wall, pixels and meters are in a fixed ratio, and one picture measures the window columns, doors and joints of the whole wall. First use two window columns with a known spacing to get pixels per meter, then measure the rest
+- When a check says "not built" but it is clearly there in the view, suspect the check first: when a building was returned in several pieces, `building:check` once saw none of them
 
-## 长墙的窗怎么排准（2026-12-24，`Hansen Football Performance Center`）
+## Laying out the windows of a long wall correctly (2026-12-24, `Hansen Football Performance Center`)
 
-- 窗排不齐时先查墙长。砖缝量出来一面是 7.5 米、另一面是 7.75 米，原因是模型的墙短了 4 米，不是照片量错
-- 街景量出来的墙比实际长（24.45 米对 22.1 米），这面墙上所有位置都要按同一个比例缩
-- 屋顶的四条边逐行读激光（每 2 米取该高度的最左和最右），比看格子图准；取的范围要比屋顶大，不然读到的是裁剪边
-- 白玻璃贴在透明玻璃前面几厘米，近看没事，百米外会闪成锯齿。两块玻璃要一块接一块，不要叠
-- 同一面墙分上下两段时，两段多重叠几厘米，不要正好对齐，否则接缝处会漏出一串亮点
-- 沿墙种灌木时先写「不进墙」的测试：外侧方向写反，灌木会种进楼里，从外面只看到「没种」
+- When windows will not line up, check the wall length first. The brick joints measured 7.5 m on one face and 7.75 m on another because the model's wall was 4 m short, not because the photo measurement was wrong
+- When a wall measured from Street View is longer than the real one (24.45 m against 22.1 m), every position on that wall has to be scaled down by the same ratio
+- Read the four edges of the roof from the laser scan row by row (the leftmost and rightmost at that height every 2 m), which is more accurate than looking at the cell image; the range taken must be larger than the roof, or what you read is the crop edge
+- White glass stuck a few centimeters in front of clear glass is fine up close, but beyond a hundred meters it flickers into jagged edges. The two panes must sit one after the other, not stacked
+- When one wall is split into an upper and a lower section, overlap the two by a few extra centimeters instead of aligning them exactly, or a string of bright dots leaks through at the joint
+- When planting shrubs along a wall, first write a "does not go into the wall" test: with the outward direction written the wrong way round, the shrubs are planted inside the building, and from outside you only see "not planted"
 
-## 从粗模到精做的一整栋（2026-12-24，`Van Allen Hall`）
+## A whole building from rough to crafted (2026-12-24, `Van Allen Hall`)
 
-- 先用一张正对整面墙的街景，两个墙角都在画面里时 `pnpm photo:wall` 一次就能量出板缝、窗列、层高；反算出来的相机高度应当比路面高 2 到 3 米，对上了再信
-- 公开地图的轮廓会偏。把屋顶高度的激光点按 0.4 米一格数个数，点数掉到零的地方就是墙边；这栋楼比地图宽 1.3 米，低层偏 0.7 米
-- 低层屋顶上方飘着一张航拍贴图：模型自己画了屋顶，编号没进 `LANDMARKS_WITH_OWN_ROOF`。从地面看不出来，`pnpm proportions` 会报
-- 金案例写「没有牌子」之前，每个入口都要看过；只看一面就写没有，后来在另一条街上看到了
-- 弧拱雨篷用几十片窄盒子拼就够：一片 0.18 米宽，从街上看不出台阶
-- 背面看不到时多试几个街角：隔一条街、从两栋楼的缝里，常能看到整面墙
-- 旁边一栋粗模会拉低整张画面，也会被比例检查算进来。做完一栋，把紧挨着的那栋排在下一个
-- 同一个错犯第二次就进工具：只看一面就写「没有牌子」在两栋楼上都错了，现在 `pnpm signs` 不收这种答案
-- 通用的过街连廊换成实物：编号加进所属楼的 `madeOf`，自己画屋顶，路人碰撞只留柱子，桥身不挡人
-- 有颜色的金属板和玻璃，在画面里比色号更青更艳；先压低饱和度，再和街景并排调
-- 从照片量出的高度先核对相机：反算的相机比路面低于 1.9 米，低处的数就会差半米到一米；墙边坐标用激光读到的最外沿，不用公开地图的线。`pnpm photo:wall … road=` 会查
-- 公共零件里比较浮点数，要留余量：顶点存成单精度，1.62 会变大一点点
-- `fast-check` 的 `fc.assert` 是异步的，测试要写 `async` 和 `await`，不然失败只会冒成一条不相干的错误
-- 被别的楼挡住的一面，先试院子里和步道上的街景点：把 `viewpoint` 直接放在院子中间，谷歌会跳到最近的步行街景。`Biology Building` 南面就是这样找到的，之前照远景猜的弧顶是错的
-- 量到的窗列比隔壁一面整体偏 1 米左右、列距却一样时，先怀疑自己点在了檐口外沿，不是墙角
-- 很长的重复立面先数跨数：从两头各找一张能看到墙角的街景，用中间一个认得出的地方（玻璃变成砖墙的那根柱子）接起来数；再用激光量的总长除，得到的跨距应当和 `photo:wall` 量的差不到 5%
-- 公开地图的墙角可能差 2 米以上。做长楼之前把激光转到楼的方向，按每一米读最外沿，用中位数定墙线，树冠不会带偏它
-- 给砖染色时按线性亮度算，不按十六进制数字猜：目标颜色和现在颜色先换成线性值再相除
-- 街景和卫星图的坐标可能一起偏 1 到 2 米。先用照片里一个激光量过的墙角算出偏差，再把同一张照片里别的东西减掉这个偏差
-- **激光过时的楼，标高用街景车反算**：`pnpm photo:wall` 加 `road=<路面高度>`，墙的宽度已知就能算出相机高度。相机离路面超过 3.2 米，说明整栋楼做高了；再用墙端头的高度和台阶级数核对。三处吻合才整体平移
-- 一群转了角度的方盒：先用公开地图的一条长边算出转角，把激光按这个角度重新排成表，每个盒子的边和屋顶高度直接读得出来，不用猜
-- 照片里认错墙，算出来的数会很荒唐（高 -78 米）。这是好信号：换成垂直的那面墙再读
-- 不锈钢在蓝天下会发蓝，给板材一点暖色去抵消；石灰岩每块的明暗差压到 8 个百分点以内，不然像迷彩
-- 楼里看着是「凭空立着的入口」时，多半旁边还有下沉院子和坡道墙；去楼的两个端头各看一张街景
-- 卫星图是斜着拍的，楼脚下那条灰带可能是墙面，不是走道。先用屋顶边和墙脚的距离算出倾斜，再认地面上的东西
+- Start with one Street View picture square-on to the whole wall; with both wall corners in the frame, one run of `pnpm photo:wall` measures the panel joints, window columns and floor heights; the camera height worked back should be 2 to 3 m above the pavement, trust it only when that matches
+- Public map outlines can be off. Count the roof-height laser points in 0.4 m cells, and where the count drops to zero is the edge of the wall; this building is 1.3 m wider than the map, and the low part is off by 0.7 m
+- An aerial texture floats above the low roof: the model draws its own roof but its ID is not in `LANDMARKS_WITH_OWN_ROOF`. It cannot be seen from the ground, and `pnpm proportions` reports it
+- Before a golden case says "no sign", every entrance must have been looked at; "none" was written after looking at only one face, and later one was seen on another street
+- A segmental arch canopy can be put together from a few dozen narrow boxes: with pieces 0.18 m wide, no steps show from the street
+- When the back cannot be seen, try several street corners: from a block away, through the gap between two buildings, the whole wall can often be seen
+- A rough model next door drags down the whole picture and is also counted by the proportion check. After finishing one building, put the one right beside it next in line
+- When the same mistake is made a second time, it goes into a tool: writing "no sign" after looking at only one face was wrong on two buildings, and now `pnpm signs` does not accept such an answer
+- Replace the generic street-crossing skywalk with the real thing: add its ID to the `madeOf` of the building it belongs to, draw its roof yourself, keep only the posts for pedestrian collision, and the deck does not block people
+- Colored metal panels and glass look more cyan and vivid in the view than their color codes; lower the saturation first, then tune side by side with Street View
+- Check the camera before heights measured from a photo: if the worked-back camera is less than 1.9 m above the pavement, low values will be off by half a meter to a meter; take wall-edge coordinates from the outermost edge read from the laser scan, not the lines of the public map. `pnpm photo:wall … road=` checks this
+- When comparing floating point numbers in shared parts, leave a margin: vertices are stored in single precision, and 1.62 becomes a tiny bit larger
+- `fc.assert` of `fast-check` is asynchronous, so the test must use `async` and `await`, or the failure only surfaces as an unrelated error
+- For a face blocked by another building, first try Street View points in the courtyard and on the walkways: put `viewpoint` right in the middle of the courtyard and Google jumps to the nearest walking Street View. That is how the south face of `Biology Building` was found, and the arched top previously guessed from a distant view was wrong
+- When the measured window columns are all offset by about 1 m from the adjacent face while the column spacing is the same, first suspect that you clicked on the outer edge of the eaves instead of the wall corner
+- For a very long repeating facade, count the bays first: find a Street View picture showing the wall corner from each end, and join the counts at a recognizable place in the middle (the post where the glass turns into brick wall); then divide the total length measured by the laser scan, and the resulting span should differ by less than 5% from the one measured by `photo:wall`
+- Public map wall corners can be off by more than 2 m. Before making a long building, rotate the laser scan to the building's direction, read the outermost edge every meter and set the wall line by the median, so tree crowns do not pull it off
+- When tinting brick, compute in linear brightness, do not guess from hexadecimal digits: convert the target color and the current color to linear values and then divide
+- Street View and satellite picture coordinates can both be off by 1 to 2 m together. First work out the offset from a wall corner in the photo that the laser scan has measured, then subtract that offset from the other things in the same photo
+- **For buildings where the laser scan is out of date, work back the elevation from the Street View car**: add `road=<pavement height>` to `pnpm photo:wall`, and with the wall width known the camera height can be computed. A camera more than 3.2 m above the pavement means the whole building was made too tall; check again with the height at the wall ends and the number of steps. Shift the whole thing only when all three agree
+- A group of turned boxes: first work out the angle from one long edge in the public map, re-tabulate the laser scan at that angle, and the edges and roof heights of each box can be read directly, with no guessing
+- Picking the wrong wall in a photo gives absurd numbers (a height of -78 m). This is a good signal: switch to the perpendicular wall and read again
+- Stainless steel looks blue under a blue sky, so give the panels a little warm color to counter it; keep the light-and-dark difference between limestone blocks within 8 percentage points, or it looks like camouflage
+- When a building seems to have "an entrance standing in mid-air", there is most likely a sunken courtyard and ramp wall next to it; look at one Street View picture at each of the two ends of the building
+- Satellite pictures are taken at an angle, and the gray band at the foot of a building may be wall surface, not a walkway. First work out the lean from the distance between the roof edge and the wall foot, then identify things on the ground
 
-## 老宿舍加新餐厅：`Hillcrest Residence Hall`（第 26 轮）
+## Old dorm plus new dining hall: `Hillcrest Residence Hall` (round 26)
 
-- 又长又重复的宿舍楼，按「体块 × 每条边的窗列表」写：每个体块一个轮廓和一个顶高，每条边只写窗在哪、有几排。三百多扇窗不到一百行
-- 相邻的矮翼要伸进高体块里一点，不要刚好对齐：第一版餐厅两翼停在退台边上，正面露出一条能看到草地的缝，比例检查没报，是截图看出来的
-- 面板贴了 10 厘米厚的底座以后，后加的窗和门要从底座表面往外算，不然被底座盖住
-- 树冠会让 `pnpm proportions` 报「那里有东西我们没有」：先看街景是不是树，是就写进 `scanExceptions`
-- 截图用 `CLEAN=1 pnpm shots <文件夹> day "名字=x,z,朝向,俯仰=上升毫秒"`，两页同时拍，十张约 25 秒
-- 消防梯 `addFireEscape` 和窗式空调 `addWindowCooler` 是公共零件，`Currier Residence Hall` 也用它们
+- For a long, repetitive dorm, write it as "masses × a window list for each edge": one outline and one top height per mass, and each edge only says where the windows are and how many rows. More than three hundred windows take less than a hundred lines
+- The adjacent low wing must reach a little into the tall mass, not line up exactly: in the first version the two dining hall wings stopped at the edge of the setback, leaving a slit on the front through which grass could be seen; the proportion check did not report it, a screenshot showed it
+- Once a base 10 cm thick has been applied to a panel, windows and doors added later have to be measured out from the surface of the base, or the base covers them
+- Tree crowns make `pnpm proportions` report "something is there that we do not have": first check in Street View whether it is a tree, and if so write it into `scanExceptions`
+- For screenshots use `CLEAN=1 pnpm shots <folder> day "name=x,z,heading,pitch=rise milliseconds"`, two pages shoot at once, about 25 seconds for ten pictures
+- The fire escape `addFireEscape` and window air conditioner `addWindowCooler` are shared parts, which `Currier Residence Hall` also uses
 
-## 敞开的车库：`Cambus Maintenance Facility`（第 27 轮）
+## Open garage: `Cambus Maintenance Facility` (round 27)
 
-- 能走进去的楼，碰撞范围不写整栋楼，只写墙的薄条和柱子的小方块；测试沿车道每半米走一遍，确认没有挡住
-- 里面要有东西看才不空：地面、柱子、顶上的灯带三样就够。地面不要另铺一块板，会和地形互相穿插；在 `pavedAreas` 里把楼里也圈进去，直接用地形
-- `photo:camera` 报「WRONG CORNER?」时先删掉那个角再信高度：这次屋脊那个角带偏了 0.4 米，改用激光量到的地面和檐口两头对齐换算
+- For a building you can walk into, do not give the whole building as the collision area, only thin strips for the walls and small squares for the posts; the test walks along the driveway every half meter to confirm nothing blocks it
+- There has to be something to see inside, or it is empty: floor, posts and light strips on the ceiling are enough. Do not lay a separate slab for the floor, it interpenetrates with the terrain; include the inside of the building in `pavedAreas` and use the terrain directly
+- When `photo:camera` reports "WRONG CORNER?", delete that corner before trusting the height: this time the ridge corner pulled it off by 0.4 m, and it was replaced by converting with both ends aligned on the ground and eaves measured by the laser scan
 
-## 推测的面要回头看：`Hawkeye Indoor Track Facility`（第 28 轮）
+## Go back to `推测` (guessed) faces: `Hawkeye Indoor Track Facility` (round 28)
 
-- 做的时候没有照片的面写了「推测」，后来街景能看了却没人回头。清单里标「推测：等街景」的面，巡查时优先去看
-- 屋檐挑出多少，沿墙每 2 米读一行激光就看得出来：这栋在山墙尖处挑 3.6 米、谷底 0.6 米。`CrossGableHall` 的 `prow` 就是这个差
-- 斜的混凝土扶壁用 `src/architecture/slopedButtress.ts`，碰撞范围用同一份数据的 `buttressRing`
-- 雨棚这类离墙有一段距离的东西，只用一张街景会量偏；两张不同位置的街景各量一次，可以同时解出位置和挑出多少
+- Faces that had no photo when made were marked `推测` (guessed), and later, when Street View could be seen, nobody went back. Faces marked "`推测`: waiting for Street View" in the checklist are looked at first on patrol
+- How far the eaves overhang can be seen by reading one row of laser points every 2 m along the wall: this one overhangs 3.6 m at the gable peaks and 0.6 m at the valleys. The `prow` of `CrossGableHall` is this difference
+- For slanted concrete buttresses use `src/architecture/slopedButtress.ts`, with the collision area from `buttressRing` on the same data
+- For things like canopies that stand some distance from the wall, one Street View picture alone measures them wrong; measuring once in each of two pictures from different positions solves both the position and the overhang
 
-## 用对称和层高校正街景：`Parklawn Residence Hall`（第 29 轮）
+## Correcting Street View with symmetry and floor height: `Parklawn Residence Hall` (round 29)
 
-- 一张街景里只看得到一个墙角时，相机离墙的距离没法反算，窗距会整体偏小（这次东面 10%、西面 20%）
-- 先从斜角照片数出整面窗的顺序，看是不是左右对称；对称的话，中线必须落在墙长的一半，层高应在 3 米左右，两个条件给出同一个比例才算校正成功
-- 对称的楼只写一半的窗表，另一半用镜像生成，再用一条测试守住
+- When only one wall corner is visible in a Street View picture, the camera's distance from the wall cannot be worked back, and window spacing comes out uniformly small (this time 10% on the east side, 20% on the west)
+- First count the order of the windows across the whole face from an angled photo and see whether it is symmetrical; if it is, the centerline must fall at half the wall length, and the floor height should be about 3 m; the correction is successful only when both conditions give the same ratio
+- For a symmetrical building write only half of the window table, generate the other half by mirroring, and guard it with a test
 
-## 弧墙和两张街景互校：`University Services Building`（第 30 轮）
+## Curved wall and two Street View pictures checking each other: `University Services Building` (round 30)
 
-- 长弧墙按窗分段：每扇窗一段平墙，段与段在两窗正中相接。半径 69 米、每段 3.7 米时，平墙和真弧只差 2 厘米，窗和零件全能用普通平墙的
-- 弧的半径用激光算：量两端和最鼓处的边，`半径 = (半长² + 鼓出²) / (2 × 鼓出)`，再拿中间三四个点复核
-- 同一面墙从两张街景各算一遍；离相机近的那半边误差小，各取近的一半，再看左右对称的和是不是同一个数
-- 这轮先只拿一个墙顶当已知点，竖向尺寸大了 8%；事后把墙顶两端和墙脚两端都给 `pnpm photo:camera`，一次就算准，窗距 3.77 米。以后直接这样量
-- 玻璃外的遮阳架用 `src/architecture/sunshade.ts`；激光里玻璃外一格突然低 1.5 米或 6 米，就是它
+- Split a long curved wall by window: one flat wall per window, with sections meeting midway between two windows. With a radius of 69 m and sections of 3.7 m, the flat walls differ from the true arc by only 2 cm, and windows and parts can all be those for ordinary flat walls
+- Compute the arc radius from the laser scan: measure the edge at both ends and at the most bulging point, `radius = (half length² + bulge²) / (2 × bulge)`, then verify with three or four points in the middle
+- Compute the same wall once from each of two Street View pictures; the half near the camera has the smaller error, so take the near half from each, then see whether the sum for the two symmetrical sides is the same number
+- At first this round took only one wall top as a known point, and vertical dimensions came out 8% large; afterwards, giving both ends of the wall top and both ends of the wall foot to `pnpm photo:camera` got it right in one go, with 3.77 m window spacing. From now on measure like this directly
+- For the sunshade frame outside the glass use `src/architecture/sunshade.ts`; where the laser scan drops suddenly by 1.5 m or 6 m one cell outside the glass, that is it
 
-## 高塔楼和看不见的矮房：`Rienow Residence Hall`（第 31 轮）
+## Tall towers and low buildings out of sight: `Rienow Residence Hall` (round 31)
 
-- 高楼背阴一侧的地面激光扫不到（`building:scan` 里是空的）。矮房的角改用两张街景：各算出这个角的方向，两条视线的交点就是位置；这次和公开地图差 3 米，交点对得上航拍
-- 层数先数空调或窗，再拿「第一层窗顶 + 层高 × 层数」去对激光的屋顶；差不到 0.3 米才算数对了
-- 从顶到底的窗带用 `src/architecture/windowStrip.ts`：墙先开一条通高的洞，再一层层放窗、横板、空调。矮房顶遮住的那段也要往下多做半米，否则最低一层窗会整扇消失
-- 清单被检查拦下时先问「东西到底做了没有」，不要改叫法或换状态让它通过：这轮把没放的长椅、花坛写成「简化」，前两栋也这样合并了，后来补了检查和东西
-- 长椅、垃圾箱、野餐桌、石花坛用 `src/architecture/yardFurniture.ts`，红砖铺地用 `src/world/brickPaving.ts`；放之前先看我们地图里的人行道是不是和街景对得上，对不上就会摆到路上
-- 街景是 2015 年的，院子和屋顶要再看一眼卫星图：这轮的红砖院子已经改成种植地，`Hillcrest` 屋顶的网架也没了
-- 谷歌卫星图上的「© 2026」是版权年份，不是拍摄日期。`Slater` 南面卫星图还是拆楼废墟，2025 年 8 月的街景里新楼都快完工了。两边不一样时，用有拍摄年月的街景判断先后；依据里写「2026 年查看」，不写成拍摄年份
-- 一条已知点标错时，`photo:camera` 会把别的墙一起带偏；删掉它再算，不要折中
+- The laser cannot reach the ground on the shaded side of a tall building (it is empty in `building:scan`). For the corner of the low building use two Street View pictures instead: work out the direction of the corner in each, and the intersection of the two sight lines is the position; this time it differed from the public map by 3 m, and the intersection matched the aerial
+- For the number of floors, count air conditioners or windows first, then compare "top of first-floor window + floor height × number of floors" with the roof in the laser scan; it counts as right only when the difference is under 0.3 m
+- For top-to-bottom window bands use `src/architecture/windowStrip.ts`: first cut a full-height opening in the wall, then place windows, spandrel panels and air conditioners floor by floor. The part hidden by the low roof also has to be carried half a meter further down, or the whole lowest window disappears
+- When the checklist is stopped by a check, first ask "was the thing actually made"; do not change the wording or switch the status to get it through: this round wrote the benches and planters that had not been placed as `简化` (simplified), the previous two buildings had been merged that way too, and the checks and the things were added later
+- For benches, trash cans, picnic tables and stone planters use `src/architecture/yardFurniture.ts`, and for red brick paving `src/world/brickPaving.ts`; before placing them, check that the sidewalks on our map match Street View, or they end up on the road
+- When the Street View is from 2015, take another look at courtyards and roofs in the satellite picture: this round's red brick courtyard has since become a planted area, and the roof truss of `Hillcrest` is gone too
+- The "© 2026" on the Google satellite picture is the copyright year, not the capture date. The satellite picture south of `Slater` still shows demolition rubble, while the August 2025 Street View shows the new building nearly finished. When the two differ, use the Street View with a capture month to decide which came first; in the evidence write "viewed in 2026", not as the capture year
+- When one known point is mislabeled, `photo:camera` drags the other walls off with it; delete it and recompute, do not split the difference
 
-## 同款的楼：`Slater Residence Hall`（第 32 轮）
+## Buildings of the same design: `Slater Residence Hall` (round 32)
 
-- 先拿激光对四面墙：两栋同款的楼，一栋可以整个南北翻过来，只差一个平移量。对上了就把楼身抽成公用件（`stripTower.ts`），用 `src/architecture/mirroredParts.ts` 的 `mirrorParts` 翻过去；它会把面的朝向一起翻正
-- 同款不等于一样：空调在哪侧、凹槽多宽、台阶几级、入口旁边的矮房，都要在街景里一处处核对，做成参数或单独写
+- First compare all four walls with the laser scan: of two buildings of the same design, one can be the other flipped north to south, differing only by a translation. Once that matches, extract the building body into a shared part (`stripTower.ts`) and flip it with `mirrorParts` from `src/architecture/mirroredParts.ts`; it also turns the face orientation the right way round
+- Same design does not mean identical: which side the air conditioners are on, how wide the recess is, how many steps, the low building beside the entrance; all have to be checked one by one in Street View and made parameters or written separately
 
-## 砖柱夹竖板的楼：`Wendell Johnson Speech and Hearing Center`（第 34 轮）
+## Building with vertical panels between brick piers: `Wendell Johnson Speech and Hearing Center` (round 34)
 
-- 六七十年代的教学楼常见这种墙：窗和浅色板在窄竖条里上下交替，条与条之间是砖柱。零件是 `src/architecture/pierWall.ts` 的 `addPierWall`，每条写清从哪儿起、哪几段是窗
-- 先量间距再数条数：三台相机各自量到 2.23 米，墙长除一下正好 28 格，就能确定是等分，被树挡住的那几条也有依据
-- 斜着放的楼，先把街景和激光都换到楼自己的轴线上再量，数字才整齐
-- 楼自己做了墙和门廊，要同时登记 `LANDMARKS_WITH_OWN_WALLS`，不然通用轮廓会把人挡在台阶外；`ownWalls.test.ts` 会查，它抓到了上一轮的 `Slater Residence Hall`
+- Academic buildings of the sixties and seventies often have this kind of wall: windows and light-colored panels alternate vertically in narrow strips, with brick piers between the strips. The part is `addPierWall` in `src/architecture/pierWall.ts`; for each strip write where it starts and which segments are windows
+- Measure the spacing first, then count the strips: three cameras each measured 2.23 m, and dividing the wall length gives exactly 28 bays, which settles that they are equal divisions and gives evidence for the strips hidden by trees as well
+- For a building set at an angle, first convert both Street View and the laser scan to the building's own axes before measuring, so the numbers come out neat
+- When a building makes its own walls and porch, also register it in `LANDMARKS_WITH_OWN_WALLS`, or the generic outline blocks people outside the steps; `ownWalls.test.ts` checks this, and it caught `Slater Residence Hall` from the previous round
 
-## 坡地：挡墙和室外楼梯（`Hillcrest Residence Hall`，第 35 轮）
+## Slopes: retaining walls and outdoor stairs (`Hillcrest Residence Hall`, round 35)
 
-- 一栋楼像不像，坡地占一半：楼没改，只把草坡换成三道挡墙，画面就和街景对上了
-- 墙顶不能直接取墙后的地面高度：墙后往往还是坡，要量两个点、顺着坡推回墙面，不然墙会高出半米，把上下两道墙连成一片
-- 之字形楼梯：公开地图的 `steps` 给平面，`pnpm scan:slice` 按 1 米读平台高度，零件用 `src/architecture/stairFlight.ts`（台阶、扶手、可走的台面一次生成）
-- 栏杆要登记成走不过去的边，不然人会从平台走进空中；写一条「从上走到下、再走回来」的测试，比看图可靠
-- 同一处有几个年份的街景时看最新的：消防梯的门 2015 年像红的，2024 年是灰的
-- 显示用的地面网格是 2 米一格，比激光地形的 1 米粗：墙后要把地形再往后压低 2.8 米、用一条填土带盖住，不然墙脚会冒三角形的草堆
-- 往下走的车道：两侧各一道墙、尽头一道墙加一个黑门洞，就从「草里的一个坑」变成了车库口
-- 人行道上冒出圆斑和细条的草：旧规则把「不够亮」都当草，楼影和树冠就成了草。颜色分不开阴影里的草和水泥，要按块判断：连着看得见的草坪就留，孤立又没人看得见就去掉
-- 清理类的改动要出一张「删掉了什么」的对照图再相信它：第一版误删了 `Seamans Center` 北边大树下的真草坪，只看被修的路口发现不了
-- 量谷歌卫星图之前先标定：在图里找一栋轮廓已知的楼，用真实宽度除以像素数。网址里的「60m、70m」不能换算成比例，同一个缩放级别会对应好几个数；第 37 轮就因此把两块草地登记小了三成
+- Half of whether a building looks right is the slope: the building was not changed, only the grass slope was replaced with three retaining walls, and the view matched Street View
+- The top of a wall cannot be taken directly from the ground height behind it: behind the wall there is often still a slope, so measure two points and project down the slope back to the wall face, or the wall comes out half a meter too high and the upper and lower walls run together
+- Zigzag stairs: `steps` in the public map gives the plan, `pnpm scan:slice` reads landing heights at 1 m, and the part is `src/architecture/stairFlight.ts` (steps, handrails and walkable surfaces generated in one go)
+- Railings must be registered as edges that cannot be crossed, or people walk off a landing into the air; write a test that "walks from top to bottom and back again", which is more reliable than looking at pictures
+- When Street View for one place has several years, look at the latest: the fire escape door looked red in 2015 and is gray in 2024
+- The ground mesh used for display has 2 m cells, coarser than the 1 m of the laser scan terrain: behind a wall, push the terrain a further 2.8 m down and back and cover it with a strip of fill, or triangular clumps of grass poke out at the wall foot
+- A driveway going down: a wall on each side, a wall at the end and a black doorway turn "a hole in the grass" into a garage entrance
+- Grass showing on sidewalks as round spots and thin strips: the old rule treated everything "not bright enough" as grass, so building shadows and tree crowns became grass. Color cannot separate grass in shadow from concrete, so judge by patch: keep those connected to lawns that can be seen, remove those that are isolated and that nobody can see
+- For a cleanup change, produce a comparison picture of "what was removed" before trusting it: the first version wrongly deleted real lawn under the big trees north of `Seamans Center`, which looking only at the fixed junction would not reveal
+- Calibrate a Google satellite picture before measuring on it: find a building whose outline is known and divide its real width by the pixels. The "60m" or "70m" in the address is not a scale, one zoom level covers several such numbers. In round 37 two lawns were registered a third too small because of this

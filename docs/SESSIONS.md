@@ -1,35 +1,23 @@
-# 长时间自动打磨：会话和临时文件怎么管（2026-12-23）
+# Long polishing sessions: conversations and temporary files
 
-起因：一个会话连续跑了近 24 小时、99 轮，聊天记录文件涨到 977 MB，之后连接中断、不再响应。文件大是不是卡死的原因没有查实，但打开和排查都变慢了。
+A session that runs for many rounds grows mainly through pictures: screenshots and photos make up most of its size. A large session is slow to open and hard to examine, and what was only said in it is lost when it ends.
 
-## 量到的
+## Rules
 
-| 内容 | 占比 |
-|---|---|
-| 截图和照片（同一张常常存两份） | 约九成 |
-| 对话、命令、输出、其他 | 约一成 |
+1. **Progress lives in the project, not in the session.** Update `schools/<school>/PROGRESS.md` at the end of every round, so that a new session can take over at any time
+2. **Start a new session about every 10 rounds.** Open it in the project folder and say "run `pnpm harness <school>` and continue"
+3. **Look at contact sheets only.** `pnpm shots` and `pnpm patrol` write a compressed `sheet.jpg`. Open a single original only when a detail matters, and never several large PNG files in a row
+4. **Send long command output to a file and read its end.** Do not print a whole log into the session
+5. **Only one session changes the project at a time.** Close the old window before you open a new session, otherwise both may edit the same files
 
-- 自动压缩过 39 次，只减少模型要读的内容，磁盘上的旧记录还在
-- 临时文件夹另有 5.1 GB，其中 4.3 GB 是每轮的截图和中间文件
+## Cleaning up
 
-## 规矩
+- Claude Code removes session records after 30 days by default; `cleanupPeriodDays` sets the number
+- `claude purge <project path>` removes all local records of a project, including the automatic memory. Run it with `--dry-run` first and read the list
+- No conclusion in the documents may depend on a temporary screenshot. Look at temporary files and ask the user before you delete them
 
-1. **进度写在项目里，不靠会话**：每轮结束更新 `schools/<学校>/PROGRESS.md`，这样随时能换会话
-2. **每 10 轮左右换一个新会话**，在项目文件夹里打开，说「跑 `pnpm harness <学校>` 接着做」
-3. **看图只看拼图**：`pnpm shots` 和 `pnpm patrol` 会自动出 `sheet.jpg`，四张合计约 200 KB。要看细节时才单独打开一张原图
-4. **命令输出先存文件再看结尾**，不把整份日志打进会话
-5. **同一个项目只开一个会话在改**：换会话前先关掉旧窗口，免得两边同时改文件
+## When a session hangs
 
-## 清理
-
-- Claude Code 默认清理超过 30 天的会话记录，天数由 `cleanupPeriodDays` 设置
-- `claude purge <项目路径>` 清掉整个项目的本地记录，会连自动记忆一起删；先加 `--dry-run` 看清单
-- 临时截图在 `/private/tmp/claude-501/` 下，进了文档的结论不依赖它们。删之前先看一遍、问过用户
-- 会话卡死时：先跑 `pnpm harness <学校>`，再看 `PROGRESS.md` 最后一行和最近改过的文件，再读旧记录的结尾；不要整份打开
-
-## 第二次卡死（2026-12-24）
-
-- 会话记录只有 37 MB，本机的内存和负载都正常，所以这次不是记录文件太大
-- 平时发出请求后几秒就有回复；一次带上约 2 MB 新截图时要等 65 到 90 秒；最后一次带 0.7 MB 图片，中断重发三次都没等到，00:33 重发的那次等了 4 分半才有回复。它恢复后又改了文件，和新会话写重了，所以开新会话前要先关旧窗口
-- 推测：网络代理上传图片时断流。同一个代理前一天推送 GitHub 也停在 3.8 MB。没有拿到代理日志，未证实
-- 做法：看图只看压缩过的拼图，不连着打开几张 PNG 原图；发出后 3 分钟没动静就换代理节点、开新会话，不在原会话里反复重发
+1. Close its window, so that it cannot wake up later and write over the work of the new session
+2. In a new session run `pnpm harness <school>`, then read the last lines of `PROGRESS.md` and the files that changed most recently
+3. Read only the end of the old record, never all of it

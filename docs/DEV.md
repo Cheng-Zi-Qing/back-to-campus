@@ -1,202 +1,202 @@
-> 工程结构以 [DESIGN.md](DESIGN.md) 为准。本文件只记爱荷华大学这张地图的数据和画面方案。
+> For the engineering structure, [DESIGN.md](DESIGN.md) governs. This file records only the data and visual plan of the University of Iowa map.
 
-# 爱荷华大学 · 第二版方案：真实地图 + 写实画面（2026-12-23）
+# University of Iowa · version 2 plan: real map + realistic visuals (2026-12-23)
 
-第一版试玩反馈：画面不写实，和爱荷华大学的地图对不上。本节和下文冲突时以本节为准，主要推翻第 3 节的「低多边形卡通写实」和「不引入外部素材」。滑板物理、操作、晚霞机位保留。
+Feedback from playing version 1: the visuals are not realistic and do not match the map of the University of Iowa. Where this section conflicts with the text below, this section governs; it mainly overturns the "low-poly cartoon realism" and "no external assets" of section 3. Skateboard physics, controls and the sunset camera spot are kept.
 
-## A. 地图对不上：全部换成真实数据
+## A. The map does not match: replace everything with real data
 
-范围：北纬 41.6535～41.6735，西经 91.5290～91.5580，约 2.4 × 2.2 公里，含河两岸主校区、市中心、体育馆区。坐标 1 比 1，不缩放。
+Extent: 41.6535 to 41.6735 north, 91.5290 to 91.5580 west, about 2.4 × 2.2 km, covering the main campus on both banks of the river, downtown and the athletics area. Coordinates are 1 to 1, not scaled.
 
-| 内容 | 来源 | 已核实 |
+| Content | Source | Verified |
 |---|---|---|
-| 建筑、道路、步道、河道、树 | 开放街道地图 | 已下载：898 栋建筑、427 棵单独标注的树 |
-| 地面 | 美国地质调查局航拍图（公有领域） | 小块能下载，约 0.4 米一个像素，需分块拼接 |
-| 地形起伏 | 公开高程瓦片 | 能下载：河面约 200 米，旧州议会大厦约 213 米，高差 13 米 |
+| Buildings, roads, walkways, river, trees | OpenStreetMap | Downloaded: 898 buildings, 427 individually mapped trees |
+| Ground | US Geological Survey aerial imagery (public domain) | Small tiles can be downloaded, about 0.4 m per pixel, need stitching in pieces |
+| Terrain relief | Public elevation tiles | Can be downloaded: river surface about 200 m, the Old Capitol about 213 m, a 13 m difference |
 
-- 楼高：只有 89 栋标了层数、2 栋标了高度，其余按建筑类型估算，主要教学楼我逐栋核对
-- 没标注的树：从航拍图的树冠位置补种
-- 第一版手摆的楼、路、桥全部删除，桥按真实位置和走向重做
+- Building heights: only 89 buildings have a floor count and 2 a height; the rest are estimated by building type, and the agent checks the main academic buildings one by one
+- Unmapped trees: planted from crown positions in the aerial imagery
+- All hand-placed buildings, roads and bridges of version 1 are deleted; bridges are redone at their real positions and directions
 
-## B. 画面不写实：换素材和光照
+## B. The visuals are not realistic: new materials and lighting
 
-- **地面**：航拍图铺底；近处叠加照片材质（草地、沥青、水泥、砖路）和立体草叶，否则贴近看航拍图会糊
-- **墙面**：照片扫描的砖、石灰岩、水泥材质，带凹凸；窗户做出进深和玻璃反光
-- **重点建筑逐栋用代码建模**：先写一套自己的建筑零件工具（带进深的窗洞、檐口线脚、齿饰、柱子、山花、旋转体圆顶），再按建筑编号一栋一栋写，替换自动生成的楼。尺寸以真实轮廓和激光雷达为准，样式对照公开照片。不使用参照作品的代码
-- 顺序：旧州议会大厦先做，通过后再做 `MacLean`、`Macbride`、`Schaeffer`、`Jessup`、学生活动中心、英语哲学楼、艺术西楼、`Kinnick` 球场
-- **普通楼**：真实轮廓；楼高和屋顶形状优先取激光雷达，取不到才按层数估算
-- **参考照片**：从维基共享资源找可自由使用的，只作对照，来源记在 `data/SOURCES.md`
-- **树**：换成带真实树皮和树叶贴图的树，分远近几档精度。现成的扫描树一棵就要 100 兆，网页用不了，所以用程序生成树形再贴照片纹理
-- **天空**：用真实拍摄的晚霞全景照片做天空和光源，云不再靠程序画。你提供的照片用来挑选和校色
-- **光影**：加环境光遮蔽，楼角、树下、滑板底下有自然的暗部
-- **人物**：换成比例正常、有布料细节的人物模型
+- **Ground**: aerial imagery as the base; photo materials (grass, asphalt, concrete, brick paths) and 3D grass blades layered on nearby, or the aerial imagery blurs up close
+- **Walls**: photo-scanned brick, limestone and concrete materials with relief; windows with depth and glass reflections
+- **Key buildings modeled in code one by one**: first write our own building part kit (window openings with depth, cornice moldings, dentils, columns, pediments, domes as solids of revolution), then write them by building number one at a time, replacing the auto-generated ones. Sizes follow real outlines and lidar, style is checked against public photos. No code from the reference work is used
+- Order: the Old Capitol first, and after it passes, `MacLean`, `Macbride`, `Schaeffer`, `Jessup`, the student union, the English-Philosophy Building, Art Building West and `Kinnick` Stadium
+- **Ordinary buildings**: real outlines; height and roof shape from lidar where possible, estimated by floor count only when not
+- **Reference photos**: freely usable ones from Wikimedia Commons, for comparison only, with sources recorded in `data/SOURCES.md`
+- **Trees**: switch to trees with real bark and leaf textures, with several levels of detail by distance. A single ready-made scanned tree is 100 MB, unusable on a web page, so tree shapes are generated procedurally and given photo textures
+- **Sky**: a real photographed sunset panorama for the sky and light source; clouds are no longer drawn procedurally. Photos the user provides are used to choose it and match color
+- **Light and shadow**: add ambient occlusion, so building corners, under trees and under the skateboard have natural shading
+- **Character**: switch to a character model with normal proportions and cloth detail
 
-素材用 `Poly Haven` 等可自由使用的（CC0），逐项记录来源。
+Materials come from freely usable (CC0) sources such as `Poly Haven`, with each source recorded.
 
-## C. 能做到什么程度
+## C. How far it can go
 
-目标是「站在河东岸一眼认得出是爱荷华大学，晚霞接近照片」。网页实时渲染达不到照片级；非重点楼的立面只是材质真实，门窗位置不会和实物一一对应。
+The goal is "standing on the east bank, you recognize the University of Iowa at a glance, and the sunset is close to the photos". Real-time web rendering cannot reach photo quality; facades of non-key buildings only have realistic materials, and door and window positions will not correspond one to one with the real ones.
 
-## D. 顺序和验收
+## D. Order and acceptance
 
-1. **真实地图**：地形、航拍地面、全部建筑轮廓、河道和桥。验收：和卫星图并排对照，位置一致
-2. **河岸写实样板**：只把旧州议会大厦到河西岸这一片做到写实，含天空、水面、树。验收：你看晚霞机位
-3. 样板通过后再铺到全校园，然后换人物
+1. **Real map**: terrain, aerial ground, all building outlines, river and bridges. Acceptance: side by side with the satellite picture, positions agree
+2. **Riverbank realism sample**: make only the area from the Old Capitol to the west bank realistic, with sky, water and trees. Acceptance: the user looks from the sunset camera spot
+3. After the sample passes, extend it to the whole campus, then replace the character
 
-首次加载控制在 60 兆以内，在你这台机器上保持每秒 60 帧。
+First load stays within 60 MB, and 60 frames per second is held on the user's machine.
 
 ---
 
-# 爱荷华大学 · 第一版开发文档（2026-12-22 已确认）
+# University of Iowa · version 1 development document (confirmed 2026-12-22)
 
-项目目录：`~/Workspace/back-to-campus`。
+Project directory: `~/Workspace/back-to-campus`.
 
-## 1. 参照物
+## 1. The reference
 
-原帖（@suraj3，2026-12-22）：在伊利诺伊大学校园的三维复刻里玩滑板，限时滑到教学楼，做动作加分。从视频里看到的要素：
+The original post (@suraj3, 2026-12-22): skateboarding in a 3D replica of the University of Illinois campus, skating to a class building against the clock, with points for tricks. Elements seen in the video:
 
-- 开场是校园鸟瞰镜头，依次扫过主草坪、钟楼、橄榄球场、体育馆
-- 第三人称跟随镜头，角色穿校队配色球衣，踩滑板
-- 左上角是目标教学楼名，正上方是倒计时，右上角是总分
-- 角色脚下显示当前动作得分，比如 `100 X 1` 加动作名 `Kickflip`、`50-50`、`360 Flip`
-- 街上有行人、校车，路边有店面
-- 体育馆里搭了一个滑板场（U 型池、栏杆、台子）
-- 到达时出结算：「已到达某某楼，还剩 10 秒」
+- Opens with a bird's-eye shot of the campus, sweeping over the main quad, the bell tower, the football stadium and the arena in turn
+- Third-person follow camera; the character wears a jersey in team colors and rides a skateboard
+- Target building name at the top left, countdown at the top center, total score at the top right
+- The current trick score shows at the character's feet, such as `100 X 1` plus the trick name `Kickflip`, `50-50`, `360 Flip`
+- Pedestrians and campus buses on the streets, shopfronts along the road
+- A skate park set up inside the arena (half-pipe, rails, ledges)
+- A result on arrival: "Arrived at such-and-such building, 10 seconds left"
 
-我们做的是同一玩法、换成爱荷华大学校园的原创作品：不用原作的代码、美术和界面样式，界面另行设计。
+What we make is an original work with the same gameplay moved to the University of Iowa campus: none of the original's code, art or interface style; the interface is designed separately.
 
-## 2. 校园范围和地标
+## 2. Campus extent and landmarks
 
-范围取爱荷华河两岸的主校区，加上紧挨着的爱荷华城市中心：
+The extent is the main campus on both banks of the Iowa River, plus the adjoining center of Iowa City:
 
-| 区域 | 地标 | 用途 |
+| Area | Landmarks | Use |
 |---|---|---|
-| 河东 | 旧州议会大厦（金顶）和周围四栋楼组成的 Pentacrest | 开场镜头的主角，出生点 |
-| 河东 | `MacLean Hall`、`Schaeffer Hall`、`Van Allen Hall`、`Seamans Center`、`Pappajohn Business Building`、`Main Library` | 上课目的地 |
-| 河东 | `IMU`（学生活动中心）、`English-Philosophy Building` | 沿河地标 |
-| 市中心 | 步行街 `Ped Mall`、`Clinton St` 和 `Washington St` 的店面 | 有行人和台阶，适合做动作 |
-| 河上 | `Iowa Avenue`、`Burlington St` 等几座桥 | 东西两岸的通道 |
-| 河西 | `Kinnick Stadium`、`Carver-Hawkeye Arena`、`Hancher Auditorium`、艺术楼 | 鸟瞰镜头和滑板场 |
+| East of the river | Pentacrest, made up of the Old Capitol (gold dome) and the four buildings around it | Star of the opening shot, spawn point |
+| East of the river | `MacLean Hall`, `Schaeffer Hall`, `Van Allen Hall`, `Seamans Center`, `Pappajohn Business Building`, `Main Library` | Class destinations |
+| East of the river | `IMU` (student union), `English-Philosophy Building` | Riverside landmarks |
+| Downtown | The pedestrian street `Ped Mall`, shopfronts on `Clinton St` and `Washington St` | Has pedestrians and steps, good for tricks |
+| On the river | Several bridges such as `Iowa Avenue` and `Burlington St` | Crossings between the east and west banks |
+| West of the river | `Kinnick Stadium`, `Carver-Hawkeye Arena`, `Hancher Auditorium`, the art buildings | Bird's-eye shot and skate park |
 
-Carver-Hawkeye 体育馆内部放一个滑板场，对应原帖的彩蛋。
+A skate park goes inside the Carver-Hawkeye Arena, matching the easter egg in the original post.
 
-配色用黑和金。不放学校的注册商标（虎鹰标志、吉祥物形象），球衣只写 `IOWA` 和号码。
+Colors are black and gold. No school trademarks (the Tigerhawk logo, mascot figures); the jersey says only `IOWA` and a number.
 
-## 3. 校园怎么建
+## 3. How the campus is built
 
-两层做法：
+A two-level approach:
 
-1. **大片楼群用开放街道地图数据生成**。从 `Overpass API` 一次性拉取范围内的建筑轮廓、楼层数、道路、人行道、河流、绿地，预处理成一个 `campus.json` 放进仓库，运行时按轮廓挤出成楼，按类型上材质（红砖、石灰岩、玻璃）。这样楼的位置和大小都对得上真实校园。数据协议是 ODbL，游戏里放署名。
-2. **地标手工建模**：旧州议会大厦、Kinnick 球场、Carver-Hawkeye 体育馆、几座桥、目的地教学楼的正门。用 three.js 基本几何体拼，不引入外部模型文件。
+1. **The bulk of the buildings is generated from OpenStreetMap data**. Pull building outlines, floor counts, roads, sidewalks, rivers and green space within the extent from the `Overpass API` in one go, preprocess them into a `campus.json` kept in the repository, and extrude buildings from outlines at run time, with materials by type (red brick, limestone, glass). Building positions and sizes then match the real campus. The data license is ODbL; the game carries the attribution.
+2. **Landmarks are modeled by hand**: the Old Capitol, Kinnick Stadium, Carver-Hawkeye Arena, several bridges and the front doors of destination buildings. Assembled from basic three.js geometry, with no external model files.
 
-地形按平地处理，河道下沉，桥做成坡面。画风走原帖那种低多边形加柔和光照的卡通写实，季节定在秋天（红黄树叶）。
+Terrain is treated as flat, the river is sunk, and bridges are ramps. The style is the original post's low-poly cartoon realism with soft lighting, set in autumn (red and yellow leaves).
 
-## 3.1 爱荷华河上的晚霞（头号画面）
+## 3.1 Sunset over the Iowa River (the number one view)
 
-整局游戏都发生在日落时分，爱荷华河上的晚霞是全作最重要的画面，优先级高于其他美术。
+The whole game takes place at sunset; the sunset over the Iowa River is the most important view of the work, with priority over all other art.
 
-- **机位**：爱荷华河在市中心大致南北走向，太阳落在河西。最佳视角是站在河东岸（学生活动中心到英语哲学楼一带）或 `Iowa Avenue` 桥上往西看，太阳压在河西的楼群和树梢上。开场鸟瞰镜头从河面低空掠过，最后停在这个视角
-- **太阳**：方位按冬季爱荷华城日落取西南偏西（约 238°），高度 2°～4°，刚好擦着河西的天际线
-- **天空**：自己写的天空着色器，按方位和高度逐段配色（不用现成的物理散射天空，它的颜色不好逐段控制），上面叠程序生成的云。远处雾气用同一套配色函数，和地平线无缝衔接。云的底部被太阳从下方照亮：靠近太阳的一侧是橙金色和粉色，远离太阳逐渐变成紫色和灰蓝。这一层是晚霞好不好看的关键
-- **河面**：平面实时反射天空、云和两岸，法线扰动出细碎波纹，太阳正下方拉出一条金色的碎光带
-- **光照**：低角度暖橙色主光，影子拉得很长；天光偏紫蓝；远处有暖色雾气，颜色和地平线一致
-- **后期**：电影感色调映射，太阳和高光处有泛光
-- **配景**：两岸路灯已经亮起，有暖色光晕；楼里零星亮灯；河边的树在逆光下成为剪影
+- **Camera spot**: the Iowa River runs roughly north to south downtown, and the sun sets west of the river. The best view is looking west from the east bank (around the student union to the English-Philosophy Building) or from the `Iowa Avenue` bridge, with the sun low over the buildings and treetops on the west side. The opening bird's-eye shot skims low over the river and ends at this view
+- **Sun**: azimuth taken from the winter sunset in Iowa City, west-southwest (about 238°), altitude 2° to 4°, just grazing the western skyline
+- **Sky**: our own sky shader, colored band by band by azimuth and altitude (no ready-made physical scattering sky, whose colors are hard to control band by band), with procedurally generated clouds on top. Distant haze uses the same color function, joining the horizon seamlessly. Cloud bottoms are lit from below by the sun: orange-gold and pink on the side near the sun, gradually purple and gray-blue away from it. This layer is the key to whether the sunset looks good
+- **River**: the plane reflects sky, clouds and both banks in real time, normal perturbation makes fine ripples, and a golden band of broken light stretches below the sun
+- **Lighting**: a low-angle warm orange key light with long shadows; purplish-blue skylight; warm haze in the distance, matching the horizon color
+- **Post-processing**: cinematic tone mapping, bloom on the sun and highlights
+- **Set dressing**: street lamps on both banks already lit with warm halos; scattered lights on in buildings; riverside trees become silhouettes against the light
 
-验收方式：你在本地打开，站在河东岸往西看，判断好不好看。
+Acceptance: the user opens it locally, stands on the east bank looking west and judges whether it looks good.
 
-## 4. 玩法
+## 4. Gameplay
 
-### 4.1 一局的流程
+### 4.1 Flow of one game
 
-状态机：`intro`（鸟瞰镜头，可跳过）→ `briefing`（显示今天第一节课在哪栋楼、几分钟）→ `skating` → `arrived` 或 `late`。
+State machine: `intro` (bird's-eye shot, skippable) → `briefing` (shows which building today's first class is in and how many minutes) → `skating` → `arrived` or `late`.
 
-- 每局随机抽一栋目的地楼，倒计时按出生点到目的地的路程算，留出做动作的余量
-- 到达目的地正门的触发区即成功，结算显示剩余秒数、动作总分
-- 倒计时归零即迟到，同样显示总分
-- 屏幕边缘有指向目的地的箭头
+- Each game draws a random destination building; the countdown is computed from the distance from the spawn point to the destination, leaving room for tricks
+- Reaching the trigger zone at the destination's front door succeeds; the result shows seconds left and total trick score
+- A countdown reaching zero means late, also showing the total score
+- An arrow at the screen edge points to the destination
 
-### 4.2 滑板操作（键盘）
+### 4.2 Skateboard controls (keyboard)
 
-| 键 | 动作 |
+| Key | Action |
 |---|---|
-| `W` / `↑` | 蹬地加速 |
-| `S` / `↓` | 刹车 |
-| `A` `D` / `←` `→` | 转向 |
-| 空格 | 按住蓄力、松开起跳（ollie） |
-| 空中 `J` / `K` / `L` | kickflip / heelflip / 360 flip |
-| 靠近栏杆或台边时起跳落上去 | 自动进入 grind（50-50），按方向键保持平衡 |
-| `V` | 切换到看晚霞的固定机位 |
-| `G` | 打开画面微调面板（云量、明暗、泛光、水波） |
+| `W` / `↑` | Push to accelerate |
+| `S` / `↓` | Brake |
+| `A` `D` / `←` `→` | Steer |
+| Space | Hold to charge, release to jump (ollie) |
+| In the air `J` / `K` / `L` | kickflip / heelflip / 360 flip |
+| Jump onto a rail or ledge when near it | Enters a grind (50-50) automatically; hold balance with the arrow keys |
+| `V` | Switch to the fixed sunset viewing spot |
+| `G` | Open the picture tuning panel (cloud amount, brightness, bloom, ripples) |
 
-摔倒后 1.5 秒自动恢复，掉进河里会回到岸上最后站过的位置，不需要按键重来。
+After a fall you recover automatically in 1.5 seconds; falling into the river returns you to the last spot you stood on the bank, with no key press needed to retry.
 
-落地时板子和前进方向的夹角太大、或者动作没转完就落地，算摔倒：丢掉当前连招分，原地停 1.5 秒。
+Landing with too large an angle between board and direction of travel, or before the trick finishes rotating, counts as a fall: the current combo score is lost and you stop in place for 1.5 seconds.
 
-### 4.3 计分
+### 4.3 Scoring
 
-- 每个动作有基础分：ollie 10、kickflip 100、heelflip 100、360 flip 300、grind 按持续时间每秒 70
-- 一次落地前连续做的动作算一个连招，倍率 = 连招里的动作个数
-- 落地成功才把连招分加进总分，摔倒清零
-- 屏幕中下方显示当前连招 `分数 X 倍率` 和最近一个动作名
+- Each trick has a base score: ollie 10, kickflip 100, heelflip 100, 360 flip 300, grind 70 per second held
+- Tricks done in succession before one landing make a combo; multiplier = number of tricks in the combo
+- The combo score is added to the total only on a successful landing; a fall clears it
+- The lower middle of the screen shows the current combo `score X multiplier` and the latest trick name
 
-### 4.4 街上的东西
+### 4.4 Things on the street
 
-- 行人沿人行道走，撞到会摔倒
-- 校车（`Cambus` 风格的黑金涂装，不照搬真实涂装）沿主路开，撞到会摔倒
-- 栏杆、台阶、花坛边沿可以 grind 或者跳
+- Pedestrians walk along sidewalks; hitting one makes you fall
+- Campus buses (`Cambus`-style black and gold livery, not copying the real livery) drive the main roads; hitting one makes you fall
+- Rails, steps and flower bed edges can be ground or jumped
 
-## 5. 技术方案
+## 5. Technical plan
 
-- `Vite` + `TypeScript` + `three.js`，纯前端，构建成静态文件
-- 物理自己写：角色是运动学控制，向下射线检测地面和坡面，栏杆和台边做成线段供 grind 吸附。不引入物理引擎，滑板手感更好调
-- 角色用基本几何体拼，带简单的骨骼动画（蹬地、下蹲、起跳、翻板）
-- 开放街道地图的预处理脚本单独放在 `scripts/`，只在开发时跑一次
+- `Vite` + `TypeScript` + `three.js`, front end only, built to static files
+- Our own physics: the character is kinematically controlled, rays cast downward detect ground and slopes, rails and ledges are line segments for grinds to snap to. No physics engine, so the skateboard feel is easier to tune
+- The character is assembled from basic geometry, with simple skeletal animation (push, crouch, jump, board flip)
+- The OpenStreetMap preprocessing script is kept separately in `scripts/` and run once, during development only
 
-目录按功能分：
+Directories split by function:
 
 ```
 src/
-  game/        状态机、倒计时、目的地选择（纯逻辑）
-  scoring/     动作识别、连招、计分（纯逻辑）
-  skater/      角色控制、动画、grind
-  campus/      地图加载、建筑生成、地标
-  traffic/     行人、校车
-  ui/          界面层
-  main.ts      组装
+  game/        state machine, countdown, destination choice (pure logic)
+  scoring/     trick recognition, combos, scoring (pure logic)
+  skater/      character control, animation, grind
+  campus/      map loading, building generation, landmarks
+  traffic/     pedestrians, campus buses
+  ui/          interface layer
+  main.ts      assembly
 scripts/
-  fetch-campus.ts   拉取并预处理地图数据
+  fetch-campus.ts   pull and preprocess map data
 ```
 
-时间、随机数从外部注入，便于测试。
+Time and random numbers are injected from outside, to make testing easy.
 
-## 6. 测试
+## 6. Tests
 
-- `vitest` 测纯逻辑：状态机的每个转移、倒计时、计分、连招、落地判定、摔倒清零
-- `fast-check` 写性质测试：总分不随摔倒增加；连招倍率等于动作个数；倒计时单调递减
-- 地图预处理测几何：轮廓闭合、坐标转换正确
-- 画面和手感由你本地打开试玩来判断
+- `vitest` tests the pure logic: every state machine transition, countdown, scoring, combos, landing judgment, clearing on a fall
+- `fast-check` for property tests: the total score does not increase with a fall; the combo multiplier equals the number of tricks; the countdown decreases monotonically
+- Map preprocessing tests geometry: outlines are closed, coordinate conversion is correct
+- Visuals and feel are judged by the user opening it locally and playing
 
-## 7. 交付
+## 7. Delivery
 
-- 项目放在 `~/Workspace/back-to-campus`，`pnpm dev` 本地跑，完成后我在浏览器里打开给你看
-- 不上线、不发布，等你决定
+- The project lives in `~/Workspace/back-to-campus`, run locally with `pnpm dev`; when done, the agent opens it in the browser to show the user
+- Not put online, not published, until the user decides
 
-分阶段：
+In stages:
 
-1. 爱荷华河边的晚霞场景（天空、云、河面反射、光照、后期），加上河岸平地上的滑板手感（蹬地、转向、起跳、三个翻板动作、摔倒）
-2. 用地图数据生成校园，加上手工地标，晚霞场景接进真实河道
-3. 一局完整流程：目的地、倒计时、到达和迟到、指向箭头
-4. grind、连招计分和界面
-5. 行人、校车、开场鸟瞰镜头、体育馆滑板场
+1. The sunset scene by the Iowa River (sky, clouds, river reflections, lighting, post-processing), plus skateboard feel on flat ground on the bank (push, steer, jump, three flip tricks, falling)
+2. Generate the campus from map data, add the hand-made landmarks, and connect the sunset scene to the real river
+3. The full flow of one game: destination, countdown, arrival and lateness, pointing arrow
+4. Grinds, combo scoring and interface
+5. Pedestrians, campus buses, opening bird's-eye shot, arena skate park
 
-每阶段结束都给你试玩一次。
+Each stage ends with the user playing it once.
 
-## 8. 已定事项
+## 8. Settled items
 
-你确认文档时没有单独回答下面四项，先按推荐值做，随时可以改：
+When confirming the document the user did not answer the following four separately; go with the recommended values for now, changeable at any time:
 
-1. **地图精度**：用开放街道地图数据，地标手工建模
-2. **平台**：第一版只做电脑键盘
-3. **音效和音乐**：第一版不做
-4. **项目位置**：`~/Workspace/back-to-campus`
+1. **Map precision**: use OpenStreetMap data, landmarks modeled by hand
+2. **Platform**: version 1 is computer keyboard only
+3. **Sound effects and music**: not in version 1
+4. **Project location**: `~/Workspace/back-to-campus`

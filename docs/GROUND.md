@@ -1,191 +1,191 @@
-# 做一片地面：方法（2026-12-23）
+# Making a patch of ground: the method (2026-12-23)
 
-地面和建筑用同一套思路：**事实 → 配方 → 零件 → 随机 → 核对**。
+Ground uses the same approach as buildings: **facts → recipes → parts → randomness → verification**.
 
-- 事实来自公开数据和照片，写在地图包或学校资料里
-- 配方说「这种地面怎么做」，所有学校共用
-- 零件是做好的东西，例如路缘石、斑马线、草坪边
-- 随机只改深浅、裂缝、磨损，不改位置
-- 核对要站到照片的位置看
+- Facts come from public data and photos, and are written in the map package or the school's files
+- Recipes say "how this kind of ground is made", shared by all schools
+- Parts are ready-made things, such as kerbs, crosswalks and lawn edges
+- Randomness changes only shade, cracks and wear, never position
+- To verify, stand where the photo was taken and look
 
-## 1. 现在差在哪
+## 1. What is wrong now
 
-以爱荷华为例：
+Taking Iowa as the example:
 
-| 看到的毛病 | 原因 |
+| Fault seen | Cause |
 |---|---|
-| 路和草的边是糊的 | 地面分类图每像素 0.5 米，还做过模糊 |
-| 走道的砖缝不跟着路拐弯 | 砖缝按正南正北铺满全图，不看路的方向 |
-| 马路和人行道连成一片 | 没有路缘石，没有高差 |
-| 马路是一块灰布 | 没有车道线、斑马线、停车线 |
-| 所有走道一个样 | 数据里有混凝土、沥青、铺路石、红砖之分，现在只分成混凝土和沥青两种 |
-| 墙根直接长草 | 没有「建筑四周铺一圈」的规则，只能一栋一栋补 |
-| 坡是光的 | 数据里有挡墙、围墙、栅栏、树篱，都没用上 |
+| The edges between road and grass are blurry | The ground classification map is 0.5 m per pixel, and has been blurred |
+| Paving joints on walkways do not turn with the path | Joints are laid over the whole map due north and east, ignoring the path's direction |
+| Road and sidewalk merge into one | No kerb, no height difference |
+| Roads are one gray sheet | No lane lines, crosswalks or parking lines |
+| All walkways look the same | The data distinguishes concrete, asphalt, paving stones and red brick; now there are only concrete and asphalt |
+| Grass grows right up to the wall | There is no rule to "pave a ring around buildings", so it can only be patched building by building |
+| Slopes are bare | The data has retaining walls, walls, fences and hedges, none of them used |
 
-公开数据里已经有、现在没用上的（爱荷华下载范围内，比地图范围略大）：
+Already in the public data but not used now (within the Iowa download area, slightly larger than the map area):
 
-| 信息 | 数量 |
+| Information | Count |
 |---|---|
-| 过街横道 | 255 段，其中 55 段注明是斑马线 |
-| 挡墙、围墙 | 42 段，9 段有高度 |
-| 栅栏、树篱 | 41 段 |
-| 单独标出的草地 | 138 块 |
-| 花坛 | 4 块 |
-| 有车道数的道路 | 191 条 |
+| Street crossings | 255 segments, 55 of them marked as zebra crossings |
+| Retaining walls and walls | 42 segments, 9 with a height |
+| Fences and hedges | 41 segments |
+| Separately mapped grass areas | 138 |
+| Flower beds | 4 |
+| Roads with a lane count | 191 |
 
-路缘石一条都没有标，路面材料也只有 663 条标了（共 3597 条）。没标的只能按规则推，并记成「推测」。
+Not a single kerb is mapped, and only 663 ways have a surface material (of 3597). What is not mapped can only be inferred by rule, and is recorded as `推测` (guessed).
 
-## 2. 六层，从下往上做
+## 2. Six layers, built from the bottom up
 
-上一层没对，不做下一层。
+Do not build the next layer until the one below is right.
 
-| 层 | 做什么 | 事实从哪来 | 没有事实时的规则 |
+| Layer | What to do | Where the facts come from | Rule when there are no facts |
 |---|---|---|---|
-| 1. 起伏 | 坡、台地、挡墙、台阶 | 激光点云；`terrainCuts`；地图里的挡墙 | 不推测，标出来问用户 |
-| 2. 分块 | 每一处是什么：马路、人行道、广场、停车场、草坪、花坛、树池、铁路 | 公开地图优先，航拍补空 | 建筑外墙 1 米内按铺地处理 |
-| 3. 边 | 两种地面相接处怎么收口 | 由第 2 层两边的类型决定 | 见第 3 节的表 |
-| 4. 铺法 | 砖缝、板块、沥青的摊铺方向 | 路的中心线给方向，照片给尺寸 | 人行道每 1.5 米一道缝，和路垂直 |
-| 5. 标线和小件 | 斑马线、车道线、停车线、井盖、路灯、长椅、自行车架 | 横道和车道数来自公开地图，小件看街景 | 标线按美国通用做法；小件没依据就不放 |
-| 6. 旧 | 裂缝、补丁、油渍、踩秃的草、落叶 | 街景看这所学校的普遍程度 | 随机，种子固定 |
+| 1. Terrain | Slopes, terraces, retaining walls, steps | Laser point cloud; `terrainCuts`; retaining walls in the map | No guessing; mark it and ask the user |
+| 2. Areas | What each spot is: road, sidewalk, plaza, parking lot, lawn, flower bed, tree pit, railway | Public map first, aerial fills the gaps | Within 1 m of a building's outer wall, treat as paving |
+| 3. Edges | How two kinds of ground are finished where they meet | Decided by the types on both sides in layer 2 | See the table in section 3 |
+| 4. Laying | Direction of paving joints, slabs and asphalt | The path centerline gives direction, photos give size | A joint every 1.5 m on sidewalks, perpendicular to the path |
+| 5. Markings and small items | Crosswalks, lane lines, parking lines, manhole covers, street lamps, benches, bike racks | Crossings and lane counts from the public map, small items from Street View | Markings follow common US practice; no small item without evidence |
+| 6. Age | Cracks, patches, oil stains, grass worn bare, fallen leaves | How common they are at this school, from Street View | Random, with a fixed seed |
 
-第 1 到 3 层决定像不像，第 4 到 6 层决定细不细。
+Layers 1 to 3 decide whether it looks like the place; layers 4 to 6 decide how fine it is.
 
-## 3. 边的配方
+## 3. Edge recipes
 
-地面细不细致，八成看边。任何两种地面相接都查这张表，不逐处手写：
+Whether ground looks detailed depends mostly on its edges. Wherever any two kinds of ground meet, use this table; do not write them one by one:
 
-| 两边 | 收口 |
+| Two sides | Finish |
 |---|---|
-| 马路 和 人行道 | 路缘石，高 15 厘米、宽 15 厘米；过街横道处降到齐平 |
-| 马路 和 草坪 | 同样的路缘石 |
-| 人行道 和 草坪 | 草比路面高 2 到 3 厘米，边上草稀、露土，边线略不直 |
-| 广场 和 草坪 | 一条 30 厘米宽的石边 |
-| 停车场 和 其他 | 路缘石，出入口断开 |
-| 建筑 和 草坪 | 30 到 60 厘米宽的碎石或铺地带 |
-| 建筑 和 人行道 | 直接相接，墙根加一条暗色水渍 |
-| 两块地高差超过 50 厘米且很陡 | 挡墙；没有依据时先标出来，不自动加 |
+| Road and sidewalk | Kerb, 15 cm high and 15 cm wide; dropped flush at street crossings |
+| Road and lawn | The same kerb |
+| Sidewalk and lawn | Grass 2 to 3 cm above the paving, sparse at the edge with bare soil, the edge line slightly uneven |
+| Plaza and lawn | A 30 cm wide stone border |
+| Parking lot and anything else | Kerb, broken at entrances |
+| Building and lawn | A 30 to 60 cm wide band of gravel or paving |
+| Building and sidewalk | They meet directly, with a dark water stain added at the foot of the wall |
+| Two pieces of ground more than 50 cm apart in height and very steep | Retaining wall; without evidence, mark it first and do not add it automatically |
 
-表里的尺寸是通用默认值，某所学校不同就写进它的 `school.json`。
+The sizes in the table are general defaults; where a school differs, write it in its `school.json`.
 
-## 4. 公共部分和学校部分
+## 4. Shared parts and school parts
 
-| 放哪里 | 内容 |
+| Where | What |
 |---|---|
-| `factory/`，共用 | 从公开数据算出分块、边、中心线、横道，写进地图包 |
-| `src/world/ground/`，共用 | 六层各一个文件，读地图包画出来 |
-| `src/assets/materials/`，共用 | 混凝土、沥青、铺路石、红砖、碎石、草 |
-| `schools/<学校>/school.json` | 只写和默认不同的：板块尺寸、砖的颜色、哪些广场特殊 |
-| `schools/<学校>/references/ground-<地点>.md` | 重点地段的部件清单 |
+| `factory/`, shared | Computes areas, edges, centerlines and crossings from public data and writes them into the map package |
+| `src/world/ground/`, shared | One file for each of the six layers, reading the map package and drawing it |
+| `src/assets/materials/`, shared | Concrete, asphalt, paving stones, red brick, gravel, grass |
+| `schools/<school>/school.json` | Only what differs from the defaults: slab sizes, brick colors, which plazas are special |
+| `schools/<school>/references/ground-<spot>.md` | Lists of parts for key stretches |
 
-分块和边要存成**线和面**，不能只存图片。图片放大会糊，线和面多近都清楚。远处仍用图片，省性能。
+Areas and edges must be saved as **lines and faces**, not only as pictures. Pictures blur when enlarged; lines and faces stay sharp at any distance. Pictures are still used far away, to save performance.
 
-## 5. 做一片重点地段的顺序
+## 5. Order of work for a key stretch
 
-和单栋建筑一一对应：
+It matches a single building step for step:
 
-1. **问记忆**：用户常走哪条路，记得地上有什么
-2. **找照片**：沿路每 30 米左右看一处街景，再看一张最新航拍
-3. **列清单**：按六层列，每行写依据和状态
-4. **量**：路宽、板块大小、横道位置从航拍和街景量，至少拿两处核对
-5. **按六层从下往上做**
-6. **同角度对照**：站到街景的位置截图并排看，低头 30 度再看一张，地面的毛病在低头时最明显
-7. **走一遍**：过马路、上路缘石、下台阶，不卡、不悬空、不冒草
-8. **补教训**
+1. **Ask what is remembered**: which way the user usually walks, and what they remember on the ground
+2. **Find photos**: one Street View spot about every 30 m along the path, plus one recent aerial
+3. **Make the checklist**: list by the six layers, each row with its evidence and status
+4. **Measure**: take path widths, slab sizes and crossing positions from the aerial and Street View, verified against at least two places
+5. **Build the six layers from the bottom up**
+6. **Compare from the same angle**: stand at the Street View position, take a screenshot and view side by side, then one more looking down 30 degrees; ground faults show most when looking down
+7. **Walk it**: cross the road, step up the kerb, go down the steps, with no snagging, floating or grass poking through
+8. **Add the lessons**
 
-## 6. 怎样算对上
+## 6. What counts as matching
 
-| 项 | 标准 |
+| Item | Standard |
 |---|---|
-| 分块 | 航拍叠上去，边线相差不超过 0.5 米 |
-| 边 | 站在 2 米外看是清楚的线，每一段都查得到用了表里哪一条 |
-| 方向 | 砖缝和标线跟着路走，转弯处不断开 |
-| 接缝 | 地面和建筑、台阶、桥之间没有缝，不冒草 |
-| 速度 | 和改之前相比，同一时刻、同一位置测，仍有每秒 60 帧 |
+| Areas | With the aerial laid over, edges differ by no more than 0.5 m |
+| Edges | A clear line when standing 2 m away, and every segment can be traced to the row of the table it uses |
+| Direction | Paving joints and markings follow the path and do not break at turns |
+| Seams | No gaps between the ground and buildings, steps or bridges, no grass poking through |
+| Speed | Measured at the same time and position as before the change, still 60 frames per second |
 
-## 7. 先在哪里试
+## 7. Where to try it first
 
-`Capitol Street` 从 `Seamans Center` 到 `University Capitol Center` 这一段：两边的楼都做好了，街景有三张，马路、人行道、路缘石、斜线停车位、坡都有。做到位后，再用同一套规则铺满全图。
+The stretch of `Capitol Street` from `Seamans Center` to `University Capitol Center`: the buildings on both sides are done, there are three Street View shots, and it has road, sidewalk, kerbs, angled parking stalls and a slope. Once it is right, cover the whole map with the same rules.
 
-规则只在一所学校上看着对，不算通过。第二所学校用同一套规则、不加专门配置再看一遍，两边都对才定下来。
+A rule that looks right at only one school does not pass. Look again at a second school with the same rules and no special configuration; it is settled only when both are right.
 
-## 8. 做到哪了
+## 8. How far it has got
 
-一次打磨一个功能，每个功能写成通用规则，在爱荷华试，在第二所学校复验。
+Polish one feature at a time, write each as a general rule, try it in Iowa and verify it again at the second school.
 
-| 功能 | 代码 | 状态 |
+| Feature | Code | Status |
 |---|---|---|
-| 分块：马路、人行道、草、铁路 | `factory/ground_plan.py` | 爱荷华已做 |
-| 边：路缘石、街角圆弧、过街处降低、草边 | `ground_plan.py`、`src/world/streets/kerbs.ts` | 爱荷华已做 |
-| 标线：双黄线、车道虚线、斑马线、过街双线 | `src/world/streets/planMarkings.ts` | 爱荷华已做；停车线、停车位没做 |
-| 铺法：板缝跟着路走 | 无 | 下一个 |
-| 挡墙、围墙、栅栏、树篱 | 无 | 没做，数据已下载 |
-| 墙根 | 无 | 没做，现在一栋一栋补 |
-| 旧：裂缝、补丁、落叶 | 无 | 没做 |
-| 人踩上路缘石时抬高 | 无 | 没做，人现在走在路面高度 |
+| Areas: road, sidewalk, grass, railway | `factory/ground_plan.py` | `已做` (done) in Iowa |
+| Edges: kerbs, street corner arcs, dropped kerbs at crossings, grass edges | `ground_plan.py`, `src/world/streets/kerbs.ts` | `已做` in Iowa |
+| Markings: double yellow lines, dashed lane lines, zebra crossings, two-line crossings | `src/world/streets/planMarkings.ts` | `已做` in Iowa; stop lines and parking stalls `没做` (missing) |
+| Laying: slab joints follow the path | None | Next |
+| Retaining walls, walls, fences, hedges | None | `没做`, data downloaded |
+| Foot of walls | None | `没做`, patched building by building for now |
+| Age: cracks, patches, fallen leaves | None | `没做` |
+| Raising the walker when stepping onto a kerb | None | `没做`, the walker now moves at road height |
 
-第 3 节的尺寸里，路宽没标注时按道路等级取默认值，车道数大于 2 时按每条 3.3 米算；标注了过街横道但没写样式的，画成两条横线。这些都算「推测」。
+For the sizes in section 3, a path with no mapped width takes a default by road class, and with more than 2 lanes it is computed at 3.3 m per lane; a crossing that is mapped with no style is drawn as two transverse lines. All of these count as `推测` (guessed).
 
-## 换学校先做：把三份数据对齐（2026-12-23）
+## First thing for a new school: align the three data sets (2026-12-23)
 
-地图、激光、航拍来自不同的坐标基准，彼此会差一两米。单看哪一份都发现不了，结果是楼高量到墙外、草长到路上、树偏到路边。
+The map, the laser scan and the aerial come from different coordinate datums and differ from each other by a meter or two. None of them shows it on its own; the result is building heights measured outside the wall, grass growing onto roads and trees shifted to the roadside.
 
-1. 先建一次地图：`python factory/survey.py <学校>`
-2. 量偏移：`python factory/alignment.py <学校>`，会打印应该填的 `sourceOffsets`
-3. 填进 `schools/<学校>/school.json`，重建，再量一次，剩余应在 0.1 米内
+1. Build the map once first: `python factory/survey.py <school>`
+2. Measure the offset: `python factory/alignment.py <school>`, which prints the `sourceOffsets` to fill in
+3. Fill them into `schools/<school>/school.json`, rebuild and measure again; the remainder should be within 0.1 m
 
-- **只挪激光和航拍，不挪地图**：手工做的楼、台阶、名牌都按地图坐标摆
-- 激光和楼的轮廓比，航拍和道路比。航拍不要和楼比：楼有倾斜和影子，会把结果带偏
-- 先看偏移是不是同一个方向：全校园一致才整体挪；东一栋西一栋是描图误差，逐栋处理
-- 重建后核对：楼的数量、楼高变化超过 1.5 米的有几栋、手工做的地方有没有露馅
+- **Move only the laser scan and the aerial, not the map**: hand-made buildings, steps and name signs are placed by map coordinates
+- Compare the laser scan with building outlines and the aerial with roads. Do not compare the aerial with buildings: building lean and shadows throw the result off
+- First see whether the offset is in one direction: move the whole set only when the entire campus agrees; differences varying from building to building are tracing errors, handled one by one
+- Verify after rebuilding: the number of buildings, how many changed height by more than 1.5 m, and whether anything shows in the hand-made places
 
-## 换学校先查：路宽和树的位置（2026-12-23）
+## Check first for a new school: road widths and tree positions (2026-12-23)
 
-- **路宽标签不能全信**：`South Dubuque Street` 标 80，多半是英尺的道路用地宽度，当成米就把一个街区全铺成了马路。`line_width` 现在每条车道最多认 8 米，超过就按道路等级取默认值；匝道（`_link`）按主路等级取
-- **补一块铺地**：`school.json` 的 `pavedAreas` 默认是水泥，和车道相接处会有路缘；卸货口、车位这种和车道连成一片的加 `"surface": "asphalt"`
-- **中间有隔离带的路会画两遍**：公开地图把两个方向画成两条单行线，默认宽度却是整条路的，两半边叠在一起就把隔离带和路边铺地盖掉。`factory/carriageways.py` 先找对面方向的那条，叠上了才收窄，按车道数和中线间距算；同名相接的路段跟着收，桥不动。每半边标的「4 车道」可能是双向合计，放不下就减。检查在 `src/world/streets/dividedStreets.test.ts`
-- **拿谷歌卫星图量位置，先扣掉它自己的偏移**：找一栋激光测过的矮房子（高楼会倾斜）比一下。Grand Ave 这里差了东西 2.4 米、南北 2.6 米，扣掉以后路缘只差不到半米
-- **激光点云找到的是树冠最高点，不是树干**：树冠伸到路上，树干就会站在路中间。`factory/trunks.py` 把它挪到最近的路外空地（离路 0.6 米、离步道 0.3 米），树冠够不着路边的就删掉
-- 行人街和铺砖广场里本来就种树，不挪；停车场也先不挪
-- 数出来的极端值要单独看：有树离路边 18 米，查下去才发现是路宽错了
+- **Road width tags cannot be fully trusted**: `South Dubuque Street` is tagged 80, most likely the right-of-way width in feet, and reading it as meters paved a whole block as road. `line_width` now accepts at most 8 m per lane and above that takes the default by road class; ramps (`_link`) take that of the main road class
+- **Adding a patch of paving**: `pavedAreas` in `school.json` is concrete by default, with a kerb where it meets a driveway; for loading bays and parking spaces that run into the driveway, add `"surface": "asphalt"`
+- **A road with a median gets drawn twice**: the public map draws the two directions as two one-way lines, but the default width is that of the whole road, so the two halves overlap and cover the median and the roadside paving. `factory/carriageways.py` first finds the one in the opposite direction and narrows only if they overlap, computing from lane count and centerline spacing; connected segments with the same name narrow too, bridges stay. A "4 lanes" tag on each half may be the total of both directions; reduce it if it does not fit. The check is in `src/world/streets/dividedStreets.test.ts`
+- **Before measuring positions on the Google satellite picture, subtract its own offset**: compare on a low building measured by laser (tall buildings lean). At Grand Ave here it was off 2.4 m east-west and 2.6 m north-south; with that subtracted, the kerbs differ by less than half a meter
+- **What the laser point cloud finds is the highest point of the crown, not the trunk**: where a crown reaches over the road, the trunk would stand in the middle of it. `factory/trunks.py` moves it to the nearest open ground off the road (0.6 m from the road, 0.3 m from walkways), and deletes it if the crown cannot reach the roadside
+- Pedestrian streets and brick plazas have trees planted in them anyway, so do not move those; leave parking lots alone for now too
+- Look at extreme values in the counts one by one: a tree was 18 m from the roadside, and only on investigating did it turn out the road width was wrong
 
-## 停车场的绿化岛（2026-12-23）
+## Planted islands in parking lots (2026-12-23)
 
-- `factory/islands.py`：在停车场范围内找偏黄的土和草，去掉窄于 2 米、小于 10 平方米的碎块；有树的地方至少给一个半径 1.7 米的岛。路沿会自动沿着岛画
-- **找草不能只看绿**：航拍多在秋天，草是黄的。看「红加绿减两倍蓝」，水泥约 0.06，枯草 0.12 以上
-- 换学校时先把航拍和生成的地面并排看三个停车场；爱荷华的岛占停车场面积 3.6%，差得很多就先怀疑阈值（只有一所学校的数，正常范围还不知道）
+- `factory/islands.py`: looks for yellowish soil and grass inside parking lots, and removes fragments narrower than 2 m or smaller than 10 square meters; where there is a tree, give at least an island of radius 1.7 m. Kerbs are drawn around islands automatically
+- **Looking for grass must not rely on green alone**: aerials are mostly taken in autumn, when grass is yellow. Look at "red plus green minus twice blue": concrete is about 0.06, dry grass 0.12 or more
+- For a new school, first view the aerial and the generated ground side by side at three parking lots; Iowa's islands take 3.6% of parking lot area, so if yours differs greatly, suspect the threshold first (this is from one school only; the normal range is not yet known)
 
-## 停车位线（2026-12-23）
+## Parking stall lines (2026-12-23)
 
-- `factory/stalls.py`：航拍里颜色和路面不同、又有纹理的地方算有车；车多的一条（深 5.2 米）旁边必须有一条空的车道（5 米），才算一排车位。方向从停车场的边线里取
-- **先试过整场只用一个方向、一次排好所有行，不行**：周边一圈和分成几块的大停车场都漏了。改成逐排找、最长最明显的先定、占掉的地方后面不能再用，就都找到了
-- 阴影颜色也和路面不同，但里面是平的，靠纹理去掉
-- 只画有车证明的车位，空停车场不猜；检查方法是把线叠在航拍上看六个大小不同的停车场
+- `factory/stalls.py`: places in the aerial whose color differs from the pavement and that have texture count as cars; a strip full of cars (5.2 m deep) must have an empty aisle (5 m) beside it to count as a row of stalls. The direction is taken from the lot's edge lines
+- **Using a single direction for the whole lot and laying all rows at once was tried first and did not work**: the ring around the edge and large lots split into blocks were missed. Changing to finding row by row, fixing the longest and clearest first, and barring later rows from occupied space found them all
+- Shadows also differ in color from the pavement, but are flat inside, so texture removes them
+- Draw only stalls that cars prove, do not guess for empty lots; to check, lay the lines over the aerial and look at six lots of different sizes
 
-## 坡上的东西怎么落地（2026-12-23）
+## How things on a slope meet the ground (2026-12-23)
 
-- 有粗细的东西（树干、指示牌、灯杆）不能只取中心一点的地面高度，要取底面一圈里最低的（`trees.ts` 的 `lowestAround`）
-- 数的时候同时看两头：最高悬空多少、最深埋了多少。埋得特别深的，说明它压在挡墙或陡坎上，该挪位置而不是往下埋
+- Things with thickness (trunks, signs, lamp posts) must not take the ground height at the center point alone, but the lowest around the base (`lowestAround` in `trees.ts`)
+- Count both ends: the highest float and the deepest burial. Something buried very deep sits on a retaining wall or a steep drop, and should be moved rather than sunk
 
-## 激光扫到工地怎么办
+## When the laser scan caught a construction site
 
-新楼的激光数据常常是施工时扫的：基坑、土堆、没铺的裸地。在 `schools/<学校>/school.json` 里改，每条都写 `evidence`：
+Laser data for a new building was often scanned during construction: excavation pits, soil heaps, bare unpaved ground. Fix it in `schools/<school>/school.json`, with `evidence` on every entry:
 
-- `retainingWalls`：挡墙。激光地面是 1 米一格，直墙会被抹成草坡。步骤：`pnpm walls <学校>` 列出精做楼附近没有墙的突然落差 → 看街景，确认是墙还是陡坡，陡坡不登记 → 按它给的中间高度再跑 `pnpm walls <学校> <西,北,东,南> <高度>`，打印墙的走线 → 写进 `school.json`：`path`、`look`（`stone` 干砌石、`concrete` 带竖缝的水泥、`brick` 红砖浅色压顶）、`evidence`。墙脚和墙顶高度从两侧地面自动推算，高的一侧自动识别；墙挡人，墙头能走。可选：`hasRailing` 墙头镀锌栏杆；`spread` 激光把落差抹开的米数（默认 1.6，树下或独立的墙写 3 到 3.5，墙脚的草堆就没了；上下两道墙挨得近时不写）；`smooth` 墙顶按几米取平（默认 1.5，又长又直的水泥墙写 7）
-- `steepBanks`：看过街景、确认是陡坡或已经手工做好的落差，写范围和理由，`pnpm walls` 不再报
-- `terrainGrades`：把一块地面填平（`height`），或做成斜坡（`from`、`to` 各是 `[x, z, 高度]`，两头之外保持水平）。按顺序应用，后写的盖住先写的
-- **草地只在看得见地面的地方判断**（`factory/lawns.py`）：树冠下和阴影里的颜色不算，由最近看得见的地面决定；去掉窄于 2 米的细条，航拍描出的边拉直。大树盖着的宽块保留。`pnpm lawns <学校>` 列出和航拍对不上的草，每次 `pnpm school <学校> --rebuild` 后自动跑，有 40 平方米以上的错就不通过；加一个文件夹会存对照图（左航拍、右我们的，红色是可疑的草），后面还能跟 `x,z` 指定位置。报出来的先看卫星图和最新街景：真草写进 `plantedAreas`，铺地写进 `pavedAreas`
-- `plantedAreas`：航拍判成铺地、实际是草或花坡的地方
-- `pavedAreas`：反过来，航拍判成草、实际是铺地的地方
+- `retainingWalls`: retaining walls. The laser ground is a 1 m grid, so a vertical wall gets smeared into a grassy slope. Steps: `pnpm walls <school>` lists sudden drops without a wall near crafted buildings → look at Street View to confirm whether it is a wall or a steep slope; do not register a slope → with the middle height it gives, run `pnpm walls <school> <west,north,east,south> <height>` again, which prints the line of the wall → write into `school.json`: `path`, `look` (`stone` dry-laid stone, `concrete` concrete with vertical joints, `brick` red brick with a pale coping), `evidence`. Heights of the foot and top are derived automatically from the ground on both sides, and the high side is detected automatically; walls block people, and the top can be walked. Optional: `hasRailing` adds a galvanized railing on top of the wall; `spread` meters over which the laser smeared the drop (default 1.6; write 3 to 3.5 under trees or for a freestanding wall, and the grass heap at the foot disappears; leave it out when an upper and a lower wall are close together); `smooth` meters over which the wall top is leveled (default 1.5; write 7 for a long straight concrete wall)
+- `steepBanks`: drops confirmed in Street View to be steep slopes or already made by hand; write the extent and the reason, and `pnpm walls` no longer reports them
+- `terrainGrades`: flattens a piece of ground (`height`), or makes it a slope (`from` and `to` are each `[x, z, height]`, level beyond both ends). Applied in order, later entries override earlier ones
+- **Grass is judged only where the ground is in sight** (`factory/lawns.py`): colors under tree crowns and in shadow do not count and are decided by the nearest visible ground; strips narrower than 2 m are removed, and edges traced from the aerial are straightened. Wide patches covered by big trees are kept. `pnpm lawns <school>` lists grass that does not match the aerial, runs automatically after every `pnpm school <school> --rebuild`, and fails on any error of 40 square meters or more; adding a folder saves comparison pictures (aerial on the left, ours on the right, red is suspicious grass), and `x,z` can follow to name a position. For what it reports, first look at the satellite picture and the latest Street View: write real grass into `plantedAreas` and paving into `pavedAreas`
+- `plantedAreas`: places the aerial judged as paving that are really grass or flower banks
+- `pavedAreas`: the reverse, places the aerial judged as grass that are really paving
 
-代码在 `factory/grading.py`，改完要重建地图。
+The code is in `factory/grading.py`; rebuild the map after changes.
 
-## 岸边（第 93 轮）
+## Shorelines (round 93)
 
-- 沙：地图里的沙滩范围，加上它和水之间的窄缝、水下十几米。靠近水面的一圈自动变湿变深
-- 石：离水 17 米以内、航拍里明暗杂乱、不是草、路、楼、沙的地方；光滑的码头不会被认成石头
-- 石块位置在生成地图时撒好，写进 `map.json` 的 `rocks`；形状和颜色在页面里按种子随机
-- 沙滩要缓缓入水，不能套用河岸的陡坎；石头要一直铺到水里
-- 岸线（第 97 轮）：按格子硬切会出现折线和陡坎。`rounded_banks` 先把离岸距离磨平，再让高度在水面处按距离连续穿过去；离水 2.4 米以外的地面不动
-- 水边直墙（第 98 轮，`factory/quays.py`）：满足四条才立墙，都用没磨圆的原始地面量。铺装硬地、离岸一米就到顶、三米到五米是平的、高出水面两米以上。碎石坡离岸一米只有一半高，靠这条排除
-- 航拍图横竖两个方向每米的像素数不一样，对照时要分开换算
-- 碎石护坡（第 99 轮，`rubble_mask`）：大石块靠航拍的明暗起伏认，碎石太小认不出。改看四条：浅色、不带绿、地面是斜的、从水边连续铺上来；碰到路、桥、铁路就停
+- Sand: the beach areas in the map, plus the narrow gap between them and the water and a dozen or so meters under water. The ring near the water surface automatically turns wet and dark
+- Rock: places within 17 m of the water that are mottled light and dark in the aerial and are not grass, road, building or sand; smooth quays are not taken for rock
+- Rock positions are scattered when the map is generated and written in `rocks` in `map.json`; shape and color are random by seed in the page
+- Beaches must slope gently into the water, without the steep riverbank step; rocks must continue down into the water
+- Waterline (round 97): cutting hard by grid cell produces jagged lines and steps. `rounded_banks` first smooths the distance from shore, then lets the height pass continuously through the water surface by distance; ground more than 2.4 m from the water is left alone
+- Vertical walls at the water (round 98, `factory/quays.py`): a wall is raised only when all four hold, all measured on the raw, unsmoothed ground. Hard paved ground, full height within one meter of the shore, flat from three to five meters, and more than two meters above the water. A rubble slope is only half height one meter from shore, and this rules it out
+- The aerial has different pixels per meter horizontally and vertically; convert them separately when comparing
+- Rubble revetments (round 99, `rubble_mask`): large boulders are recognized by light and dark variation in the aerial; rubble is too small for that. Look at four things instead: light colored, no green, sloping ground, paved continuously up from the water's edge; stop at roads, bridges and railways

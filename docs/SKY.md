@@ -1,70 +1,70 @@
-# 天空、太阳和阴影：规则
+# Sky, sun and shadows: the rules
 
-用户 2026-12-24 定：云、太阳、阴影一定要符合物理规律。守住规律，和真实那天的天气有偏差也不会违和；违反规律，再好看也假。
+Set by the user, 2026-12-24: clouds, sun and shadows must obey physics. Keep to the laws, and a departure from the real weather of that day does not feel wrong; break the laws, and however pretty, it looks fake.
 
-写实和冒险两种画风都守这几条。画风只改笔触和颜色的浓淡，不改光从哪里来。
+Both the realistic and the drawn look keep these rules. A look changes only brushwork and color strength, never where the light comes from.
 
-## 一切从太阳出发
+## Everything starts from the sun
 
-太阳只有一个，在 `src/atmosphere/weather.ts` 的 `visibleSun`。下面几样都从它算出来，不各写各的方向或颜色。
+There is only one sun, `visibleSun` in `src/atmosphere/weather.ts`. Everything below is computed from it; none writes its own direction or color.
 
-| 看到的东西 | 规律 | 怎么查 |
+| What you see | The law | How to check |
 |---|---|---|
-| 影子 | 落在背对太阳的一侧，太阳越低影子越长。光的方向和天上的太阳相差不超过 3 度 | `pnpm sky` |
-| 太阳 | 地上有清楚的影子，就说明太阳没被挡住，所以云不能盖住它。云飘到太阳附近时变薄散开 | `pnpm sky` |
-| 日落的云色 | 从太阳往外连续变：奶油黄、橙、珊瑚粉、紫红、蓝紫。同一片天不能只有一两种颜色 | `pnpm sky`（只判冒险画风） |
-| 云的明暗 | 朝太阳的边亮而暖，背太阳的一侧暗而冷；太阳低时，亮边在朝太阳的下沿 | 看图 |
-| 天空 | 头顶最蓝，越靠近地平线越浅；日落的暖色只在太阳那一侧的地平线上 | 看图 |
-| 雾 | 越远越淡，但 500 米外要留住 75% 以上的颜色；升高后空气更清，雾更薄 | `pnpm sky` |
-| 水面、树叶的反光 | 颜色和方向跟同一个太阳 | 看图 |
+| Shadows | Fall on the side away from the sun; the lower the sun, the longer the shadow. The light's direction differs from the sun in the sky by no more than 3 degrees | `pnpm sky` |
+| Sun | Sharp shadows on the ground mean the sun is not blocked, so clouds cannot cover it. Clouds thin and scatter as they drift near the sun | `pnpm sky` |
+| Sunset cloud colors | Change continuously outward from the sun: cream yellow, orange, coral pink, purplish red, blue violet. One stretch of sky cannot have only one or two colors | `pnpm sky` (judges the drawn look only) |
+| Light and dark on clouds | The edge toward the sun is bright and warm, the side away is dark and cool; when the sun is low, the bright edge is the lower rim toward the sun | Look at pictures |
+| Sky | Bluest overhead, paler toward the horizon; the warm sunset colors are only on the horizon on the sun's side | Look at pictures |
+| Haze | Fainter with distance, but at least 75% of color is kept beyond 500 m; the air is clearer and haze thinner higher up | `pnpm sky` |
+| Reflections on water and leaves | Color and direction follow the same sun | Look at pictures |
 
-**窗里映的天就是头顶那片天。** 环境光和玻璃反射都由看得见的天空算出来（`bakeLighting`），白天晚霞一样，不另外找一张照片。白天曾经用过另一张低太阳的多云天，结果大晴天的窗里映着晚霞。`pnpm sky` 会比两片天的颜色，差超过 0.25 就报；`skyIntensity` 为 1 时，镜子里的天和看见的天一样亮。
+**The sky reflected in windows is the sky overhead.** Ambient light and glass reflections are computed from the visible sky (`bakeLighting`), by day and at sunset alike, not from a separate photo. By day another cloudy low-sun sky was once used, and on a clear day the windows reflected a sunset. `pnpm sky` compares the colors of the two skies and reports a difference over 0.25; with `skyIntensity` at 1, the sky in a mirror is as bright as the sky seen.
 
-## 日落要像照片
+## A sunset should look like the photos
 
-界限来自用户的日落照片，`pnpm sky` 逐条查。
+The limits come from the user's sunset photos, and `pnpm sky` checks them one by one.
 
-| 看到的东西 | 该是什么样 | 界限 |
+| What you see | What it should look like | Limit |
 |---|---|---|
-| 地面（写实） | 逆光，很暗，只剩看得清路；路灯和窗户才是亮的 | 亮度是天空的 0.04 到 0.16 |
-| 地面（冒险画风） | 画风的阴影没有细节，压到照片那么暗就只剩一片黑。要看得清建筑和树 | 亮度是天空的 0.12 到 0.45，近乎全黑的面积不超过两成 |
-| 紧贴地平线的天空 | 空气最厚，左右均匀，看不出条纹和方块 | 忽明忽暗的宽度不超过 5% |
-| 太阳 | 小而红，刚碰到地平线 | 高度不超过 3.5 度 |
-| 天空 | 橙色只有地平线上窄窄一条，往上很快变蓝，不发粉发灰 | 太阳附近饱和度至少 0.5；20 度以上偏红的晴空不超过一成 |
-| 背着太阳的云 | 云身比天空暗，蓝紫色；只有朝太阳的边在烧 | 不比身后的天空亮（只判冒险画风） |
+| Ground (realistic) | Backlit and very dark, only enough to make out the road; street lamps and windows are the bright things | Brightness 0.04 to 0.16 of the sky's |
+| Ground (drawn look) | The look's shade has no detail, and pressed as dark as the photos it becomes solid black. Buildings and trees must be visible | Brightness 0.12 to 0.45 of the sky's, near-black area no more than a fifth |
+| Sky right at the horizon | The air is thickest, even from left to right, with no visible stripes or blocks | Brightness varies by no more than 5% |
+| Sun | Small and red, just touching the horizon | Altitude no more than 3.5 degrees |
+| Sky | Orange only as a narrow strip on the horizon, turning blue quickly upward, not pinkish or grayish | Saturation near the sun at least 0.5; reddish clear sky above 20 degrees no more than a tenth |
+| Clouds with their backs to the sun | Cloud bodies darker than the sky, blue violet; only the edge toward the sun burns | No brighter than the sky behind (judges the drawn look only) |
 
-## 云的形状可以变，规律不能变
+## Cloud shapes may vary, the laws may not
 
-- 每次进来云的位置不同，由到访时间算出，同一次到访里不跳
-- 越靠近地平线越扁、越密、越小；边薄而透，中间厚而暗
-- 地平线的灰霾不是云。照片里它也发白，要拿同一高度的晴空作比较才分得开，不能用一个固定的颜色界限
-- 手绘的云从 `sunny_cumulus.jpg` 画出来（`factory/sky_pictures.py`），只轻轻抹一遍，不填缝、不描边；填了缝、切了硬边，云就像土豆
-- 所有的云朝同一个方向飘
+- Cloud positions differ on each visit, computed from the visit time, and do not jump within one visit
+- Flatter, denser and smaller toward the horizon; edges thin and translucent, middles thick and dark
+- The gray haze at the horizon is not cloud. It is also whitish in photos, and can be told apart only by comparing with clear sky at the same height, not by one fixed color limit
+- Hand-drawn clouds are painted from `sunny_cumulus.jpg` (`factory/sky_pictures.py`), only smeared lightly once, without filling gaps or outlining; with gaps filled and hard edges cut, clouds look like potatoes
+- All clouds drift in the same direction
 
-## 只有一阵风
+## There is only one wind
 
-风向只写在 `src/atmosphere/prevailingWind.ts` 的 `WIND_TOWARD`，现在是从西偏北吹来（推测，没有查当天的气象记录）。草、树、水、云和风声都跟它。
+The wind direction is written only in `WIND_TOWARD` in `src/atmosphere/prevailingWind.ts`; it now blows from slightly north of west (`推测` (guessed), that day's weather records were not checked). Grass, trees, water, clouds and wind sound all follow it.
 
-| 看到或听到的 | 规律 | 怎么查 |
+| What you see or hear | The law | How to check |
 |---|---|---|
-| 草倒、树叶倒、草浪、树上的阵风 | 朝同一个方向，相差不超过 45 度 | `pnpm wind` |
-| 河面和湖面的浪 | 顺着风走，几层浪之间可以差二三十度 | `pnpm wind` |
-| 云 | 不逆风，不掉头。写实的云飘满 20 度就淡出，换成从头飘的一层 | `pnpm wind` |
-| 阵风 | 强、中、弱随机，隔的时间不固定；草、树、声音同时起落（`breeze.ts`） | 测试 |
-| 风声 | 轻，不突然变大，不嘶嘶响；界限是用户认可的音量 | `pnpm wind` |
+| Grass leaning, leaves leaning, grass waves, gusts in trees | In the same direction, differing by no more than 45 degrees | `pnpm wind` |
+| Waves on river and lake | Travel with the wind; the several wave layers may differ by twenty or thirty degrees | `pnpm wind` |
+| Clouds | Never against the wind, never turning back. Realistic clouds fade out after drifting 20 degrees and are replaced by a layer starting over | `pnpm wind` |
+| Gusts | Strong, medium and weak at random, at irregular intervals; grass, trees and sound rise and fall together (`breeze.ts`) | Tests |
+| Wind sound | Soft, no sudden loudening, no hissing; the limit is the volume the user approved | `pnpm wind` |
 
-新加会被风吹动的东西，把方向写进 `src/atmosphere/windMoves.ts`，检查才看得到它。
+For anything newly added that the wind moves, write its direction into `src/atmosphere/windMoves.ts`, so the check can see it.
 
-## 改的顺序
+## Order of changes
 
-1. 先跑 `pnpm sky <学校>`（约 35 秒）。它没报出用户说的毛病，就先补一条能报出来的检查
-2. 改 `weather.ts` 的数字；不够再改着色器（冒险画风 `src/look/drawnSky.ts`，写实 `src/atmosphere/photographedSky.ts`）
-3. 看图：朝太阳、背太阳、两侧、抬头、从空中往下，晴天和日落都看
-4. 再跑 `pnpm sky`，动了风再跑 `pnpm wind`，通过才算完
+1. First run `pnpm sky <school>` (about 35 seconds). If it does not report the fault the user described, first add a check that does
+2. Change the numbers in `weather.ts`; if that is not enough, change the shader (drawn look `src/look/drawnSky.ts`, realistic `src/atmosphere/photographedSky.ts`)
+3. Look at pictures: toward the sun, away from it, both sides, looking up, looking down from the air, on both clear day and sunset
+4. Run `pnpm sky` again, and `pnpm wind` too if you touched the wind; it is done only when they pass
 
-## 已知的偏差
+## Known deviations
 
-- 写实画风的云来自真实照片，明暗和颜色是照片里那天的太阳照出来的。云只在 10 度内来回，工具分不清云和天，所以不判云色
-- 冒险画风晴天的云，明暗也来自照片。云会一直往一个方向飘，飘远后亮面不再正对太阳。晴天太阳高，看不太出来；要更准，就照日落那样按太阳方向重算
-- 云是一整张天空图绕着人转，不是平移。朝太阳看时和风向一致；背着太阳看，云会往反方向走
-- 日落时照亮地面的光比看到的太阳高 2 度，为的是影子不要长到铺满整条街
+- Clouds in the realistic look come from real photos; their light and color were lit by the sun of the day in the photo. The clouds only move back and forth within 10 degrees, and the tool cannot tell cloud from sky, so it does not judge cloud color
+- Light and dark on clear-day clouds in the drawn look also come from a photo. The clouds keep drifting one way, and after drifting far the bright side no longer faces the sun squarely. The clear-day sun is high, so it hardly shows; to be more accurate, recompute by sun direction as for sunset
+- The clouds are one whole sky picture rotating around the viewer, not translating. Looking toward the sun, it agrees with the wind direction; with your back to the sun, clouds move the opposite way
+- At sunset the light on the ground is 2 degrees higher than the sun you see, so that shadows do not stretch across the whole street

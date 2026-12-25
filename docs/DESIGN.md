@@ -1,161 +1,161 @@
-# 重返校园 · 工程设计（讨论稿 2，2026-12-23）
+# Back to Campus · engineering design (discussion draft 2, 2026-12-23)
 
-状态：讨论中。地图部分已按本文实现一部分，差距见第 8 节。每轮讨论后更新本文件，已定的决定移到第 8 节。
+Status: under discussion. The map part has been partly implemented according to this document; see section 8 for the gaps. Update this file after each round of discussion, and move settled decisions to section 8.
 
-## 1. 要解决什么
+## 1. What to solve
 
-- 换学校：只加一份学校资料，不改引擎和玩法
-- 换玩法：滑板、滑雪、开车随时可加，不改地图
-- 换画面：天空、季节、材质可换，不影响手感
+- Change school: only add one set of school data, without changing the engine or game modes
+- Change game mode: skateboarding, skiing and driving can be added at any time, without changing the map
+- Change visuals: sky, seasons and materials can be swapped without affecting the feel of the controls
 
-## 2. 一条总原则
+## 2. One general principle
 
-**地图只陈述事实，玩法赋予含义。**
+**The map only states facts; game modes give them meaning.**
 
-| 地图说 | 玩法自己决定 |
+| The map says | The game mode decides for itself |
 |---|---|
-| 这里有一段 0.9 米高的金属栏杆 | 滑板：可以磨。开车：会撞 |
-| 这里是草地，坡度 8 度，盖着雪 | 滑雪：能滑，摩擦多少。滑板：滑不动 |
-| 这条路宽 7 米，单向 | 开车：能走。滑板：小心车 |
-| 这栋楼叫这个名字，门在这里 | 滑板：下节课在这里上 |
+| Here is a stretch of metal railing 0.9 meters high | Skateboarding: can be grinded. Driving: you crash into it |
+| Here is grass, on an 8-degree slope, covered in snow | Skiing: can slide, with how much friction. Skateboarding: cannot roll |
+| This road is 7 meters wide, one-way | Driving: passable. Skateboarding: watch for cars |
+| This building has this name, and the door is here | Skateboarding: the next class is here |
 
-所以地图里不出现「可磨」「雪道」「出生点」「摩擦系数」这类词。
+So words like "grindable", "ski run", "spawn point" or "friction coefficient" do not appear in the map.
 
-## 3. 五个部分
+## 3. Five parts
 
 ```
-学校资料 ──► 地图工厂 ──► 地图包 ──► 世界 ──► 玩法
-(人写)       (离线运行)    (纯数据)    (运行时)   (可插拔)
-                                       ▲
-                                     氛围（天空、季节、时间）
+school data ─► map factory ─► map package ─► world ─► game modes
+(by hand)      (runs offline) (pure data)    (runtime) (pluggable)
+                                              ▲
+                                         atmosphere (sky, season, time)
 ```
 
-| 部分 | 目录 | 输入 | 输出 |
+| Part | Directory | Input | Output |
 |---|---|---|---|
-| 学校资料 | `schools/<学校>/` | 人的判断 | 配置、重点建筑模型代码、人工修正 |
-| 地图工厂 | `factory/` | 学校资料 + 公开数据 | 地图包 |
-| 世界 | `src/world/` | 地图包 + 氛围 | 画面，以及对位置查询的回答 |
-| 氛围 | `src/atmosphere/` | 时间、季节 | 天空、光线、积雪 |
-| 玩法 | `src/modes/<玩法>/` | 玩家操作 + 世界的回答 | 新状态、镜头、界面、胜负 |
+| School data | `schools/<school>/` | human judgment | config, model code for key buildings, manual corrections |
+| Map factory | `factory/` | school data + public data | map package |
+| World | `src/world/` | map package + atmosphere | the visuals, and answers to position queries |
+| Atmosphere | `src/atmosphere/` | time, season | sky, light, snow cover |
+| Game mode | `src/modes/<mode>/` | player actions + the world's answers | new state, camera, interface, win and loss |
 
-另有 `src/app/`：选学校、选玩法，把上面几部分接起来，不含规则。
+There is also `src/app/`: pick a school and a mode and connect the parts above; it contains no rules.
 
-## 4. 地图工厂：四步，每步落成文件
+## 4. Map factory: four steps, each written to files
 
-0. **圈范围**：自动算出学校有多大，见 4.1
-1. **取材**：从公开来源下载原始数据。每个来源一个适配器，来源挂了换另一个，后面不受影响
-2. **测绘**：统一成同一种格式：以校园中心为原点、单位为米的地形、轮廓、屋顶、道路、水面、树。从这一步起，看不出数据来自哪个国家、哪个机构
-3. **编译**：测绘结果 + 重点建筑 + 人工修正 → 地图包，并和实测数据核对，误差超标就失败
+0. **Delimit the area**: automatically compute how big the school is, see 4.1
+1. **Gather material**: download raw data from public sources. One adapter per source; if a source goes down, switch to another, with no effect further on
+2. **Survey**: unify into one format: terrain, outlines, roofs, roads, water and trees, with the campus center as origin and meters as the unit. From this step on, you cannot tell which country or agency the data came from
+3. **Compile**: survey result + key buildings + manual corrections → map package, verified against measured data; too large an error is a failure
 
-每步只读上一步的文件，可以单独重跑：改一栋楼的模型，不用重新下载点云。
+Each step reads only the previous step's files and can be rerun alone: changing one building's model does not require downloading the point cloud again.
 
-自动结果有错时，写进 `schools/<学校>/fixes.json`（例如「这栋楼已拆」「这棵树不存在」），编译时应用。不手改生成的文件，否则重跑就丢。
+When an automatic result is wrong, write it in `schools/<school>/fixes.json` (for example "this building has been demolished", "this tree does not exist"), applied at compile time. Do not hand-edit generated files, or a rerun loses the edits.
 
-### 4.1 圈范围（`factory/scope.py` → `schools/<学校>/scope.json`）
+### 4.1 Delimiting the area (`factory/scope.py` → `schools/<school>/scope.json`)
 
-人只给四样：学校中心、运营方名称、搜索半径、地标清单。边界由程序算：
+A person gives only four things: school center, operator name, search radius and landmark list. The program computes the boundary:
 
-1. 在公开地图里找出标为大学、宿舍、体育场的楼，加上运营方是这所学校的楼
-2. 从中心出发，间距不超过 260 米的楼连成一片
-3. 地标一定收进来，不管多远，它旁边的校舍也跟着进来
-4. 外扩 100 米，得到地图边界
+1. On the public map, find buildings marked as university, dormitory or stadium, plus buildings whose operator is this school
+2. Starting from the center, buildings no more than 260 meters apart join into one cluster
+3. Landmarks are always included, however far away, and the school buildings next to them come in too
+4. Expand outward by 100 meters to get the map boundary
 
-`scope.json` 写明收了哪些、舍了哪些、差多远。觉得舍错了，就把那处加进地标，不改边界数字。
+`scope.json` states what was included, what was left out and how far away it was. If something was wrongly left out, add that place to the landmarks; do not change the boundary numbers.
 
-学校代号用校内通用的小写缩写，如 `University of Iowa` 用 `ui`、`Northwestern University` 用 `nu`，不用州名或地名。文件夹、网址参数、命令里都用它；页面上显示正式全名。
+The school code is the lowercase abbreviation in common use at the school, such as `ui` for `University of Iowa` and `nu` for `Northwestern University`, not a state or place name. Folders, URL parameters and commands all use it; the page shows the official full name.
 
-### 4.2 地标和个人记忆点
+### 4.2 Landmarks and personal memory spots
 
-| | 放哪里 | 写什么 | 进仓库吗 |
+| | Where it goes | What is written | In the repository? |
 |---|---|---|---|
-| 地标 | `schools/<学校>/places.json` | 楼名、地图编号、看得见的事实、做到什么程度 | 进 |
-| 个人记忆点 | `private/schools/<学校>/memories.json` | 自己记得的位置、站位和原因 | 不进，每人一份 |
+| Landmarks | `schools/<school>/places.json` | building name, map id, visible facts, how far it has been made | yes |
+| Personal memory spots | `private/schools/<school>/memories.json` | positions you remember, where you stood and why | no, each person has their own |
 
-个人记忆点格式：`{ "places": [{ "id", "name", "note", "x", "z", "heading", "pitch" }] }`。编号和地标相同，就只换这处地标的站位；不同，就在菜单末尾多一项；只写 `note` 的不显示，给助手做楼时参考。只有在自己电脑上用 `pnpm dev` 打开才读取，打包后的网页里没有。没有这个文件也能正常打开。
+Format of personal memory spots: `{ "places": [{ "id", "name", "note", "x", "z", "heading", "pitch" }] }`. If the id equals a landmark's, only that landmark's standing position is replaced; if different, one more item is added at the end of the menu; entries with only a `note` are not shown and serve as reference for the assistant when making the building. It is read only when opened with `pnpm dev` on your own computer; the built web page does not have it. The page also opens fine without this file.
 
-| 程度 | 含义 |
+| Level | Meaning |
 |---|---|
-| `measured` | 只有实测的外形、高度和通用墙面 |
-| `planned` | 已决定专门做，还没做 |
-| `crafted` | 对照照片专门做过 |
+| `measured` | only the measured shape, height and generic walls |
+| `planned` | decided to be made specially, not done yet |
+| `crafted` | made specially against photos |
 
-一处地标决定三件事：范围必须包含它、菜单里能直接去、优先花功夫精做。想让记忆里的楼一定收进范围，把这栋楼当成地标加进去，不写原因。没有指定站位时，程序自动选一个开阔、看得清的位置。
+A landmark decides three things: the area must include it, the menu can go straight to it, and effort goes into crafting it first. To make sure a remembered building falls inside the area, add it as a landmark without writing the reason. When no standing position is given, the program picks an open spot with a clear view.
 
-### 4.3 素材库（`src/assets/`）
+### 4.3 Asset library (`src/assets/`)
 
-树、人、灯这类重复出现的东西只做一次，用配方加随机数变出不同的个体：
+Recurring things such as trees, people and lamps are made only once, and recipes plus random numbers vary them into different individuals:
 
-- **配方**写死物种特征：树冠轮廓、叶形、颜色范围、枝条角度
-- **随机**只改个体差异：朝向、倾斜、粗细、颜色深浅；种子固定，每次打开都一样
-- **事实优先于随机**：位置、高度、冠幅来自实测；已确认的树种不再随机。未确认的阔叶树只在常见树种里抽，不会凭空变出银杏或松树
-- 素材属于引擎，所有学校共用；哪里种什么属于学校资料
+- The **recipe** fixes the species traits: crown outline, leaf shape, color range, branch angle
+- **Randomness** changes only individual differences: facing, lean, thickness, color shade; the seed is fixed, so it is the same every time it is opened
+- **Facts take priority over randomness**: position, height and crown width come from measurement; a confirmed species is no longer randomized. An unconfirmed broadleaf tree is drawn only from common species, so a ginkgo or pine never appears out of nowhere
+- Assets belong to the engine and are shared by all schools; what is planted where belongs to school data
 
-材质同样是素材，放 `src/assets/materials/`，每种一个名字，例如「石灰石墙」「红砖墙」「混凝土地砖」「沥青」「草坪」「树皮」：
+Materials are assets too, kept in `src/assets/materials/`, one name each, such as "limestone wall", "red brick wall", "concrete pavers", "asphalt", "lawn", "bark":
 
-- 一种材质 = 贴图文件 + 实际尺寸 + 粗糙度等参数，全引擎只定义一次
-- 学校资料只写名字：哪栋楼用哪种墙，哪条路用哪种地面
-- 某校有独有材质时，放进 `schools/<学校>/materials/`，用法相同
-- 同一材质在不同位置的深浅、磨损由随机变化产生，不另做贴图
+- One material = texture files + real size + parameters such as roughness, defined only once in the whole engine
+- School data writes only the name: which wall a building uses, which surface a path uses
+- When a school has a unique material, put it in `schools/<school>/materials/`, used the same way
+- Differences in shade and wear of the same material at different places come from random variation; no extra textures are made
 
-### 4.4 对照照片还原细节
+### 4.4 Restoring detail against photos
 
-开工顺序见 [BUILDING.md](BUILDING.md)，本节是其中「量」和「同角度对照」两步的细则。重点建筑一律按这个流程做。起因是第一次做罗马柱时，只看大形和平均颜色就报「对得上」，用户一眼看出细节没还原（2026-12-23）。
+For the order of work see [BUILDING.md](BUILDING.md); this section gives the fine points of its "measure" and "compare from the same angle" steps. Key buildings always follow this process. The reason is that the first time classical columns were made, "it matches" was reported after looking only at the large shape and average color, and the user saw at a glance that the details had not been restored (2026-12-23).
 
-1. **选照片**：每栋楼至少一张清晰正侧面照片，长边 3000 像素以上，许可允许使用
-2. **解机位**：在照片上取控制点，写进 `schools/<学校>/references/<楼>.json`，用 `factory/photo_pose.py` 算出拍照位置。误差超过 2 像素就重新取点，不往下做
-3. **量尺寸**：柱径、窗宽、檐口高度、墙面进深都由机位算出，不目测。进深用影子和窗洞、柱子的对称关系互相验证
-4. **拆部件**：把照片放大到能看清 2 厘米，从上到下列出每一个部件，写进 `schools/<学校>/references/<楼>.md`。先列完再建模
-5. **建模和取石面**：大块石面用 `factory/photo_facade.py` 从照片原位取，不翻转、不拼凑
-6. **同机位核对**：网页用同一个相机，逐条核对清单，再把两张图半透明叠在一起看
+1. **Choose photos**: at least one clear head-on or side-on photo per building, 3000 pixels or more on the long side, with a license that permits use
+2. **Solve the camera position**: pick control points on the photo, write them in `schools/<school>/references/<building>.json`, and compute where the photo was taken with `factory/photo_pose.py`. If the error is over 2 pixels, pick the points again and do not go further
+3. **Measure**: column diameter, window width, cornice height and wall depth are all computed from the camera position, not judged by eye. Cross-check depth using shadows and the symmetry between window openings and columns
+4. **Break into parts**: enlarge the photo until 2 centimeters can be seen, list every part from top to bottom, and write them in `schools/<school>/references/<building>.md`. Finish the list before modeling
+5. **Model and take stone faces**: large stone faces are taken in place from the photo with `factory/photo_facade.py`, without flipping or patching together
+6. **Verify from the same camera position**: the web page uses the same camera, the checklist is verified item by item, then the two pictures are overlaid semi-transparently and viewed
 
-第 2、5、6 步由一条命令完成：
+Steps 2, 5 and 6 are done by one command:
 
 ```
 pnpm replica schools/ui/references/jessup_corner.json
 ```
 
-依次做：取照片并核对、解机位、检查依据、切石面、生成模型、同机位截图、出差异报告。没有变化的步骤自动跳过，报告在 `data/raw/replica/<名字>/report.html`。
+It does in turn: fetch and verify the photo, solve the camera position, check the evidence, cut the stone faces, generate the model, take a screenshot from the same position, and produce a difference report. Steps with no change are skipped automatically, and the report is at `data/raw/replica/<name>/report.html`.
 
-- **参考文件**写明照片、控制点、实测点、部件、对照画面和取色位置，网页的对照按钮也读它
-- **会拦下来的情况**：照片和记录不一致；机位误差超过 2 像素；部件既没有实测点也没写推测理由
-- **只报告、不拦**：位置和颜色超标，因为要人判断是真错还是被树挡住
-- 命令管不到的：纹样认没认对、部件列全没有，仍要看叠图和清单
+- The **reference file** states the photos, control points, measured points, parts, comparison views and color pick positions; the web page's compare button reads it too
+- **Cases that get blocked**: photo and record disagree; camera position error over 2 pixels; a part has neither measured points nor a stated reason for guessing
+- **Reported only, not blocked**: position and color over the limit, because a person has to judge whether it is really wrong or hidden by a tree
+- What the command cannot cover: whether patterns were identified correctly and whether all parts are listed still need the overlay and the checklist
 
-**怎样才算对上**，五项都要过：
+**What counts as matching**: all five items must pass.
 
-| 项 | 标准 |
+| Item | Standard |
 |---|---|
-| 位置 | 叠图后主要边线相差不超过 5 厘米 |
-| 部件 | 清单里每一条都有结论：已做、差异是什么、或不做的理由 |
-| 凹凸 | 每条边是凸是凹要看亮边在哪侧，不能猜 |
-| 光影 | 太阳方向由照片里的影子算出，影子落点一致 |
-| 颜色 | 受光面和阴影面分开比，不用整面平均值 |
+| Position | after overlaying, the main edges differ by no more than 5 centimeters |
+| Parts | every item on the checklist has a conclusion: `已做` (done), what the difference is, or why it is not done |
+| Relief | whether each edge sticks out or in is read from which side the highlight is on, not guessed |
+| Light and shadow | the sun direction is computed from shadows in the photo, and shadows fall in the same places |
+| Color | compare lit and shaded sides separately, not the average of a whole face |
 
-试过的办法和教训统一记在 [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md)，每轮改完都要补，失败的也写。
+What was tried and the lessons are all recorded in [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md), added to after every round of changes, including the failures.
 
-没逐条核对过，就不能对用户说「对得上」。没做到的写进清单，并在汇报里说出来。
+Without verifying item by item, you may not tell the user "it matches". Write what was not achieved into the checklist, and say it in the report.
 
-### 4.5 数据要新
+### 4.5 Data must be fresh
 
-每种来源取能拿到的最新一期，年份记在 `data/SOURCES.md`。新旧数据冲突时以新的为准。
+Take the latest available release of each source and record the year in `data/SOURCES.md`. When old and new data conflict, the new wins.
 
-## 5. 地图包：两层，分开存
+## 5. Map package: two layers, stored separately
 
-- **语义层**（玩法只能用这层）：地面高度和材质、障碍、边沿、路网、水域、地点
-- **外观层**（只有世界能读）：模型、贴图、树的摆放
+- **Semantic layer** (game modes may use only this one): ground height and material, obstacles, edges, road network, water, places
+- **Appearance layer** (only the world can read it): models, textures, tree placement
 
-两层分开，画面从粗到细反复打磨时手感不变；没有画面也能跑玩法测试。
+With the two layers separate, the feel of the controls does not change while the visuals are polished from coarse to fine; game mode tests can run without visuals.
 
-其他规定：
-- 有格式版本号，版本不符直接报错
-- 按方格切块，校园再大也能边走边加载
-- 重点建筑在编译时就变成模型文件，游戏里没有任何学校的建模代码
-- 模型只写材质名（如「石灰石墙」），具体长什么样由世界的材质库决定
-- 每份素材的来源和许可随包携带，游戏自动显示署名
+Other rules:
+- There is a format version number, and a version mismatch is an immediate error
+- Split into square tiles, so however big the campus is it can load as you walk
+- Key buildings become model files at compile time; the game contains no modeling code for any school
+- A model writes only the material name (such as "limestone wall"); what it looks like is decided by the world's material library
+- The source and license of every asset travel with the package, and the game shows attribution automatically
 
-## 6. 两个关键约定
+## 6. Two key contracts
 
-### 6.1 世界回答什么
+### 6.1 What the world answers
 
 ```ts
 type World = Readonly<{
@@ -167,9 +167,9 @@ type World = Readonly<{
 }>;
 ```
 
-`Position` 带高度，不是只有平面坐标：桥上和桥下是同一个平面位置、两个地面。爱荷华河上有桥，这一点必须从一开始就支持。
+`Position` carries height, not just plane coordinates: on a bridge and under it are the same plane position with two grounds. There are bridges over the Iowa River, so this must be supported from the start.
 
-### 6.2 玩法提供什么
+### 6.2 What a game mode provides
 
 ```ts
 type Mode<State, Event> = Readonly<{
@@ -181,110 +181,110 @@ type Mode<State, Event> = Readonly<{
 }>;
 ```
 
-- `Tick` 含固定时间步长、玩家操作和世界；`Step` 是新状态加发生的事件
-- `step` 不碰画面，同样的输入必得同样的结果，所以能自动测试、能做回放
-- `createView` 负责人物或车辆、镜头、界面、声音，只读状态，不能改状态
-- `supports` 说明这张地图能不能玩，不能玩时给出原因，如「没有连续下坡」
+- `Tick` contains the fixed time step, player actions and the world; `Step` is the new state plus the events that happened
+- `step` does not touch the visuals, and the same input always gives the same result, so it can be tested automatically and replayed
+- `createView` is responsible for the character or vehicle, camera, interface and sound; it only reads the state and cannot change it
+- `supports` says whether this map can be played, and if not gives a reason, such as "no continuous downhill"
 
-### 6.3 学校 × 玩法的专属内容
+### 6.3 Content specific to school × game mode
 
-默认由玩法根据地图自动安排，例如滑雪自己找下坡路线、自己摆旗门。想精修某校某玩法时，加一个可选文件 `schools/<学校>/modes/<玩法>.json`，格式由玩法定。没有这个文件也必须能玩，否则每加一所学校就要给每个玩法配一遍。
+By default the game mode arranges things automatically from the map; for example, skiing finds its own downhill routes and places its own gates. To fine-tune a mode at a school, add an optional file `schools/<school>/modes/<mode>.json`, in a format decided by the mode. It must be playable without this file, or every new school would need setup for every mode.
 
-## 7. 用变更来检验
+## 7. Test with changes
 
-| 变更 | 只该动哪里 |
+| Change | Only this should be touched |
 |---|---|
-| 加一所美国学校 | `schools/` |
-| 加一所没有点云的学校 | `schools/`，加 `factory/` 里一个取材适配器 |
-| 加滑雪 | `src/modes/ski/` |
-| 加下雪天 | `src/atmosphere/` |
-| 旧州议会大厦改得更精细 | `schools/ui/`，重新编译 |
-| 航拍服务器停了 | `factory/` 里一个取材适配器 |
-| 滑板手感调整 | `src/modes/skate/` |
+| Add an American school | `schools/` |
+| Add a school without a point cloud | `schools/`, plus one material-gathering adapter in `factory/` |
+| Add skiing | `src/modes/ski/` |
+| Add snowy days | `src/atmosphere/` |
+| Make the Old Capitol finer | `schools/ui/`, recompile |
+| The aerial server stops | one material-gathering adapter in `factory/` |
+| Adjust the skateboard feel | `src/modes/skate/` |
 
-如果实际做的时候要动第二处，就是边界划错了，先改设计。
+If doing it in practice requires touching a second place, the boundary was drawn wrong; fix the design first.
 
-由测试自动守住的规则：玩法之间不互相引用；玩法不引用外观层；世界不引用玩法；`src/` 和 `factory/` 里不出现任何学校名。
+Rules guarded automatically by tests: game modes do not import each other; game modes do not import the appearance layer; the world does not import game modes; no school name appears in `src/` or `factory/`.
 
-## 8. 已定的决定
+## 8. Settled decisions
 
-- 地图和玩法分开，玩法可换（2026-12-23）
-- 先做简单的：玩法只从菜单切换，不能中途换（2026-12-23）
-- 路人、公交车是另一套机制，不属于地图也不属于玩法，以后再做（2026-12-23）
-- 第一步只做地图，环境要对。怀旧是重点：老生要能一眼认出来，优先还原认得出的细节，再谈玩法（2026-12-23）
+- Map and game mode are separate, and modes are swappable (2026-12-23)
+- Do the simple thing first: modes are switched only from the menu, not midway (2026-12-23)
+- Pedestrians and buses are a separate mechanism, belonging to neither the map nor a game mode, to be done later (2026-12-23)
+- The first step is only the map, and the environment must be right. Nostalgia is the point: alumni must recognize it at a glance; restore recognizable details first, then talk about game modes (2026-12-23)
 
-- 学校范围由程序圈定，地标单独列清单、优先精做（2026-12-23）
-- 树、人等做成素材加随机变化，一次做好反复用（2026-12-23）
-- 天空必须流动，不能是静态图（2026-12-23）
-- 只用最新的地图数据（2026-12-23）
+- The school area is delimited by the program; landmarks are listed separately and crafted first (2026-12-23)
+- Trees, people and the like are made as assets with random variation, made once and reused (2026-12-23)
+- The sky must move; it cannot be a static picture (2026-12-23)
+- Use only the latest map data (2026-12-23)
 
-- 按四关推进：范围、标志性建筑、个人回忆点（没有就跳过）、铺开（2026-12-23）
-- 爱荷华大学第 1 关「范围」用户已确认通过（2026-12-23）
-- 重点建筑必须逐条对照照片还原细节，流程和标准见 4.4（2026-12-23）
-- 学校范围先只做美国的大学：地形和航拍用美国公开数据，街景用谷歌地图对照（2026-12-23）
-- **目标是框架，换学校就能适配。爱荷华大学只是第一个用来验证的例子**，它的细节做到能证明方法有效为止（2026-12-23）
-- 建筑和地面都要有通用方法，见 [BUILDING.md](BUILDING.md) 和 [GROUND.md](GROUND.md)（2026-12-23；地面方法待用户确认）
+- Advance through four gates: area, iconic buildings, personal memory spots (skip if none), rollout (2026-12-23)
+- The user has confirmed that gate 1, "area", passed for the University of Iowa (2026-12-23)
+- Key buildings must restore detail by item-by-item comparison with photos; process and standard in 4.4 (2026-12-23)
+- The school area covers only American universities for now: terrain and aerials from US public data, Street View compared using Google Maps (2026-12-23)
+- **The goal is a framework that adapts by changing school. The University of Iowa is only the first example used to validate it**; its details are taken as far as proves the method works (2026-12-23)
+- Both buildings and ground must have general methods, see [BUILDING.md](BUILDING.md) and [GROUND.md](GROUND.md) (2026-12-23; the ground method awaits the user's confirmation)
 
-### 当前实现与设计的差距
+### Gaps between the current implementation and the design
 
-- 重点建筑仍在运行时由代码生成，还没有在编译时变成模型文件；`src/mapViewer.ts` 直接引用了 `schools/ui/`
-- 材质参数已收进 `src/assets/materials/catalog.ts`；石灰石由 `src/architecture/stoneTextures.ts` 生成，还没进材质库
-- 枫叶、橡叶、银杏叶是实拍叶面套轮廓，不是实拍叶形
-- 人能穿墙走进建筑，还没有碰撞
-- Pentacrest 四座楼前的灌木、修剪树篱、草坪矮链栏还没做
-- 测绘和编译还合在 `factory/survey.py` 一个文件里
-- 画面已按方格切块、远处简化，但数据仍是一次全部加载；没有格式版本号
-- 「不出现学校名」的自动检查还没写
+- Key buildings are still generated by code at runtime and not yet turned into model files at compile time; `src/mapViewer.ts` imports `schools/ui/` directly
+- Material parameters have been collected into `src/assets/materials/catalog.ts`; limestone is generated by `src/architecture/stoneTextures.ts` and is not yet in the material library
+- Maple, oak and ginkgo leaves are real leaf surfaces clipped to an outline, not real leaf shapes
+- People can walk through walls into buildings; there is no collision yet
+- The shrubs, clipped hedges and low chain fences around the lawns in front of the four Pentacrest buildings are not done yet
+- Survey and compile are still combined in one file, `factory/survey.py`
+- The visuals are already tiled and simplified at a distance, but the data is still loaded all at once; there is no format version number
+- The automatic check that "no school name appears" is not written yet
 
-## 9. 待讨论
+## 9. To be discussed
 
-| # | 问题 | 建议 | 代价 |
+| # | Question | Suggestion | Cost |
 |---|---|---|---|
-| 3 | 雪天是否改变地形 | 只改材质和外观，不堆高 | 没有雪堆和压出的雪道 |
-| 4 | 地图工厂用什么语言 | 取材和测绘用 `Python`（点云工具成熟），编译用 `TypeScript`（复用现有建筑零件） | 两套环境；靠文件衔接 |
-| 5 | 是否考虑多人 | 现在不做；`step` 结果可重现，给以后留了基础 | 无 |
+| 3 | Do snowy days change the terrain | change only materials and appearance, do not pile up height | no snowdrifts or packed ski tracks |
+| 4 | What language for the map factory | `Python` for gathering and survey (mature point cloud tools), `TypeScript` for compile (reuses existing building parts) | two environments; connected by files |
+| 5 | Consider multiplayer or not | not now; `step` results are reproducible, leaving a basis for later | none |
 
-## 9.5 框架怎样算对（待用户确认）
+## 9.5 How the framework counts as right (awaiting the user's confirmation)
 
-用第二所、第三所学校来验证，不靠爱荷华自证：
+Validate with a second and third school, not by Iowa proving itself:
 
-| 检查 | 标准 |
+| Check | Standard |
 |---|---|
-| 换学校 | 只在 `schools/` 加文件，`src/` 和 `factory/` 一行不改 |
-| 人要写的 | 只有学校名、中心、运营方名称、地标；其余程序找，或有默认值 |
-| 一条命令 | `pnpm school <学校>`：取数据、圈范围、生成地图、出体检报告，中断后能接着跑 |
-| 没有专门配置 | 不写墙面名单、不精做任何楼，也能打开、能走、认得出校园 |
-| 体检报告 | 自动列出没有的数据、推测的比例、可疑的楼和地面，告诉人先改哪里 |
-| 检查 | 同一套测试对每所学校都跑，不写死某校的楼名 |
-| 沉淀 | 在某校做出的新零件、新规则，第二次用到就搬进公共部分 |
+| Change school | only add files in `schools/`, without changing a line of `src/` or `factory/` |
+| What a person must write | only school name, center, operator name and landmarks; the program finds the rest or has defaults |
+| One command | `pnpm school <school>`: fetches data, delimits the area, generates the map, produces a health report, and can resume after interruption |
+| No special config | with no wall list and no crafted building, it still opens, can be walked, and the campus is recognizable |
+| Health report | automatically lists missing data, the share that is guessed, and suspicious buildings and ground, telling a person what to fix first |
+| Checks | the same tests run for every school, without hard-coding any school's building names |
+| Accumulation | new parts and rules made at one school move into the shared part the second time they are used |
 
-验证学校要和爱荷华不同，才查得出写死的假设：
+The validation schools must differ from Iowa, or hard-coded assumptions cannot be found:
 
-| 学校 | 不同在哪 |
+| School | What differs |
 |---|---|
-| 第二所：`Northwestern University`（用户选定） | 临密歇根湖，地形平，没有河；湖在东边，湖上是日出不是晚霞 |
-| 第三所 | 气候和建筑材料不同，例如西南部的灰泥墙、棕榈和沙地 |
+| Second: `Northwestern University` (chosen by the user) | on Lake Michigan, flat terrain, no river; the lake is to the east, so over the lake there is sunrise, not sunset |
+| Third | different climate and building materials, for example stucco walls, palms and sand in the Southwest |
 
-用户定的做法（2026-12-23）：先用爱荷华做试点，**一个功能一个功能打磨**，每个功能都按通用规则写，不写死爱荷华。下面是全部要做的事，顺序跟着打磨走：
+The approach set by the user (2026-12-23): first use Iowa as the pilot and **polish one feature at a time**, writing every feature by general rules without hard-coding Iowa. Below is everything to be done, in an order that follows the polishing:
 
-1. 公共代码里去掉爱荷华，加自动检查，防止再写进去
-2. 一条命令和体检报告
-3. 第二所学校原样跑通，记下所有卡住的地方，改框架，不给那所学校打补丁
-4. 地面六层，在两所学校上一起验证
-5. 建筑零件归位，在第二所学校精做一栋，看能复用多少
-6. 第三所学校，只许加文件
+1. Remove Iowa from shared code and add an automatic check to stop it being written back
+2. One command and the health report
+3. Run a second school as is, note every place it gets stuck, and change the framework without patching for that school
+4. The six ground layers, validated together on two schools
+5. Put building parts in their place, craft one building at the second school, and see how much can be reused
+6. A third school, allowed only to add files
 
-## 10. 落地顺序：四关，过一关进一关
+## 10. Order of delivery: four gates, pass one to enter the next
 
-每所学校都按这个顺序，每一关由用户看过才算过：
+Every school follows this order, and each gate passes only after the user has looked at it:
 
-| 关 | 看什么 | 拿什么给用户看 |
+| Gate | What to look at | What to show the user |
 |---|---|---|
-| 1. 范围 | 该有的校区、楼都在框内 | `factory/preview_scope.py` 生成的范围图 |
-| 2. 标志性建筑 | 外形、材质、位置认得出来，细节过 4.4 的五项 | 三维地图从地标菜单逐个看，加同机位照片对照和部件清单 |
-| 3. 个人回忆点 | 用户自己记得的地方准不准。没有就跳过 | 同上 |
-| 4. 铺开 | 其余建筑、路、树达到通用水准 | 三维地图随意走 |
+| 1. Area | the districts and buildings that should be there are inside the box | the area map generated by `factory/preview_scope.py` |
+| 2. Iconic buildings | shape, materials and position are recognizable, and details pass the five items in 4.4 | view each from the landmark menu on the 3D map, plus same-position photo comparison and parts list |
+| 3. Personal memory spots | whether the places the user remembers are accurate. Skip if there are none | same as above |
+| 4. Rollout | the remaining buildings, roads and trees reach the general standard | walk freely on the 3D map |
 
-第 4 关的建筑方案见 [ROLLOUT.md](ROLLOUT.md)。
+For the building plan of gate 4 see [ROLLOUT.md](ROLLOUT.md).
 
-四关都过了再接玩法：先滑板，再加最简滑雪，检验不改地图包格式。最后用第二所学校验证：只加 `schools/`。
+Add game modes only after all four gates pass: skateboarding first, then the simplest skiing, to test that the map package format does not change. Finally validate with a second school: only add `schools/`.
