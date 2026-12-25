@@ -88,10 +88,12 @@ body {
 }
 #callout[data-visible="true"] { opacity: 1; transform: none; }
 body[data-view="sunset"] .overlay { opacity: 0; }
+.visits { right: 146px; bottom: 1.75rem; margin: 0; font-size: 13px; opacity: 0.85; font-variant-numeric: tabular-nums; }
 .credit { right: 146px; bottom: 0.6rem; margin: 0; font-size: 11px; opacity: 0.7; }
 
 .eyelids {
   --open: 0;
+  --shade: 1;
   --blur: 1;
   --glare: 1;
   --haze: 1;
@@ -104,7 +106,7 @@ body[data-view="sunset"] .overlay { opacity: 0; }
 .eyelids[hidden] { display: none; }
 .eyelids::before, .eyelids::after { content: ""; position: absolute; inset: -5%; }
 .eyelids::before { background: radial-gradient(ellipse 90% 80% at 50% 42%, #fff3d8, rgb(255 226 178 / 55%) 55%, rgb(214 176 132 / 35%)); opacity: calc(var(--haze) * 0.72); }
-.eyelids::after { background: radial-gradient(ellipse 100vmax calc(var(--open) * 135vh + 1px) at 50% calc(50% - (1 - min(1, var(--open) * 60)) * 100vh), transparent calc(30% + var(--open) * 45%), rgb(26 10 8 / 72%) calc(62% + var(--open) * 24%), #050305 100%); }
+.eyelids::after { background: linear-gradient(rgb(5 3 5 / calc(var(--shade) * 100%)) 0 0), radial-gradient(ellipse 100vmax calc(var(--open) * 135vh + 1px) at 50% calc(50% - (1 - min(1, var(--open) * 60)) * 100vh), transparent calc(30% + var(--open) * 45%), rgb(26 10 8 / 72%) calc(62% + var(--open) * 24%), #050305 100%); }
 body[data-opening] > *:not(#stage, #eyelids, #loading) { visibility: hidden; }
 .loading { position: fixed; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; background: var(--loading); color: var(--quiet); font: var(--label-font); transition: opacity 600ms; }
 .loading[data-done] { opacity: 0; pointer-events: none; }
@@ -296,6 +298,9 @@ body[data-look="drawn"] { color-scheme: light; }
 .places button:hover, .places button:focus-visible { background: var(--glow); outline: none; }
 .places p { margin: 8px 10px; font: 13px "PingFang SC", system-ui, sans-serif; opacity: 0.7; }
 
+@media (max-width: 1160px) {
+  .visits { bottom: 5.4rem; }
+}
 @media (max-width: 720px) {
   .atlas { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
   .atlas[open] { grid-template-columns: 1fr; grid-template-rows: 38% minmax(0, 1fr); }

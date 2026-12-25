@@ -1,17 +1,18 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { mapVersion, packHeights } from "./packMap.mjs";
-import { isOnSite, leaksIn, privateNotes, siteName } from "./siteFiles.mjs";
+import { isOnSite, leaksIn, privateNotes, siteConfig, siteName } from "./siteFiles.mjs";
 
 const [schoolId, where] = process.argv.slice(2);
-if (!schoolId || (where !== undefined && !["preview", "live"].includes(where))) throw new Error("usage: pnpm site <school> [preview|live], without a last word it only builds and checks");
+if (!schoolId || (where !== undefined && !["try", "preview", "live"].includes(where))) throw new Error("usage: pnpm site <school> [try|preview|live], try runs the site on this computer, without a last word it only builds and checks");
 const FOLDER = "dist";
 const MAP = `public/schools/${schoolId}`;
 const LARGEST_FILE = 25 * 1024 * 1024;
 const WRANGLER = "wrangler@4.177.0";
-const COMPATIBILITY_DATE = "2026-12-01";
+const CONFIG = ".wrangler/site.json";
+const TRY_PORT = "5313";
 const FOREVER = "public, max-age=31536000, immutable";
 const FOR_A_DAY = "public, max-age=86400, stale-while-revalidate=604800";
 const HEADERS = Object.entries({ "/assets/*": FOREVER, "/schools/*": FOREVER, "/textures/*": FOR_A_DAY, "/sky/*": FOR_A_DAY, "/sound/*": FOR_A_DAY }).map(([path, cache]) => `${path}\n  Cache-Control: ${cache}\n`).join("");
@@ -54,4 +55,8 @@ if (faults.length > 0) {
   process.exit(1);
 }
 say("PASSED");
-if (where !== undefined) run("npx", ["-y", WRANGLER, "deploy", "--name", siteName(schoolId, where), "--assets", FOLDER, "--compatibility-date", COMPATIBILITY_DATE], { WRANGLER_HIDE_BANNER: "true" });
+if (where !== undefined) {
+  mkdirSync(".wrangler", { recursive: true });
+  writeFileSync(CONFIG, JSON.stringify(siteConfig(siteName(schoolId, where), FOLDER)));
+  run("npx", ["-y", WRANGLER, ...(where === "try" ? ["dev", "--port", TRY_PORT] : ["deploy"]), "--config", CONFIG], { WRANGLER_HIDE_BANNER: "true" });
+}

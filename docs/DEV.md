@@ -210,7 +210,11 @@ Put them in `schools/<school>/`; the page works without them.
 
 ## The dream at the start
 
-A school's `landmarks` may give `start` (where the eyes open) and `crowd` (one shirt per taken seat). While the picture is blurred the seats are full and cheering; the crowd leaves before the picture is clear. Times are in `src/app/opening.ts` and `src/app/dream.ts`. Browsers allow no sound before the first click, so the page waits for one. Replay with `&opening`
+A school's `landmarks` may give `start` (where the eyes open) and `crowd` (one shirt per taken seat). While the picture is blurred the seats are full and cheering; the crowd leaves before the picture is clear. Times are in `src/app/opening.ts` and `src/app/dream.ts`. Browsers allow no sound before the first click, so the page waits for one. Clicks during the opening do nothing. Replay with `&opening`
+
+## Counting visits
+
+`site/worker.mjs` keeps one number per site, nothing about who came. A browser counts once. `pnpm site <school> try` runs the finished site with its counter at http://localhost:5313; the dev server has no counter, so the line stays empty there.
 
 ## The two looks
 

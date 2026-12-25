@@ -18,4 +18,14 @@ export function privateNotes(memories, places) {
   return memories.map(({ note }) => note).filter((note) => note?.length >= SHORTEST_NOTE && !published.has(note));
 }
 
-export const siteName = (schoolId, where) => `${schoolId}${where === "preview" ? "-preview" : ""}`;
+export const siteName = (schoolId, where) => `${schoolId}${where === "live" ? "" : `-${where}`}`;
+
+const COMPATIBILITY_DATE = "2026-12-01";
+export const siteConfig = (name, folder) => ({
+  name,
+  main: "../site/worker.mjs",
+  compatibility_date: COMPATIBILITY_DATE,
+  assets: { directory: `../${folder}` },
+  durable_objects: { bindings: [{ name: "VISITS", class_name: "VisitCounter" }] },
+  migrations: [{ tag: "v1", new_sqlite_classes: ["VisitCounter"] }],
+});
