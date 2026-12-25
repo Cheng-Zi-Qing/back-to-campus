@@ -229,12 +229,18 @@ def measured_width(line, flights):
 
 
 def with_measured_streets(elements, fixes):
-    tags_of = {fix["way"]: fix["tags"] for fix in fixes}
+    tags_of = {fix["way"]: fix.get("tags", {}) for fix in fixes}
     missing = tags_of.keys() - {element["id"] for element in elements if element["type"] == "way"}
     if missing:
         raise ValueError(f"streetFixes names ways that are not in the public map: {sorted(missing)}")
     return [{**element, "tags": {**element.get("tags", {}), **tags_of[element["id"]]}} if element["type"] == "way" and element["id"] in tags_of else element
             for element in elements]
+
+
+def with_measured_paths(features, fixes, added):
+    path_of = {fix["way"]: [tuple(point) for point in fix["path"]] for fix in fixes if "path" in fix}
+    moved = [(identity, tags, path_of.get(identity, points)) for identity, tags, points in features]
+    return moved + [(-1 - index, walk["tags"], [tuple(point) for point in walk["path"]]) for index, walk in enumerate(added)]
 
 
 def with_usual_surface(elements, usual):
@@ -482,7 +488,8 @@ def main(school_id):
     osm = {**osm, "elements": moved_elements(osm["elements"], shifts, site)}
     print("outlines moved onto their roofs", len(shifts), Counter(shifts.values()).most_common(6))
     publish_aerial(raw, out, streets_of(ways(osm, site)), extent=aerial_bounds(site, scope["dataBounds"], school) if school["sources"].get("isHazy") else None)
-    features = [f for f in split_ways(ways(osm, site), school) if any(site.contains(x, z) for x, z in f[2])]
+    mapped = with_measured_paths(ways(osm, site), school.get("streetFixes", []), school.get("addedWalks", []))
+    features = [f for f in split_ways(mapped, school) if any(site.contains(x, z) for x, z in f[2])]
 
     footprints = [(i, t, r[:-1]) for i, t, r in features if "building" in t and len(r) > 3]
     if school["sources"].get("addsMissingBuildings"):
@@ -573,7 +580,7 @@ def main(school_id):
               "points": [[round(x, 2), round(z, 2)] for x, z in r], **looks.get(way, {})} for way, t, r in features if "highway" in t]
     lines = with_usual_crossings(lines)
     if "roadsFromAerial" in school:
-        held = {fix["way"] for fix in school.get("streetFixes", []) if "surface" in fix["tags"]}
+        held = {fix["way"] for fix in school.get("streetFixes", []) if "surface" in fix.get("tags", {})}
         lines = with_seen_surfaces(lines, [way for way, t, _ in features if "highway" in t], colors, {"look": school["roadsFromAerial"], "corner": (site.west, site.north), "per_meter": MASK_PER_METER, "held": held})
     rails = [{"bridge": t.get("bridge") == "yes", "points": [[round(x, 2), round(z, 2)] for x, z in r], **looks.get(way, {})} for way, t, r in features if "railway" in t]
     decks = cloud[kind == BRIDGE]

@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from survey import bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, under_stands, unmarked_deck_heights, with_measured_streets, with_shared_ends, with_usual_surface
+from survey import bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, under_stands, unmarked_deck_heights, with_measured_paths, with_measured_streets, with_shared_ends, with_usual_surface
 
 
 class PavedAreaTest(unittest.TestCase):
@@ -78,6 +78,13 @@ class MeasuredStreets(unittest.TestCase):
         self.assertEqual(fixed[0]["tags"], {"highway": "residential", "surface": "concrete", "name": "Mall"})
         self.assertEqual(fixed[1:], self.elements[1:])
         self.assertEqual(self.elements[0]["tags"]["highway"], "service")
+
+    def test_a_walk_seen_in_a_photo_is_moved_and_a_missing_one_is_added(self):
+        features = [(7, {"highway": "steps"}, [(0, 0), (9, 0)]), (8, {"highway": "footway"}, [(1, 1), (2, 2)])]
+        walks = with_measured_paths(features, [{"way": 7, "path": [[0, 0], [5, 0]], "evidence": "photo"}], [{"tags": {"highway": "footway"}, "path": [[5, 0], [6, 3]], "evidence": "photo"}])
+        self.assertEqual(walks[0][2], [(0, 0), (5, 0)])
+        self.assertEqual(walks[1], features[1])
+        self.assertEqual(walks[2][1:], ({"highway": "footway"}, [(5, 0), (6, 3)]))
 
     def test_a_fix_for_a_street_that_is_not_on_the_map_is_refused(self):
         with self.assertRaisesRegex(ValueError, "99"):

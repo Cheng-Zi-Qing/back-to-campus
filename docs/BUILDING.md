@@ -184,6 +184,9 @@ It automatically measures the length of the four sides, the ground height differ
 | Rubble wall of uneven stones | crafted buildings use material `rubbleStone`; for ordinary houses write `"wall": "rubble"` in the school config; the texture is in `src/architecture/rubble.ts` |
 | Half-timbered gables, wood-framed windows flush on the wall | `src/architecture/halfTimber.ts` `addTimberedGable`, `addSurfaceWindow`; materials `darkTimber`, `stucco` |
 | Wood shingle roof | material `woodShingle`, with `addPitchedRoof` |
+| Low garden wall along a path with turns: closed corners, end caps, coping. Never lay it segment by segment, the outer corners stay open | `src/architecture/lowWall.ts` `addLowWall` |
+| Dormitory wall: white paned windows with an air conditioner in the pane where it was seen, no stone frame | `src/architecture/dormWindow.ts` `addDormWall` |
+| Round pavilion with a folded roof; `bend` turns the wall once more under every tip, `skylight` puts a dome on the middle | `src/architecture/foldedPavilion.ts` `addFoldedPavilion` |
 | Low sign for a small building | add `"scale": 0.52` in `signs` in `school.json` |
 | Two brick colors, upper and lower, on an ordinary building | write `"lowerWall": { "tint", "meters", "isGrooved" }` in `looks` in the school config; `src/world/buildings/lowerWall.ts` |
 | Photo options for small houses: wall height, pitch, ridge direction, overhang | write `roofShape` in `looks`; for an example see `Law, Health Policy and Disability Center` in `school.json` |

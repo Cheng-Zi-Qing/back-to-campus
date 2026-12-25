@@ -1,4 +1,4 @@
-import { Box3, CanvasTexture, MeshStandardMaterial, Texture, Vector3 } from "three";
+import { Box3, CanvasTexture, InstancedMesh, MeshStandardMaterial, Texture, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { isInsideRing } from "./rings";
 import { createRetainingWalls, retainingWallDecks, retainingWallRings, withFilledGround } from "./retainingWalls";
@@ -32,6 +32,18 @@ describe("retaining walls", () => {
   it("carry a railing a metre above the high ground when they have one", () => {
     const { max } = new Box3().setFromObject(createRetainingWalls([{ ...wall, look: "brick", hasRailing: true }], look));
     expect(max.y).toBeCloseTo(5.1, 1);
+  });
+
+  it("carry a black railing where one was seen, and stay gray elsewhere", () => {
+    const colorsOf = (railing: "black" | "galvanized"): number[] => {
+      const found: number[] = [];
+      createRetainingWalls([{ ...wall, look: "whitewash", hasRailing: true, railing }], look).traverse((part) => {
+        if (part instanceof InstancedMesh && part.material instanceof MeshStandardMaterial) found.push(part.material.color.getHex());
+      });
+      return found;
+    };
+    expect(colorsOf("black")).toEqual([0x2a2c2d]);
+    expect(colorsOf("galvanized")).toEqual([0xb4b9ba]);
   });
 
   it("raise the ground that trees behind the wall stand on", () => {
