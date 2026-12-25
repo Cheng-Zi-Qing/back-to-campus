@@ -7,6 +7,7 @@
 - Commands to start a building: `pnpm building <school> <place>`; run `pnpm building:scan` and look at the shaded laser scan picture before listing parts; shared parts are in `src/architecture/facade.ts`, look there before writing one; when there are photos, measure them first with `pnpm photo:measure`; when done, run `pnpm building:check <school> <place>`
 - Before making or changing the ground, roads or sidewalks, read `docs/GROUND.md`
 - Before making or changing the sky, clouds, sun, shadows or haze, read `docs/SKY.md`: everything starts from the sun and must obey physics; after the change, run `pnpm sky <school>`
+- Before making or changing a river, lake or pond, read `docs/WATER.md`: from above you see the water body in the aerial's color, seen flat you see the sky; after the change, run `pnpm water <school>`
 - Before making or changing the paths, doors and relative positions between two buildings, read `docs/CONNECTIONS.md`; first run `pnpm outlines <school>` and `pnpm links <school> "<building A>" "<building B>"`
 - Polish automatically by `docs/LOOP.md`; the list of problems and the progress are in `schools/<school>/PROGRESS.md`, update it after every round
 - When you find a fault, build the tool before the fix: first make a check report it on the unfixed version, then fix it, see `docs/FEATURE.md`

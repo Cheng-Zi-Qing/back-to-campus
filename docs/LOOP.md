@@ -11,7 +11,7 @@ For how to manage sessions and temporary files, see [SESSIONS.md](SESSIONS.md). 
 ## Each round
 
 1. **Pick**: a problem the user just pointed out comes first; next, the worst measured one that `pnpm harness` gives; after that, the checklist. Items that need photos automatically go last. Do only one per round
-2. **Change**: by [FEATURE.md](FEATURE.md); a single building by [BUILDING.md](BUILDING.md), ground by [GROUND.md](GROUND.md), weather by [SKY.md](SKY.md). What can be written as a general rule must not be hard-coded for one school
+2. **Change**: by [FEATURE.md](FEATURE.md); a single building by [BUILDING.md](BUILDING.md), ground by [GROUND.md](GROUND.md), weather by [SKY.md](SKY.md), water by [WATER.md](WATER.md). What can be written as a general rule must not be hard-coded for one school
 3. **Check**: before and after screenshots from the same position, `pnpm check` (types, web tests, build and data tests in one run), and a timing comparison. Compare with photos or measurements, not with a feeling
 4. **File what was learned**: put it away by the filing table in FEATURE.md; add newly found problems to the checklist of their stage, do not fix them on the side
 5. **Pass the gate**: `pnpm round` measures the whole school again. With no progress, or with something else broken, it does not record the round
@@ -26,7 +26,7 @@ For how to manage sessions and temporary files, see [SESSIONS.md](SESSIONS.md). 
 - The score covers only position, size and height, not doors, windows, colors or likeness; for those, see the photo questions of `pnpm inspect`
 - **The laser scan is not the answer key; glance at the aerial first**: a building may have been demolished or newly built, and the laser passes through glass skylights. Once you confirm the scan is out of date, write it in `scanExceptions` with the evidence; never write one just to lower the score
 - **When a whole outline is "extra" all round, suspect the tool first**: check the edges against the raw laser points before touching the model. The first scan said `Hancher Auditorium` was one ring too big; in fact the tool had dropped the points at the roof edge, and following it would have broken a correct building
-- The score ignores trees and weather: after rebuilding the map or changing tree planting, run `pnpm trees <school>`; after changing sky, light or haze, run `pnpm sky <school>`; both must pass
+- The score ignores trees and weather: after rebuilding the map or changing tree planting, run `pnpm trees <school>`; after changing sky, light or haze, run `pnpm sky <school>`; after changing water, run `pnpm water <school>`; all must pass
 - After changing a check's rules, old and new scores cannot be compared; run `--keep` on the unfixed version first
 
 ## When to go to the user

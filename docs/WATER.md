@@ -1,0 +1,32 @@
+# Water: the rules
+
+Set with the user, 2026-12-24, after the river looked like soil from above. Water is not a colored surface: what you see is the sky mirrored in it plus the light that comes back out of the water body, and the angle of view decides how much of each. Both the realistic and the drawn look keep these rules.
+
+## What the eye sees
+
+| Where you look | The law | How to check |
+|---|---|---|
+| Straight down (from a bridge, from the air) | Almost no mirror: you see the water body. Its color is the one in the aerial image, which was also taken straight down | `pnpm water` compares the two at open spots |
+| The water body | Even. Silt is mixed through a river, so the aerial shows one color with no patches tens of meters wide. Large patches read as soil. Only shallows, shadows of the bank and wind streaks may change it | `pnpm water` compares the unevenness with the aerial's |
+| Flat across the water, far away | Mostly mirror: the far water takes the color of the sky and of what stands on the far bank; the nearer and steeper, the more water body shows through. The change is gradual | `pnpm water`: far water is at least 40% of the way from the body color to the sky |
+| Ripples | Fine and small on a river, they only break up the mirror; they do not change the color of the body. They travel with the one wind, see [SKY.md](SKY.md) | `pnpm wind` |
+| Sun glitter, reflections | From the same sun as everything else, see [SKY.md](SKY.md) | Look at pictures |
+
+## Where the numbers come from
+
+- **The body color is measured, not picked by eye.** `pnpm water <school>` prints the aerial's color at each open spot; the school's `water` colors in `school.json` are set so that the picture from above matches it. Do not copy a color from a photo taken flat across the water: that is mostly sky
+- **The aerial is the answer for the look from above, Street View from a bridge for the look across.** Write the place, direction and date of the Street View picture next to the school's `water` entry
+- The aerial was taken on one day. After rain a river is browner, in a dry autumn greener; keep to the aerial unless the user remembers it otherwise, and then write that down as the reason
+
+## Order of changes
+
+1. `pnpm water <school>` with `pnpm dev --port 5199` running (about 40 seconds). If it does not report the fault you see, add the check first
+2. Change the school's `water` colors; if that is not enough, the shared shading in `src/world/riverSurface.ts`, `lakeSurface.ts` and `waterShading.ts`
+3. Look at pictures: straight down, from a bank, along the water from low down, by day and at sunset, in both looks
+4. `pnpm water`, `pnpm sky` and `pnpm wind` must pass
+
+## Known deviations
+
+- The check finds its spots where water is at least 60 m wide; ponds and narrow streams are not judged
+- It judges the realistic look by day only
+- The aerial patch is 40 m across and the picture from 60 m up is a little larger; the unevenness of the two is compared as if they were the same size
