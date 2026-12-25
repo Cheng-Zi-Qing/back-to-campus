@@ -218,6 +218,7 @@
     { "x": -529.8, "z": 284, "reason": "Hillcrest Residence Hall 南翼北墙：步道画到墙边，街景 2025-08 那一段只有窗，没看到门" }
   ],
   "scanExceptions": [
+    { "west": -1128, "east": -1110, "north": 124, "south": 146, "reason": "Wendell Johnson Speech and Hearing Center 东南角外的两棵大树：激光打到的是树冠，街景 2015-10、2021-11" },
     { "west": -794, "east": -765, "north": 368, "south": 383, "reason": "Slater Residence Hall 南面：激光打到的旧楼已经拆了，卫星图上是废墟，街景 2025-08 那里是一栋新楼，还没做，见 PROGRESS" },
     { "west": -191, "east": -173, "north": 688, "south": 697, "reason": "Cambus Maintenance Facility 北墙外停着的两只拖车箱，不是房子，卫星图（2026 年查看）" },
     { "west": -582, "east": -564, "north": 289, "south": 304, "reason": "Hillcrest Residence Hall 南门西边的大树：激光打到的是树冠，街景 2015-10、2025-08" },
@@ -229,6 +230,8 @@
     { "west": -115, "east": -80, "north": 195, "south": 245, "reason": "Seamans Center 西边的楼：激光里有，航拍里已经拆掉，改成了种树的小广场" }
   ],
   "terrainGrades": [
+    { "ring": [[-1163.11, 102.79], [-1157.26, 100.19], [-1154.74, 105.86], [-1160.59, 108.46]], "from": [-1161.9, 105.6, 4.2], "to": [-1157.3, 103.6, 4.62], "evidence": "Wendell Johnson Speech and Hearing Center 正门前的水泥地一路平着通到门口，没有台阶，街景 2024-06" },
+    { "ring": [[-1146.42, 135.43], [-1136.92, 131.21], [-1131.64, 143.09], [-1141.15, 147.31]], "height": 6.86, "evidence": "Wendell Johnson Speech and Hearing Center 南面卸货台前的车位，激光 6.85 到 6.95，街景 2015-10" },
     { "ring": [[-512, 241.5], [-499, 241.5], [-499, 262], [-512, 262]], "from": [-511.4, 0, -12.65], "to": [-499, 0, -13.3], "evidence": "Hillcrest Residence Hall 餐厅南翼卸货门前的平地，激光 -12.7 到 -13.3，街景 2025-08" },
     { "ring": [[-155, -290], [-138.7, -290], [-138.7, -269.4], [-155, -269.4]], "height": -14.5, "evidence": "Iowa Advanced Technology Laboratories 弧顶南端的下沉院子，激光 -14.4 到 -14.6，比人行道低 1.3 米；街景 2015-10" },
     { "ring": [[-158.5, -269.4], [-138, -269.4], [-138, -264.4], [-158.5, -264.4]], "from": [-158, 0, -14.4], "to": [-138.5, 0, -13.25], "evidence": "Iowa Advanced Technology Laboratories 南面两道水泥墙夹着的坡道，激光和街景 2024-09" },
@@ -260,6 +263,7 @@
     { "ring": [[-207, 288], [-199.3, 288], [-199.3, 336], [-207, 336]], "evidence": "Stanley Museum of Art 东墙外的花坡，照片 facades/0079；航拍拍到的是刚完工的裸地" }
   ],
   "pavedAreas": [
+    { "ring": [[-1146.42, 135.43], [-1136.92, 131.21], [-1131.64, 143.09], [-1141.15, 147.31]], "surface": "asphalt", "evidence": "Wendell Johnson Speech and Hearing Center 南面卸货台前的车位，街景 2015-10" },
     { "ring": [[-731.5, 324.5], [-723.4, 324.5], [-723.4, 331], [-731.5, 331]], "evidence": "Slater Residence Hall 北门台阶到 Grand Ave 的水泥地，街景 2025-08" },
     { "ring": [[-723.4, 254.8], [-701.4, 254.8], [-701.4, 279.5], [-704.6, 279.5], [-704.6, 260], [-723.4, 260]], "evidence": "Rienow Residence Hall 东北的红砖和水泥铺地、东边的水泥路，谷歌卫星图（2026 年查看）、街景 2015-10" },
     { "ring": [[-737, 300.4], [-731.9, 300.4], [-731.9, 291.2], [-725.6, 291.2], [-721, 297.4], [-724.6, 302.2], [-728.4, 304], [-737, 303.8]], "evidence": "Rienow Residence Hall 南门到 Grand Ave 的水泥路和红砖铺地，街景 2025-08" },
@@ -423,6 +427,7 @@
   "water": { "look": "river", "silt": "#8a8069", "shade": "#6e6853" },
   "signColors": { "stone": "#b5a47f", "panel": "#141414", "lettering": "#f2f0ea", "accent": "#c9a54a", "wordmark": "IOWA" },
   "signs": [
+    { "building": 116181510, "x": -1162.9, "z": 109.7, "facing": [0.41, 0.91], "scale": 0.9, "evidence": "谷歌街景 2024-06，正门步道南侧，和墙垂直；一张街景反算，误差约 1 米" },
     { "building": 116893715, "x": -752.8, "z": 324.5, "facing": [1, 0], "scale": 0.9, "evidence": "谷歌街景 2025-08，北面草坪上，和街垂直；一张街景反算，误差约 2 米" },
     { "building": 117021879, "x": -747.8, "z": 293.2, "facing": [1, 0], "scale": 0.9, "evidence": "谷歌街景 2025-08，南面草坪上、卷帘门西边，和街垂直；两张街景交会定位，误差约 1 米" },
     { "building": 116272042, "x": -19.9, "z": 799.4, "facing": [1, 0], "scale": 0.8, "evidence": "谷歌街景 2024-07，S Capitol 街入口北侧的花池里，和街平行；由照片反推，误差约 1 米" },

@@ -35,7 +35,7 @@ export const slaterWalls: readonly Ring[] = [...towerWalls(TOWER).map(toHere), .
 export const slaterDecks: readonly Deck[] = [
   ...porchDecks(TOWER).map((deck) => ({ ...deck, points: deck.points.map(({ x, y, z }) => ({ x: x + FROM_RIENOW.shiftX, y, z: FROM_RIENOW.acrossZ - z })) })),
   { points: [{ x: STEPS.x, y: STEPS.top - STEPS.count * STEPS.rise, z: STEPS.front - STEPS.count * STEPS.tread }, { x: STEPS.x, y: STEPS.top, z: STEPS.front }, { x: STEPS.x, y: STEPS.top, z: ENTRANCE_BLOCK.z[0] - 0.1 }], width: 2 * STEPS.half, kind: "path" },
-  { points: [{ x: SIDE_RAMP.x, y: SIDE_RAMP.low, z: SIDE_RAMP.to }, { x: SIDE_RAMP.x, y: SIDE_DOOR.floor, z: SIDE_RAMP.from }, { x: SIDE_RAMP.x, y: SIDE_DOOR.floor, z: SIDE_DOOR.plot.z[0] }], width: 2 * SIDE_RAMP.half, kind: "path" },
+  { points: [{ x: SIDE_RAMP.x, y: SIDE_RAMP.low, z: SIDE_RAMP.to }, { x: SIDE_RAMP.x, y: SIDE_DOOR.floor, z: SIDE_RAMP.from }, { x: SIDE_RAMP.x, y: SIDE_DOOR.floor, z: 352.5 }, { x: SIDE_DOOR.plot.x[0] - 0.2, y: SIDE_DOOR.floor, z: 352.5 }], width: 2 * SIDE_RAMP.half, kind: "path" },
 ];
 
 const PLANTER = [{ x: -723.3, z: 328.4 }, { x: -721.6, z: 326.6 }, { x: -719.6, z: 326.8 }, { x: -718.1, z: 329 }, { x: -718.1, z: 332.6 }, { x: -723.3, z: 332.6 }] as const;

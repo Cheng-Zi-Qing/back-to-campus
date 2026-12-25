@@ -249,6 +249,10 @@ def painted_stalls(rows):
     return [{name: value for name, value in row.items() if name != "evidence"} for row in rows]
 
 
+def paved_rings(school, surface):
+    return [area["ring"] for area in school.get("pavedAreas", []) if area.get("surface", "concrete") == surface]
+
+
 def line_width(line):
     lanes = line["lanes"] or 0
     if line.get("junction") == "roundabout" and line["kind"] in STREET_KINDS:
@@ -299,7 +303,7 @@ def classify_ground(site, planted, covers):
     kerbside = round_corners(canvas, line_field(canvas, streets), streets)
     lots = ring_field(canvas, covers["parking"])
     islands = island_field(canvas, lots, covers["colors"], covers["trees"])
-    lots = without_islands(lots, islands)
+    lots = np.maximum(without_islands(lots, islands), ring_field(canvas, covers["asphalt"]))
     kerbed = np.maximum(kerbside, lots)
     roads = without_potholes(canvas, np.maximum(kerbed, line_field(canvas, drives)), covers["trees"])
     paved = np.maximum(mask_field(~planted), line_field(canvas, walks))
@@ -558,7 +562,7 @@ def main(school_id):
         line["deck"] = joined["deck"]
     out.mkdir(parents=True, exist_ok=True)
     parking = [r for _, t, r in features if t.get("amenity") == "parking" and "building" not in t and t.get("parking") != "multi-storey"]
-    covers = {"canopy": ndimage.binary_opening((canopy > 3) & ~near_building), "parking": parking, "colors": colors, "trees": trees, "lines": lines, "rails": rails, "hidden": built | river, "water": river, "untouched": untouched, "shaped": ground, "waterLevel": water_level, "built": built, "beaches": site.raster(beaches, MASK_PER_METER), "rockShores": school["sources"].get("rockShores"), "plazas": [area["ring"] for area in school.get("pavedAreas", [])], "beds": [area["ring"] for area in school.get("plantedAreas", [])]}
+    covers = {"canopy": ndimage.binary_opening((canopy > 3) & ~near_building), "parking": parking, "asphalt": paved_rings(school, "asphalt"), "colors": colors, "trees": trees, "lines": lines, "rails": rails, "hidden": built | river, "water": river, "untouched": untouched, "shaped": ground, "waterLevel": water_level, "built": built, "beaches": site.raster(beaches, MASK_PER_METER), "rockShores": school["sources"].get("rockShores"), "plazas": paved_rings(school, "concrete"), "beds": [area["ring"] for area in school.get("plantedAreas", [])]}
     for line in lines:
         line["width"] = measured_width(line, school.get("stepWidths", [])) or line_width(line)
     lines = with_room_between(lines)

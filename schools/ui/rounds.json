@@ -424,5 +424,21 @@
     },
     "minutes": 17,
     "unmeasured": "road widths are not part of the score"
+  },
+  {
+    "round": 34,
+    "date": "2026-12-25",
+    "did": "Patrol 401; Wendell Johnson Speech and Hearing Center modeled from Street View",
+    "learned": "A pier-and-panel wall is one shared part; buildings with their own porch must be registered with their own walls, now a test",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1040,
+      "is": 1040
+    },
+    "plain": {
+      "was": 87,
+      "is": 86
+    },
+    "minutes": 28
   }
 ]
