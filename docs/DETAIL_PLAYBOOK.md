@@ -1265,3 +1265,13 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Look again at the oldest photos after the model stands: a railing, a door sign and a ramp were in pictures taken hours before and had been passed over, and the checks said nothing
 - `pnpm sightlines` sees steps in depth of 2.5 cm and more, no change of color. Measure a flush band by hand from the solved camera and keep it out of `golden/sightlines.json`
 - Low walls around a bed block as thin strips along their edges, not as one filled ring, or `pnpm inspect` reports every plant in the bed as standing inside a wall
+
+## Old masonry halls (`Calvin Hall`, `Gilmore Hall`)
+
+- **The symmetry of an old hall is a second ruler.** A camera with few good corners was off by 25 pixels on the west side of Gilmore; the columns and bays repeat every 4.2 m about the middle, so the spacing from the good front plus the middle from the scan placed every window. Say in the checklist which numbers come from symmetry
+- **Zoom in before drawing a door from memory of a wide picture.** The side door of the annex was first drawn with a pediment. A picture with `fov=15` from the same spot showed a flat cornice, a double door with a glass strip and a stone diamond above. The same picture showed that the lane was concrete, not asphalt
+- Steps that the public map draws beside a wall may lead through it. Look at both ends in Street View, make the flight by hand, lower the ground 0.3 m under it with `terrainGrades`, and turn the mapped way into the walk that goes on from its top
+- A landing and the flight below it are one deck with three points. As two decks, the check looks past the end of the wide landing, lands far down the flight and reports an end in the air
+- A planter as one closed collision ring puts its own trees "inside a wall". Use the rim only: `slottedWallRings` around the closed outline
+- A new plaza is grass until `pavedAreas` says otherwise: the aerial sees tree crowns, not concrete. Look at the first picture of the ground before trusting the model around it
+- `pnpm shots` counts headings against the compass: a positive one turns west. Compass 110 is -1.92

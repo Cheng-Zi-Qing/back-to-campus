@@ -6,7 +6,7 @@ import type { FacadeFrame } from "./parts";
 import { halfRing } from "./romanesque";
 
 export type Quoins = Readonly<{ corner: "start" | "end"; bottom: number; top: number; pitch: number; high: number; width: number; out: number; stone: FacadeMaterial }>;
-export type RoundWindow = Readonly<{ x: number; y: number; radius: number; ring: number; out: number; stone: FacadeMaterial }>;
+export type RoundWindow = Readonly<{ x: number; y: number; radius: number; ring: number; out: number; stone: FacadeMaterial; hasBars?: boolean }>;
 export type Pediment = Readonly<{ x: number; base: number; peak: number; width: number; out: number; shape: "triangle" | "arc"; stone: FacadeMaterial }>;
 export type LeafColumn = Readonly<{ x: number; out: number; floor: number; top: number; radius: number; stone: FacadeMaterial }>;
 
@@ -27,12 +27,12 @@ export function addQuoins(kit: Kit, frame: FacadeFrame, quoins: Quoins): void {
   for (const level of quoinLevels(quoins)) addBox(kit, frame, stone, { x, bottom: level, top: level + high, width: width + out, back: 0, front: out });
 }
 
-export function addRoundWindow(kit: Kit, frame: FacadeFrame, { x, y, radius, ring, out, stone }: RoundWindow): void {
+export function addRoundWindow(kit: Kit, frame: FacadeFrame, { x, y, radius, ring, out, stone, hasBars = true }: RoundWindow): void {
   const facing = new Matrix4().makeRotationX(Math.PI / 2);
   kit.add("glass", new CylinderGeometry(radius, radius, 0.02, 32), placedIn(frame, x, y, GLASS_OUT).multiply(facing));
   for (const turn of [0, Math.PI]) kit.add(stone, halfRing(radius, radius + ring, out), placedIn(frame, x, y, 0).multiply(new Matrix4().makeRotationZ(turn)));
   addBox(kit, frame, stone, { x, bottom: y + radius, top: y + radius + ring + 0.1, width: 0.24, back: 0, front: out + 0.06 });
-  for (const share of [-0.5, 0, 0.5]) {
+  for (const share of hasBars ? [-0.5, 0, 0.5] : []) {
     const [offset, half] = [share * radius, radius * Math.sqrt(1 - share * share)];
     addBox(kit, frame, "sash", { x: x + offset, bottom: y - half, top: y + half, width: BAR, back: GLASS_OUT, front: GLASS_OUT + 0.05 });
     addBox(kit, frame, "sash", { x, bottom: y + offset - BAR / 2, top: y + offset + BAR / 2, width: 2 * half, back: GLASS_OUT, front: GLASS_OUT + 0.05 });
