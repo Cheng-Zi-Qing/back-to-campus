@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { loadLandmarks, NO_LANDMARKS, schoolIdFrom } from "./schoolLandmarks";
 
-const sharedSources = import.meta.glob<string>(["../**/*.ts", "!../**/*.test.ts", "!../sampleViewer.ts"], { query: "?raw", import: "default", eager: true });
+const sharedSources = import.meta.glob<string>(["../**/*.ts", "!../**/*.test.ts"], { query: "?raw", import: "default", eager: true });
 
 describe("choosing a school", () => {
   it("opens the pilot school unless the address names another", () => {

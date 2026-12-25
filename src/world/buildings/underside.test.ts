@@ -1,14 +1,11 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import rawMap from "../../../public/schools/ui/map.json?raw";
 import type { Building } from "../mapPackage";
 import { planBuilding } from "./massing";
 import { SURFACE_KEYS } from "./meshWriter";
 import type { Corners, Writers } from "./meshWriter";
 import { undersideTriangles } from "./underside";
 import { writeBuilding } from "./writeBuilding";
-
-const { buildings } = JSON.parse(rawMap) as { buildings: Building[] };
 
 const facingDownArea = ([[ax, , az], [bx, , bz], [cx, , cz]]: Corners): number => ((bx - ax) * (cz - az) - (bz - az) * (cx - ax)) / 2;
 
@@ -36,10 +33,5 @@ describe("the underside of an upper storey", () => {
       street: null, roofColor: null, isPitched: false, year: 1960, address: null, isUniversity: true, tiers: [{ ring: [[0, -1], [30, -1], [30, 20], [0, 20]], base: 6, top: 14 }],
     };
     expect(downwardAreaAt(hall, 6)).toBeCloseTo(30 * 21, 3);
-  });
-
-  it("leaves no stepped building of the campus open from below", () => {
-    const open = buildings.filter(({ tiers, isOpenRoof, type }) => tiers.length > 0 && !isOpenRoof && type !== "shelter").filter((building) => building.tiers.some(({ base }) => downwardAreaAt(building, base) < 1));
-    expect(open.map(({ name, id }) => name ?? id)).toEqual([]);
   });
 });

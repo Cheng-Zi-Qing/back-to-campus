@@ -1,5 +1,0 @@
-{
-  "cases": [
-    { "place": "kinnick", "name": "Kinnick Stadium", "sport": "football", "center": [-1241.7, 295.9], "wide": 48.77, "long": 109.73, "note": "航拍上白边线内侧在 -1260.5 和 -1212.2、底线在 241 和 350.7；航拍在这里比激光偏东约 5.3 米（用两边看台前沿对出来的），已减掉", "seen": [{ "from": "aerial.jpg", "month": "2025-10" }, { "from": "OpenStreetMap way 162779822, center -1241.4,296", "month": "2025-12" }] }
-  ]
-}

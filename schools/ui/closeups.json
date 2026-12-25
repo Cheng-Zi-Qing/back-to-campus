@@ -1,8 +1,0 @@
-{
-  "grounds": [
-    { "name": "Kinnick Stadium field turf", "stand": [-1241.7, 300, 0] },
-    { "name": "Kinnick Stadium yard line", "stand": [-1241.7, 296.5, 1.2] },
-    { "name": "lawn at -150,-20", "stand": [-150, -20, 0] },
-    { "name": "Hawkins Dr road", "stand": [-1131, 330, 0] }
-  ]
-}

@@ -6,7 +6,7 @@ Photos are copyrighted by the people who took them. The repository keeps only **
 
 ## Just looking at the map
 
-No photos and no laser scan download are needed. `pnpm install`, `pnpm school ui` (downloads the finished map once), `pnpm dev --port 5199`, then open `http://localhost:5199/`.
+The University of Iowa is online at <https://ui.back-to-campus.workers.dev>. A school built on this computer opens with `pnpm dev --port 5199` at `http://localhost:5199/?school=<school>`.
 
 ## Changing an existing building
 
@@ -19,7 +19,7 @@ No photos and no laser scan download are needed. `pnpm install`, `pnpm school ui
 1. First read [BUILDING.md](BUILDING.md): ask what is remembered, find photos of every side, write the checklist, and only then write the model
 2. When the school has a building directory, set `buildingDirectory` in `school.json` and run `python factory/facade_photos.py <school> <folder>`: it downloads by building name and assembles a comparison sheet
 3. Look at Street View of all four sides yourself first: `pnpm inspect` and `pnpm photos` give Google Street View links aimed at each side; open them one by one with Claude's Chrome extension and note the year and month of capture. Send the links to the user and ask for screenshots only if the extension is not installed or that side has no Street View. Use them only for comparison: no bulk fetching, nothing saved in the repository. A headless browser can open Google Maps but cannot see Street View imagery; do not try to work around this
-4. Map, laser scan and aerial source data are downloaded and generated with `pnpm school <school>`; `ui` has a finished map, add `--rebuild` to redo it from source data
+4. Map, laser scan and aerial source data are downloaded and generated with `pnpm school <school>`; add `--rebuild` to redo it from source data
 
 ## Rules
 
@@ -27,4 +27,3 @@ No photos and no laser scan download are needed. `pnpm install`, `pnpm school ui
 - Do not commit photos, screenshots or textures cut from photos; write only the address, author and license in the checklist or [SOURCES.md](../data/SOURCES.md)
 - Do not commit conversation logs either; rewrite what was learned in a conversation as a general method before putting it in a document, without copying the words and without personal stories
 - Mark parts for which no photo was found as `guessed`
-- `sample.html` is a photo comparison page for a single wall corner; the `public/samples/` it needs contains textures derived from photos and is not in the repository, so it does not open after cloning; the map page is not affected
