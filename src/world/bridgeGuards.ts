@@ -1,5 +1,6 @@
+import { heightOnDeck } from "./bridges";
 import type { Deck, DeckEdge } from "./bridges";
-import { boxOutline, capped, stretch } from "./bridgeFrame";
+import { boxOutline, capped, partOf, stretch } from "./bridgeFrame";
 import type { DeckFrame, Outline, Quad } from "./bridgeFrame";
 
 const RAILING = { height: 1.1, inset: 0.08, post: 0.07, postEvery: 2.5 } as const;
@@ -8,22 +9,41 @@ const PICKET = { width: 0.022, every: 0.14, foot: 0.1 } as const;
 const BARRIER = { height: 0.82, foot: 0.42, head: 0.22, segment: 6, joint: 0.04 } as const;
 const BARRIER_RAIL = { height: 1.06, size: 0.07, postEvery: 3 } as const;
 const SEAMLESS = 0.001;
+const JUNCTION = { every: 0.25, level: 0.6, shortest: 0.6 } as const;
 
 export type Guards = Readonly<{ steel: readonly Quad[]; concrete: readonly Quad[] }>;
 
-export function guardsOf(deck: Deck, frame: DeckFrame): Guards {
+export function guardsOf(deck: Deck, frame: DeckFrame, others: readonly Deck[] = []): Guards {
   if (deck.kind === "rail") return { steel: [], concrete: [] };
   const { left, right } = deck.edges ?? { left: "railing", right: "railing" };
-  const parts = ([[-1, left], [1, right]] as const).map(([side, edge]) => guardOf(deck, frame, { side, edge }));
+  const parts = ([[-1, left], [1, right]] as const).map(([side, edge]) => guardOf(deck, frame, { side, edge, others }));
   return { steel: parts.flatMap(({ steel }) => steel), concrete: parts.flatMap(({ concrete }) => concrete) };
 }
 
-function guardOf(deck: Deck, frame: DeckFrame, { side, edge }: Readonly<{ side: -1 | 1; edge: DeckEdge }>): Guards {
+function guardOf(deck: Deck, frame: DeckFrame, { side, edge, others }: Readonly<{ side: -1 | 1; edge: DeckEdge; others: readonly Deck[] }>): Guards {
   const hasBarrier = deck.look?.hasBarrier === true && deck.kind === "road";
   if (edge === "none" || (edge === "barrier" && !hasBarrier)) return { steel: [], concrete: [] };
   if (hasBarrier) return barrier(frame, side * (deck.width / 2 - BARRIER.foot / 2), side);
   const line = side * (deck.width / 2 - RAILING.inset);
-  return { steel: deck.look?.railing === "pickets" ? picketRailing(frame, line) : barRailing(frame, line), concrete: [] };
+  const railing = deck.look?.railing === "pickets" ? picketRailing : barRailing;
+  return { steel: closedParts(frame, line, others).flatMap((part) => railing(part, line)), concrete: [] };
+}
+
+function closedParts(frame: DeckFrame, line: number, others: readonly Deck[]): DeckFrame[] {
+  if (others.length === 0) return [frame];
+  const count = Math.max(1, Math.ceil(frame.length / JUNCTION.every));
+  const spots = Array.from({ length: count + 1 }, (_, index) => (index * frame.length) / count);
+  const isOpen = spots.map((along) => {
+    const [x, y, z] = frame.sectionAt(along).at(line, 0);
+    return others.some((other) => Math.abs((heightOnDeck(other, x, z) ?? Number.POSITIVE_INFINITY) - y) < JUNCTION.level);
+  });
+  if (!isOpen.includes(true)) return [frame];
+  const starts = spots.flatMap((along, index) => (isOpen[index] === false && isOpen[index - 1] !== false ? [along] : []));
+  const ends = spots.flatMap((along, index) => (isOpen[index] === false && isOpen[index + 1] !== false ? [along] : []));
+  return starts.flatMap((from, index) => {
+    const to = ends[index] ?? from;
+    return to - from < JUNCTION.shortest ? [] : [partOf(frame, from, to)];
+  });
 }
 
 function posts(frame: DeckFrame, { line, every, size, outlineHeight, foot = 0 }: Readonly<{ line: number; every: number; size: number; outlineHeight: number; foot?: number }>): Quad[] {
