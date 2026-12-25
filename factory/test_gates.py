@@ -14,6 +14,16 @@ class Gates(unittest.TestCase):
     def test_a_driveway_that_ends_at_a_wall_gets_a_gate_there(self):
         self.assertEqual(gates([(20, -30), (20, -0.5)]), [[20.0, 0.0]])
 
+    def test_an_entrance_seen_in_street_view_gets_a_gate_without_any_driveway(self):
+        self.assertEqual(find_gates({**HALL, "type": "ramp", "knownGates": [[10.4, -0.8]]}, []), [[10.4, 0.0]])
+
+    def test_an_entrance_noted_far_from_the_wall_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "knownGates"):
+            find_gates({**HALL, "type": "ramp", "knownGates": [[10, -9]]}, [])
+
+    def test_a_driveway_to_an_entrance_already_noted_adds_no_second_gate(self):
+        self.assertEqual(gates([(20, -30), (20, -0.5)], knownGates=[[18, 0]]), [[18.0, 0.0]])
+
     def test_a_driveway_that_runs_along_the_wall_gets_none(self):
         self.assertEqual(gates([(5, -1), (20, -1)]), [])
 

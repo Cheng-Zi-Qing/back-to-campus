@@ -31,6 +31,7 @@ import { isKeyOf, KEYS } from "./app/keys";
 import { clampPitch, stepFlyer } from "./walk/flyer";
 import { stepWalker } from "./walk/walker";
 import type { WalkerPosition } from "./walk/walker";
+import { DEPTH } from "./architecture/stackedDepth";
 import { outsideOwned, readDecks } from "./world/bridges";
 import { createBridges } from "./world/createBridges";
 import { createBuildings } from "./world/buildings/createBuildings";
@@ -133,7 +134,7 @@ const generated = { ...summary, lines: outsideOwned(summary.lines, crafted.owned
 const decks = readDecks(generated, terrain);
 const stairs = createStairs(planStairs(generated, terrain.heightAt));
 const signSpots = placeSigns(summary);
-const walkWorld = withWater(createWalkWorld(terrain, [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)), ...[...crafted.walls, ...signRings(signSpots), ...retainingWallRings(summary.retainingWalls)].map((ring) => ({ ring }))], [...decks, ...crafted.decks, ...quayDecks(summary.quays), ...retainingWallDecks(summary.retainingWalls)]), summary.waterLevel);
+const walkWorld = withWater(createWalkWorld(terrain, [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)), ...[...crafted.walls, ...signRings(signSpots), ...retainingWallRings(summary.retainingWalls)].map((ring) => ({ ring })), ...(crafted.rails ?? [])], [...decks, ...crafted.decks, ...quayDecks(summary.quays), ...retainingWallDecks(summary.retainingWalls)]), summary.waterLevel);
 const signs = createSigns(signSpots, summary.signColors, withFilledGround(terrain, summary.retainingWalls).heightAt);
 const aerial = await loadPicture(map.aerialUrl);
 aerial.colorSpace = SRGBColorSpace;
@@ -148,7 +149,7 @@ function drawingNow(): CampusDrawing {
 
 const renderer = createRenderer(requirePresent(document.querySelector<HTMLElement>("#stage"), "#stage element"));
 const scene = new Scene();
-const camera = new PerspectiveCamera(58, 1, 0.2, 4000);
+const camera = new PerspectiveCamera(58, 1, DEPTH.near, 4000);
 camera.rotation.order = "YXZ";
 const day = await loadSkyPicture(WEATHER.day.sky.url, SRGBColorSpace);
 allowDrawnShading();
