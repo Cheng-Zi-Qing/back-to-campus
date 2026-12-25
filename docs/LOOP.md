@@ -1,51 +1,51 @@
-# 自动打磨循环
+# The automatic polishing loop
 
-启动：对 agent 说「start the loop for <学校>」，它按 [campus-loop](../.claude/skills/campus-loop/SKILL.md) 一轮接一轮做。每轮结束用 `pnpm round` 记到 `schools/<学校>/rounds.json`，它会提醒该巡查、该复盘流程、该汇报、该换会话。
+To start: tell the agent "start the loop for <school>", and it works round after round by [campus-loop](../.claude/skills/campus-loop/SKILL.md). At the end of each round, record it in `schools/<school>/rounds.json` with `pnpm round`, which reminds you when it is time to patrol, to review the process, to report and to change sessions.
 
-用户定的顺序（2026-12-23）：**地图范围 → 核心建筑 → 群体建筑 → 拼接 → 道路细节 → 交互**。每个环节都跑同一个循环：
+The order set by the user (2026-12-23): **map extent → core buildings → building groups → joining them → road details → interaction**. Every stage runs the same loop:
 
-> 挑一个问题 → 改 → 检查 → 收纳 → 下一个
+> pick a problem → change → check → file what was learned → next
 
-会话和临时文件怎么管，见 [SESSIONS.md](SESSIONS.md)。进度只写在 `schools/<学校>/PROGRESS.md`。会话被压缩或重开后，先跑 `pnpm harness <学校>`，从它说的那一步接着做，不靠记忆。
+For how to manage sessions and temporary files, see [SESSIONS.md](SESSIONS.md). Progress is written only in `schools/<school>/PROGRESS.md`. After a session is compacted or restarted, first run `pnpm harness <school>` and continue from the step it names; do not rely on memory.
 
-## 每一轮
+## Each round
 
-1. **挑**：用户刚指出的问题最优先；其次是 `pnpm harness` 给出的、量出来最严重的一处；再其次是清单。要照片的条目自动排到最后。一轮只做一条
-2. **改**：按 [FEATURE.md](FEATURE.md)；单栋楼按 [BUILDING.md](BUILDING.md)，地面按 [GROUND.md](GROUND.md)，天气按 [SKY.md](SKY.md)。能写成通用规则的，不写死在某一所学校
-3. **检查**：同位置前后截图、`pnpm check`（类型、网页测试、打包、数据测试一次跑完）、耗时对比。和照片或实测对，不和感觉对
-4. **收纳**：按 FEATURE.md 的收纳表归位；新发现的问题加进对应环节的清单，不顺手改
-5. **过关口**：`pnpm round` 会重新量一遍全校。没进步、或者把别处修坏了，都不给记
-6. **更新 `PROGRESS.md`**：做完的移到「已做」，写一句改了什么、还差什么
+1. **Pick**: a problem the user just pointed out comes first; next, the worst measured one that `pnpm harness` gives; after that, the checklist. Items that need photos automatically go last. Do only one per round
+2. **Change**: by [FEATURE.md](FEATURE.md); a single building by [BUILDING.md](BUILDING.md), ground by [GROUND.md](GROUND.md), weather by [SKY.md](SKY.md). What can be written as a general rule must not be hard-coded for one school
+3. **Check**: before and after screenshots from the same position, `pnpm check` (types, web tests, build and data tests in one run), and a timing comparison. Compare with photos or measurements, not with a feeling
+4. **File what was learned**: put it away by the filing table in FEATURE.md; add newly found problems to the checklist of their stage, do not fix them on the side
+5. **Pass the gate**: `pnpm round` measures the whole school again. With no progress, or with something else broken, it does not record the round
+6. **Update `PROGRESS.md`**: move finished items to `已做` (done), with one sentence on what changed and what is still missing
 
-## 成绩怎么算
+## How the score works
 
-`pnpm score <学校>` 约 30 秒，把每栋精做楼和激光比，分数越低越好，存在 `schools/<学校>/score.json`。
+`pnpm score <school>` takes about 30 seconds: it compares every crafted building with the laser scan (lower is better) and saves the result in `schools/<school>/score.json`.
 
-- 每处的分 = 面积 × 高差（最多算 5 米）。沿墙的窄条打两折，高处屋顶打三折，离步道 25 米以外打五折；悬空、戳穿、长在墙里每处 60 分
-- 另外记一个数：还有几栋校舍用的是通用模板（`plain`）。分数持平但这个数变小，也算进步，`pnpm round` 照样记
-- 分数只管位置、大小和高度，管不了门窗、颜色和像不像，那些看 `pnpm inspect` 的照片问题
-- **激光不是标准答案，先和航拍对一眼**：楼可能拆了、新盖了，激光会穿过玻璃天窗。确认是激光过时，写进 `scanExceptions` 并写明依据；不许为了降分写
-- **一整圈都「多出来」时，先怀疑工具**：拿原始激光点核对边缘再动模型。第一次扫描说 `Hancher Auditorium` 大了一圈，其实是工具把屋顶边缘的点丢了，照着改就会把对的楼改坏
-- 分数不管树和天气：重建地图或改了种树后跑 `pnpm trees <学校>`，改了天空、光或雾后跑 `pnpm sky <学校>`，两样都要通过
-- 改了检查规则，新旧分数不能比，要先在没修的版本上 `--keep`
+- Points per spot = area × height difference (counted up to 5 m). Narrow strips along a wall count at 0.2, high roofs at 0.3, spots more than 25 m from a walkway at 0.5; anything floating, poking through or growing inside a wall is 60 points per spot
+- It also records one more number: how many school buildings still use the generic template (`plain`). Holding the score level while this number drops also counts as progress, and `pnpm round` records it
+- The score covers only position, size and height, not doors, windows, colors or likeness; for those, see the photo questions of `pnpm inspect`
+- **The laser scan is not the answer key; glance at the aerial first**: a building may have been demolished or newly built, and the laser passes through glass skylights. Once you confirm the scan is out of date, write it in `scanExceptions` with the evidence; never write one just to lower the score
+- **When a whole outline is "extra" all round, suspect the tool first**: check the edges against the raw laser points before touching the model. The first scan said `Hancher Auditorium` was one ring too big; in fact the tool had dropped the points at the roof edge, and following it would have broken a correct building
+- The score ignores trees and weather: after rebuilding the map or changing tree planting, run `pnpm trees <school>`; after changing sky, light or haze, run `pnpm sky <school>`; both must pass
+- After changing a check's rules, old and new scores cannot be compared; run `--keep` on the unfixed version first
 
-## 什么时候找用户
+## When to go to the user
 
-**目标：整个校园都完好（用户 2026-12-23 定）。清单没空就一直做。**
+**Goal: the whole campus in good shape (set by the user, 2026-12-23). Keep going as long as the list is not empty.**
 
-- 一个环节的清单空了：打开页面请用户看，同时继续做下一个环节，不干等
-- 街景先自己用 Chrome 扩展看，见 [PHOTOS.md](PHOTOS.md)。需要用户的记忆，或街景看不到、要用户截图才能往下做：把这条标「等用户」，先做下一条
-- 同一条改了两轮还不对：写明卡在哪，标「卡住」，先做别的
-- 每做完五条汇报一次，汇报完接着做
-- 要删用户的东西、提交代码、对外发布、花钱：先问
+- A stage's list is empty: open the page and ask the user to look, and keep working on the next stage meanwhile, without waiting idle
+- Look at Street View yourself with the Chrome extension first, see [PHOTOS.md](PHOTOS.md). If you need what the user remembers, or Street View does not show it and you cannot go on without a screenshot from the user: mark the item `等用户` (waiting for the user) and do the next one
+- Still wrong after two rounds on the same item: write where it is stuck, mark it `卡住` (stuck), and do something else first
+- Report after every five finished items, then carry on
+- Deleting the user's things, committing code, publishing outside, spending money: ask first
 
-### 怎样算「整个校园完好」
+### What counts as "the whole campus in good shape"
 
-- 每个环节的清单都空了，剩下的只有「等用户」
-- 从地标菜单逐个走到，走近看没有悬空、穿模、冒草、裂缝
-- 每栋校舍都有至少一张照片核对过；没有照片的标「推测」并列给用户
-- 每三轮巡查一遍：`pnpm patrol <学校> <种子> <文件夹>` 随机挑十栋楼截图并拼成一张 `sheet.jpg`，每次换一个种子，把看到的毛病加进清单。清单空了但巡查还能找到毛病，就不算完
+- Every stage's list is empty, with only `等用户` items left
+- Walking to each place from the landmark menu one by one, nothing up close is floating or clipping, no grass pokes through, there are no cracks
+- Every school building has been checked against at least one photo; those without a photo are marked `推测` (guessed) and listed for the user
+- Patrol every three rounds: `pnpm patrol <school> <seed> <folder>` picks ten buildings at random, takes screenshots and joins them into one `sheet.jpg`; use a new seed each time, and add the faults you see to the list. If the list is empty but a patrol still finds faults, it is not finished
 
-## 进度写在哪
+## Where progress is written
 
-每所学校一份 `schools/<学校>/PROGRESS.md`：没做的写成 `- [ ]`，做完打勾；等用户的写上「等用户」，卡住的写上「卡住」，`pnpm harness <学校>` 会跳过它们，点名等待的楼也会跳过。`ui` 的那份是范例。
+One `schools/<school>/PROGRESS.md` per school: write an undone item as `- [ ]` and tick it when done; put `等用户` on one waiting for the user and `卡住` on a stuck one, and `pnpm harness <school>` skips them, and it does not suggest a building that such an item names. The `ui` one is the example.

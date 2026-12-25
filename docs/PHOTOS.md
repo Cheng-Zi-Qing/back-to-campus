@@ -1,30 +1,30 @@
-# 照片：仓库里不放，助手自己找
+# Photos: none in the repository, the agent finds them
 
-照片的版权属于拍摄者，仓库只存**网址、量出来的尺寸和部件清单**。克隆这个项目后，由你的 Claude 或 Codex 按下面的办法找，存到本机的 `data/raw/`（已忽略，不会被提交）。
+Photos are copyrighted by the people who took them. The repository keeps only **web addresses, measured sizes and lists of parts**. After cloning this project, have your Claude or Codex find them as described below and save them in `data/raw/` on your machine (ignored, never committed).
 
-**以最新的为准**：样子照最新的街景和照片做。街景左上角有拍摄日期，附近有更新的全景就换过去；只有旧图时可以用，依据里写明年份和「没有更新的」。`pnpm evidence <学校>` 列出还只靠旧图的位置。
+**The newest wins**: build the look from the latest Street View and photos. Street View shows the capture date in the top left; if a newer panorama is nearby, switch to it. When only old pictures exist, you may use them, and write the year and `没有更新的` (nothing newer) in the evidence. `pnpm evidence <school>` lists the views that still rest on an old picture.
 
-## 只想看地图
+## Just looking at the map
 
-不需要任何照片，也不用下载激光数据。`pnpm install`、`pnpm school ui`（下载一次成品地图）、`pnpm dev --port 5199`，打开 `http://localhost:5199/`。
+No photos and no laser scan download are needed. `pnpm install`, `pnpm school ui` (downloads the finished map once), `pnpm dev --port 5199`, then open `http://localhost:5199/`.
 
-## 想改一栋已有的楼
+## Changing an existing building
 
-1. 打开 `schools/<学校>/references/<地标编号>.md`，里面有这栋楼用过的照片网址和每面的部件清单
-2. 按网址重新看照片；网址失效就用楼名搜建筑师官网、学校设施页、校报、维基图库
-3. 清单里的 `0203.jpg` 这类编号是名录照片在 `data/raw/facades/<学校>/` 的本机文件名，仓库里没有
+1. Open `schools/<school>/references/<place>.md`: it has the photo addresses used for this building and the list of parts for each side
+2. Look at the photos again at those addresses; if an address is dead, search by building name on the architect's website, the school's facilities pages, the campus newspaper and Wikimedia Commons
+3. Numbers such as `0203.jpg` in a checklist are local file names of directory photos in `data/raw/facades/<school>/`; the repository does not have them
 
-## 想做新的楼或新的学校
+## Making a new building or a new school
 
-1. 先读 [BUILDING.md](BUILDING.md)：问记忆、每一面找照片、列清单，然后才写模型
-2. 学校有楼宇名录时，在 `school.json` 写 `buildingDirectory`，运行 `python factory/facade_photos.py <学校> <文件夹>`，会按楼名下载并拼成对照图
-3. 四面街景先自己看：`pnpm inspect` 和 `pnpm photos` 会给出对准那一面的谷歌街景链接，用 Claude 的 Chrome 扩展逐张打开，记下拍摄年月。没装扩展、那一面没有街景，才把链接发给用户请用户截图。只对照，不批量抓取，不存进仓库。无头浏览器能开谷歌地图，但看不到街景图像，不要去绕
-4. 地图、激光和航拍原始数据用 `pnpm school <学校>` 下载并生成；`ui` 有成品地图，要从原始数据重做时加 `--rebuild`
+1. First read [BUILDING.md](BUILDING.md): ask what is remembered, find photos of every side, write the checklist, and only then write the model
+2. When the school has a building directory, set `buildingDirectory` in `school.json` and run `python factory/facade_photos.py <school> <folder>`: it downloads by building name and assembles a comparison sheet
+3. Look at Street View of all four sides yourself first: `pnpm inspect` and `pnpm photos` give Google Street View links aimed at each side; open them one by one with Claude's Chrome extension and note the year and month of capture. Send the links to the user and ask for screenshots only if the extension is not installed or that side has no Street View. Use them only for comparison: no bulk fetching, nothing saved in the repository. A headless browser can open Google Maps but cannot see Street View imagery; do not try to work around this
+4. Map, laser scan and aerial source data are downloaded and generated with `pnpm school <school>`; `ui` has a finished map, add `--rebuild` to redo it from source data
 
-## 规矩
+## Rules
 
-- 先看网站的 `robots.txt` 和许可，请求要慢；网站拒绝自动访问就换来源
-- 照片、截图、从照片切出来的贴图都不提交；只把网址、作者、许可写进清单或 [SOURCES.md](../data/SOURCES.md)
-- 对话记录也不提交；从对话里学到的，改写成通用的方法再写进文档，不抄原话，不写个人经历
-- 没找到照片的部分写「推测」
-- `sample.html` 是单个墙角的照片对照页，要用的 `public/samples/` 含照片衍生的贴图，仓库里没有，所以克隆后打不开；地图页不受影响
+- Check the site's `robots.txt` and license first, and make requests slowly; if a site refuses automated access, use another source
+- Do not commit photos, screenshots or textures cut from photos; write only the address, author and license in the checklist or [SOURCES.md](../data/SOURCES.md)
+- Do not commit conversation logs either; rewrite what was learned in a conversation as a general method before putting it in a document, without copying the words and without personal stories
+- Mark parts for which no photo was found as `推测` (guessed)
+- `sample.html` is a photo comparison page for a single wall corner; the `public/samples/` it needs contains textures derived from photos and is not in the repository, so it does not open after cloning; the map page is not affected

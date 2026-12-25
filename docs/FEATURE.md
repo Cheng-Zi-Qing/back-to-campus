@@ -1,147 +1,147 @@
-# 打磨一个功能：通用步骤
+# Polishing one feature: the general steps
 
-从「街道的边和标线」这一轮整理出来（2026-12-23）。路缘石、水面、挡墙、墙根，任何一个功能都走这几步。做单栋楼看 [BUILDING.md](BUILDING.md)，做地面看 [GROUND.md](GROUND.md)。
+Drawn up from the round on "street edges and markings" (2026-12-23). Kerbs, water, retaining walls, the foot of walls: any feature goes through these steps. For a single building see [BUILDING.md](BUILDING.md), for ground see [GROUND.md](GROUND.md).
 
-## 先做工具，再修复
+## Build the tool first, then fix
 
-看到一个毛病，先不动模型：
+When you see a fault, do not touch the model yet:
 
-1. **问哪条检查该抓到它**（`pnpm inspect`、`pnpm building:check`、`pnpm links`、`pnpm check` 里的测试）
-2. **没有就先写，有却没报就先改检查**。写成对所有学校、所有楼都成立的规则，不写这一处的坐标
-3. **在没修的版本上跑，亲眼看到它报错**
-4. **再修**，修到同一条检查不报为止
-5. **用新检查扫别处**，扫出来的写进清单
-6. 工具和修复分两次提交，工具在前
+1. **Ask which check should have caught it** (`pnpm inspect`, `pnpm building:check`, `pnpm links`, the tests in `pnpm check`)
+2. **If there is none, write it first; if there is one that did not report it, change the check first**. Write it as a rule that holds for all schools and all buildings, without the coordinates of this spot
+3. **Run it on the unfixed version and see it fail with your own eyes**
+4. **Then fix**, until the same check no longer reports it
+5. **Sweep elsewhere with the new check**, and write what it finds in the checklist
+6. Commit the tool and the fix separately, the tool first
 
-量不出来的（像不像、好不好看）才靠人看；那就加进 `pnpm inspect` 的固定问题里。
+Only what cannot be measured (likeness, good looks) is left to human eyes; then add it to the fixed questions of `pnpm inspect`.
 
-## 金案例：看过的真相存成答案
+## Golden cases: save checked facts as answers
 
-「有没有」「在哪」「多大」这类问题，去照片或街景看过一次，就把答案存进 `schools/<学校>/golden/<功能>.json`，检查拿画面和它对。第一份是 `schools/ui/golden/signs.json`（用户 2026-12-24 定）。
+For questions such as "is it there", "where", "how big", once you have checked a photo or Street View, save the answer in `schools/<school>/golden/<feature>.json`, and a check compares the picture against it. The first one is `schools/ui/golden/signs.json` (set by the user, 2026-12-24).
 
-- **只写亲眼看到的**：每条写明从哪个点、朝哪边看的、照片是哪年哪月。只提交坐标和结论，不提交截图
-- **「没有」也是答案**，要写明看了哪几面
-- **看不清就写 `unclear`**，画面里按没有处理；不许猜一个补上
-- **只看过一面，不能说没有**：写 `none` 要从两个相差 60 度以上的方向看过，否则写 `unclear`；只有一个正面的店面，用 `oneLookIsEnough` 写明理由。`pnpm signs` 会查
-- **答案和模型分开得来**：不能把模型里的数抄进金案例，那样永远对得上
-- 金案例和画面不一致，改画面；要改答案，先重新去看一次
+- **Write only what you saw yourself**: each entry states from which point and in which direction you looked, and the year and month of the photo. Commit only coordinates and conclusions, not screenshots
+- **"None" is also an answer**, and must state which sides were looked at
+- **If you cannot see clearly, write `unclear`**, treated as absent in the picture; do not guess one to fill the gap
+- **Having seen only one side, you cannot say there is none**: writing `none` requires having looked from two directions more than 60 degrees apart, otherwise write `unclear`; for a shopfront with only one face, state the reason with `oneLookIsEnough`. `pnpm signs` checks this
+- **Answers and model are obtained separately**: do not copy numbers from the model into a golden case, or it will always match
+- When a golden case and the picture disagree, change the picture; to change an answer, look again first
 
-## 步骤
+## Steps
 
-1. **定范围**：一次只做一个功能，选一段两百米内、资料最全的地方做试点
-2. **拍下现状**：定三四个固定位置截图，其中一个低头看近处。后面每轮都从同样的位置拍
-3. **先找规则的错**：对着截图和航拍问「这里为什么会这样」，查到是哪条规则算出来的，再决定改什么。先不换贴图
-4. **盘点没用上的数据**：公开数据里有没有直接说明这件事的字段
-5. **分清三样**：事实放地图包，规则放公共代码，某校的例外放学校资料。代码里不出现校名和楼名
-6. **先写测试再写规则**：至少一条正常情况、一条「不该出现」的情况
-7. **同位置再拍**，列出看得出的毛病，一次改完再拍
-8. **跑 `pnpm inspect`**：改到的那一处要过；没过的写进清单，不说做完了
-9. **查有没有带坏别的**：地形、楼高和改之前逐格比，有差别就查到底
-10. **量耗时**：同一时刻比「有」和「没有」，多花的时间控制在 1 毫秒左右
-11. **收纳**，见下
+1. **Set the scope**: do only one feature at a time, and pick a stretch within 200 m with the fullest material as the pilot
+2. **Record the current state**: screenshots from three or four fixed positions, one of them looking down up close. Every later round shoots from the same positions
+3. **Find the faulty rule first**: facing the screenshots and the aerial, ask "why is it like this here", find which rule computed it, then decide what to change. Do not swap textures first
+4. **Take stock of unused data**: whether the public data has a field that states this directly
+5. **Keep three things apart**: facts go in the map package, rules in shared code, one school's exceptions in the school's files. No school or building names in code
+6. **Write the test before the rule**: at least one normal case and one "should not appear" case
+7. **Shoot again from the same positions**, list the visible faults, fix them all in one go, then shoot again
+8. **Run `pnpm inspect`**: the spot you changed must pass; write what does not pass in the checklist, and do not say it is done
+9. **Check whether anything else got broken**: compare terrain and building heights cell by cell with before; chase any difference to the end
+10. **Measure the time**: compare "with" and "without" at the same moment, and keep the extra time around 1 ms
+11. **File what was learned**, see below
 
-## 收纳：每轮结束都要做
+## Filing what was learned: at the end of every round
 
-| 学到的是 | 放哪里 |
+| What was learned | Where it goes |
 |---|---|
-| 换一个功能也成立的做法 | 本文件 |
-| 某类东西的技法和失败 | [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md) |
-| 做到哪、还差什么 | GROUND.md 第 8 节，或那栋楼的清单 |
-| 第二次用到的零件 | 搬进 `src/architecture/` 或 `src/world/` |
-| 第二次用到的脚本 | 搬进 `tools/` 或 `factory/`，在 `package.json` 里给个名字 |
-| 会再犯的错 | 写成测试，不只写成文字 |
-| 从照片、街景看到的真相 | `schools/<学校>/golden/`，见「金案例」 |
+| A practice that also holds for another feature | This file |
+| Techniques and failures for one kind of thing | [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md) |
+| How far it got and what is still missing | GROUND.md section 8, or that building's checklist |
+| A part used a second time | Move it into `src/architecture/` or `src/world/` |
+| A script used a second time | Move it into `tools/` or `factory/`, and give it a name in `package.json` |
+| A mistake that will recur | Write it as a test, not only as text |
+| Facts seen in photos or Street View | `schools/<school>/golden/`, see "Golden cases" |
 
-同一条经验只写一处，别处放链接。
+Write each lesson in one place only, and link from elsewhere.
 
-## 工具
+## Tools
 
 ```
-LOOK=both pnpm shots <文件夹> both
-pnpm shots <文件夹> day 名字=x,z,朝向,俯仰 ...
-pnpm cost src/world/streets/createStreets.ts createStreets x,z,朝向,俯仰 ...
+LOOK=both pnpm shots <folder> both
+pnpm shots <folder> day name=x,z,heading,pitch ...
+pnpm cost src/world/streets/createStreets.ts createStreets x,z,heading,pitch ...
 ```
 
-第一个用学校 `places.json` 里前两个地标，拍两种画风、白天和日落，自带背面和抬头两个角度，合成一张 `sheet.jpg`；改天空、打光、材质前后各拍一套。第二个只拍指定位置，`day` 可以换成 `sunset` 或 `both`。第三个比较有没有某个功能时每帧的耗时。都要先开着 `pnpm dev --port 5199`。
+The first uses the first two places in the school's `places.json`, shoots both looks, by day and at sunset, includes the back and a looking-up angle, and combines them into one `sheet.jpg`; shoot a set before and after changing the sky, lighting or materials. The second shoots only the given positions; `day` can be replaced by `sunset` or `both`. The third compares the time per frame with and without a feature. All need `pnpm dev --port 5199` running first.
 
-## 反复成立的经验
+## Lessons that keep holding
 
-- **不像，多半是规则错，不是材质差**。坡看着不对，错在坡上的楼；地面粗，错在分类
-- **存「离边多远」比存「是不是」有用**：一份数据同时给出清楚的边、圆角和路缘石的位置。湖岸、草坪边、铺地边都能照用
-- **看不见的地方照旁边推，推得太远就停**，并记成「推测」
-- **数据是一段一段存的**：判断相接、转弯、路口时，要先想到同一条线可能断成几段
-- **贴在地上的东西按画出来的面取高度**，不按测量值
-- **重复花纹近处画细、远处要淡掉**，否则远看会闪或断开
-- **慢，先看物体个数，再看三角形**：同样的内容，切碎比合并慢得多
-- **打开慢先录一次再改**：`pnpm load <学校>` 列出最费时的函数。第一次录就发现八秒花在同一个点重复判断上；改完用新旧两份代码比对输出，要逐字节相同
-- **电脑忙的时候绝对帧数不可信**，只比同一时刻的差值
+- **If it does not look like the place, the rule is probably wrong, not the material poor**. A slope that looks wrong is wrong in the buildings on the slope; coarse ground is wrong in the classification
+- **Storing "how far from the edge" is more useful than storing "is it or not"**: one set of data gives clean edges, rounded corners and kerb positions at once. Lake shores, lawn edges and paving edges can all use it
+- **Infer what cannot be seen from what is beside it, and stop when inferring too far**, and record it as `推测` (guessed)
+- **Data is stored in segments**: when judging joins, turns and intersections, first consider that one line may be broken into several segments
+- **Things lying on the ground take their height from the drawn surface**, not from measured values
+- **Draw repeating patterns fine up close and fade them far away**, or they flicker or break up in the distance
+- **When slow, look at the number of objects first, then triangles**: the same content split up is much slower than merged
+- **When loading is slow, record it once before changing anything**: `pnpm load <school>` lists the most time-consuming functions. The very first recording found eight seconds spent re-judging the same point; after the change, compare the output of the old and new code, which must be identical byte for byte
+- **Absolute frame rates cannot be trusted while the computer is busy**; compare only differences measured at the same moment
 
-## 测试本身也要验一次（2026-12-23）
+## Tests themselves need verifying too (2026-12-23)
 
-- **新测试必须先看到它失败**。改之前就通过的测试，要查清为什么
-- **`fc.assert` 前面必须写 `await`**，测试函数写成 `async`。不写的话，失败会算到测试外面，那条测试仍显示通过
-- **检查只用 `pnpm check`**，它按退出码判断。不要从输出里筛几行字来判断通过
+- **A new test must be seen to fail first**. For a test that passed before the change, find out why
+- **`await` must be written before `fc.assert`**, and the test function declared `async`. Without it, the failure is counted outside the test, and that test still shows as passing
+- **Check only with `pnpm check`**, which judges by exit code. Do not pick a few lines out of the output to judge a pass
 
-## 别只盯着一处（2026-12-23）
+## Do not stare at one spot (2026-12-23)
 
-连着五轮都在修同一栋楼，巡查一次才发现九成校舍的外墙都是默认值。
+Five rounds in a row fixed the same building, and a single patrol then found that nine in ten school buildings had default outer walls.
 
-- **先看默认值占多少**：任何一项靠资料填的内容（外墙、屋顶、门、招牌），先数有多少栋用的是默认值。占大头时，先补资料，再抠细节
-- **按时巡查**：`pnpm patrol`，每三轮一次，换种子
+- **First see how much is default**: for anything filled from reference material (outer walls, roofs, doors, signs), first count how many buildings use the default. When that is the bulk, add material before refining details
+- **Patrol on schedule**: `pnpm patrol`, every three rounds, with a new seed
 
-## 给一所学校的校舍定外墙（2026-12-23）
+## Setting the outer walls of a school's buildings (2026-12-23)
 
-1. **先找学校设施部门的楼宇名录**（搜 `facilities building directory`）。美国公立大学多半每栋一页，带照片和建成年份，比逐栋搜图快得多。先看 `robots.txt` 是否允许
-2. 把网址写进 `school.json` 的 `buildingDirectory`，运行 `factory/facade_photos.py <学校> <文件夹>`，得到按体量排序的对照图。请求要慢，照片只存本地作参考，不放进网页
-3. 看图填 `looks`：`wall`（brick、stone、concrete、metal、siding）、`tint`（照片里受光面的颜色，程序会自动压暗）、`windows`（sash、punched、small、band、strip、glazed、few）
-4. 运行 `factory/describe_buildings.py <学校>`，再用 `pnpm patrol` 同一个种子对比前后
+1. **First find the building directory of the school's facilities department** (search `facilities building directory`). US public universities mostly have one page per building, with a photo and year built, much faster than searching for pictures building by building. First check that `robots.txt` allows it
+2. Write the address in `buildingDirectory` in `school.json`, and run `factory/facade_photos.py <school> <folder>` to get comparison sheets sorted by size. Make requests slowly; keep the photos only locally as reference, never on the web page
+3. Look at the sheets and fill in `looks`: `wall` (brick, stone, concrete, metal, siding), `tint` (the color of the lit face in the photo; the program darkens it automatically), `windows` (sash, punched, small, band, strip, glazed, few)
+4. Run `factory/describe_buildings.py <school>`, then compare before and after with `pnpm patrol` using the same seed
 
-- **名字配错比没配上更糟**：有一家外地诊所被配成了主医院。工具最后会列出名字不完全一样的，逐条看
-- **按改名后的正式名去查**，原始数据里的名字可能是旧的
+- **A wrong name match is worse than no match**: an out-of-town clinic was matched to the main hospital. At the end the tool lists names that are not exactly the same; go through them one by one
+- **Search by the official name after renaming**; names in the source data may be old
 
-## 大楼照片并排对照（2026-12-23）
+## Side-by-side photo comparison for large buildings (2026-12-23)
 
-`python factory/photo_pairs.py <学校> <文件夹> "楼名" "楼名"`：左边是官方照片，右边是我们从街道一侧看过去的画面，存成 `pairs.png`。
+`python factory/photo_pairs.py <school> <folder> "building name" "building name"`: the official photo on the left, our view from the street side on the right, saved as `pairs.png`.
 
-- **并排才看得出系统性的偏差**。单看我们的画面，红砖没什么不对；和照片放一起，饱和度几乎是两倍。发现后用数字量，再改公共的颜色换算，全校的砖一次改好
-- 量砖色用 `python factory/wall_colors.py 图片…`：照片和截图用同一把尺子，`middle` 是整面，`sunlit` 是受光面
-- 先找几栋楼共同的差别，做成 `looks` 里能填的一项；只有一栋才有的，放进特殊体块清单
-- 老楼常用的 `looks` 可选项：`gables`（`{ "pitch": 1 }`，凸在最外面、宽 5 到 14 米的墙段各顶一座山墙）、`friezeMeters`（檐下宽檐板的高度，颜色用 `trim`；平屋顶会再加一圈出挑的石檐口）、`floorMeters`（照片里数出来的层高）、`windows` 填 `tall`（高窗）
-- `looks` 可选项：`floorLines`（每层的横线颜色）、`base`（底座的墙，地图里有分层时才起作用）
-- **截图全白时先重拍**：查开发服务器日志，所有着色器同一秒失败又没有报错内容，多半是显卡被占满。截图工具遇到这种情况会报失败
-- 不要每轮都新开网页标签，已打开的页面会自己刷新
+- **Only side by side do systematic deviations show**. Looking at our picture alone, the red brick seemed fine; next to the photo, its saturation was almost double. After finding this, measure with numbers, then change the shared color conversion, fixing the brick across the whole school at once
+- Measure brick color with `python factory/wall_colors.py pictures…`: the same yardstick for photo and screenshot; `middle` is the whole face, `sunlit` the lit face
+- First find the differences common to several buildings and make them a field that can be filled in `looks`; those found on only one building go in the list of special volumes
+- Optional `looks` entries often used on old buildings: `gables` (`{ "pitch": 1 }`, puts a gable on each outermost projecting wall segment 5 to 14 m wide), `friezeMeters` (height of the wide frieze under the eaves, colored by `trim`; flat roofs also get a projecting stone cornice), `floorMeters` (floor height counted from photos), `tall` in `windows` (tall windows)
+- Optional `looks` entries: `floorLines` (color of the horizontal line at each floor), `base` (walls of the base; effective only when the map has it in layers)
+- **When a screenshot is all white, shoot again first**: check the dev server log; all shaders failing in the same second with no error text most likely means the graphics card is saturated. The screenshot tool reports failure in this case
+- Do not open a new browser tab every round; a page already open refreshes itself
 
-## 同一栋楼的不同墙面（2026-12-23）
+## Different walls of one building (2026-12-23)
 
-`looks` 里填 `sides`，每条写朝向 `facing`（`north`、`east`、`south`、`west`，可多个）和这面墙的 `wall`、`tint`、`windows`。
+Fill in `sides` in `looks`; each entry gives the direction `facing` (`north`, `east`, `south`, `west`, several allowed) and that wall's `wall`, `tint`, `windows`.
 
-- 突出的几段和凹进去的墙不一样时，加 `"isOutermost": true`：只选离整栋楼最外沿 3 米内的墙。屋顶上缩进去的小楼不会被误选
-- 不写坐标，不写第几条边：地图数据更新后边的顺序会变，朝向不会
-- 填了 `base` 又有分层的楼，`sides` 只管底座以上
-- 只填照片里看得见的面；看不见的面留默认，写进清单
-- `glazed` 是整面玻璃，不放帘子；一条条的窗用 `strip` 或 `band`
+- When projecting segments differ from recessed walls, add `"isOutermost": true`: it selects only walls within 3 m of the outermost edge of the whole building. Small set-back structures on the roof are not selected by mistake
+- Do not write coordinates or edge numbers: the order of edges changes when map data is updated, directions do not
+- For a building with `base` filled and layers, `sides` covers only what is above the base
+- Fill in only faces visible in photos; leave unseen faces at default and write them in the checklist
+- `glazed` is a full glass wall, with no curtains; for strips of windows use `strip` or `band`
 
-## 预制板墙（2026-12-23）
+## Precast panel walls (2026-12-23)
 
-- `panelJoints`：板缝的颜色。每层一道横缝，每列窗两侧各一道竖缝，自动避开窗。填照片里缝的颜色，比墙深一点就够，不要填黑
-- `bayMeters`：窗的中心距。数照片里一层楼高和窗距的比例，再乘楼层高度；不填就用窗型的默认值
-- 两项都可以写在整栋楼、`base` 或 `sides` 里
-- 对照片时先看**两端**：长面是板，短面常常是另一种砖
+- `panelJoints`: color of the panel joints. One horizontal joint per floor and one vertical joint on each side of every window column, avoiding windows automatically. Fill in the joint color from the photo, slightly darker than the wall is enough, not black
+- `bayMeters`: center spacing of windows. Count the ratio of one floor's height to window spacing in the photo and multiply by the floor height; if not filled, the window type's default is used
+- Both can be written on the whole building, `base` or `sides`
+- When comparing with photos, look at **both ends** first: the long faces are panels, the short faces are often a different brick
 
-## 测试先失败，要亲眼看到
+## A test fails first, and you must see it
 
-`fc.assert` 在这个项目里要写 `await`，测试函数要写 `async`；漏了的话，断言失败也显示通过。写完新测试先跑一次，没看到失败就是测试没起作用。
+In this project `fc.assert` needs `await` and the test function needs `async`; if they are missed, a failed assertion still shows as passing. Run a new test once right after writing it; if you did not see it fail, the test is not working.
 
-## 小房子的可选零件（2026-12-23）
+## Optional parts for small houses (2026-12-23)
 
-写在 `schools/<学校>/school.json` 的 `looks` 里，不用写代码：
+Written in `looks` in `schools/<school>/school.json`, with no code needed:
 
-| 键 | 取值 | 什么时候用 |
+| Key | Values | When to use |
 |---|---|---|
-| `porch` | `none` / `full` / `portico` / `balcony` | 没有门廊 / 横贯正面 / 只在门口、白柱加小阳台 / 横贯正面、上面有栏杆 |
-| `dormers` | `{ "count", "width", "height" }` | 一排老虎窗；`count` 为 1、`width` 3 米以上就是正面大山墙，`height` 小于 0.9 不开窗 |
-| `trim` | 颜色 | 门廊、窗框、檐口的颜色，照片里和墙反差大时填 |
+| `porch` | `none` / `full` / `portico` / `balcony` | No porch / across the whole front / only at the door, white columns with a small balcony / across the whole front, with a railing on top |
+| `dormers` | `{ "count", "width", "height" }` | A row of dormers; `count` of 1 with `width` 3 m or more is a large front gable; `height` under 0.9 has no window |
+| `trim` | Color | Color of porch, window frames and cornice; fill in when it contrasts strongly with the wall in the photo |
 
-- 不填就按随机规则来，填了就以照片为准
-- 数照片正面有几扇窗宽，和地图轮廓各面的长度比，对不上就是朝向错了
-- 先看照片里正门朝哪边：地图轮廓上凸出的小方块常常就是门廊，朝向不对就在 `frontsToward` 里改
+- Left unfilled, random rules apply; once filled, the photo governs
+- Count how many windows wide the front is in the photo and compare with the length of each side of the map outline; a mismatch means the facing is wrong
+- First see in the photo which way the front door faces: a small box projecting from the map outline is often the porch; if the facing is wrong, change it in `frontsToward`

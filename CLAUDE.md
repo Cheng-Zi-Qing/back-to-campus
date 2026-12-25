@@ -1,27 +1,27 @@
-# 重返校园
+# Back to Campus
 
-- 做或改任何一栋单独的楼之前，先读 `docs/BUILDING.md` 并按顺序做：问记忆、每一面找照片、列部件清单，然后才写模型
-- 这个项目是一套 harness：流程入口在 `.claude/skills/`（`new-school` 加学校、`make-building` 做楼、`polish-campus` 打磨一轮、`campus-loop` 自动一轮接一轮），细节在 `docs/`，同一条规则只写一处
-- 开工先跑 `pnpm harness <学校>`：它查环境和进度，给出下一步和要照做的 skill；做完一步再跑一次
-- 改了命令或文件名，README、`AGENTS.md` 和 skill 一起改；`tools/harness.test.mjs` 会查
-- 开工命令：`pnpm building <学校> <地标编号>`；先跑 `pnpm building:scan` 看激光阴影图再列清单；公共零件在 `src/architecture/facade.ts`，先找再写；有照片先用 `pnpm photo:measure` 量，做完跑 `pnpm building:check <学校> <地标编号>`
-- 做或改地面、道路、人行道之前，先读 `docs/GROUND.md`
-- 做或改天空、云、太阳、阴影、雾之前，先读 `docs/SKY.md`：一切从太阳出发，要符合物理规律；改完跑 `pnpm sky <学校>`
-- 做或改两栋楼之间的路、门和相对位置之前，先读 `docs/CONNECTIONS.md`；先跑 `pnpm outlines <学校>` 和 `pnpm links <学校> "<楼A>" "<楼B>"`
-- 自动打磨按 `docs/LOOP.md`；问题清单和进度在 `schools/<学校>/PROGRESS.md`，每轮做完就更新
-- 发现毛病先做工具再修复：先让某条检查在没修的版本上报出它，再动手修，见 `docs/FEATURE.md`
-- 做完或改完任何一处，跑 `pnpm inspect <学校> <地标编号> <文件夹>`：和激光比、查悬空穿模、和照片并排回答；没有照片的面，先自己用 Chrome 扩展打开它给的谷歌街景链接看，看不到再请用户截图
-- 打磨任何一个功能都按 `docs/FEATURE.md` 走；每轮结束按里面的「收纳」表把可重复的经验、零件、脚本归位，再向用户汇报
-- 长时间自动打磨时，会话、截图和临时文件按 `docs/SESSIONS.md` 管
-- 检查一律用 `pnpm check`，不筛输出来判断是否通过
-- 技法和失败的教训在 `docs/DETAIL_PLAYBOOK.md`，每轮做完要补
-- 整体设计在 `docs/DESIGN.md`，铺开计划在 `docs/ROLLOUT.md`
-- 个人记忆点只放本机的 `private/schools/<学校>/memories.json`，不写进 `places.json`、清单、文档和提交说明；`places.json` 只写公开地标
-- 对话记录、照片、截图和照片衍生的贴图不提交（例外：README 展示用的游戏画面放 `docs/images/`，不带界面和个人信息），只提交网址和量出来的结果；怎么找见 `docs/PHOTOS.md`
-- 没有照片依据的部分写「推测」，并在汇报时说出来
-- 名字不许自己编：楼名、场地名以谷歌地图和公开地图现在的叫法为准；改了地标或名字，跑 `pnpm names <学校>`
-- 用户指出问题后，先讨论确定问题是什么、改成什么样，再做工具和方法论，最后才执行
-- 不许无中生有：牌子、门、窗、雕塑没在照片或街景里看到就不画；看过的结论存成金案例（`docs/FEATURE.md`），改了牌子跑 `pnpm signs <学校>`
-- 改了精做的楼或球场，跑 `pnpm proportions <学校> [地标]`：和激光比比例、缺块和窄缝；位置对不上时再和谷歌卫星图核对
-- 入口、门廊、柱子这类正面能看清的地方，照街景量边线存进 `golden/sightlines.json`，跑 `pnpm sightlines <学校> [地标]`；相机位置要用激光反算，不用谷歌给的
-- 建筑名用英文
+- Before making or changing any single building, read `docs/BUILDING.md` and do its steps in order: ask what is remembered, find photos of every side, list the parts, and only then write the model
+- This project is a harness: the entry points of the workflows are in `.claude/skills/` (`new-school` adds a school, `make-building` makes a building, `polish-campus` does one round of polish, `campus-loop` runs round after round on its own), the details are in `docs/`, and each rule is written in one place only
+- To start work, first run `pnpm harness <school>`: it checks the environment and progress and gives the next step and the skill to follow; run it again after finishing a step
+- When you change a command or a file name, change the README, `AGENTS.md` and the skills with it; `tools/harness.test.mjs` checks this
+- Commands to start a building: `pnpm building <school> <place>`; run `pnpm building:scan` and look at the shaded laser scan picture before listing parts; shared parts are in `src/architecture/facade.ts`, look there before writing one; when there are photos, measure them first with `pnpm photo:measure`; when done, run `pnpm building:check <school> <place>`
+- Before making or changing the ground, roads or sidewalks, read `docs/GROUND.md`
+- Before making or changing the sky, clouds, sun, shadows or haze, read `docs/SKY.md`: everything starts from the sun and must obey physics; after the change, run `pnpm sky <school>`
+- Before making or changing the paths, doors and relative positions between two buildings, read `docs/CONNECTIONS.md`; first run `pnpm outlines <school>` and `pnpm links <school> "<building A>" "<building B>"`
+- Polish automatically by `docs/LOOP.md`; the list of problems and the progress are in `schools/<school>/PROGRESS.md`, update it after every round
+- When you find a fault, build the tool before the fix: first make a check report it on the unfixed version, then fix it, see `docs/FEATURE.md`
+- After making or changing anything, run `pnpm inspect <school> <place> <folder>`: compare with the laser scan, check for floating and clipping, and answer its questions with the photos side by side; for a side with no photo, first open the Google Street View link it gives with the Chrome extension and look yourself, and ask the user for a screenshot only if you cannot see it
+- Polish any feature by the steps in `docs/FEATURE.md`; at the end of every round, put repeatable lessons, parts and scripts where its "Filing what was learned" table says, then report to the user
+- During long automatic polishing, manage sessions, screenshots and temporary files by `docs/SESSIONS.md`
+- Always check with `pnpm check`, and do not filter its output to judge whether it passed
+- Techniques and lessons from failures are in `docs/DETAIL_PLAYBOOK.md`; add to it after every round
+- The overall design is in `docs/DESIGN.md`, the rollout plan in `docs/ROLLOUT.md`
+- Personal memories go only in `private/schools/<school>/memories.json` on the local machine, never in `places.json`, checklists, documents or commit messages; `places.json` holds public landmarks only
+- Do not commit conversation logs, photos, screenshots or textures derived from photos (exception: game pictures shown in the README go in `docs/images/`, without the interface or personal information); commit only web addresses and measured results; for how to find photos see `docs/PHOTOS.md`
+- Mark anything with no photo behind it as `推测` (guessed), and say so when reporting
+- Do not make up names: names of buildings and grounds follow what Google Maps and public maps call them now; after changing a place or a name, run `pnpm names <school>`
+- After the user points out a problem, first discuss and settle what the problem is and what it should become, then build the tool and the method, and only then do the work
+- Invent nothing: do not draw a sign, door, window or sculpture that you have not seen in a photo or Street View; save what you have checked as golden cases (`docs/FEATURE.md`), and after changing a sign run `pnpm signs <school>`
+- After changing a crafted building or a playing field, run `pnpm proportions <school> [place]`: it compares proportions, missing pieces and narrow gaps with the laser scan; when positions do not match, also check against the Google satellite picture
+- For places seen clearly from the front, such as entrances, porches and columns, measure the edge lines from Street View, save them in `golden/sightlines.json` and run `pnpm sightlines <school> [place]`; solve the camera position backward from the laser scan, do not use the one Google gives
+- Building names are in English

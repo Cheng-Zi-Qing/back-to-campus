@@ -1,87 +1,87 @@
-# 楼的位置，和楼与楼怎么连：方法（2026-12-24）
+# Where buildings stand and how they connect: method (2026-12-24)
 
-单栋楼怎么做看 `docs/BUILDING.md`，一片地面怎么做看 `docs/GROUND.md`。这份管两件事：每栋楼站得准不准，两栋楼之间走不走得通。
+For how to make a single building see `docs/BUILDING.md`, and for a piece of ground see `docs/GROUND.md`. This one covers two things: whether each building stands in the right place, and whether one can walk between two buildings.
 
-顺序不能反：**楼的位置 → 门 → 门前的路 → 两栋楼之间的路 → 路边的东西**。位置偏了 2 米，后面的门和路都会跟着错。
+The order must not be reversed: **building position → doors → path in front of the door → path between two buildings → things beside the path**. If the position is off by 2 meters, the doors and paths that follow are all off with it.
 
-## 1. 每种事实信谁
+## 1. Which source to trust for each fact
 
-| 事实 | 信谁 | 不能信谁，为什么 |
+| Fact | Trust | Do not trust, and why |
 |---|---|---|
-| 楼在哪、多大 | 激光扫到的屋顶 | 公开地图的轮廓是照着航拍描的。高楼在航拍里会往外倾，轮廓跟着偏 1 到 3 米 |
-| 有没有门 | 照片，其次是公开地图标的入口，再其次是通到墙边的小路 | 模型里「看起来完整」不算 |
-| 门在哪一段墙 | 地图上的入口点落到最近的墙；精细楼从模型量那面墙 | 目测坐标 |
-| 路多宽、什么路面 | 照片加航拍横断面 | 公开地图没写宽度和路面时，程序是按类别猜的 |
-| 路通不通 | 公开地图的连线（共用同一个点才算相连） | 俯视图上看着挨在一起 |
+| Where a building is and how big | the roof scanned by laser | the outlines on public maps were traced from aerials. Tall buildings lean outward in aerials, and the outline shifts with them by 1 to 3 meters |
+| Whether there is a door | photos, then entrances marked on public maps, then footpaths leading to the wall | "looks complete" in the model does not count |
+| Which stretch of wall the door is in | the entrance point on the map dropped to the nearest wall; for a crafted building, measure that wall from the model | coordinates judged by eye |
+| How wide a path is and what surface | photos plus an aerial cross-section | when the public map states no width or surface, the program guesses by category |
+| Whether a path goes through | the links on the public map (connected only if they share the same point) | looking adjacent in a top view |
 
-## 2. 命令
+## 2. Commands
 
-| 命令 | 回答什么 |
+| Command | What it answers |
 |---|---|
-| `pnpm outlines <学校>` | 哪栋楼偏了、缺一块、多一块；全图有没有整体偏移 |
-| `pnpm links <学校>` | 哪个入口没有门、哪条小路撞墙、哪条路穿楼、哪扇门前没有路 |
-| `pnpm links <学校> "<楼A>" "<楼B>"` | 两栋楼各有哪些门、中间有哪些路、哪些宽度和路面是猜的、门到门走多远 |
-| `pnpm school <学校>` | 改完资料后重新生成地图；轮廓纠偏在这一步自动做 |
+| `pnpm outlines <school>` | which building is shifted, missing a piece or has an extra one; whether the whole map is shifted |
+| `pnpm links <school>` | which entrance has no door, which footpath runs into a wall, which path goes through a building, which door has no path in front of it |
+| `pnpm links <school> "<building A>" "<building B>"` | which doors each building has, which paths lie between, which widths and surfaces are guessed, how far the walk is door to door |
+| `pnpm school <school>` | regenerates the map after the data is changed; outline correction happens automatically in this step |
 
-清单是线索，不是结论。每一条都要看画面或照片再动手。
+The lists are leads, not conclusions. Look at the view or a photo for every item before acting.
 
-## 3. 做一对楼的步骤
+## 3. Steps for a pair of buildings
 
-1. 跑 `pnpm outlines`，两栋楼都不在「moved」里才往下走
-2. 跑 `pnpm links <学校> A B`，把标着 `surface GUESSED` 的路记下来
-3. 找照片：两栋楼的正面各一张，再加一张站在中间拍的。先查学校设施页，再查宿舍或院系页的活动照片，人物照的背景里常有最清楚的门和台阶
-4. 从照片反推相机位置：找三个模型里坐标已知的点（柱子、墙角、台阶脚），算出来的位置要能同时对上三个
-5. 量路：在航拍上垂直于路每隔 1 米取一次颜色，颜色变的地方就是边。树影盖住的一段换个位置量
-6. 列出从 A 的门走到 B 的门依次踩到什么：门槛、台阶、平台、人行道、路缘、车行道、对面人行道。逐项写依据
-7. 按清单改，能写进资料的不写进代码：
-   - 路的类别、路面、宽度：`school.json` 的 `streetFixes`
-   - 整所学校没标路面的路：`school.json` 的 `usualRoadSurface`，先用街景看五条以上的街再写，附依据；没写就按沥青画。航拍分不出沥青和混凝土，别用它判断
-   - 照片里看到的停车线：`paintedStalls`
-   - 门前铺地、草坡：`pavedAreas`、`plantedAreas`
-   - 精细楼的门：`schools/<学校>/landmarks/entranceDoors.ts`
-8. 站到照片的位置截图对照，再从 A 的门走到 B 的门
-9. 重跑第 1、2 步的命令，数字要变好
+1. Run `pnpm outlines`; go on only when neither building is in "moved"
+2. Run `pnpm links <school> A B` and note the paths marked `surface GUESSED`
+3. Find photos: one of the front of each building, plus one taken standing between them. Check school facilities pages first, then event photos on dormitory or department pages; the backgrounds of pictures of people often show the clearest doors and steps
+4. Work back the camera position from the photo: find three points whose coordinates are known in the model (column, wall corner, foot of a step); the computed position must fit all three at once
+5. Measure the path: on the aerial, take a color every 1 meter perpendicular to the path; where the color changes is the edge. For a stretch covered by tree shadow, measure somewhere else
+6. List what you step on in turn walking from A's door to B's door: threshold, steps, landing, sidewalk, kerb, roadway, opposite sidewalk. Give the evidence for each
+7. Change things according to the list; what can go in the data does not go in the code:
+   - a path's category, surface and width: `streetFixes` in `school.json`
+   - paths with no surface marked across the whole school: `usualRoadSurface` in `school.json`; look at five or more streets in Street View before writing it, and attach the evidence; if not written, they are drawn as asphalt. The aerial cannot tell asphalt from concrete, so do not use it to decide
+   - parking lines seen in photos: `paintedStalls`
+   - paving in front of doors, grass slopes: `pavedAreas`, `plantedAreas`
+   - doors of crafted buildings: `schools/<school>/landmarks/entranceDoors.ts`
+8. Stand at the photo's position, take a screenshot and compare, then walk from A's door to B's door
+9. Rerun the commands of steps 1 and 2; the numbers must improve
 
-## 4. 这次怎么想、怎么改的
+## 4. How this one was thought through and fixed
 
-例子是 `Stanley Residence Hall` 和 `Burge Residence Hall`。用户说「少了门，中间的路也不对」。
+The example is `Stanley Residence Hall` and `Burge Residence Hall`. The user said, "Doors are missing, and the path between them is wrong too."
 
-| 一开始看到的 | 真正的原因 | 改在哪 | 变成的规则 |
+| What was seen at first | Real cause | Where it was fixed | Rule it became |
 |---|---|---|---|
-| `Stanley` 连接段是一面光墙，小路通到墙上 | 这栋楼的轮廓是手画的，地图上的入口离新轮廓 4.5 米，程序把它丢了，没有报 | 补门；做了 `pnpm links` | 丢掉的数据要能列出来 |
-| 停车楼、商铺、街区楼都没有地图上标的门 | 地图数据里已经写好了门，建模型时只有「校园楼」会读 | `massing.ts` 去掉类型限制 | 先查数据有没有，再查谁没读它 |
-| 精细楼（体育馆、室内跑道）小路通到砖墙 | 生成流程跳过精细楼，默认它们自己有门 | 从模型里量墙，统一补门 | 「默认别人会做」的地方要有检查 |
-| 中间的路又窄又黑 | 地图把它标成私人车道、没写路面，程序就按 5 米沥青画 | `streetFixes` | 猜的值要标成猜的 |
-| 改成混凝土以后还是发黑 | 不是类型错，是通用的混凝土路颜色太暗：照片里路面和人行道亮度比 0.87 到 1.08，画面是 0.70 到 0.74 | `ground.ts` 的颜色，加深色填缝 | 颜色比「同一张图里两种材料的比值」，不比绝对值 |
-| 好几栋楼和航拍对得上，和激光差 2 米 | 航拍里高楼是斜的 | `roof_alignment.py` 自动移到激光屋顶下 | 两份数据打架时，先问哪一份会系统性地偏 |
+| The `Stanley` connecting section was a blank wall, with a footpath running into it | this building's outline was hand-drawn, the entrance on the map was 4.5 meters from the new outline, and the program dropped it without reporting | added the door; made `pnpm links` | dropped data must be listable |
+| Parking ramps, shops and block buildings all had no doors marked on the map | the doors were already in the map data, but only "campus buildings" read them when the model was built | removed the type restriction in `massing.ts` | first check whether the data exists, then who fails to read it |
+| Footpaths of crafted buildings (arena, indoor track) led to a brick wall | the generation process skips crafted buildings, assuming they have their own doors | measure walls from the model and add doors uniformly | wherever "someone else will do it" is assumed, there must be a check |
+| The path in between was narrow and black | the map marks it as a private driveway with no surface, so the program drew 5 meters of asphalt | `streetFixes` | a guessed value must be marked as guessed |
+| Still dark after changing to concrete | not a wrong type; the generic concrete path color was too dark: in photos the brightness ratio of road to sidewalk was 0.87 to 1.08, on screen it was 0.70 to 0.74 | colors in `ground.ts`, plus dark joint filler | compare colors by "the ratio of two materials in the same picture", not by absolute value |
+| Several buildings matched the aerial but were 2 meters off the laser scan | tall buildings lean in aerials | `roof_alignment.py` moves them automatically to under the laser roof | when two data sets disagree, first ask which one would be systematically biased |
 
-### 桥
+### Bridges
 
-1. 跑 `pnpm bridges <学校>`：每个桥头在整个路宽上都要接到地面；它按「高差乘路宽」排序，从第一条看起
-2. 每座常走的桥用街景看三处：桥面（材质、车道线、护栏）、栏杆（横杆还是竖条、颜色）、从岸边看桥下（拱还是墩，几个）
-3. 看到的写进 `school.json` 的 `bridgeLooks`：`way` 是公开地图的编号，`look` 可写 `railing`、`color`、`hasBarrier`、`arches`、`piers`，加一句依据。没写的按灰色横杆栏杆画；跨度超过 34 米自动加桥墩，那是推测
-4. 改完跑 `pnpm school <学校> --rebuild`，再跑一次 `pnpm bridges`，从两头、桥中间和河边各拍一张
+1. Run `pnpm bridges <school>`: every bridge end must meet the ground across the whole width; it sorts by "height difference times road width", so start from the first
+2. For every frequently used bridge, look at three things in Street View: deck (material, lane lines, barriers), railing (horizontal bars or vertical pickets, color), and the underside seen from the bank (arches or piers, how many)
+3. Write what you see into `bridgeLooks` in `school.json`: `way` is the public map id, `look` may set `railing`, `color`, `hasBarrier`, `arches`, `piers`, plus one line of evidence. Those not written are drawn with a gray horizontal-bar railing; spans over 34 meters get piers automatically, which is a guess
+4. After the changes run `pnpm school <school> --rebuild`, run `pnpm bridges` again, and take one picture each from both ends, the middle of the bridge and the riverside
 
-## 5. 自动纠偏的边界
+## 5. Limits of automatic correction
 
-`factory/roof_alignment.py` 只在下面几条都满足时才移：
+`factory/roof_alignment.py` moves a building only when all of the following hold:
 
-- 移动不超过 3 米，更远多半是认成了隔壁楼
-- 移完以后屋顶盖住轮廓至少 75%，而且明显比原来好
-- 不会撞进隔壁的楼
-- 共用墙的楼一起移；其中有一栋是手工做的，整组都不移
-- 门和小路的末端跟着楼一起移，因为它们在公开地图里共用同一个点
+- The move is no more than 3 meters; farther than that it has most likely matched the building next door
+- After the move the roof covers at least 75% of the outline, and clearly better than before
+- It does not run into the neighboring building
+- Buildings that share walls move together; if one of them is hand-made, the whole group stays
+- Doors and the ends of footpaths move with the building, because they share the same points on the public map
 
-## 6. 我判断错过的地方
+## 6. Where I judged wrong
 
-- **第一版检查全是误报**：用的屋顶高度图把平屋顶抹平了，平屋顶的楼都显示「没有屋顶」。检查工具本身要先拿一栋确定没问题的楼试
-- **没有激光点的格子被当成高度 0**：低洼处的空地全成了屋顶。空值和零要分开
-- **画轮廓时差了半个像素**：所有楼都显示往一边偏 1 米。全体同方向的小偏差，先怀疑工具
-- **移了楼，手写的点没跟着**：`FilmScene` 的临街点落进墙里，门开到了背街。移动一个东西之前，先列出谁引用了它的位置
-- **新门让名牌插进了停车位**：老测试抓到的。测试失败时先查代码，这次两条都是代码错
+- **The first version of the check was all false positives**: the roof height map used had flattened the flat roofs, so every flat-roofed building showed "no roof". Try the checking tool itself first on a building that is certainly fine
+- **Cells with no laser points were treated as height 0**: low-lying open ground all became roof. Empty values and zero must be kept apart
+- **Half a pixel off when drawing outlines**: every building appeared shifted 1 meter to one side. For a small deviation in the same direction across everything, suspect the tool first
+- **Buildings moved, hand-written points did not follow**: the street-front point of `FilmScene` fell inside a wall, and the door opened onto the back street. Before moving something, list what references its position
+- **A new door pushed the name plate into a parking stall**: an old test caught it. When a test fails, check the code first; both times here the code was wrong
 
-## 7. 还没做完的
+## 7. Not finished yet
 
-`pnpm outlines ui` 剩下的「moved」多数是手工做的楼，坐标写死在代码里，要逐栋改：`MacLean Hall` 约偏 1 到 2 米、`Hancher Auditorium`、`John W Eckstein Medical Research Building`、`Hawkeye Indoor Track Facility`。`Stead Family Children's Hospital` 是激光之后才完工的，用激光判断不了。
+Most of the "moved" entries left in `pnpm outlines ui` are hand-made buildings with coordinates hard-coded, to be fixed one by one: `MacLean Hall` is off by about 1 to 2 meters, plus `Hancher Auditorium`, `John W Eckstein Medical Research Building`, `Hawkeye Indoor Track Facility`. `Stead Family Children's Hospital` was completed after the laser scan and cannot be judged with it.
 
-`pnpm links ui` 剩下的条目里：`Jacobson Athletic Building` 的门在半坡，墙只露出 1.2 米；`Theatre Building` 被归成了商铺；`Seamans Center` 有两处标在楼内；另外有几处标在地图上没有楼的地方。
+Among the entries left in `pnpm links ui`: the door of `Jacobson Athletic Building` is halfway up a slope, with only 1.2 meters of wall showing; `Theatre Building` is classed as a shop; `Seamans Center` has two places marked inside the building; a few others are marked where the map has no building.
