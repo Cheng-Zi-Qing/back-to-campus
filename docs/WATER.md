@@ -10,7 +10,8 @@ Set with the user, 2026-12-24, after the river looked like soil from above. Wate
 | The water body | Even. Silt is mixed through a river, so the aerial shows one color with no patches tens of meters wide. Large patches read as soil. Only shallows, shadows of the bank and wind streaks may change it | `pnpm water` compares the unevenness with the aerial's |
 | Flat across the water, far away | Mostly mirror: the far water takes the color of the sky and of what stands on the far bank; the nearer and steeper, the more water body shows through. The change is gradual | `pnpm water`: far water is at least 40% of the way from the body color to the sky |
 | Ripples | Fine and small on a river, they only break up the mirror; they do not change the color of the body. They travel with the one wind, see [SKY.md](SKY.md) | `pnpm wind` |
-| Sun glitter, reflections | From the same sun as everything else, see [SKY.md](SKY.md) | Look at pictures |
+| Sun glitter | Only on water the sun shines on. A low sun stands behind the trees of the far bank, then there is no glitter, however bright the sky is. Where it does shine: a broken path toward you, never a white patch that glows over the bank | `pnpm water` at sunset, looking toward the sun |
+| Clouds in the water | The color of the cloud above, darker and softer. A bright orange cloud that is only made darker turns blood red on the screen, because the screen had bleached it in the sky | `pnpm water` compares the water with the piece of sky it mirrors |
 
 ## Where the numbers come from
 
@@ -20,7 +21,7 @@ Set with the user, 2026-12-24, after the river looked like soil from above. Wate
 
 ## Order of changes
 
-1. `pnpm water <school>` with `pnpm dev --port 5199` running (about 40 seconds). If it does not report the fault you see, add the check first
+1. `pnpm water <school>` with `pnpm dev --port 5199` running (about 2 minutes; day and sunset run side by side). If it does not report the fault you see, add the check first
 2. Change the school's `water` colors; if that is not enough, the shared shading in `src/world/riverSurface.ts`, `lakeSurface.ts` and `waterShading.ts`
 3. Look at pictures: straight down, from a bank, along the water from low down, by day and at sunset, in both looks
 4. `pnpm water`, `pnpm sky` and `pnpm wind` must pass
@@ -30,5 +31,5 @@ The helpers for looking from above and reading the aerial are shared with the la
 ## Known deviations
 
 - The check finds its spots where water is at least 60 m wide; ponds and narrow streams are not judged
-- It judges the realistic look by day only
+- It judges the realistic look only. Buildings and trees that hide the sun are taken as solid, so sun that comes through a crown is not expected
 - The aerial patch is 40 m across and the picture from 60 m up is a little larger; the unevenness of the two is compared as if they were the same size
