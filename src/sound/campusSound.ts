@@ -34,6 +34,7 @@ export function createCampusSound(memory: Memory): CampusSound {
     },
     cheer: (cheering, random) => {
       if (playing === undefined) return;
+      playing.dreamless.gain.setTargetAtTime(cheering.volume > 0 ? 0 : 1, playing.context.currentTime, FADE_SECONDS);
       if (cheers !== undefined) {
         cheers.follow(cheering);
         if (cheering.volume === 0 && cheering.nearness === 0) cheers = void cheers.stop();
@@ -49,7 +50,7 @@ export function createCampusSound(memory: Memory): CampusSound {
   };
 }
 
-type Playing = Readonly<{ context: AudioContext; master: GainNode; voices: GainNode; wind: WindVoice }>;
+type Playing = Readonly<{ context: AudioContext; master: GainNode; voices: GainNode; wind: WindVoice; dreamless: GainNode }>;
 
 function startPlaying(): Playing {
   const context = new AudioContext();
@@ -58,11 +59,12 @@ function startPlaying(): Playing {
   const voices = new GainNode(context, { gain: 1 });
   voices.connect(master);
   const air = new GainNode(context, { gain: 0 });
-  air.connect(master);
+  const dreamless = new GainNode(context, { gain: 1 });
+  air.connect(dreamless).connect(master);
   const wind = createWindVoice(context, air);
   void loadWind(context).then((recording) => {
     wind.play(recording);
     air.gain.setTargetAtTime(1, context.currentTime, FIRST_BREEZE_SECONDS);
   });
-  return { context, master, voices, wind };
+  return { context, master, voices, wind, dreamless };
 }

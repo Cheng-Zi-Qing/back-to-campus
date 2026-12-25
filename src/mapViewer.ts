@@ -81,6 +81,7 @@ const GROWTH_MS_WHILE_DREAMING = 4;
 const EYE_HEIGHT = 1.7;
 const LOOK_SPEED = 0.0032;
 const MAX_FRAME_SECONDS = 0.05;
+const MAX_DREAM_FRAME_SECONDS = 0.25;
 
 const schoolId = schoolIdFrom(window.location.search);
 let look = lookFrom(window.location.search);
@@ -435,9 +436,10 @@ function dream(eyes: Opening, seconds: number): void {
 let previous = performance.now();
 let elapsedSeconds = 0;
 renderer.setAnimationLoop((now) => {
-  const seconds = Math.min(MAX_FRAME_SECONDS, (now - previous) / 1000);
+  const passed = (now - previous) / 1000;
+  const seconds = Math.min(MAX_FRAME_SECONDS, passed);
   previous = now;
-  if (opening?.isPlaying()) dream(opening, seconds);
+  if (opening?.isPlaying()) dream(opening, Math.min(MAX_DREAM_FRAME_SECONDS, passed));
   else walk(seconds);
   elapsedSeconds += seconds;
   const breeze = breezeAt(elapsedSeconds, visitSeed);
