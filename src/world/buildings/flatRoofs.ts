@@ -14,7 +14,11 @@ const KEY_STRIDE = 1 << 16;
 
 export type RoofSource = Readonly<{ roofs: HeightGrid; aerial: Texture; aerialMeters: Area }>;
 
-export const createRoofs = (buildings: readonly Building[], source: RoofSource): Group => new Group().add(...planRoofs(buildings, source).flatMap(({ build }) => build()));
+export function createRoofs(buildings: readonly Building[], source: RoofSource): Group {
+  const group = new Group();
+  for (const roofs of planRoofs(buildings, source).flatMap(({ build }) => build())) group.add(roofs);
+  return group;
+}
 
 export function planRoofs(buildings: readonly Building[], source: RoofSource): Piece[] {
   const material = new MeshStandardMaterial({ map: source.aerial, roughness: 0.95, shadowSide: DoubleSide });
