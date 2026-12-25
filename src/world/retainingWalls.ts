@@ -38,6 +38,8 @@ export function createRetainingWalls(walls: readonly RetainingWall[], { ground, 
   return group;
 }
 
+export const retainingWallMasonry = (walls: readonly RetainingWall[]): BufferGeometry[] => walls.map(stationsOf).flatMap((stations) => [masonry(stations), caps(stations)]);
+
 export const retainingWallDecks = (walls: readonly RetainingWall[]): Deck[] =>
   walls.map((wall) => ({
     kind: "path",
