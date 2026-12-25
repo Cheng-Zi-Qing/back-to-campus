@@ -494,6 +494,16 @@
       }
     },
     {
+      "id": "slater",
+      "name": "Slater Residence Hall",
+      "detail": "crafted",
+      "note": "学生宿舍",
+      "osm": {
+        "kind": "way",
+        "id": 116893715
+      }
+    },
+    {
       "id": "burge",
       "name": "Burge Residence Hall",
       "detail": "measured",

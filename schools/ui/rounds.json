@@ -391,5 +391,21 @@
       "is": 88
     },
     "minutes": 16
+  },
+  {
+    "round": 32,
+    "date": "2026-12-25",
+    "did": "Slater Residence Hall modeled as the mirrored twin of Rienow",
+    "learned": "Google's satellite copyright year is not the date of the picture; mirror a twin building after the scan confirms all four walls",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1040,
+      "is": 1040
+    },
+    "plain": {
+      "was": 88,
+      "is": 87
+    },
+    "minutes": 37
   }
 ]
