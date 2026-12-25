@@ -609,5 +609,22 @@
     },
     "minutes": 16,
     "unmeasured": "bench clipping and the look of a glass strip are not in the score; proved by a test that failed first and by pictures"
+  },
+  {
+    "round": 45,
+    "date": "2026-12-25",
+    "did": "Kinnick Stadium field turf: tiling fibre grain for color and relief over turf, lines and letters, frayed line edges, painted speckles removed; pnpm closeup grain 0.12 -> 5.2",
+    "learned": "A ground picture stretched over a whole field blurs from standing height: paint only the layout and add a world-space tiling grain; a picture check must fail when the picture did not draw",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 806,
+      "is": 806
+    },
+    "plain": {
+      "was": 85,
+      "is": 85
+    },
+    "minutes": 32,
+    "unmeasured": "the score measures shapes against the laser scan, not the grain of a surface; proven by pnpm closeup and pictures"
   }
 ]

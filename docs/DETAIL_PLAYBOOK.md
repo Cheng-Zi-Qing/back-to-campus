@@ -1097,3 +1097,5 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A raised planter behind a wall is a `terrainGrades` ring that starts behind the wall face; a ring that starts on the wall line lifts the sidewalk in front of the wall
 - Anything cut out of rows (a way into a stand, an aisle) must end on whole rows: decide by the rows the hole touches, not by where the middle of a row lies, or the row at the edge runs through the side wall
 - Look at every repeated part once with a field of view of 12: a strip that reads as one dark sheet in a wide picture was banded glass
+- A ground picture of 26 pixels per meter is 13 screen pixels per texel from standing height: speckles painted into it become blobs. Paint only the layout and add a tiling grain in world coordinates (tile about 2 m, strokes 2 to 5 mm wide) for color, relief and frayed line edges; a tile under 1 m averages away to nothing at walking distance
+- A check that reads a picture must fail when the picture did not draw: with a broken shader the field vanished, the lawn under it showed, and the grain check passed on the wrong ground
