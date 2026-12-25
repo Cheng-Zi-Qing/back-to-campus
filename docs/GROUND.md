@@ -191,3 +191,17 @@ The code is in `factory/grading.py`; rebuild the map after changes.
 - Vertical walls at the water (round 98, `factory/quays.py`): a wall is raised only when all four hold, all measured on the raw, unsmoothed ground. Hard paved ground, full height within one meter of the shore, flat from three to five meters, and more than two meters above the water. A rubble slope is only half height one meter from shore, and this rules it out
 - The aerial has different pixels per meter horizontally and vertically; convert them separately when comparing
 - Rubble revetments (round 99, `rubble_mask`): large boulders are recognized by light and dark variation in the aerial; rubble is too small for that. Look at four things instead: light colored, no green, sloping ground, paved continuously up from the water's edge; stop at roads, bridges and railways
+
+## Lawns: what the eye sees (2026-12-24)
+
+The aerial is the answer for how ground looks from straight above, for a lawn as for water (see [WATER.md](WATER.md)). `pnpm grass <school>` finds open lawns in the map, looks down on them and compares; the shared part of both checks is `tools/fromAbove.mjs`.
+
+| What you see | The law | How to check |
+|---|---|---|
+| Color | A lawn from above has the color of the same lawn in the aerial, in its season: an autumn aerial gives a dull olive lawn with dry patches, not a spring green | `pnpm grass` |
+| Mowing stripes | Stripes are grass leaning two ways. They show when you look flat along the lean and almost vanish from above. Most campus lawns show none in the aerial; a sports field may. Draw them only as strongly as the aerial shows them | `pnpm grass` compares neighboring strips with the aerial's |
+| Blades near the viewer | Blades are detail on the same lawn. The ground under your feet, the ring where the blades thin out and the lawn beyond must have one average color, from the ground and from the air | `pnpm grass` looks down from 30 m and compares the three |
+| Large patches | Worn, dry and shaded patches come from the aerial, not from noise | Look at pictures |
+
+- Stripes swap light and dark on the two sides of the viewer, so they cancel in an average over the whole picture; measure each half of the picture on its own
+- `pnpm grass` judges the realistic look by day, on lawns at least 72 m across that are clear of trees and buildings

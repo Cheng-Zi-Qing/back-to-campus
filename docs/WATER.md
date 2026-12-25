@@ -25,6 +25,8 @@ Set with the user, 2026-12-24, after the river looked like soil from above. Wate
 3. Look at pictures: straight down, from a bank, along the water from low down, by day and at sunset, in both looks
 4. `pnpm water`, `pnpm sky` and `pnpm wind` must pass
 
+The helpers for looking from above and reading the aerial are shared with the lawn check in `tools/fromAbove.mjs`.
+
 ## Known deviations
 
 - The check finds its spots where water is at least 60 m wide; ponds and narrow streams are not judged
