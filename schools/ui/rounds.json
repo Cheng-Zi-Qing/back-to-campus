@@ -490,5 +490,22 @@
     },
     "minutes": 64,
     "unmeasured": "the score does not see the ground cover; pnpm lawns went from 467 faults to 0"
+  },
+  {
+    "round": 38,
+    "date": "2026-12-25",
+    "did": "Evidence must be the newest: list views that rest on old pictures, library railing and two lawns corrected",
+    "learned": "Calibrate the satellite picture on a building of known width before measuring anything on it",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 800,
+      "is": 800
+    },
+    "plain": {
+      "was": 86,
+      "is": 86
+    },
+    "minutes": 28,
+    "unmeasured": "the score does not see how old the evidence is; pnpm evidence counts it, 54 to 50"
   }
 ]
