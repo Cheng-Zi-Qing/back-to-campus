@@ -256,7 +256,7 @@ async function changeTime(next: TimeOfDay): Promise<void> {
     drawnSky?.setTime(next);
   }
   const { water: river, glow } = weatherOf(look)[next];
-  water.setSun({ direction: atmosphere.visibleSun, color: atmosphere.sun.color.clone().multiplyScalar(river.sunStrength), bodyLight: new Color(...river.bodyLight) });
+  water.setSun({ direction: atmosphere.visibleSun, color: atmosphere.sun.color.clone().multiplyScalar(river.sunStrength), bodyLight: new Color(...river.bodyLight), bleach: river.bleach });
   leafLight.color.copy(atmosphere.sun.color).multiplyScalar(glow.leaves * dimmed);
   bloom.strength = glow.bloom;
   lamps.setGlow(glow.lamps);

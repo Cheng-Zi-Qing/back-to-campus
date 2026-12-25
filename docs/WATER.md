@@ -33,3 +33,6 @@ The helpers for looking from above and reading the aerial are shared with the la
 - The check finds its spots where water is at least 60 m wide; ponds and narrow streams are not judged
 - It judges the realistic look only. Buildings and trees that hide the sun are taken as solid, so sun that comes through a crown is not expected
 - The aerial patch is 40 m across and the picture from 60 m up is a little larger; the unevenness of the two is compared as if they were the same size
+- The low sun is followed over the map only (`src/world/sunOnWater.ts`). Nothing stands beyond the edge of the map, so water near its west edge gets sun it may not have in reality
+- The colors of clouds are compared only where both the water and the sky are colorful; on a dark river few places are left, so look at pictures as well. Where the sun is seen its glitter tints the water and the hue may be reported wrongly
+- Lake (`nu`): by day the body is 15 to 29 degrees too green from above and blotched by waves; beside a hidden sunset one view is 17 degrees off

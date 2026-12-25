@@ -20,7 +20,7 @@ export type Weather = Readonly<{
   skyIntensity: number;
   exposure: number;
   haze: Readonly<{ color: number; density: number }>;
-  water: Readonly<{ sunStrength: number; bodyLight: Rgb }>;
+  water: Readonly<{ sunStrength: number; bodyLight: Rgb; bleach: number }>;
   glow: Readonly<{ leaves: number; lamps: number; windows: number; bloom: number; shafts: number; floodlights: number }>;
 }>;
 
@@ -38,7 +38,7 @@ export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
     skyIntensity: 1,
     exposure: 0.6,
     haze: { color: 0xb4cde6, density: 0.0004 },
-    water: { sunStrength: 1.2, bodyLight: [1, 1, 1] },
+    water: { sunStrength: 1.2, bodyLight: [1, 1, 1], bleach: 0 },
     glow: { leaves: 2.4, lamps: 0.15, windows: 0, bloom: 0.03, shafts: 0, floodlights: 0 },
   },
   sunset: {
@@ -49,7 +49,7 @@ export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
         sun: { color: 0xffb08a, intensity: 0.8, elevationDegrees: 5 },
         fill: { fromSky: 0x9aa4c4, fromGround: 0x4a4a56, intensity: 0.45 },
         skyIntensity: 0.29,
-        water: { sunStrength: 9, bodyLight: [0.13, 0.11, 0.15] },
+        water: { sunStrength: 9, bodyLight: [0.13, 0.11, 0.15], bleach: 0 },
         glow: { leaves: 0.8, lamps: 1.7, windows: 0.62, bloom: 0.14, shafts: 0.35, floodlights: 0.8 },
       } },
     visibleSun: SUN_ANGLES,
@@ -58,7 +58,7 @@ export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
     skyIntensity: 0.38,
     exposure: 1,
     haze: { color: 0x4d5680, density: 0.0007 },
-    water: { sunStrength: 9, bodyLight: [0.27, 0.23, 0.31] },
+    water: { sunStrength: 9, bodyLight: [0.27, 0.27, 0.4], bleach: 2.5 },
     glow: { leaves: 1.6, lamps: 2.4, windows: 0.95, bloom: 0.11, shafts: 0.22, floodlights: 1 },
   },
 };

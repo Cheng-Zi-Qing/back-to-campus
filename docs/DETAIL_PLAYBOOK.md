@@ -1186,3 +1186,9 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Prove that data left out is not missed by computing the result with and without it, number by number. Pictures looked right while roofs across the edge of the map had changed
 - `pnpm check` writes an unpacked `dist`: build with `pnpm site` before timing
 - Cut long loops at places where nothing is half done and let the page breathe there, a dozen pieces at a time: a pause after every single piece adds up
+
+## Sun on water at sunset (2026-12-25)
+
+- A glitter that is only added to the surface shines through trees and houses. Work out once from the map which water the low sun reaches (highest things toward the sun, one sweep over the grid, under half a second) and let it glitter only there; the shadow map cannot say it when the light stands higher than the visible sun
+- With the camera level, a piece of water mirrors the piece of sky as far above the horizon as it lies below. That gives a check without knowing the scene
+- Lifting dark water with its body color makes it muddy again. Lift it with a cool light, or leave it dark
