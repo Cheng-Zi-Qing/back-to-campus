@@ -75,17 +75,19 @@ def loose_sides(corners: list[Known]) -> list[str]:
     return [side for side, is_loose in (("height", max(heights) - min(heights) < LEAST_HEIGHT_SPREAD), ("width", width < LEAST_WIDTH_SPREAD)) if is_loose]
 
 
+def ray(sight: Sight, pixel: Spot) -> Place:
+    pitch, heading = math.radians(sight.pitch), math.radians(sight.heading)
+    right, rise = pixel[0] - sight.size[0] / 2, sight.size[1] / 2 - pixel[1]
+    ahead = sight.focal * math.cos(pitch) - rise * math.sin(pitch)
+    up = sight.focal * math.sin(pitch) + rise * math.cos(pitch)
+    return (right * math.cos(heading) + ahead * math.sin(heading), up, right * math.sin(heading) - ahead * math.cos(heading))
+
+
 def on_wall(eye: Place, sight: Sight, ends: tuple[Spot, Spot], pixel: Spot) -> Spot | None:
     (left_x, left_z), (right_x, right_z) = ends
     length = math.dist(*ends)
     along_x, along_z = (right_x - left_x) / length, (right_z - left_z) / length
-    pitch = math.radians(sight.pitch)
-    right, rise = pixel[0] - sight.size[0] / 2, sight.size[1] / 2 - pixel[1]
-    ahead = sight.focal * math.cos(pitch) - rise * math.sin(pitch)
-    up = sight.focal * math.sin(pitch) + rise * math.cos(pitch)
-    heading = math.radians(sight.heading)
-    east = right * math.cos(heading) + ahead * math.sin(heading)
-    south = right * math.sin(heading) - ahead * math.cos(heading)
+    east, up, south = ray(sight, pixel)
     across = along_z * east - along_x * south
     if abs(across) < 1e-9:
         return None
@@ -94,6 +96,14 @@ def on_wall(eye: Place, sight: Sight, ends: tuple[Spot, Spot], pixel: Spot) -> S
         return None
     x, z = eye[0] + reach * east, eye[2] + reach * south
     return ((x - left_x) * along_x + (z - left_z) * along_z, eye[1] + reach * up)
+
+
+def on_ground(eye: Place, sight: Sight, level: float, pixel: Spot) -> Spot | None:
+    east, up, south = ray(sight, pixel)
+    if up * (level - eye[1]) <= 0:
+        return None
+    reach = (level - eye[1]) / up
+    return (eye[0] + reach * east, eye[2] + reach * south)
 
 
 def main(file: str) -> int:
@@ -106,11 +116,16 @@ def main(file: str) -> int:
         print(f"  {miss:6.1f} px  {corner['at']}{'  WRONG CORNER?' if miss > WRONG_MISS else ''}")
     for side in loose_sides(corners):
         print(f"  SCALE NOT FIXED: the known corners hardly differ in {side}; add one far from the others, for example where the wall meets the ground")
-    for wall in record["walls"]:
+    for wall in record.get("walls", []):
         print(wall["name"], "(metres from its left end, height)")
         for pixel in wall["pixels"]:
             reading = on_wall(eye, sights[wall["view"]], (tuple(wall["left"]), tuple(wall["right"])), tuple(pixel))
             print(f"  {pixel}: " + ("not on this wall" if reading is None else f"{reading[0]:.1f} along, {reading[1]:.1f} high"))
+    for ground in record.get("ground", []):
+        print(ground["name"], f"(x, z on the ground at {ground['level']} m)")
+        for pixel in ground["pixels"]:
+            spot = on_ground(eye, sights[ground["view"]], ground["level"], tuple(pixel))
+            print(f"  {pixel}: " + ("above the horizon" if spot is None else f"{spot[0]:.1f}, {spot[1]:.1f}"))
     return 1 if max(misses) > WRONG_MISS else 0
 
 

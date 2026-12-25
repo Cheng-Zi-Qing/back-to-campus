@@ -1,0 +1,35 @@
+import { Box3 } from "three";
+import { describe, expect, it } from "vitest";
+import type { FacadeMaterial, Kit } from "./facade";
+import { createMeshKit } from "./meshKit";
+import { addBench, addLitterBin, addPicnicTable, addRaisedBed } from "./yardFurniture";
+
+const extentOf = (add: (kit: Kit) => void): readonly number[][] => {
+  const kit = createMeshKit<FacadeMaterial>();
+  add(kit);
+  const box = [...kit.build().values()].reduce((all, geometry) => all.union(new Box3().setFromBufferAttribute(geometry.getAttribute("position") as never)), new Box3());
+  return [box.min.toArray(), box.max.toArray()].map((corner) => corner.map((value) => Math.round(value * 10) / 10));
+};
+const SPOT = { x: 10, z: 20, ground: 3 };
+
+describe("yard furniture", () => {
+  it("stands on the ground around its spot", () => {
+    for (const add of [addBench, addLitterBin, addPicnicTable]) {
+      const [low = [], high = []] = extentOf((kit) => add(kit, SPOT));
+      expect(low[1]).toBeLessThanOrEqual(3);
+      expect(high[1]).toBeLessThan(4.3);
+      expect(((low[0] ?? 0) + (high[0] ?? 0)) / 2).toBeCloseTo(10, 0);
+      expect(((low[2] ?? 0) + (high[2] ?? 0)) / 2).toBeCloseTo(20, 0);
+    }
+  });
+
+  it("turns a bench a quarter so that it runs north to south", () => {
+    const [low = [], high = []] = extentOf((kit) => addBench(kit, { ...SPOT, turn: Math.PI / 2 }));
+    expect((high[2] ?? 0) - (low[2] ?? 0)).toBeGreaterThan((high[0] ?? 0) - (low[0] ?? 0));
+  });
+
+  it("walls a planting bed up to its top", () => {
+    const outline = [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 3 }, { x: 0, z: 3 }];
+    expect(extentOf((kit) => addRaisedBed(kit, { outline, ground: 2, top: 2.6, wall: "rubbleStone" }))[1]?.[1]).toBeCloseTo(2.6);
+  });
+});

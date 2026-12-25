@@ -21,7 +21,6 @@
   "Slater Residence Hall",
   "Sciences Library",
   "Shambaugh House",
-  "Rienow Residence Hall",
   "Phillips Hall",
   "Pomerantz Center",
   "Pomerantz Family Pavilion",
@@ -911,6 +910,10 @@
    "placement": []
   },
   "university-services": {
+   "faults": [],
+   "placement": []
+  },
+  "rienow": {
    "faults": [],
    "placement": []
   },

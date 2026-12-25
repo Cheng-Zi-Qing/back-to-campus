@@ -6,6 +6,7 @@ const placeFiles = import.meta.glob<string>("../schools/*/places.json", { query:
 const checklists = import.meta.glob<string>("../schools/*/references/*.md", { query: "?raw", import: "default", eager: true });
 const STATES = ["已做", "简化", "推测", "没做"] as const;
 const SIDES = ["东面", "南面", "西面", "北面"] as const;
+const LEFT_OUT = /^没有?(放|画|建|做)$/;
 const FEWEST_PARTS = 10;
 const LARGEST_DEBT = 5;
 const MOST_UNFINISHED = 28;
@@ -41,5 +42,9 @@ describe("checklists of crafted buildings in every school", () => {
     const rows = partRows(text);
     expect(rows.length).toBeGreaterThanOrEqual(FEWEST_PARTS);
     expect(rows.filter(([, evidence = "", state = ""]) => evidence === "" || !STATES.some((known) => known === state))).toEqual([]);
+  });
+
+  it.each(listed)("%s calls a part that is not there 没做, not 简化", (_, text) => {
+    expect(openStates(text).filter(({ state, missing }) => state === "简化" && LEFT_OUT.test(missing))).toEqual([]);
   });
 });

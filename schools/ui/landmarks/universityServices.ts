@@ -11,6 +11,7 @@ import { addSlantedBlock } from "../../../src/architecture/slantedBlock";
 import type { Slope } from "../../../src/architecture/slantedBlock";
 import { addSunshade } from "../../../src/architecture/sunshade";
 import { addWindowedWall } from "../../../src/architecture/windowedBlock";
+import { addBench, addLitterBin } from "../../../src/architecture/yardFurniture";
 import type { Ring } from "../../../src/world/rings";
 
 export const UNIVERSITY_SERVICES_ID = 116272042;
@@ -61,7 +62,7 @@ export const universityServicesWalls: readonly Ring[] = [OUTLINE.map(({ x, z }) 
 
 const HEDGE = { x: -22.2, from: 822.5, count: 10, spacing: 1.75, height: 2.5 } as const;
 const shrub = (x: number, z: number, height: number) => ({ x, z, height, crownRadius: height * 0.45, species: "shrub" as const });
-export const universityServicesPlants = [shrub(-23.2, 781.8, 3), ...Array.from({ length: HEDGE.count }, (_, index) => shrub(HEDGE.x, HEDGE.from + index * HEDGE.spacing, HEDGE.height))];
+export const universityServicesPlants = [shrub(-23.2, 781.8, 3), shrub(-20.6, 814, 1.2), shrub(-20.6, 796, 1.2), ...Array.from({ length: HEDGE.count }, (_, index) => shrub(HEDGE.x, HEDGE.from + index * HEDGE.spacing, HEDGE.height))];
 
 type Column = Readonly<{ x: number; width: number; hasLow: boolean }>;
 const MODULE = 3.74;
@@ -82,6 +83,9 @@ export function buildUniversityServices(): ReadonlyMap<FacadeMaterial, BufferGeo
   addPlane(kit, { outline: OUTLINE, height: LEVEL.roof, material: "darkRoof", facing: "up" });
   addCornerGlass(kit);
   addEastEntrance(kit);
+  addBench(kit, { x: -20.9, z: 806.6, ground: -13.73, turn: -Math.PI / 2 });
+  addBench(kit, { x: -18.6, z: 808.3, ground: -13.77, turn: Math.PI, wide: 0.7 });
+  addLitterBin(kit, { x: -20.4, z: 802.2, ground: -13.71 });
   addWestEntrance(kit);
   addPenthouse(kit);
   addYard(kit);

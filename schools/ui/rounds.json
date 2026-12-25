@@ -375,5 +375,21 @@
     },
     "minutes": 20,
     "unmeasured": "the score sees volumes only; windows, glass corners, curved stone wall and doors were compared with Street View side by side"
+  },
+  {
+    "round": 31,
+    "date": "2026-12-25",
+    "did": "Rienow Residence Hall modeled from Street View and the scan",
+    "learned": "corners hidden from the scan come from two crossing Street View sight lines; full-height window strips are a shared part",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 1040,
+      "is": 1040
+    },
+    "plain": {
+      "was": 89,
+      "is": 88
+    },
+    "minutes": 16
   }
 ]

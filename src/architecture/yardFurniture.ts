@@ -1,0 +1,57 @@
+import { addPlane } from "./curvedBands";
+import { addBox } from "./facade";
+import type { FacadeMaterial, Kit } from "./facade";
+import { facadeFrame, sweepGeometry } from "./parts";
+import type { FacadeFrame, PlanPoint } from "./parts";
+
+export type YardSpot = Readonly<{ x: number; z: number; ground: number; turn?: number }>;
+export type RaisedBed = Readonly<{ outline: readonly PlanPoint[]; ground: number; top: number; wall: FacadeMaterial }>;
+const METAL: FacadeMaterial = "bronze";
+const SUNK = 0.2;
+const BENCH = { wide: 1.8, deep: 0.5, seat: 0.45, back: 0.85 } as const;
+const BIN = { wide: 0.6, high: 0.95, lid: 0.12 } as const;
+const TABLE = { wide: 1.8, deep: 0.8, high: 0.76, seat: 0.47 } as const;
+const BED = { thick: 0.3, soil: 0.08 } as const;
+
+function frameAt({ x, z, turn = 0 }: YardSpot, { wide, deep }: Readonly<{ wide: number; deep: number }>): FacadeFrame {
+  const [alongX, alongZ] = [Math.cos(turn), Math.sin(turn)];
+  const front = { x: x - (alongZ * deep) / 2, z: z + (alongX * deep) / 2 };
+  const end = (share: number): PlanPoint => ({ x: front.x + alongX * wide * share, z: front.z + alongZ * wide * share });
+  return facadeFrame(end(0.5), end(-0.5));
+}
+
+export function addBench(kit: Kit, spot: YardSpot & Readonly<{ wide?: number }>): void {
+  const { deep, seat, back } = BENCH;
+  const { wide = BENCH.wide } = spot;
+  const frame = frameAt(spot, { wide, deep });
+  const { ground } = spot;
+  for (const slat of [0, 1, 2, 3]) addBox(kit, frame, METAL, { x: wide / 2, bottom: ground + seat - 0.04, top: ground + seat, width: wide, back: -deep + slat * 0.125 + 0.02, front: -deep + slat * 0.125 + 0.115 });
+  for (const level of [0.55, 0.67, 0.79]) addBox(kit, frame, METAL, { x: wide / 2, bottom: ground + level - 0.04, top: ground + level + 0.05, width: wide, back: -deep - 0.03, front: -deep });
+  for (const x of [0.12, wide - 0.12]) {
+    addBox(kit, frame, METAL, { x, bottom: ground - SUNK, top: ground + back, width: 0.05, back: -deep - 0.03, front: -deep + 0.03 });
+    addBox(kit, frame, METAL, { x, bottom: ground - SUNK, top: ground + 0.65, width: 0.05, back: -0.05, front: 0 });
+  }
+}
+
+export function addLitterBin(kit: Kit, spot: YardSpot): void {
+  const { wide, high, lid } = BIN;
+  const frame = frameAt(spot, { wide, deep: wide });
+  addBox(kit, frame, METAL, { x: wide / 2, bottom: spot.ground - SUNK, top: spot.ground + high, width: wide, back: -wide, front: 0 });
+  addBox(kit, frame, METAL, { x: wide / 2, bottom: spot.ground + high, top: spot.ground + high + lid, width: wide - 0.16, back: -wide + 0.08, front: -0.08 });
+}
+
+export function addPicnicTable(kit: Kit, spot: YardSpot): void {
+  const { wide, deep, high, seat } = TABLE;
+  const frame = frameAt(spot, TABLE);
+  const { ground } = spot;
+  const across = { x: wide / 2, width: wide };
+  addBox(kit, frame, METAL, { ...across, bottom: ground + high - 0.06, top: ground + high, back: -deep, front: 0 });
+  for (const back of [-1.35, 0.25]) addBox(kit, frame, METAL, { ...across, bottom: ground + seat - 0.05, top: ground + seat, back, front: back + 0.3 });
+  addBox(kit, frame, METAL, { x: across.x, width: 0.12, bottom: ground - SUNK, top: ground + high - 0.06, back: -0.46, front: -0.34 });
+  addBox(kit, frame, METAL, { x: across.x, width: 0.06, bottom: ground + 0.36, top: ground + 0.42, back: -1.3, front: 0.5 });
+}
+
+export function addRaisedBed(kit: Kit, { outline, ground, top, wall }: RaisedBed): void {
+  kit.add(wall, sweepGeometry({ path: outline, closed: true, profile: [{ out: 0, y: ground - SUNK }, { out: 0, y: top }, { out: -BED.thick, y: top }, { out: -BED.thick, y: top - BED.soil }] }));
+  addPlane(kit, { outline, height: top - BED.soil, material: "darkTimber", facing: "up" });
+}

@@ -3,6 +3,7 @@ import type { AddStone } from "../../../src/architecture/balustrade";
 import { addBox, addGlassDoors, frameOf } from "../../../src/architecture/facade";
 import type { Kit, Plot } from "../../../src/architecture/facade";
 import { addParapetBlock } from "../../../src/architecture/parapetBlock";
+import { addPicnicTable } from "../../../src/architecture/yardFurniture";
 import { BAY, FOOT, GROUND_ROW, LIGHT_WELL, MATERIAL } from "./currierPlan";
 import { addDressedWall, archAt, spreadBays } from "./currierWall";
 
@@ -47,14 +48,7 @@ export function addSouthTerrace(kit: Kit): void {
 const PICNIC = { x: [93.5, 97.2, 100.9], z: -514.4, ground: 4.35 } as const;
 
 export function addPicnicTables(kit: Kit): void {
-  for (const x of PICNIC.x) {
-    const frame = frameOf({ x: [x - 0.9, x + 0.9], z: [PICNIC.z - 0.4, PICNIC.z + 0.4] }, "south");
-    const middle = { x: frame.width / 2, width: frame.width };
-    addBox(kit, frame, "bronze", { ...middle, bottom: PICNIC.ground + 0.7, top: PICNIC.ground + 0.76, back: -0.8, front: 0 });
-    for (const back of [-1.35, 0.25]) addBox(kit, frame, "bronze", { ...middle, bottom: PICNIC.ground + 0.42, top: PICNIC.ground + 0.47, back, front: back + 0.3 });
-    addBox(kit, frame, "bronze", { x: middle.x, width: 0.12, bottom: PICNIC.ground - 0.2, top: PICNIC.ground + 0.7, back: -0.46, front: -0.34 });
-    addBox(kit, frame, "bronze", { x: middle.x, width: 0.06, bottom: PICNIC.ground + 0.36, top: PICNIC.ground + 0.42, back: -1.3, front: 0.5 });
-  }
+  for (const x of PICNIC.x) addPicnicTable(kit, { x, z: PICNIC.z, ground: PICNIC.ground });
 }
 
 function addRail(kit: Kit, from: Spot, to: Spot): void {
