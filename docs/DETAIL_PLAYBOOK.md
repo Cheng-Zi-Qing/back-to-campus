@@ -93,7 +93,7 @@ Key points:
 ## Slopes, doors and signs (2026-12-23, reworked after the user pointed them out)
 
 - **A correct total drop does not mean a correct slope**: the west side of `Old Capitol` drops 13 m in total, which had long been right, but the retaining walls and steps were smoothed into one incline when the map was compiled. Where there are retaining walls, look at cross-sections of the laser point cloud and layer by elevation (plaza −0.8, middle level −1.5, lower walkway −3.0, lawn −3.4); looking only at the height difference between the two ends is not enough
-- **Method**: `terrainCuts` in `school.json` digs that patch of ground lower, then a separate model builds the platforms, steps and railings (`schools/ui/landmarks/westTerrace.ts`)
+- **Method**: `terrainCuts` in `school.json` digs that patch of ground lower, then a separate model builds the platforms, steps and railings (`schools/<school>/landmarks/westTerrace.ts`)
 - **Done only when it can be walked**: in the test, have a person walk from the plaza down the steps on both sides to the lawn, and confirm they cannot fall off the curved wall
 - **Ordinary steps follow the ground**: the height of each step comes directly from rounding the ground height at that point, not from a straight line between start and end, or the middle floats or is buried in earth (`src/world/stairs.ts`)
 - **Crafted buildings also have to be compared with photos item by item**: the ground floor of the two buildings on the west side had been made 9.7 m, about 6 m in the photos; window spacing of 3.5 m should have been 4.2 m; there was not a single door. The photos had been on hand all along; they had not been checked item by item

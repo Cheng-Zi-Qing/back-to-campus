@@ -45,7 +45,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | Parts | Walls, windows, doors, columns, roofs, sky, water, grass, shared by all schools | `src/` |
 | Checks | Tests, missing doors and blocked driveways, broken paths, before-and-after pictures | `tools/` |
 | Lessons | What worked, what failed and why, updated every round | `docs/` |
-| School | Facts, progress, hand-made buildings and photo addresses of one school | `schools/<id>/` |
+| School | Facts, progress, hand-made buildings and photo addresses of one school; stays on this computer, git ignores it | `schools/<id>/` |
 
 ## Commands
 
@@ -82,4 +82,4 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `LOOK=both pnpm shots <folder> both` | Same views in both looks, by day and at sunset, on one sheet |
 | `CLEAN=1 pnpm shots <folder> day "name=x,z,heading,pitch=2500" …` | Photograph the spots you name without the buttons; the last number, if given, is how many milliseconds to fly up first |
 | `pnpm patrol <school> <seed> <folder>` | Photograph ten random buildings to look for faults |
-| `pnpm check` | Types, tests, bundle and data tests in one run (needs the `ui` map) |
+| `pnpm check` | Types, tests, bundle and data tests in one run (tests inside `schools/` run too when a school is on this computer) |

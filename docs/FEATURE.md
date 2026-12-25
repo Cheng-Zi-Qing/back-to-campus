@@ -17,7 +17,7 @@ Only what cannot be measured (likeness, good looks) is left to human eyes; then 
 
 ## Golden cases: save checked facts as answers
 
-For questions such as "is it there", "where", "how big", once you have checked a photo or Street View, save the answer in `schools/<school>/golden/<feature>.json`, and a check compares the picture against it. The first one is `schools/ui/golden/signs.json` (set by the user, 2026-12-24).
+For questions such as "is it there", "where", "how big", once you have checked a photo or Street View, save the answer in `schools/<school>/golden/<feature>.json`, and a check compares the picture against it. The first one is `schools/<school>/golden/signs.json` (set by the user, 2026-12-24).
 
 - **Write only what you saw yourself**: each entry states from which point and in which direction you looked, and the year and month of the photo. Commit only coordinates and conclusions, not screenshots
 - **"None" is also an answer**, and must state which sides were looked at

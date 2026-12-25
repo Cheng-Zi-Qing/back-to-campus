@@ -16,6 +16,7 @@
 - Always check with `pnpm check`, and do not filter its output to judge whether it passed
 - Techniques and lessons from failures are in `docs/DETAIL_PLAYBOOK.md`; add to it after every round
 - The overall design is in `docs/DESIGN.md`, the rollout plan in `docs/ROLLOUT.md`
+- `schools/` stays on the local machine and is never committed; the repository holds the harness only. Tests that need one school's map go in `schools/<school>/tests/`, never in `src/` or `tools/`
 - Personal memories go only in `private/schools/<school>/memories.json` on the local machine, never in `places.json`, checklists, documents or commit messages; `places.json` holds public landmarks only
 - Do not commit conversation logs, photos, screenshots or textures derived from photos (exception: game pictures shown in the README go in `docs/images/`, without the interface or personal information); commit only web addresses and measured results; for how to find photos see `docs/PHOTOS.md`
 - Mark anything with no photo behind it as `guessed`, and say so when reporting

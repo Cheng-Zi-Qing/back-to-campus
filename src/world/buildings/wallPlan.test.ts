@@ -1,6 +1,5 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import rawMap from "../../../public/schools/ui/map.json?raw";
 import { createSeededRandom } from "../../random";
 import type { Building, BuildingType } from "../mapPackage";
 import { recipeFor } from "./recipe";
@@ -110,28 +109,5 @@ describe("wall plan", () => {
     for (const type of ["venue", "stand"] as const) {
       expect(planWall(recipeFor(plainExample(type, 26)), { length: 80, bottom: 0, top: 26, isStreet: true, groundAt: () => 0 }, createSeededRandom(1))).toEqual([]);
     }
-  });
-});
-
-describe("the campus map", () => {
-  const { buildings } = JSON.parse(rawMap) as { buildings: Building[] };
-
-  it("gives halls the size of a house the door and windows of a house, under their measured roof", () => {
-    const named = (name: string): Building[] => buildings.filter((item) => item.name === name);
-    const cottages = ["124 Grove St.", "128 Grove St.", "Health Protection Office", "Law Faculty Research"].flatMap(named);
-    expect(cottages).toHaveLength(4);
-    for (const cottage of cottages) {
-      const { hasDoor, hasEntrance, window: look, isPitched } = recipeFor(cottage);
-      expect({ hasDoor, hasEntrance, isPitched }).toEqual({ hasDoor: true, hasEntrance: false, isPitched: cottage.isPitched });
-      expect(look.width).toBeLessThan(1.2);
-    }
-    expect(named("Calvin Hall").map((hall) => recipeFor(hall).hasEntrance)).toEqual([true]);
-  });
-
-  it("covers every building with a recipe and no single look dominates", () => {
-    const looks = buildings.map((item) => { const { wall, tint, window: look } = recipeFor(item); return `${wall} ${tint} ${look.kind}`; });
-    const counts = [...new Set(looks)].map((look) => looks.filter((other) => other === look).length);
-    expect(looks).toHaveLength(buildings.length);
-    expect(Math.max(...counts) / buildings.length).toBeLessThan(0.15);
   });
 });

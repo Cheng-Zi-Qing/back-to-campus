@@ -14,6 +14,6 @@ Ask for the full name, the latitude and longitude of the middle of campus, and t
 5. `pnpm dev --port 5199`, then `pnpm trees <id>`, `pnpm sky <id>`, `pnpm names <id>` and `pnpm signs <id>`: tree heights against the laser scan, the sun and sky, the names shown while walking, and signs without evidence. Each must say PASSED. Then `SCHOOL_ID=<id> LOOK=both pnpm shots <folder> both` and look at `sheet.jpg`
 6. Show the user `http://localhost:5199/?school=<id>` and ask which building matters most, then use the `make-building` skill
 
-**Done when** `pnpm harness <id>` has moved on to the buildings, the page opens at the first place, `pnpm check` passes (it needs the example: `pnpm school ui`), and the user has seen the campus.
+**Done when** `pnpm harness <id>` has moved on to the buildings, the page opens at the first place, `pnpm check` passes, and the user has seen the campus.
 
 Known breaks and how each was handled: `docs/ROLLOUT.md`, last section. Water and sign colours in `school.json` are placeholders until checked against photos; say so.

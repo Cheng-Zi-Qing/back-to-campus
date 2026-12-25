@@ -1,5 +1,4 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
 
 const CHECKS = [
   { name: "types", command: ["pnpm", "-s", "typecheck"] },
@@ -19,11 +18,6 @@ const run = ({ name, command: [program, ...args] }) =>
     child.on("close", (code) => resolve({ name, code: code ?? 1, output: Buffer.concat(chunks).toString().replace(COLORS, "") }));
   });
 
-const SAMPLE_MAP = "public/schools/ui/map.json";
-if (!existsSync(SAMPLE_MAP)) {
-  process.stderr.write("the sample school has no map yet: run pnpm school ui first\n");
-  process.exit(1);
-}
 const results = await Promise.all(CHECKS.map(run));
 for (const { name, code, output } of results) {
   const counts = (output.match(COUNTS) ?? []).map((line) => line.trim()).join("  ");

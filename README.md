@@ -4,7 +4,7 @@ A harness for Claude Code and Codex that rebuilds a real university campus as a 
 
 You are not meant to write the campus yourself. You name a school and the buildings you remember. Your coding agent does the work, and this repository makes sure it does it well: it gives the agent public data, measuring tools, ready-made parts, a fixed order of work, and checks that catch its mistakes.
 
-`ui` (University of Iowa) is the worked example built with it. It is there to show what the harness produces and to copy from.
+The University of Iowa was built with it, to show what the harness produces.
 
 **Walk through it now: <https://ui.back-to-campus.workers.dev>** (a desktop browser works best).
 
@@ -61,7 +61,7 @@ Claude Code asks before it runs a command for the first time; that is normal, re
 
 You can stop at any time. In a new session, say "continue with <school>": progress is saved in the project, so the agent knows where it was.
 
-## Try the example
+## Build your own school
 
 You need Node, `pnpm`, [`uv`](https://docs.astral.sh/uv/) and Google Chrome.
 
@@ -69,36 +69,27 @@ You need Node, `pnpm`, [`uv`](https://docs.astral.sh/uv/) and Google Chrome.
 git clone https://github.com/Cheng-Zi-Qing/back-to-campus.git
 cd back-to-campus
 pnpm install
-pnpm school ui
-pnpm dev --port 5199
 ```
 
-Open `http://localhost:5199/`. `pnpm school ui` downloads the finished map once, about 35 MB; everything is then drawn on your own computer.
-
-## Build your own school
-
-1. Do the steps above once. The checks use the example
-2. Open the folder in Claude Code or Codex
-3. Say the sentence from step 1 with your school's full name, the latitude and longitude of the middle of campus, and three to five places you remember
+1. Open the folder in Claude Code or Codex
+2. Say the sentence from step 1 with your school's full name, the latitude and longitude of the middle of campus, and three to five places you remember
+3. When the agent has built the campus, run `pnpm dev --port 5199` and open the address it gives you
 
 The school has to be in the United States, because the heights come from a public US laser survey. The first download is large; if it stops, tell the agent to continue.
+
+This repository holds the harness only. Your school (`schools/`), its map and its photos stay on your computer; git ignores them, so keep your own backup.
 
 ## Status
 
 This is a beta. You can walk, fly, switch between a realistic and a drawn look, and change between day and sunset.
 
-- `ui`: runs today, with hand-made buildings
-- `nu` (Northwestern University): generated from public data, no hand-made buildings yet
-
 ## For agents, and for the curious
 
 What the agent reads is in [AGENTS.md](AGENTS.md): its to-do list, workflows, commands, and where everything is.
 
-The skills are in English; the detailed documents are in Chinese.
-
 - [Design](docs/DESIGN.md), [adding a school](docs/ROLLOUT.md), [finding photos](docs/PHOTOS.md)
 - [Buildings](docs/BUILDING.md), [ground and roads](docs/GROUND.md), [connections between buildings](docs/CONNECTIONS.md), [one feature at a time](docs/FEATURE.md)
-- [Techniques and lessons](docs/DETAIL_PLAYBOOK.md), [the loop](docs/LOOP.md), [progress of the example](schools/ui/PROGRESS.md), [long sessions](docs/SESSIONS.md)
+- [Techniques and lessons](docs/DETAIL_PLAYBOOK.md), [the loop](docs/LOOP.md), [long sessions](docs/SESSIONS.md)
 - [Asset sources and licences](data/SOURCES.md)
 
 `guessed` in the documents marks anything built without photographic evidence.

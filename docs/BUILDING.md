@@ -11,7 +11,7 @@ pnpm building ui stanley
 If you have a photo that shows two walls, measure before writing and do not judge by eye: in `schools/<school>/references/<id>_photo.json`, write 5 or more points with known positions (tower corners, eave corners) and their pixels in the photo, then the plane each point to be measured lies on, then run
 
 ```
-pnpm photo:measure schools/ui/references/pappajohn_photo.json
+pnpm photo:measure schools/<school>/references/pappajohn_photo.json
 ```
 
 It solves for the camera position and lists how many pixels each point is off; a point that is off by a lot was marked wrong. First check that the camera is at the height of a person above the ground, and only then trust the measured sizes. The photo itself is not committed.
@@ -98,7 +98,7 @@ Have `pnpm dev --port 5199` running first. It takes about 20 seconds, and return
 - Several deviations in the same direction appearing together mostly mean the coordinates are shifted as a whole, not that each place is wrong
 - After changing the model, look again at the answered questions against the new pictures; do not keep the old answers
 
-It automatically measures the length of the four sides, the ground height difference between the ends, how many storeys show and the roof sections, and generates `schools/ui/references/stanley.md`; fill it in. For another school, change only the first word. An existing checklist is not overwritten.
+It automatically measures the length of the four sides, the ground height difference between the ends, how many storeys show and the roof sections, and generates `schools/<school>/references/stanley.md`; fill it in. For another school, change only the first word. An existing checklist is not overwritten.
 
 ## Ready-made parts (`src/architecture/facade.ts`, shared by all schools)
 
@@ -110,7 +110,7 @@ It automatically measures the length of the four sides, the ground height differ
 | Windows with vertical louvers, fluted panels | `addLouveredWindow`, `addFluting` |
 | Glass curtain walls, glass doors | `addCurtain`, `addGlassDoors` |
 | A large recessed entrance: slanted walls, overhanging second-floor glass, glass doors | `addRecessedEntrance`, `recessOutline` |
-| Oval tower: crown ring, floors of windows between piers, full-height glass strips, canopy ring, all following one smoothed outline | example `schools/ui/landmarks/childrensHospital.ts` (`spotsAt` places things by distance along the outline) |
+| Oval tower: crown ring, floors of windows between piers, full-height glass strips, canopy ring, all following one smoothed outline | example `schools/<school>/landmarks/childrensHospital.ts` (`spotsAt` places things by distance along the outline) |
 | Stacked curved cantilevered slabs, downlights under the eaves, curved glass ribbons, round columns | `curvedBands.ts`: `smoothOutline`, `addBand`, `addDownlights`, `addGlassRibbon`, `addRoundColumns` |
 | A hall with crossing gables: roof, sloped-top glass walls, brick piers, diamond lattice panels | `crossGableHall.ts`: `addCrossGableRoof`, `addGableWall`, `addPier`, `addDiamondScreen` |
 | Large gabled shed (practice hall, warehouse) with a ridge skylight | `gabledShed.ts`: `addGabledShed`, `shedCorners` |
