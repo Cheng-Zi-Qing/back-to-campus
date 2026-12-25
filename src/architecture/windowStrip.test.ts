@@ -28,6 +28,7 @@ describe("window strip", () => {
 
   it("puts the coolers on one side, on both, or nowhere", () => {
     expect(built({ coolers: "none" }).get("lightMetal")).toBeUndefined();
+    expect(extentOf({ coolers: "left" }, "lightMetal").max.x).toBeLessThan(5);
     expect(extentOf({ coolers: "right" }, "lightMetal").min.x).toBeGreaterThan(5);
     expect(extentOf({ coolers: "both" }, "lightMetal").min.x).toBeLessThan(5);
   });

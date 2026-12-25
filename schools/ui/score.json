@@ -18,7 +18,6 @@
   "Stanley Residence Hall",
   "Stuit Hall",
   "State Historical Society",
-  "Slater Residence Hall",
   "Sciences Library",
   "Shambaugh House",
   "Phillips Hall",
@@ -914,6 +913,10 @@
    "placement": []
   },
   "rienow": {
+   "faults": [],
+   "placement": []
+  },
+  "slater": {
    "faults": [],
    "placement": []
   },

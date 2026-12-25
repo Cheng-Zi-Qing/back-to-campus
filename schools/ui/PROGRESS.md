@@ -37,8 +37,9 @@
 - [x] `Parklawn Residence Hall`：第 29 轮精做；门前灌木和变压器箱没放，栏杆做成了直的
 - [x] `University Services Building`：第 30 轮精做；长椅、垃圾桶、花池和砖院里的设备没放，南面一楼被挡住的开口做成深色板
 - [x] `Rienow Residence Hall`：第 31 轮精做；台阶东边小露台没做
-- [ ] Grand Ave 在 `Rienow Residence Hall` 南面的路缘比街景靠北约 4 米，路边红砖带因此没铺；N Riverside Dr 在 `Parklawn Residence Hall` 东面的人行道比街景靠近楼约 3 米（街景反算，误差 1–2 米）：先和卫星图核对
-- [ ] `Slater Residence Hall` 和 `Rienow Residence Hall` 是同款塔楼，还在用通用模板：窗带零件 `src/architecture/windowStrip.ts` 已经有了，直接用
+- [ ] Grand Ave 在 `Rienow Residence Hall` 南面的路缘比街景靠北约 4 米，在 `Slater Residence Hall` 北面靠南约 2 米，车道画得太宽，路边红砖带因此没铺；N Riverside Dr 在 `Parklawn Residence Hall` 东面的人行道比街景靠近楼约 3 米（街景反算，误差 1–2 米）：先和卫星图核对
+- [x] `Slater Residence Hall`：第 32 轮精做，和 `Rienow Residence Hall` 共用 `schools/ui/landmarks/stripTower.ts`
+- [ ] `Slater Residence Hall` 南面、S Grand Ave 东侧有一栋新的灰色玻璃楼（街景 41.65804,-91.54588 朝 120 度，2025-08），地图和激光里都没有：先查谷歌地图上的名字，再量再做
 - [ ] `Hydraulics Wind Tunnel Annex` 南面（巡查 353 第 4 张）：没有玻璃双开门；卷帘门在左，右边上下两排各两扇小窗，灰褐色粗面墙，屋顶是很缓的双坡；门前那棵是高云杉（街景 41.6555,-91.53867 朝 359 度，2019-07）
 - [ ] `Johnson Co. Health & Human Services Bldg.` 东端实物是整面砖墙中间一条通高玻璃，白色砌块底座；现在是成排的窗（街景 41.65115,-91.53335 朝 300 度，2024-07；巡查 307 第 9 张）
 - [ ] `Trowbridge Hall` 和 `Plaza Centre One` 的墙面还没在街景里看清（被树和 `Calvin Hall` 挡住），换机位再看（巡查 307）
@@ -365,3 +366,4 @@
 | 2026-12-24 | 校园建筑 | `Parklawn Residence Hall` 第一次精做：缓坡铁皮顶、通高石带和石框门、宽窄窗带空调、玻璃砖窗、街边台阶 | 门前灌木和变压器箱没放 |
 | 2026-12-24 | 教学楼 | `University Services Building` 第一次精做：西面弧形浅色石墙、四角和中间的通高玻璃带遮阳架、东面凹槽里的门、弧形铁皮屋顶、砖砌设备院 | 长椅、垃圾桶没放；南面一楼看不全 |
 | 2026-12-24 | 宿舍 | `Rienow Residence Hall` 第一次精做：12 层红砖塔楼、14 条通高窗带带空调、两角整片玻璃、三个拱的矮房、南北两个带台阶的门和坡道 | 台阶东边小露台没做 |
+| 2026-12-24 | 宿舍 | `Slater Residence Hall` 第一次精做：和 Rienow 同款的塔楼镜像过来，北面 11 级台阶、车库、矮砖房和花坛单独做 | 南边的新楼没做；路边红砖没铺 |
