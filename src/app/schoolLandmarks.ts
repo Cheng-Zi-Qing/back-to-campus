@@ -6,6 +6,7 @@ import type { Building, MapSummary } from "../world/mapPackage";
 import type { Ring } from "../world/rings";
 
 export type LandmarkPlant = MapSummary["trees"][number];
+export type StartPose = Readonly<{ x: number; z: number; heading: number; pitch: number }>;
 export type SchoolLandmarks = Readonly<{
   create: (buildings: readonly Building[], terrain: HeightGrid, streamOf: RandomStreams) => Promise<readonly Piece[]>;
   decks: readonly Deck[];
@@ -14,6 +15,7 @@ export type SchoolLandmarks = Readonly<{
   ownedAreas: readonly Ring[];
   withOwnRoof: ReadonlySet<number>;
   withOwnWalls: ReadonlySet<number>;
+  start?: StartPose;
 }>;
 type LandmarkModules = Readonly<Record<string, () => Promise<SchoolLandmarks>>>;
 

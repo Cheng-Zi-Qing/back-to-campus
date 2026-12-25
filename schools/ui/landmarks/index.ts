@@ -57,7 +57,7 @@ import { buildHardin, HARDIN_ID, hardinWalls } from "./hardin";
 import { buildIndoorTrack, INDOOR_TRACK_ID, INDOOR_TRACK_SIGN, indoorTrackWalls } from "./indoorTrack";
 import { createLettering, createSign } from "../../../src/architecture/lettering";
 import { placedIn } from "../../../src/architecture/parts";
-import { createKinnickField } from "./kinnickField";
+import { createKinnickField, FIELD } from "./kinnickField";
 import { buildKinnick, KINNICK_IDS, KINNICK_SIGNS, kinnickWalls } from "./kinnick";
 import { LIBRARY_STEPS, libraryPlazaDecks, libraryPlazaWalls } from "./libraryPlazaSteps";
 import { buildLibraryPlaza, buildMainLibrary, MAIN_LIBRARY_ID, mainLibraryWalls } from "./mainLibrary";
@@ -132,7 +132,8 @@ const landmarkWalls: readonly Ring[] = [...childrensHospitalWalls, ...hawkinsKer
 const LANDMARKS_WITH_OWN_WALLS: ReadonlySet<number> = new Set([CHILDRENS_HOSPITAL_ID, WENDELL_JOHNSON_ID, SLATER_ID, RIENOW_ID, UNIVERSITY_SERVICES_ID, PARKLAWN_ID, CAMBUS_ID, HILLCREST_ID, IATL_ID, SEAMANS_CENTER_ID, CAPITOL_CENTER_ID, HANCHER_ID, INDOOR_TRACK_ID, HANSEN_ID, HARDIN_ID, GRADUATE_COLLEGE_ID, PAPPAJOHN_ID, CARVER_ID, COURTHOUSE_ID, MEMORIAL_UNION_ID, MAIN_LIBRARY_ID, STANLEY_MUSEUM_ID, CHEMISTRY_ID, HALSEY_ID, VOXMAN_ID, VISUAL_ARTS_ID, PHARMACY_ID, PSYCHOLOGY_ID, BIOMEDICAL_ID, CARVER_RESEARCH_ID, MEDICAL_EDUCATION_ID, ARCADE_ID, COPPER_BRIDGE_ID, ...ECKSTEIN_IDS, ...MEDICINE_ADMINISTRATION_IDS, OLD_MEDICAL_EDUCATION_ID, OBERMANN_ID, CURRIER_ID, BEDELL_ID, DANFORTH_ID, HYDRAULICS_ID, PRESIDENTS_RESIDENCE_ID, BECKWITH_ID, ...KINNICK_IDS]);
 const landmarkPlants = [...hillcrestPlants, ...wendellJohnsonPlants, ...slaterPlants, ...rienowPlants, ...parklawnPlants, ...universityServicesPlants, ...pappajohnPlants, ...footbridgePlants, ...terracePlants, ...stanleyPlants, ...stanleyMuseumPlants, ...medicalLaboratoriesPlants, ...danforthPlants, ...hansenPlants, ...vanAllenPlants, ...biologyBuildingPlants, ...presidentsResidencePlants];
 
-export const landmarks: SchoolLandmarks = { create: createLandmarks, decks: landmarkDecks, walls: landmarkWalls, plants: landmarkPlants, ownedAreas: [FOOTBRIDGE_AREA, UNION_WALKWAY_STEPS, HILLCREST_STEPS, LIBRARY_STEPS], withOwnRoof: LANDMARKS_WITH_OWN_ROOF, withOwnWalls: LANDMARKS_WITH_OWN_WALLS };
+const ON_THE_FIELD = { x: FIELD.center.x, z: FIELD.center.z + FIELD.long * 0.36, heading: 0, pitch: 0.04 } as const;
+export const landmarks: SchoolLandmarks = { create: createLandmarks, decks: landmarkDecks, walls: landmarkWalls, plants: landmarkPlants, ownedAreas: [FOOTBRIDGE_AREA, UNION_WALKWAY_STEPS, HILLCREST_STEPS, LIBRARY_STEPS], withOwnRoof: LANDMARKS_WITH_OWN_ROOF, withOwnWalls: LANDMARKS_WITH_OWN_WALLS, start: ON_THE_FIELD };
 
 async function createLandmarks(buildings: readonly Building[], terrain: HeightGrid, streamOf: RandomStreams): Promise<readonly Piece[]> {
   const pieceAt = (id: number, build: Piece["build"]): Piece[] => buildings.filter((building) => building.id === id).map((building) => ({ ...middleOf(building.ring), build }));

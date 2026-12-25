@@ -330,7 +330,7 @@ cameraButton.addEventListener("click", () => {
   cameraButton.blur();
   void takePhoto();
 });
-visit(poseFromAddress() ?? requirePresent(summary.places[0], "first place"));
+visit(poseFromAddress() ?? crafted.start ?? requirePresent(summary.places[0], "first place"));
 window.addEventListener("hashchange", () => {
   const pose = poseFromAddress();
   if (pose !== undefined) visit(pose);
