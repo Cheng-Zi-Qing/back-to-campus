@@ -24,6 +24,11 @@ describe("golden cases of signs", () => {
     expect(goldenFaults([standing], [sign])).toEqual([]);
   });
 
+  it("judges the nearest sign of a building that has one at each corner", () => {
+    expect(goldenFaults([standing], [sign, { ...sign, x: 60 }])).toEqual([]);
+    expect(goldenFaults([standing], [{ ...sign, x: 60 }, sign])).toEqual([]);
+  });
+
   it("reports a seen sign that is missing or far away", () => {
     expect(goldenFaults([standing], [])).toHaveLength(1);
     expect(goldenFaults([{ ...standing, at: [40, 10] }], [sign])).toEqual(["Hall: the sign stands 30 m from where it was seen"]);

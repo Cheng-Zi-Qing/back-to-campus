@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from survey import bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, under_stands, unmarked_deck_heights, with_measured_streets, with_shared_ends, with_usual_surface
+from survey import bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, poured_lots, tarred_part, under_stands, unmarked_deck_heights, with_measured_streets, with_shared_ends, with_usual_surface
 
 
 class PavedAreaTest(unittest.TestCase):
@@ -9,6 +9,17 @@ class PavedAreaTest(unittest.TestCase):
         school = {"pavedAreas": [{"ring": "court"}, {"ring": "yard", "surface": "asphalt"}]}
         self.assertEqual((paved_rings(school, "concrete"), paved_rings(school, "asphalt")), (["court"], ["yard"]))
         self.assertEqual(paved_rings({}, "asphalt"), [])
+
+
+class ConcreteParkingLot(unittest.TestCase):
+    def test_a_lot_is_tarred_unless_its_surface_says_concrete(self):
+        lot = {"amenity": "parking"}
+        features = [(1, lot, "tar"), (2, {**lot, "surface": "concrete"}, "pale"), (3, {**lot, "surface": "asphalt"}, "black"), (4, {"surface": "concrete"}, "road")]
+        self.assertEqual(poured_lots(features), ["pale"])
+
+    def test_tar_stops_at_a_concrete_lot_but_stays_where_a_school_asks_for_it(self):
+        lots, poured, asked = np.array([3.0, 3.0, 3.0, -2.0]), np.array([-4.0, 2.0, 2.0, -4.0]), np.array([-4.0, -4.0, 1.0, -4.0])
+        self.assertEqual((tarred_part(lots, poured, asked) > 0).tolist(), [True, False, True, False])
 
 
 class GroundUnderStands(unittest.TestCase):
