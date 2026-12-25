@@ -17,6 +17,21 @@ export function createAshlarTextures(random: Random): SurfaceTextures {
   return paintSurface({ blocks, random, mortar: "#7d705a", mortarPixels: 1.8, grain: 90000, blotches: 260 });
 }
 
+export function createWeatheredAshlarTextures(random: Random): SurfaceTextures {
+  const blocks = layBlocks(random, { minHeight: 0.2, maxHeight: 0.36, minWidth: 0.36, maxWidth: 0.85, tileMeters: ASHLAR_TILE_METERS })
+    .map((block) => ({ ...block, ...weatheredTone(random, block) }));
+  return paintSurface({ blocks, random, mortar: "#8a7f70", mortarPixels: 1.6, grain: 110000, blotches: 320 });
+}
+
+function weatheredTone(random: Random, { x, y }: Pick<Block, "x" | "y">): Tone {
+  const turns = (Math.PI * 2) / SIZE;
+  const patch = Math.sin(x * turns + 1.3) * Math.sin(y * turns * 2 + 0.4);
+  const roll = random();
+  if (roll < 0.03 + 0.3 * Math.max(0, patch) ** 2) return { hue: randomBetween(random, 29, 33), saturation: randomBetween(random, 15, 20), light: randomBetween(random, 45, 51) };
+  if (roll < 0.35) return { hue: randomBetween(random, 32, 36), saturation: randomBetween(random, 12, 16), light: randomBetween(random, 56, 60) };
+  return { hue: randomBetween(random, 33, 38), saturation: randomBetween(random, 10, 14), light: randomBetween(random, 59.5, 64) };
+}
+
 export function createSmoothStoneTextures(random: Random): SurfaceTextures {
   const blocks = layBlocks(random, { minHeight: 0.52, maxHeight: 0.62, minWidth: 1.2, maxWidth: 1.9, tileMeters: SMOOTH_TILE_METERS })
     .map((block) => ({ ...block, hue: 39, saturation: 21, light: 72 + (block.light - 70) * 0.25, relief: 150 }));

@@ -35,6 +35,7 @@ import { outsideOwned, readDecks } from "./world/bridges";
 import { createBridges } from "./world/createBridges";
 import { createBuildings } from "./world/buildings/createBuildings";
 import { createRoofs } from "./world/buildings/flatRoofs";
+import { lampFooting } from "./world/lampFooting";
 import { createFloodlights } from "./world/floodlights";
 import { createGround } from "./world/ground";
 import { createHeightGrid } from "./world/heightGrid";
@@ -161,7 +162,7 @@ const TONES = { real: renderer.toneMapping, drawn: NeutralToneMapping } as const
 const leafLight = { direction: atmosphere.visibleSun, color: new Color(), wind: { value: 0 }, breeze: { value: 0 } };
 const windowLights = createWindowLights();
 const lampSpots = crafted.lamps ?? [];
-const lamps = createLamps(lampSpots, terrain);
+const lamps = createLamps(lampSpots, lampFooting(terrain, walkWorld.surfaceAt));
 const roofSource = { roofs, aerial, aerialMeters: summary.aerialMeters };
 const ordinary = summary.buildings.filter(({ isLandmark }) => !isLandmark);
 const shopNames = createShopNames(ordinary, terrain.heightAt);
