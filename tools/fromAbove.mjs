@@ -1,4 +1,4 @@
-import { moveTo } from "./openMap.mjs";
+import { moveTo, turnTo } from "./openMap.mjs";
 
 const RISE_MS = 30_000;
 const SETTLE_MS = 1200;
@@ -38,6 +38,5 @@ export function aerialBox(aerial, { x, z }, meters) {
 
 export async function turnToDay(page) {
   await page.waitForFunction(() => window.campusInspector !== undefined);
-  if (await page.evaluate(() => document.body.dataset.lighting !== "day")) await page.keyboard.press("KeyT");
-  await page.waitForFunction(() => document.body.dataset.lighting === "day");
+  await turnTo(page, "day");
 }
