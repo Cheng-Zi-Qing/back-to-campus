@@ -2,7 +2,7 @@
 
 The process is in `docs/BUILDING.md`. Do not write the model until this is filled in.
 
-Google Street View (all four sides looked at): east side 41.65486,-91.53780 facing 235 and 270, northeast corner 41.65532,-91.53779 facing 225 (2024-07); southeast 41.65419,-91.53781 facing 315, south side 41.65445,-91.53824 facing 0, southwest corner 41.65447,-91.53864 facing 45 (all 2015-10); for the roof see the Google satellite picture (viewed in 2026)
+Google Street View (all four sides looked at): east side 41.65486,-91.53780 facing 235 and 270, northeast corner 41.65532,-91.53779 facing 225 (2024-07); southeast 41.65419,-91.53781 facing 315 (2015-10); south side 41.65445,-91.53824 facing 0, southwest corner 41.65447,-91.53864 facing 45 (2015-10, nothing newer); for the roof see the Google satellite picture (viewed in 2026)
 
 Address: 517 South Madison Street; Year built: unknown; roof -9.6 m
 

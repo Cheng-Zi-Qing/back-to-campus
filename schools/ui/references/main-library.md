@@ -43,6 +43,8 @@ Measured: 93.0 m long; ground -12.9 at the west end, -14.1 at the east end, 1.2 
 | Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
 | Low brick wall and iron gate along the west edge of the south plaza, with the garage opening below and the loading drive to the west | Street View 41.65890,-91.53935 facing 80 (2019-07, nothing newer along the street); 41.65896,-91.53846 facing 270 (2015-10, nothing newer on the walkway); laser scan | done | the material of the drive's south wall is guessed; the garage door leaf could not be seen clearly, so only a dark opening is made |
+| Plaza steps: three wide flights with a black handrail in the middle, between four sloping brick planters full of pink and white flowers | Street View 41.65873,-91.53840 facing 350 (2015-10, nothing newer on the walkway); Google satellite picture (viewed in 2026); laser scan | done | the heights of the planters are measured from one picture, about 0.2 m uncertain; two round dark objects before the doors are not identified and not drawn |
+| Four black lamps with five white globes, a bench on each side of the steps, a litter bin | the same Street View and satellite picture | simplified | the left bench is pale in the picture; the bicycle racks on both sides are not built |
 | Thick concrete roof slab, top-floor slit windows | P1, L1 | done |  |
 | A row of large folded brick piers with dark glass between them | P1 | done | nine of them; the number is inferred from the stretch that can be seen |
 | Concrete slab at the foot of the brick piers and first-floor glass | P1 | done |  |

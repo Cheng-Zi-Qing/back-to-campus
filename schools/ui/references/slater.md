@@ -2,7 +2,7 @@
 
 The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-Google Street View: north side 41.65848,-91.54524 facing 185, 41.65844,-91.54487 facing 195, northeast 41.65841,-91.54450 facing 225, west side 41.65804,-91.54588 facing 80 and 90 (2025-08); south side 41.65802,-91.54539 facing 10, 41.65803,-91.54499 facing 0 and 40, southeast 41.65802,-91.54446 facing 280 and 285 (2015-10); for the roof see the Google satellite picture (date of capture unknown, viewed in 2026)
+Google Street View: north side 41.65848,-91.54524 facing 185, 41.65844,-91.54487 facing 195, northeast 41.65841,-91.54450 facing 225, west side 41.65804,-91.54588 facing 80 and 90 (2025-08); south side 41.65802,-91.54539 facing 10, 41.65803,-91.54499 facing 0 and 40 (2015-10, nothing newer); southeast 41.65802,-91.54446 facing 280 and 285 (2015-10); for the roof see the Google satellite picture (date of capture unknown, viewed in 2026)
 
 Position: the same design as `Rienow Residence Hall`, flipped north to south and moved 2.3 m east; the four walls, canopy, ramp and low block all match the laser scan, so the same tower is mirrored directly
 
