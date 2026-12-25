@@ -46,6 +46,11 @@ describe("two faces in one place", () => {
     expect(doubleFaces(blocks, flat, () => false)).toHaveLength(1);
   });
 
+  it("does not mind a sliver, such as the edge of a pane against its opening", () => {
+    const strip = (material: string) => ({ material, geometry: wallAt(0.1, 10, 0, [0.04, 20, 0.3]) });
+    expect(doubleFaces([strip("agedStone"), strip("limestonePanel")], flat)).toEqual([]);
+  });
+
   it("finds it on slanting and on level faces too", () => {
     const slab = (): BufferGeometry => new PlaneGeometry(3, 3).rotateX(-Math.PI / 2 + 0.4).rotateY(0.7).translate(0, 5, 0);
     expect(doubleFaces([{ material: "darkRoof", geometry: slab() }, { material: "slateRoof", geometry: slab() }], flat).length).toBeGreaterThan(0);

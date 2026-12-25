@@ -20,20 +20,31 @@ const ACROSS: Readonly<Record<Axis, readonly [Axis, Axis]>> = { x: ["y", "z"], y
 export function doubleFaces(parts: readonly PaintedPart[], groundAt: (x: number, z: number) => number, isIndoors: (x: number, z: number) => boolean = () => false): DoubleFace[] {
   const cells = new Map<string, Speck[]>();
   for (const { material, geometry } of parts) for (const triangle of trianglesOf(geometry)) for (const [key, speck] of specksOn(triangle, material)) cells.set(key, [...(cells.get(key) ?? []), speck]);
-  const fights = new Map<string, Vector3[]>();
+  const fights = new Map<string, Map<string, Vector3>>();
   const isCeiling = ({ normal, at }: Speck): boolean => normal.y < -SAME_WAY && isIndoors(at.x, at.z);
   for (const [key, specks] of cells) for (const [one, other] of fightsIn(specks, groundAt)) {
     if (isCeiling(one)) continue;
     const pair = [...[one.material, other.material].toSorted(), key.slice(0, 2), Math.round(one.depth)].join(" ");
-    fights.set(pair, [...(fights.get(pair) ?? []), one.at]);
+    fights.set(pair, (fights.get(pair) ?? new Map<string, Vector3>()).set(key.slice(2), one.at));
   }
-  return [...fights].flatMap(([pair, spots]) => {
+  return [...fights].flatMap(([pair, cellsOfPair]) => {
+    const spots = broadSpots(cellsOfPair);
+    if (spots.length === 0) return [];
     const [first = "", second = ""] = pair.split(" ");
     const middle = spots.reduce((sum, spot) => sum.add(spot), new Vector3()).divideScalar(spots.length);
     const nearest = spots.reduce((best, spot) => (spot.distanceTo(middle) < best.distanceTo(middle) ? spot : best));
     const area = spots.length * CELL ** 2;
     return area < SMALLEST ? [] : [{ materials: [first, second] as const, area, x: nearest.x, y: nearest.y, z: nearest.z }];
   }).toSorted((a, b) => b.area - a.area);
+}
+
+function broadSpots(spots: ReadonlyMap<string, Vector3>): Vector3[] {
+  return [...spots].flatMap(([cell, spot]) => {
+    const [column = 0, row = 0] = cell.split(",").map(Number);
+    const isWide = spots.has(`${column - 1},${row}`) || spots.has(`${column + 1},${row}`);
+    const isHigh = spots.has(`${column},${row - 1}`) || spots.has(`${column},${row + 1}`);
+    return isWide && isHigh ? [spot] : [];
+  });
 }
 
 function* trianglesOf(geometry: BufferGeometry): Generator<Triangle> {
