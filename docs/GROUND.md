@@ -175,6 +175,7 @@ The map, the laser scan and the aerial come from different coordinate datums and
 
 ## Parking stall lines (2026-12-23)
 
+- Stalls read from a photo go in `paintedStalls` in `school.json`: `start`, `step` along the kerb, `depth` across it, number of `stalls`, and `look`: `accessible` for blue with the wheelchair, `hatched` for the aisle between two of them
 - `factory/stalls.py`: places in the aerial whose color differs from the pavement and that have texture count as cars; a strip full of cars (5.2 m deep) must have an empty aisle (5 m) beside it to count as a row of stalls. The direction is taken from the lot's edge lines
 - **Using a single direction for the whole lot and laying all rows at once was tried first and did not work**: the ring around the edge and large lots split into blocks were missed. Changing to finding row by row, fixing the longest and clearest first, and barring later rows from occupied space found them all
 - Shadows also differ in color from the pavement, but are flat inside, so texture removes them

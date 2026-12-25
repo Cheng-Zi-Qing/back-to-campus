@@ -135,6 +135,10 @@ class PaintedStalls(unittest.TestCase):
         row = {"start": [1, 2], "step": [2.4, 0], "depth": [0, 4], "stalls": 1}
         self.assertEqual(painted_stalls([{**row, "evidence": "photo"}]), [row])
 
+    def test_the_look_of_a_row_is_published_with_it(self):
+        row = {"start": [1, 2], "step": [0, -8], "depth": [2.4, 0], "stalls": 1, "look": "accessible"}
+        self.assertEqual(painted_stalls([{**row, "evidence": "photo"}]), [row])
+
 
 class BridgeLooksTest(unittest.TestCase):
     row = {"way": 7, "look": {"arches": 3}, "evidence": "seen"}

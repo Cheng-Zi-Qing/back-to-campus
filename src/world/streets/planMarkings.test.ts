@@ -1,6 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { planMarkings, planStalls } from "./planMarkings";
+import { planMarkings } from "./planMarkings";
+import { planStalls } from "./planStalls";
 import type { StreetLine } from "./planMarkings";
 
 const street = (points: StreetLine["points"], rest: Partial<StreetLine> = {}): StreetLine => ({ kind: "tertiary", bridge: false, tunnel: false, width: 11, lanes: null, oneway: false, crossing: null, points, ...rest });
@@ -96,5 +97,36 @@ describe("parking stalls", () => {
     expect(stripes[4]?.points[0]?.[0]).toBeCloseTo(20.8, 6);
     expect(stripes[4]?.points[1]?.[1]).toBeCloseTo(10.2, 6);
     expect(stripes.every(({ color }) => color === "white")).toBe(true);
+  });
+
+  it("fills an accessible stall with blue under its white lines and paints the wheelchair inside it", () => {
+    const stripes = planStalls([{ start: [10, 5], step: [0, -8], depth: [2.4, 0], stalls: 1, look: "accessible" }]);
+    const fill = stripes.filter(({ color }) => color === "blue");
+    const white = stripes.slice(fill.length);
+    expect(fill.reduce((sum, { width }) => sum + width, 0)).toBeCloseTo(2.4, 6);
+    expect(white.length).toBeGreaterThan(4);
+    expect(white.every(({ color }) => color === "white")).toBe(true);
+    for (const [x, z] of white.flatMap(({ points }) => points)) {
+      expect(x).toBeGreaterThanOrEqual(10);
+      expect(x).toBeLessThanOrEqual(12.4);
+      expect(z).toBeLessThanOrEqual(5);
+      expect(z).toBeGreaterThanOrEqual(-3);
+    }
+  });
+
+  it("lays the blue in narrow strips, so that it follows the ground instead of covering its own symbol", () => {
+    const fill = planStalls([{ start: [10, 5], step: [0, -8], depth: [2.4, 0], stalls: 1, look: "accessible" }]).filter(({ color }) => color === "blue");
+    expect(Math.max(...fill.map(({ width }) => width))).toBeLessThanOrEqual(0.5);
+    expect(fill.map(({ points }) => points[0]?.[0] ?? 0).every((x) => x > 10 && x < 12.4)).toBe(true);
+  });
+
+  it("crosses a hatched aisle with slanting white bars that stay inside it", () => {
+    const stripes = planStalls([{ start: [0, 0], step: [0, 1.6], depth: [2.4, 0], stalls: 1, look: "hatched" }]);
+    const bars = stripes.filter(({ points: [from, to] }) => from?.[0] !== to?.[0] && from?.[1] !== to?.[1]);
+    expect(bars.length).toBeGreaterThan(1);
+    expect(stripes.every(({ color }) => color === "white")).toBe(true);
+    for (const [x, z] of stripes.flatMap(({ points }) => points)) {
+      expect(x >= 0 && x <= 2.4 && z >= 0 && z <= 1.6).toBe(true);
+    }
   });
 });
