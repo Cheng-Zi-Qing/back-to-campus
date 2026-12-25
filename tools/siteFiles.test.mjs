@@ -34,6 +34,6 @@ describe("privateNotes", () => {
 
 describe("siteName", () => {
   it("gives the preview an address of its own", () => {
-    expect([siteName("ui", "live"), siteName("ui", "preview")]).toEqual(["back-to-campus-ui", "back-to-campus-ui-preview"]);
+    expect([siteName("ui", "live"), siteName("ui", "preview")]).toEqual(["ui", "ui-preview"]);
   });
 });

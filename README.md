@@ -6,6 +6,8 @@ You are not meant to write the campus yourself. You name a school and the buildi
 
 `ui` (University of Iowa) is the worked example built with it. It is there to show what the harness produces and to copy from.
 
+**Walk through it now: <https://ui.back-to-campus.workers.dev>** (a desktop browser works best).
+
 ![Old Capitol at sunset, realistic look](docs/images/old-capitol-realistic.jpg)
 
 | Drawn look, by day | Sunset over the west side |
