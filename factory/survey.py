@@ -33,6 +33,7 @@ from ring_fit import kept_inside
 from roof_boxes import boxes_on_tiers, find_roof_boxes, without_next_door
 from sloped_wings import roofed_parts
 from quays import CLOSE_TO_BRIDGE, quay_lines
+from retaining import with_retaining_walls
 from shores import rock_mask, rounded_banks, rubble_mask, sand_mask, scatter_rocks, sloping_beach
 from scanned_buildings import missing_buildings
 from split_footprints import split_ways
@@ -470,6 +471,7 @@ def main(school_id):
     water_level = float(np.median(cloud[kind == WATER, 1]))
     ground = ndimage.median_filter(fill_gaps(grid_statistic(site, cloud[kind == GROUND], "median")), size=3)
     ground = grade_terrain(site, ndimage.gaussian_filter(ground, 0.7), school.get("terrainGrades", []))
+    ground, retaining_walls = with_retaining_walls(site, ground, school.get("retainingWalls", []))
     river = ndimage.binary_closing(~np.isnan(grid_statistic(site, cloud[kind == WATER], "median")), iterations=5)
     for identity, tags, ring in features:
         if is_open_water(tags, ring):
@@ -594,7 +596,7 @@ def main(school_id):
         ndimage.median_filter(np.where(flattened, ground, cover), size=3).__mul__(100).round().astype("<i2").tofile(target)
     summary = {"id": school["id"], "name": school["name"], "lampArea": school["lampArea"], "signColors": school["signColors"], "water": school["water"], "terrainCuts": [cut["ring"] for cut in school.get("terrainCuts", [])],
                "aerialMeters": aerial_bounds(site, scope["dataBounds"], school), "areaMeters": scope["areaMeters"], "places": views, "grounds": named_grounds(features, school.get("grounds", [])), "waterLevel": round(water_level, 2), "buildings": buildings,
-               "trees": trees, "lines": lines, "rails": rails, "entrances": entrances_in(osm["elements"], site.local), "kerbs": plan["kerbs"], "ramps": plan["ramps"], "stalls": plan["stalls"] + painted_stalls(school.get("paintedStalls", [])), "rocks": plan["rocks"], "quays": plan["quays"],
+               "trees": trees, "lines": lines, "rails": rails, "entrances": entrances_in(osm["elements"], site.local), "kerbs": plan["kerbs"], "ramps": plan["ramps"], "stalls": plan["stalls"] + painted_stalls(school.get("paintedStalls", [])), "rocks": plan["rocks"], "quays": plan["quays"], "retainingWalls": retaining_walls,
                "lots": [[[round(x, 2), round(z, 2)] for x, z in ring[:-1]] for ring in parking]}
     (out / "map.json").write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")))
     print("buildings", len(buildings), "trees", len(trees), Counter((t["species"], t["isMapped"]) for t in trees), "lines", len(lines), "rails", len(rails), "water", water_level)

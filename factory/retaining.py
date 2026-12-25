@@ -1,0 +1,91 @@
+"""Retaining walls: where the scanned ground drops suddenly, and how to cut it straight at a wall the school file names."""
+import math
+
+import numpy as np
+from scipy import ndimage
+
+STATION_METERS = 1.0
+BESIDE, FURTHER = 1.6, 2.6
+STEEPEST_BANK = 0.7
+SMOOTH_STATIONS = 1.5
+FRONT_REACH = 1.6
+BACK_REACH = 3.0
+FACE_SHIFT = 1.4
+
+
+def stations_along(path):
+    points = [np.array(path[0], float)]
+    for start, end in zip(path, path[1:]):
+        start, end = np.array(start, float), np.array(end, float)
+        count = max(1, round(math.dist(start, end) / STATION_METERS))
+        points += [start + (end - start) * index / count for index in range(1, count + 1)]
+    return np.array(points)
+
+
+def left_of(points):
+    along = np.gradient(points, axis=0)
+    along /= np.linalg.norm(along, axis=1, keepdims=True)
+    return np.column_stack([along[:, 1], -along[:, 0]])
+
+
+def heights_at(site, ground, points):
+    columns = np.clip(points[:, 0] - site.west - 0.5, 0, ground.shape[1] - 1.001)
+    rows = np.clip(points[:, 1] - site.north - 0.5, 0, ground.shape[0] - 1.001)
+    column, row = columns.astype(int), rows.astype(int)
+    right, down = columns - column, rows - row
+    upper = ground[row, column] * (1 - right) + ground[row, column + 1] * right
+    lower = ground[row + 1, column] * (1 - right) + ground[row + 1, column + 1] * right
+    return upper * (1 - down) + lower * down
+
+
+def measured_wall(site, ground, wall):
+    points = stations_along(wall["path"])
+    (top, bank), (foot, apron) = (bank_beside(site, ground, points, left_of(points) * side) for side in (1, -1))
+    if top.mean() < foot.mean():
+        return measured_wall(site, ground, {**wall, "path": wall["path"][::-1]})
+    rows = np.column_stack([points[:, 0], np.minimum(foot, top), top, points[:, 1], bank, apron])
+    return {"look": wall["look"], "stations": [[round(float(value), 2) for value in row] for row in rows]}
+
+
+def bank_beside(site, ground, points, outward):
+    near, far = (heights_at(site, ground, points + outward * distance) for distance in (BESIDE, FURTHER))
+    slope = ndimage.gaussian_filter1d(((far - near) / (FURTHER - BESIDE)).clip(-STEEPEST_BANK, STEEPEST_BANK), SMOOTH_STATIONS, mode="nearest")
+    return ndimage.gaussian_filter1d(near, SMOOTH_STATIONS, mode="nearest") - slope * BESIDE, slope
+
+
+def cut_at_wall(site, ground, stations):
+    cut = ground.copy()
+    x, foot, top, z, bank, apron = np.array(stations).T
+    points = np.column_stack([x, z])
+    columns, rows = (slice(max(0, int(values.min() - edge - BACK_REACH) - 1), int(values.max() - edge + BACK_REACH) + 2) for values, edge in ((x, site.west), (z, site.north)))
+    window = cut[rows, columns]
+    cell_z, cell_x = np.mgrid[rows.start:rows.start + window.shape[0], columns.start:columns.start + window.shape[1]]
+    cells = np.stack([cell_x + site.west + 0.5, cell_z + site.north + 0.5], axis=-1)
+    nearest, side, low, high = np.full(window.shape, np.inf), *np.zeros((3, *window.shape))
+    for index, (start, end) in enumerate(zip(points, points[1:])):
+        along = end - start
+        length = math.hypot(*along)
+        share = ((cells - start) @ along) / length ** 2
+        inside = (share >= (0 if index == 0 else -1)) & (share <= (1 if index == len(points) - 2 else 2))
+        share = share.clip(0, 1)
+        away = cells - (start + share[..., None] * along)
+        distance = np.hypot(away[..., 0], away[..., 1])
+        closer = inside & (distance < nearest)
+        nearest = np.where(closer, distance, nearest)
+        between = lambda values: values[index] + (values[index + 1] - values[index]) * share
+        out = np.where(away @ np.array([along[1], -along[0]]) >= 0, distance, -distance)
+        side = np.where(closer, out, side)
+        low = np.where(closer, between(foot) + between(apron) * np.maximum(-out, 0), low)
+        high = np.where(closer, between(top) + between(bank) * np.maximum(out, 0), high)
+    known = np.isfinite(nearest)
+    front = known & (side >= -FRONT_REACH) & (side < FACE_SHIFT)
+    back = known & (side >= FACE_SHIFT) & (side <= BACK_REACH)
+    cut[rows, columns] = np.where(front, low, np.where(back, high, window))
+    return cut
+
+
+def with_retaining_walls(site, ground, walls):
+    measured = [measured_wall(site, ground, wall) for wall in walls]
+    for wall in measured:
+        ground = cut_at_wall(site, ground, wall["stations"])
+    return ground, measured

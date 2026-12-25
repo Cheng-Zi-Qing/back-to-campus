@@ -8,6 +8,8 @@ import { addParapetBlock } from "../../../src/architecture/parapetBlock";
 import type { WindowSpot } from "../../../src/architecture/windowedBlock";
 import { addEndBay, addGothicPorch, addPlainDoor, addPorchArch, addPortal, endsOf } from "./hillcrestDoors";
 import { addMarket } from "./hillcrestMarket";
+import { addHillcrestSign } from "./hillcrestSign";
+import { addHillcrestStairs } from "./hillcrestStairs";
 import { BOILER_ROOM, EAST_ANNEX, HALL_FOOT, LINK, NORTH_ANNEX, NORTH_HEAD, NORTH_WING, PORCH, SOUTH_END, SOUTH_WING, STEM_LOWER, STEM_MIDDLE, STEM_NORTH, STEM_SOUTH, TOP, TOWER, WEST_WING } from "./hillcrestPlan";
 import { addHallMass, baysOf, BRICK, ROW, STONE, windowsOf, WING_ROWS } from "./hillcrestWall";
 import type { Bay, HallMass } from "./hillcrestWall";
@@ -97,10 +99,13 @@ export function buildHillcrest(): readonly ReadonlyMap<FacadeMaterial, BufferGeo
   for (const mass of MASSES) addHallMass(halls, mass);
   addDoors(halls);
   addRoofHouses(halls);
-  addFireEscape(halls, endsOf(WEST_WING, 3), { from: 3.2, to: 8.6, deep: 1.5, foot: 3.8, floors: [6.55, 9.2, 11.8], steel: "verdigrisSteel", door: "redDoor" });
+  addFireEscape(halls, endsOf(WEST_WING, 3), { from: 3.2, to: 8.6, deep: 1.5, foot: 3.8, floors: [6.55, 9.2, 11.8], steel: "verdigrisSteel", door: "slatePanel" });
   const market = createMeshKit<FacadeMaterial>(PLANAR);
   addMarket(market);
-  return [halls.build(), market.build()];
+  const grounds = createMeshKit<FacadeMaterial>(PLANAR);
+  addHillcrestStairs(grounds);
+  addHillcrestSign(grounds);
+  return [halls.build(), market.build(), grounds.build()];
 }
 
 function addDoors(kit: Kit): void {
