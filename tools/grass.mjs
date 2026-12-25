@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { aerialBox, asPicture, blocksOf, pictureFrom, turnToDay } from "./fromAbove.mjs";
 import { bandingOf, grassFaults, openLawnSpots } from "./grassFaults.mjs";
@@ -25,6 +26,9 @@ const EAST_OF_VIEWER_METERS = { edge: 9, beyond: 22 };
 const RING_PATCH_METERS = 6;
 
 const base = `public/schools/${schoolId}`;
+const goldenFile = `schools/${schoolId}/golden/lawns.json`;
+const golden = existsSync(goldenFile) ? JSON.parse(await readFile(goldenFile, "utf8")) : undefined;
+const inSeason = golden === undefined ? undefined : { season: golden.season, color: golden.cases[0].color, isOtherLight: golden.cases[0].light !== "sun" };
 const { areaMeters: area, aerialMeters: aerial, waterLevel, trees, buildings } = JSON.parse(await readFile(`${base}/map.json`, "utf8"));
 const [columns, rows] = [(area.east - area.west) / CELL_METERS, (area.south - area.north) / CELL_METERS].map(Math.floor);
 const heights = await readFile(`${base}/terrain.i16`);
@@ -70,11 +74,12 @@ for (const spot of spots) {
   const [under, edge, beyond] = await Promise.all([UNDER, EDGE, BEYOND].map(async (part) => patchLook(await blocksOf(page, low, BLOCKS, part))));
   const [aerialUnder, aerialEdge, aerialBeyond] = await Promise.all([0, EAST_OF_VIEWER_METERS.edge, EAST_OF_VIEWER_METERS.beyond].map(async (east) => patchLook(await blocksOf(page, aerialPicture, BLOCKS, aerialBox(aerial, { x: spot.x + east, z: spot.z }, RING_PATCH_METERS)))));
   const aerialSteps = [aerialUnder, aerialEdge].map(({ lightness }) => lightness - aerialBeyond.lightness);
-  const seen = { spot, aerialSteps, aerial: fromTheAir, down: await stripsOf(await pictureFrom(page, spot, FROM_HIGH)), under, edge, beyond };
+  const seen = { spot, aerialSteps, inSeason, aerial: fromTheAir, down: await stripsOf(await pictureFrom(page, spot, FROM_HIGH)), under, edge, beyond };
   const faults = grassFaults(seen);
   process.stdout.write(`${at}: aerial ${seen.aerial.color} (stripes ${seen.aerial.banding.toFixed(1)}), from above ${seen.down.color} (stripes ${seen.down.banding.toFixed(1)}); from 30 m up: under the viewer ${under.color}, where the blades end ${edge.color}, beyond ${beyond.color}\n`);
   for (const fault of faults) process.stdout.write(`  FAULT ${fault}\n`);
   if (faults.length > 0) process.exitCode = 1;
 }
 await browser.close();
+if (inSeason !== undefined) process.stdout.write(`lawn color judged against ${inSeason.color}, seen in ${inSeason.season} (${goldenFile}), not against the aerial\n`);
 process.stdout.write(process.exitCode ? "NOT PASSED\n" : "PASSED\n");

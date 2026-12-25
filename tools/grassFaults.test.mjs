@@ -43,6 +43,18 @@ describe("faults of the grass", () => {
   });
 });
 
+describe("a school whose lawns are drawn in another season than the aerial", () => {
+  const inSeason = { season: "spring", color: "#5d7431", isOtherLight: true };
+
+  it("reports a lawn that keeps the autumn color of the aerial", () => {
+    expect(grassFaults(lawnOf({ inSeason, down: seenAs(plain([135, 143, 98])) })).join("\n")).toMatch("not the color it has in spring");
+  });
+
+  it("passes a lawn in the season's green, lighter because the sun is out", () => {
+    expect(grassFaults(lawnOf({ inSeason, down: seenAs(plain([122, 150, 66])) }))).toEqual([]);
+  });
+});
+
 describe("a lawn that is uneven in the aerial", () => {
   it("may be as much darker under the viewer as the aerial is there", () => {
     const darker = patchLook(plain([78, 86, 50]));

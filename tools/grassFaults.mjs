@@ -9,6 +9,9 @@ const WIDER_STEP_METERS = 10;
 const WIDEST_METERS = 120;
 const MOST_EXTRA_BANDING = 1.2;
 const MOST_STEP_UNDER_VIEWER = 4;
+const SEASON_HUE_DEGREES = 10;
+const SEASON_CHROMA = { least: 0.8, most: 1.35 };
+const SEASON_LIGHTNESS_STEP = 14;
 
 const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
 const spread = (values) => Math.sqrt(mean(values.map((value) => (value - mean(values)) ** 2)));
@@ -25,12 +28,26 @@ export function bandingOf(blocks) {
   ]));
 }
 
-export function grassFaults({ spot, aerial, down, under, edge, beyond, aerialSteps = [0, 0] }) {
+function seasonFaults({ color, isOtherLight }, ours) {
+  const [seen, drawn] = [labOf(color), labOf(ours)];
+  const turned = Math.abs(((drawn.hue - seen.hue + 540) % 360) - 180);
+  const lighter = drawn.lightness - seen.lightness;
+  return [
+    ...(turned > SEASON_HUE_DEGREES ? [`${turned.toFixed(0)} degrees off in hue`] : []),
+    ...(drawn.chroma < seen.chroma * SEASON_CHROMA.least ? ["grayer"] : []),
+    ...(drawn.chroma > seen.chroma * SEASON_CHROMA.most ? ["more saturated"] : []),
+    ...(!isOtherLight && Math.abs(lighter) > SEASON_LIGHTNESS_STEP ? [`${Math.abs(lighter).toFixed(0)} ${lighter > 0 ? "lighter" : "darker"}`] : []),
+  ];
+}
+
+export function grassFaults({ spot, aerial, down, under, edge, beyond, aerialSteps = [0, 0], inSeason }) {
   const at = `${Math.round(spot.x)},${Math.round(spot.z)}`;
   const steps = [under, edge].map(({ lightness }, index) => lightness - beyond.lightness - aerialSteps[index]);
   const worst = steps.reduce((most, step) => (Math.abs(step) > Math.abs(most) ? step : most));
   return [
-    ...surfaceFaults([{ view: at, name: "lawn", seen: aerial.color, ours: down.color }]).map(({ detail }) => `${at} from above the lawn is not the color of the aerial: aerial ${detail.replace("photo ", "")}`),
+    ...(inSeason === undefined
+      ? surfaceFaults([{ view: at, name: "lawn", seen: aerial.color, ours: down.color }]).map(({ detail }) => `${at} from above the lawn is not the color of the aerial: aerial ${detail.replace("photo ", "")}`)
+      : seasonFaults(inSeason, down.color).map((difference) => `${at} the lawn is not the color it has in ${inSeason.season}: seen ${inSeason.color}, ours ${down.color}: ours is ${difference}`)),
     ...(down.banding > aerial.banding + MOST_EXTRA_BANDING ? [`${at} from above the lawn has mowing stripes the aerial does not show: neighboring strips differ by ${down.banding.toFixed(1)} in lightness, in the aerial by ${aerial.banding.toFixed(1)}`] : []),
     ...(Math.abs(worst) > MOST_STEP_UNDER_VIEWER ? [`${at} the lawn changes under the viewer, where the grass blades end: under ${under.color}, at the edge of the blades ${edge.color}, beyond ${beyond.color}, a step of ${Math.abs(worst).toFixed(1)} in lightness more than the aerial has between the same places`] : []),
   ];
