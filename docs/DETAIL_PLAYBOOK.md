@@ -1196,6 +1196,16 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Before calling a wall unseen, search for pictures as well (`docs/PHOTOS.md`): the owner's own page about the building had a 4032 pixel photo of courts that no panorama shows. Solve its camera from roof corners like that of a panorama, with the focal length as one more unknown. It also showed that windows copied from memory of the neighboring wall were 0.11 m off per column
 - A scanned ground that climbs toward a garage or a tall wall is smeared by the scan. If the pavement in Street View is level, flatten it with `terrainGrades`
 
+## A dormitory and what lies around it (2026-12-25, Burge and Daum)
+
+- "What is behind the door" is a question for the ground plan first: two halls joined by a tunnel have no corridor above ground, and drawing one would be invention. Read the housing pages for the words tunnel, skywalk and lobby before looking for a corridor in pictures
+- A covered walk hides at the end of a curved front, where no picture taken from the street looks. Step along the front with the viewpoint every 5 m and look back along the wall
+- Heights read from one picture were 0.6 m too high on a street that slopes. Take floors and sidewalks from the laser scan and only the count of steps from the picture
+- Steps vanish when the smoothed ground keeps its slope through them. Give the foot of every flight and of every low wall its own `terrainGrades` area, then look at it from the street
+- Silver panels made with a white material look like plaster. Compare them with something white in the same picture, such as the roof edge
+- Before trusting an aerial for a bed or a walk, take off the lean: here roofs stand about half their height too far north, while the ground is in its place
+
+
 ## A dormitory on a slope, with a dock, terraces and outside stairs (2026-12-25)
 
 - Compare the outline on the public map with the laser scan before the first wall: the dining wing of the first such building was up to 4 m off. When you correct it with `outlines` in `school.json`, a mapped driveway may stop short of the new wall, and `building:check` then says "0 of 0 mapped ways in". That is not a pass; write a test for the doors of the dock
@@ -1237,3 +1247,8 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - One view square to a wall gives every window: pixels between centers divided by the known length between two corners from the laser scan. Two parallel planes (the vestibule and the wall behind it) check each other
 - A fault list that is mostly false hides the true one. Four of nine "something stands through the bridge" were porch columns; with those gone, the real one was looked at the same day
 
+## Side-by-side pictures with the same camera (2026-12-25)
+
+- A comparison is only fair when both pictures have the same camera. Street View `fov` is the angle from top to bottom, usually 90 degrees or whatever the picture was zoomed to; our camera has 58. Seen with 58, a blue stall, a seat wall and a name sign were all out of the frame and looked missing
+- Solve the camera of the photo first, then stand there with the same angle. If an opening fills 16% of the photo and 6% of ours, the angle or the place is wrong, not the building
+- Paint wider than half a metre must be laid in strips: one wide band only follows the ground at its two edges and can cover the marks on top of it

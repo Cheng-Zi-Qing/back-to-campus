@@ -13,7 +13,8 @@ import type { HeightAt } from "./drape";
 import { indexRamps, KERB, planKerb } from "./kerbs";
 import { planJoints } from "./planJoints";
 import type { Joint } from "./planJoints";
-import { planMarkings, planStalls } from "./planMarkings";
+import { planMarkings } from "./planMarkings";
+import { planStalls } from "./planStalls";
 import type { Stripe } from "./planMarkings";
 import { stationsAlong, subdivide } from "./ribbon";
 import { jointMaterial, kerbMaterial, paintMaterial } from "./streetMaterials";
@@ -21,12 +22,13 @@ import { jointMaterial, kerbMaterial, paintMaterial } from "./streetMaterials";
 const CHUNK_METERS = 400;
 const SEEN_METERS = 420;
 const PAINT_LIFT = 0.012;
+const FILL_LIFT = 0.008;
 const JOINT_LIFT = 0.006;
 const JOINT = { sealed: [0.045, 0.045, 0.05], sawn: [0.13, 0.12, 0.11] } as const;
 const PAINT_STEP = 1;
 const EDGE_TUCK = 0.06;
 const KERB_BATTER = 0.02;
-export const PAINT = { white: [0.62, 0.61, 0.57], yellow: [0.62, 0.4, 0.07] } as const;
+export const PAINT = { white: [0.62, 0.61, 0.57], yellow: [0.62, 0.4, 0.07], blue: [0.06, 0.2, 0.52] } as const;
 
 type Spot = readonly [number, number, number];
 type Sheet = { positions: number[]; normals: number[]; colors: number[] };
@@ -77,7 +79,7 @@ function addKerb(stations: ReturnType<typeof planKerb>, heightAt: HeightAt, chun
 }
 
 function addStripe({ points, width, color }: Stripe, heightAt: HeightAt, chunkAt: ChunkAt): void {
-  addBand({ points, width, lift: PAINT_LIFT, color: PAINT[color] }, heightAt, (x, z) => chunkAt(x, z).paint);
+  addBand({ points, width, lift: color === "blue" ? FILL_LIFT : PAINT_LIFT, color: PAINT[color] }, heightAt, (x, z) => chunkAt(x, z).paint);
 }
 
 function addJoint({ points, width, isSealed }: Joint, heightAt: HeightAt, chunkAt: ChunkAt): void {

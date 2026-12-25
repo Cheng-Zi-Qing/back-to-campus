@@ -82,7 +82,7 @@ For a crafted building with its own decks, write one test in `schools/<school>/t
 |---|---|
 | a tree grows through a bridge | the tree was planted without looking up; `clearOfBridges` draws the crown in to the edge of the bridge |
 | something stands through the bridge | a railing where another bridge joins, a neighbor's wall, a porch in the way of a corridor |
-| a wall across the walk | the outline is too large, the passage under a building is closed, or the map has an indoor walk: look at Street View to tell which |
+| a wall across the walk | the outline is too large, the passage under a building is closed, the map draws the walk a meter too close to the wall (`path` in `streetFixes`), or the map has an indoor walk: look at Street View to tell which |
 | a walk under water | the scan put the bank below the river; `factory/dry_walks.py` raises it when the map is built, so rebuild the map |
 | a sudden drop | two pieces of ground of different height meet without a stair or a wall |
 

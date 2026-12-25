@@ -5,8 +5,7 @@ import type { Reach, Ring } from "../rings";
 import { lengthOf, stationsAlong, subdivide } from "./ribbon";
 
 export type StreetLine = Pick<MapSummary["lines"][number], "kind" | "bridge" | "tunnel" | "width" | "points" | "lanes" | "lanesBackward" | "bikeLanes" | "oneway" | "crossing">;
-const STALL_LINE = 0.1;
-export type PaintColor = "white" | "yellow";
+export type PaintColor = "white" | "yellow" | "blue";
 export type Stripe = Readonly<{ points: Ring; width: number; color: PaintColor }>;
 
 const MARKED_KINDS: ReadonlySet<string> = new Set(["primary", "secondary", "tertiary", "primary_link", "secondary_link", "tertiary_link"]);
@@ -26,15 +25,6 @@ const KERB_GAP = 0.3;
 
 type Spot = Readonly<{ x: number; z: number; clearance: number }>;
 type Meeting = Readonly<{ x: number; z: number; walkX: number; walkZ: number; roadX: number; roadZ: number; halfSpan: number }>;
-
-export function planStalls(rows: MapSummary["stalls"]): Stripe[] {
-  return rows.flatMap(({ start: [x, z], step: [stepX, stepZ], depth: [depthX, depthZ], stalls }) =>
-    Array.from({ length: stalls + 1 }, (_, index): Stripe => {
-      const [backX, backZ] = [x + stepX * index, z + stepZ * index];
-      return { points: [[backX, backZ], [backX + depthX, backZ + depthZ]], width: STALL_LINE, color: "white" };
-    }),
-  );
-}
 
 export function planMarkings(lines: readonly StreetLine[]): Stripe[] {
   const grounded = lines.filter(({ bridge, tunnel }) => !bridge && !tunnel);
