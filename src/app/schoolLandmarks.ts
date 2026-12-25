@@ -1,3 +1,4 @@
+import type { PlanPoint } from "../architecture/parts";
 import type { RandomStreams } from "../random";
 import type { Deck } from "../world/bridges";
 import type { Piece } from "../world/growth";
@@ -12,6 +13,7 @@ export type SchoolLandmarks = Readonly<{
   decks: readonly Deck[];
   walls: readonly Ring[];
   plants: readonly LandmarkPlant[];
+  lamps?: readonly PlanPoint[];
   ownedAreas: readonly Ring[];
   withOwnRoof: ReadonlySet<number>;
   withOwnWalls: ReadonlySet<number>;

@@ -1144,3 +1144,10 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Judge "nearly" by how far the slabs slip sideways along the walk, not only by the angle: 4 degrees do not show on a stretch of 10 m, on 80 m they carry the joint right across the walk
 - Carry the slabs 8 m past the edge of a walk, so that the paving beside it does not fall back to a grid of its own. Further out gives nothing: breaks against plain paving turn into breaks between walks
 - A measure of joints that meet is best satisfied by one grid over the whole map, which is wrong. Check in the same run that the slabs run with their walk
+
+## Finding posts from many views (2026-12-25, lamps around the Old Capitol)
+
+- Google also walked the paths of many campuses, and visitors leave photo spheres. Ask for a viewpoint on the walk itself, the nearest picture opens
+- In a picture with pitch 0 a post of known height gives its distance: height in meters times focal length in pixels, divided by its height in pixels. The focal length is half the picture height divided by the tangent of half the `y` angle in the address
+- The place Google gives is 1 to 4 m off. Solve all cameras and all posts together, with building corners as fixed points; a post seen from two or more places is then good to 1 or 2 m
+- When one direction from two places meets nowhere near the other, two different posts were taken for one

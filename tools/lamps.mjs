@@ -17,10 +17,12 @@ process.stdout.write(faults.length > 0 ? "NOT PASSED\n" : "PASSED\n");
 process.exitCode = faults.length > 0 ? 1 : 0;
 
 async function drawnLamps() {
+  const home = `/schools/${schoolId}/landmarks/index.ts`;
+  if (!existsSync(`.${home}`)) return [];
   const server = await startLoader();
   try {
-    const { lampPositions } = await server.ssrLoadModule("/src/world/lamps.ts");
-    return lampPositions(map);
+    const { landmarks } = await server.ssrLoadModule(home);
+    return landmarks.lamps ?? [];
   } finally {
     await server.close();
   }
