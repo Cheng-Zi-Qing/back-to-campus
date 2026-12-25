@@ -22,6 +22,17 @@ describe("a porch under a shallow metal vault", () => {
     expect(vaultHeightAt(PORCH.vault, 4.5)).toBeCloseTo(3.6, 5);
   });
 
+  it("takes the width of a pier that was measured", () => {
+    const widthOf = (pier: VaultedPorch["pier"]): number => {
+      const kit = createMeshKit<FacadeMaterial>();
+      addVaultedPorch(kit, frame, { ...PORCH, slab: { ...PORCH.slab, x: pier.x }, pier });
+      const box = boxOf(kit.build().get("sandPrecast"));
+      return box.max.x - box.min.x;
+    };
+    expect(widthOf({ ...PORCH.pier, wide: 2 })).toBeCloseTo(2, 5);
+    expect(widthOf(PORCH.pier)).toBeCloseTo(1.35, 5);
+  });
+
   it("stands on the ground with its slab above the vault and keeps the way to the doors open", () => {
     const kit = createMeshKit<FacadeMaterial>();
     addVaultedPorch(kit, frame, PORCH);

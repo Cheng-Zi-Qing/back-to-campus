@@ -7,7 +7,7 @@ import { quadsGeometry } from "./parts";
 import type { FacadeFrame } from "./parts";
 
 type Vault = Readonly<{ from: number; to: number; spring: number; crown: number; back: number; front: number }>;
-type Support = Readonly<{ x: number; top: number; back: number; front: number }>;
+type Support = Readonly<{ x: number; top: number; back: number; front: number; wide?: number }>;
 export type VaultedPorch = Readonly<{
   floor: number; foot: number; vault: Vault; slab: Support; pier: Support;
   doors: Readonly<{ from: number; to: number; back: number }>; curtainFrame: FacadeMaterial;
@@ -30,7 +30,7 @@ export function vaultHeightAt({ from, to, spring, crown }: Vault, x: number): nu
 
 export function addVaultedPorch(kit: Kit, frame: FacadeFrame, porch: VaultedPorch): void {
   addVault(kit, frame, porch.vault);
-  for (const [support, wide] of [[porch.slab, SLAB_WIDE], [porch.pier, PIER_WIDE]] as const) addSupport(kit, frame, { ...support, wide, foot: porch.foot });
+  for (const [support, wide] of [[porch.slab, SLAB_WIDE], [porch.pier, PIER_WIDE]] as const) addSupport(kit, frame, { ...support, wide: support.wide ?? wide, foot: porch.foot });
   addDoorWall(kit, setBack(frame, -porch.doors.back), porch);
 }
 
