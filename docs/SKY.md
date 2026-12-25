@@ -73,4 +73,4 @@ For anything newly added that the wind moves, write its direction into `src/atmo
 
 ## Floodlights
 
-A school gives its stadium lights as `floodlights` in its landmarks: where a bank of lamps hangs, what it aims at and how far it reaches. Join neighbouring banks into one light, because each one costs time on every surface of the campus; two opposite ones are enough for a stadium. They cast no shadows, so end the reach before the street outside. Lamp faces use the material `floodLamp` and glow together with the light. Only light masts that a photo or a source shows.
+Floodlights are optional; without them the lamps stay dark. A school gives its stadium lights as `floodlights` in its landmarks: where a bank of lamps hangs, what it aims at and how far it reaches. Join neighbouring banks into one light, because each one costs time on every surface of the campus; two opposite ones are enough for a stadium. They cast no shadows, so end the reach before the street outside. Lamp faces use the material `floodLamp` and glow together with the light. Only light masts that a photo or a source shows.

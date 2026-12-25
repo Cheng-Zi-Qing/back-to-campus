@@ -22,7 +22,7 @@ export function createFloodlights(banks: readonly FloodBank[]): Floodlights {
   });
   const lamps = new Set<MeshStandardMaterial>();
   let glow = 0;
-  const shine = (lamp: MeshStandardMaterial): void => { lamp.emissiveIntensity = glow * LAMP_STRENGTH; };
+  const shine = (lamp: MeshStandardMaterial): void => { lamp.emissiveIntensity = banks.length === 0 ? 0 : glow * LAMP_STRENGTH; };
   return {
     group,
     addLamps: (part) => part.traverse((node) => {
