@@ -20,6 +20,10 @@ describe("meshes made from building parts", () => {
     expect(meshOf("canopyGlass").castShadow).toBe(false);
   });
 
+  it("names every part after its material, so a check can say what it hit", () => {
+    expect(createParts(parts, materials).children.map(({ name }) => name)).toEqual(["stone", "windowGlass", "canopyGlass"]);
+  });
+
   it("lets every part receive shadows", () => {
     expect(createParts(parts, materials).children.every(({ receiveShadow }) => receiveShadow)).toBe(true);
   });

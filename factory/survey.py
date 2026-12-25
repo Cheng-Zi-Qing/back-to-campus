@@ -12,6 +12,7 @@ from scipy.spatial import cKDTree
 
 import describe_buildings
 from abutments import level_approaches
+from stacked_decks import settled_decks
 from alignment import aerial_bounds, source_offset
 from carriageways import with_room_between, width_of_lanes
 from ground_plan import (KERB_TOLERANCE, REACH, ROAD_KINDS, STREET_KINDS, WALK_KINDS, Canvas, encode_distance, even_verge, kerb_lines, line_field, mask_field, ramp_points, without_grass_scraps, without_potholes,
@@ -596,11 +597,14 @@ def main(school_id):
     for line in lines + rails:
         if line["bridge"]:
             line["deck"] = deck_heights(line["points"], decks)
+    spans = [line for line in lines + rails if line["bridge"]]
+    for line, clear in zip(spans, settled_decks(spans)):
+        line["deck"] = clear["deck"]
     unmarked = [line for line in lines + rails if line["bridge"] and all(height is None for _, height, _ in line["deck"])]
     found = [unmarked_deck_heights(line["points"], cloud[kind == STANDING]) for line in unmarked]
     for index in open_walkways(found, [building["ring"] for building in buildings]):
         unmarked[index]["deck"] = found[index]
-    for line, joined in zip([line for line in lines + rails if line["bridge"]], with_shared_ends([line for line in lines + rails if line["bridge"]])):
+    for line, joined in zip(spans, settled_decks(with_shared_ends(spans))):
         line["deck"] = joined["deck"]
     out.mkdir(parents=True, exist_ok=True)
     parking = [r for _, t, r in features if is_open_lot(t)]

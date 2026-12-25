@@ -1,14 +1,15 @@
-"""Walks along the river are dry: where the scan put them a little under the water, the bank is raised to carry them."""
+"""Walks and drives along the river are dry: where the scan put them a little under the water, the bank is raised to carry them."""
 import numpy as np
 from ground_plan import PER_METER, WALK_KINDS, line_field
 
 DRY = 0.35
+RAISED_KINDS = {*WALK_KINDS, "service"}
 SHOULDER, SLOPE = 0.6, 2.0
 DEEPEST = 2.5
 
 
 def raised_walks(ground, lines, canvas, water_level):
-    walks = [line for line in lines if line["kind"] in WALK_KINDS]
+    walks = [line for line in lines if line["kind"] in RAISED_KINDS]
     if not walks:
         return ground
     rows, columns = canvas.shape[0] // PER_METER, canvas.shape[1] // PER_METER

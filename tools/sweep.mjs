@@ -39,7 +39,8 @@ export async function sweep(schoolId) {
     const [heights, placement] = await page.evaluate(([area, perMeter]) => [window.campusInspector.heights(area, perMeter), window.campusInspector.faults(area)], [patch, CELLS_PER_METER]);
     rows.push({ id, patch, cellsPerMeter: CELLS_PER_METER, heights, placement });
   }
-  const ways = openWays(await page.evaluate(() => window.campusInspector.walkways()), knownWays(schoolId), entrancesOf(readJson(`public/schools/${schoolId}/map.json`)));
+  const campus = readJson(`public/schools/${schoolId}/map.json`);
+  const ways = openWays(await page.evaluate(() => window.campusInspector.walkways()), knownWays(schoolId), entrancesOf(campus), campus.areaMeters);
   await browser.close();
   const folder = mkdtempSync(join(tmpdir(), "campus-score-"));
   const file = join(folder, "model.json");

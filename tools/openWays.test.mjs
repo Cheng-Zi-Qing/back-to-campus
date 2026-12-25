@@ -8,6 +8,11 @@ describe("ways that cannot be walked", () => {
     expect(openWays([wall(0, 0), wall(2, 0), wall(30, 0)], [])).toHaveLength(2);
   });
 
+  it("judges nothing beyond the edge of the ground", () => {
+    const ground = { west: -100, east: 100, north: -100, south: 100 };
+    expect(openWays([wall(0, 0), wall(0, 104)], [], [], ground)).toEqual([wall(0, 0)]);
+  });
+
   it("lets a way arrive at a door or a garage gate that is drawn there, and nowhere else", () => {
     const entrances = [[3, 0]];
     expect(openWays([wall(0, 0), wall(30, 0)], [], entrances)).toEqual([wall(30, 0)]);
