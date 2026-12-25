@@ -1171,3 +1171,9 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Two facts packed into one channel of a picture blend at their border and show a third one: a line of slabs appeared between tar and road. Put the values so that a blend passes quickly through the wrong one, and let one side reach under its neighbor
 - A default surface for "nobody mapped it" hides how much is guessed: 1079 of 1119 drives had it
 - Save the inputs of one slow step and try the rule on them; a full rebuild takes 3 minutes, the ground alone about 1
+
+## A check that measures by chance
+
+- `pnpm ground` compared the middle lightness of 80 random spots of road and walk. Streets are half dark asphalt and half pale concrete, so the middle of 80 spots jumped between 62 and 69, and a small change of the map drew 80 new spots: the check passed or failed by luck. With 400 spots it stays within 2. Before believing that a change broke a check, measure the version before the change with many more samples
+- A check in the browser fails without a number when the source is edited while it runs (the page reloads) or when the computer is overloaded (the page does not open in 60 seconds). That is no result: do not read it as a pass or as a fault
+- A mapped walk is a hand drawn line and can be a meter off. `pnpm walkways` therefore steps up to 1.5 m aside before it reports a wall, but never through one

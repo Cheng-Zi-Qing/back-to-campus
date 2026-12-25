@@ -11,12 +11,14 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 import describe_buildings
+from abutments import level_approaches
 from alignment import aerial_bounds, source_offset
 from carriageways import with_room_between, width_of_lanes
 from ground_plan import (KERB_TOLERANCE, REACH, ROAD_KINDS, STREET_KINDS, WALK_KINDS, Canvas, encode_distance, even_verge, kerb_lines, line_field, mask_field, ramp_points, without_grass_scraps, without_potholes,
                          ring_field, round_corners, see_through_canopy)
 from aerial_colors import levels_of, streets_of, without_haze
 from doors import entrances_in
+from dry_walks import raised_walks
 from geo import LocalFrame, join_segments
 from grading import grade_terrain, with_planting
 from grounds import named_grounds
@@ -616,6 +618,8 @@ def main(school_id):
         views.append({"id": place["id"], "name": place["name"], "note": place["note"], "detail": place["detail"], **view})
     print("river cells", int(river.sum()), "bridges", [(l["kind"], l["name"], [d[1] for d in l["deck"]][:6]) for l in lines if l["bridge"]])
     ground = under_stands(cut_terrain(site, ground, school.get("terrainCuts", [])), bare, site.raster([b["ring"] for b in buildings if b["isOpenRoof"]]))
+    ground = level_approaches(ground, [*lines, *({"width": RAIL_BED, **rail} for rail in rails)], (site.west, site.north))
+    ground = raised_walks(ground, lines, Canvas(site.west, site.north, site.width, site.depth), water_level)
     np.clip(np.round(ground * 100), -32000, 32000).astype("<i2").tofile(out / "terrain.i16")
     roof = fill_gaps(np.where(built, np.maximum(bare, ground), np.nan)) if built.any() else ground
     for target, cover in ((raw / "roof_scan.i16", roof), (out / "roofs.i16", np.where(np.isnan(settled), roof, settled))):
