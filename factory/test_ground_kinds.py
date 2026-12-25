@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from ground_kinds import YARD_ASPHALT, YARD_CONCRETE, ground_faults, lone_scraps, read_kinds, slab_grounds
+from ground_kinds import YARD_ASPHALT, YARD_CONCRETE, ground_faults, lone_scraps, reached_on_foot, read_kinds, slab_grounds
 from ground_plan import Canvas
 
 CANVAS = Canvas(0, 0, 60, 60)
@@ -36,6 +36,15 @@ class ReadKindsTest(unittest.TestCase):
         self.assertEqual(kinds["slabs"][0].tolist(), [False, True, False, False, False])
         self.assertEqual(kinds["yard"][0].tolist(), [False, False, True, True, False])
         self.assertEqual(kinds["hard"][0].tolist(), [True, True, True, True, False])
+
+
+class ReachedOnFootTest(unittest.TestCase):
+    def test_a_strip_between_walk_and_hall_is_walk_and_a_court_with_a_drive_is_not(self):
+        layer = lambda top, bottom: np.repeat((np.arange(40) >= top) & (np.arange(40) < bottom), 40).reshape(40, 40)
+        strip, walk, nothing = layer(10, 16), layer(0, 10), np.zeros((40, 40), bool)
+        self.assertTrue(reached_on_foot(strip, {"slabs": walk, "road": nothing, "grass": nothing})[strip].all())
+        self.assertFalse(reached_on_foot(strip, {"slabs": walk, "road": layer(16, 40), "grass": nothing}).any())
+        self.assertFalse(reached_on_foot(strip, {"slabs": walk, "road": nothing, "grass": layer(16, 40)}).any())
 
 
 class ScrapsTest(unittest.TestCase):

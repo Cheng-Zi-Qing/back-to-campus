@@ -1,4 +1,4 @@
-export const LEAST_APART = 8;
+export const LEAST_APART = 6;
 const LIGHT_OF = [0.2126, 0.7152, 0.0722];
 const PAIRS = [["road", "walk"], ["walk", "yard"]];
 

@@ -1159,3 +1159,12 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Half orange and half blue make gray lilac. Keep the step from the glow to the blue narrow, or the sky beside the sun turns pale
 - If some buildings stay black, measure every wall before touching a material: nearly all of the dark ones faced away from the sunset, so the light was missing and not the color. Light thrown back from the ground lifts the walls while the ground stays dim
 - Do not edit a file while pictures are being taken: the page reloads and the picture shows the loading screen. When only the contact sheet looks broken, open the single pictures first
+
+## The ground as a whole (2026-12-25)
+
+- Everything gray in an aerial is not a plaza. Give every piece a kind first (road, walk, yard, lawn), then a material; fixing spots one by one never ends
+- What touches a piece tells its kind: only walks and halls, it is part of the walk; a road, it is a yard; mostly grass and no sun on it, it is grass
+- One yard is one pour. Judge its material once for the whole piece, since shadows and trees make spots if every cell is judged alone
+- Two facts packed into one channel of a picture blend at their border and show a third one: a line of slabs appeared between tar and road. Put the values so that a blend passes quickly through the wrong one, and let one side reach under its neighbor
+- A default surface for "nobody mapped it" hides how much is guessed: 1079 of 1119 drives had it
+- Save the inputs of one slow step and try the rule on them; a full rebuild takes 3 minutes, the ground alone about 1

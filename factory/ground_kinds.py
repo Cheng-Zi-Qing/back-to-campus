@@ -10,11 +10,13 @@ from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
 PER_METER = 2
-HARD, OFF_ROAD, ON_SHORE = 136, 120, 128
+HARD, OFF_ROAD, ON_SHORE, EDGE = 136, 120, 128, 128
 YARD_ASPHALT, YARD_CONCRETE = 0, 255
 PLAIN_BELOW, PLAIN_FROM = 24, 230
 WALK_RIM, SIDEWALK_REACH = 1.5, 5.0
 SMALLEST_PIECE = 25
+RIM_CELLS = 2
+LEAST_WALK_BESIDE, MOST_ROAD_BESIDE, MOST_GRASS_BESIDE = 0.1, 0.02, 0.3
 MOST_STRAY_SLABS, MOST_SCRAPS = 0.05, 100
 SPOTS, SPOT_MARGIN = 80, 3
 SHOWN = 12
@@ -34,11 +36,29 @@ def slab_grounds(canvas, lines, plazas):
     return beside | (ndimage.distance_transform_edt(~streets) <= SIDEWALK_REACH * PER_METER) if streets.any() else beside
 
 
+def borders_of(pieces, count, neighbors):
+    """For every piece, the share of its rim that touches each neighbor."""
+    rim, nearest = ndimage.distance_transform_edt(pieces == 0, return_indices=True)
+    beside = (rim > 0) & (rim <= RIM_CELLS)
+    owner = pieces[tuple(nearest)][beside]
+    around = np.maximum(np.bincount(owner, minlength=count + 1), 1)
+    return {name: np.bincount(owner, weights=layer[beside], minlength=count + 1) / around for name, layer in neighbors.items()}
+
+
+def reached_on_foot(rest, layers):
+    """Hard ground between halls and walks that no road touches belongs to the walk: the strip along a front, a court, a small square."""
+    pieces, count = ndimage.label(rest)
+    share = borders_of(pieces, count, {name: layers[name] for name in ("slabs", "road", "grass")})
+    is_foot = (share["slabs"] >= LEAST_WALK_BESIDE) & (share["road"] <= MOST_ROAD_BESIDE) & (share["grass"] <= MOST_GRASS_BESIDE)
+    is_foot[0] = False
+    return is_foot[pieces]
+
+
 def read_kinds(cover, surfaces, standing):
     is_shore = (surfaces[..., 1:] > ON_SHORE).any(axis=2)
     paved = (cover[..., 0] > HARD) & (cover[..., 1] < OFF_ROAD) & ~standing & ~is_shore
     is_plain = (surfaces[..., 0] < PLAIN_BELOW) | (surfaces[..., 0] >= PLAIN_FROM)
-    return {"road": (cover[..., 1] > HARD) & ~standing, "slabs": paved & ~is_plain, "yard": paved & is_plain, "hard": paved | (cover[..., 1] >= OFF_ROAD) | standing | is_shore}
+    return {"road": (cover[..., 1] > HARD) & ~standing, "slabs": paved & ~is_plain, "yard": paved & is_plain, "hard": (cover > EDGE).any(axis=2) | standing | is_shore}
 
 
 def lone_scraps(hard, smallest=SMALLEST_PIECE):
@@ -87,6 +107,8 @@ def main(school_id, spots_file):
         ImageDraw.Draw(halls).polygon([((x - canvas.west) * PER_METER, (z - canvas.north) * PER_METER) for x, z in building["ring"]], fill=1)
     kinds = read_kinds(cover, surfaces, np.asarray(halls) > 0)
     belongs = slab_grounds(canvas, school_map["lines"], [area["ring"] for area in school.get("pavedAreas", [])])
+    rest = (kinds["slabs"] | kinds["yard"]) & ~belongs
+    belongs |= reached_on_foot(rest, {"slabs": kinds["slabs"] & belongs, "road": kinds["road"], "grass": ~kinds["hard"]})
     stray, scraps = kinds["slabs"] & ~belongs, lone_scraps(kinds["hard"])
     share = stray.sum() / max(1, kinds["slabs"].sum())
     square = {name: int(kinds[name].sum() / PER_METER**2) for name in ("road", "slabs", "yard")}

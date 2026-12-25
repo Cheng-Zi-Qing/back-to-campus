@@ -61,8 +61,12 @@ Judge the ground as a whole before any single spot: `pnpm ground <school>` (abou
 | Yard | Any other hard ground: behind houses, loading bays, unmapped parking, between buildings | Plain concrete or asphalt without joints, by how light the aerial is in the sun |
 | Lawn | Everything else | Grass |
 
+- Hard ground that only walks and halls touch, and no road, belongs to the walk and has slabs: the strip along a shop front, a small square
+- A yard is one material throughout, by the middle lightness of what the sun shows of it; one wholly in shade takes after the nearest yard seen (`guessed`)
+- A drive whose surface nobody mapped is made of the same as the yard it runs through (Iowa: 1079 of its 1119 drives; seen in Street View 2022-11 behind E Jefferson St)
 - A yard needs proof: hard ground seen in the sun. A thin strip, a piece under 25 m2, or one hidden in shade that mostly borders on grass is grass
-- Limits: at most 5% of the slabs without a reason, at most 100 scraps under 25 m2 alone in the grass, road and walk, walk and yard at least 8 apart in lightness from above
+- Limits: at most 5% of the slabs without a reason, at most 100 scraps under 25 m2 alone in the grass, road and walk, walk and yard at least 6 apart in lightness from above. More is not possible in a town of concrete streets: `pnpm streets` holds them to the aerial, where street and sidewalk are almost equally light
+- The first channel of `roads.png` holds both facts: on a road concrete (above 128) or asphalt, elsewhere tar yard 0, slabs 100, concrete yard 255. A yard reaches 1.5 m under grass and halls, or a line of slabs shows along its edge
 - Do not paint concrete streets as asphalt to tell them apart: tires and dirt make a concrete street a little darker than its sidewalk, and that is enough
 
 ## 3. Edge recipes
