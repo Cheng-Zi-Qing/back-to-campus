@@ -12,6 +12,8 @@ export const DRAWN_GROUND_GLSL = /* glsl */ `
     float roadWash = 0.93 + 0.14 * spotNoise(vSpot / 2.6) + 0.05 * spotNoise(vSpot * 1.7);
     vec3 drawnPour = vec3(0.43, 0.42, 0.39);
     vec3 drawnBrick = vec3(0.4, 0.24, 0.19) * mix(0.85, 1.12, mix(0.5, spotHash(floor(brickSpot(vSpot))), isNearby));
+    yardPour = drawnPour * vec3(1.02, 0.98, 0.92) * roadWash;
+    yardTar = vec3(0.215, 0.225, 0.245) * roadWash;
     asphalt = mix(mix(vec3(0.19, 0.2, 0.225), drawnPour, isConcreteRoad), drawnBrick, isBrickRoad) * roadWash;
   #endif
 `;

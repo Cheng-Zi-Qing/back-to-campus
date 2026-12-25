@@ -1162,3 +1162,12 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 
 - Before polishing the surface of a finished building, check where its windows and pilasters stand. Solve the camera of an official Street View picture from roof corners in the laser scan, then read every edge in meters: on the first crafted building the windows were 0.7 to 1 m off for weeks because each picture was compared only by eye. Panoramas uploaded by visitors are bent; use them for materials and doors, not for sizes
 - Rubble stone needs little contrast: most blocks within 5 points of lightness, a tenth of them brown and gathered in patches. Strong contrast looks like a patchwork
+
+## The ground as a whole (2026-12-25)
+
+- Everything gray in an aerial is not a plaza. Give every piece a kind first (road, walk, yard, lawn), then a material; fixing spots one by one never ends
+- What touches a piece tells its kind: only walks and halls, it is part of the walk; a road, it is a yard; mostly grass and no sun on it, it is grass
+- One yard is one pour. Judge its material once for the whole piece, since shadows and trees make spots if every cell is judged alone
+- Two facts packed into one channel of a picture blend at their border and show a third one: a line of slabs appeared between tar and road. Put the values so that a blend passes quickly through the wrong one, and let one side reach under its neighbor
+- A default surface for "nobody mapped it" hides how much is guessed: 1079 of 1119 drives had it
+- Save the inputs of one slow step and try the rule on them; a full rebuild takes 3 minutes, the ground alone about 1

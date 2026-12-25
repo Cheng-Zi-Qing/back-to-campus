@@ -52,6 +52,7 @@
     "water": "node tools/water.mjs",
     "grass": "node tools/grass.mjs",
     "streets": "node tools/streets.mjs",
+    "ground": "node tools/ground.mjs",
     "slabs": "node tools/slabs.mjs",
     "lamps": "node tools/lamps.mjs",
     "replica": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/replica.py"
