@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Float32BufferAttribute, Group, LinearFilter, LOD, Mesh, MeshStandardMaterial, RedFormat, Vector4 } from "three";
+import { BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, LOD, Mesh, MeshStandardMaterial, RedFormat, Vector4 } from "three";
 import type { Texture } from "three";
 import { createGrassBlades, GRASS_REACH_METERS } from "../assets/grass/grassBlades";
 import type { GrassBlades } from "../assets/grass/grassBlades";
@@ -12,6 +12,7 @@ import type { HeightGrid } from "./heightGrid";
 import { DRAWN_GROUND_GLSL, FALLEN_LEAVES_GLSL } from "../look/drawnGround";
 import { splitArea } from "./chunks";
 import { LAWN_TONE_GLSL, NOISE_GLSL, PAVING_RELIEF_GLSL } from "./groundRelief";
+import { BRICK_PATTERN_GLSL, planBrickPatterns } from "./brickPatterns";
 import { planBrickRoads } from "./brickRoads";
 import type { Area, MapPackage } from "./mapPackage";
 import { planPavingLay } from "./pavingLay";
@@ -45,7 +46,8 @@ const GROUND_GLSL = /* glsl */ `
   float isYard = max(isPaleYard, isTarYard);
   float isConcreteRoad = smoothstep(0.48, 0.52, surfaces.r);
   float brickInside = (texture2D(uBrickMap, areaUv).r * 255.0 - 128.0) / 32.0;
-  float isBrickRoad = smoothstep(-soft, soft, brickInside);
+  vec4 pattern = patternAt(uPatternMap, uPatternArea, vSpot);
+  float isBrickRoad = max(smoothstep(-soft, soft, brickInside), pattern.a);
   vec2 shores = smoothstep(-soft, soft, (surfaces.gb * 255.0 - 128.0) / 32.0 + ragged * 3.0);
   float inside = step(0.0, areaUv.x) * step(areaUv.x, 1.0) * step(0.0, areaUv.y) * step(areaUv.y, 1.0);
   float hasPhoto = step(0.0, aerialUv.x) * step(aerialUv.x, 1.0) * step(0.0, aerialUv.y) * step(aerialUv.y, 1.0);
@@ -82,11 +84,13 @@ const GROUND_GLSL = /* glsl */ `
   vec3 poured = POURED_CONCRETE * mix(vec3(1.0), tar / max(tarMean, vec3(0.02)), 0.4) * mix(0.84, 1.08, smoothstep(0.2, 0.45, drift)) * (1.0 + gravel * 0.35);
   float gutter = 1.0 - 0.34 * (1.0 - smoothstep(0.02, 0.55, edges.g + (drift - 0.35) * 0.3));
   asphalt = mix(mix(asphalt, poured, isConcreteRoad), brickRoad(vSpot, pixel), isBrickRoad) * gutter;
+  vec3 patterned = patternedBricks(pattern.rgb, vSpot, pixel);
+  asphalt = mix(asphalt, patterned * gutter, pattern.a);
   asphalt *= mix(vec3(1.0), mix(vec3(0.66, 0.62, 0.55), vec3(1.0), smoothstep(-0.02, 0.12, edges.g + (spotNoise(vSpot * 9.0) - 0.5) * 0.2)), isNearby);
   vec3 yardPour = YARD_CONCRETE * mix(vec3(1.0), pour / max(pourMean, vec3(0.02)), 0.5) * (1.0 + sandGrain) * mix(0.8, 1.06, stain) * mix(0.86, 1.08, smoothstep(0.2, 0.45, drift));
   vec3 yardTar = mix(tarMean, tar, 0.7) * uAsphaltGain * YARD_TAR * SUN_BLEACHED_TAR * mix(0.84, 1.1, smoothstep(0.2, 0.45, drift)) * (1.0 + gravel);
   ${DRAWN_GROUND_GLSL}
-  concrete = mix(mix(concrete, yardPour, isPaleYard), yardTar, isTarYard);
+  concrete = mix(mix(mix(concrete, yardPour, isPaleYard), yardTar, isTarYard), patterned, pattern.a);
   vec3 ballast = vec3(0.3, 0.26, 0.23) * (0.62 + spotNoise(vSpot * 22.0) * 0.5 + spotNoise(vSpot * 9.0) * 0.3);
   vec3 near = mix(mix(mix(lawn, concrete, cover.r), asphalt, cover.g), ballast, cover.b);
   float grains = texture2D(uAsphaltMap, vSpot / 0.7).g / max(0.02, texture2D(uAsphaltMap, vSpot / 0.7, 12.0).g);
@@ -108,7 +112,7 @@ const RELIEF_GLSL = /* glsl */ `
   #include <normal_fragment_begin>
   float hasRelief = (1.0 - max(shores.x, shores.y)) * inside;
   float lawnShare = (1.0 - cover.r) * (1.0 - cover.g) * (1.0 - cover.b) * hasRelief;
-  float slabShare = cover.r * (1.0 - cover.g) * hasRelief * (1.0 - isYard);
+  float slabShare = cover.r * (1.0 - cover.g) * hasRelief * (1.0 - isYard) * (1.0 - pattern.a);
   float tarShare = max(cover.g, cover.r * isTarYard * hasRelief);
   float reach = max(0.004, pixel);
   vec2 east = vec2(reach, 0.0);
@@ -133,7 +137,8 @@ const FRAGMENT_HEADER = /* glsl */ `
   varying vec2 vSpot;
   varying float vHeight;
   uniform float uWaterLevel;
-  uniform sampler2D uBrickMap, uLayMap, uAerialMap, uCoverMap, uRoadsMap, uLawnMap, uSidewalkMap, uAsphaltMap, uAsphaltNormal;
+  uniform vec4 uPatternArea;
+  uniform sampler2D uPatternMap, uBrickMap, uLayMap, uAerialMap, uCoverMap, uRoadsMap, uLawnMap, uSidewalkMap, uAsphaltMap, uAsphaltNormal;
   uniform vec4 uArea, uAerial;
   uniform vec3 uSidewalkGain, uAsphaltGain, uLawnFar;
   uniform float uSidewalkTile, uAsphaltTile, uLawnTile;
@@ -141,6 +146,7 @@ const FRAGMENT_HEADER = /* glsl */ `
   ${NOISE_GLSL}
   ${LAWN_TONE_GLSL}
   ${PAVING_RELIEF_GLSL}
+  ${BRICK_PATTERN_GLSL}
 `;
 
 export type Ground = Readonly<{ group: Group; blades: GrassBlades; material: MeshStandardMaterial; concrete: Surface; surfaces: Texture; cover: Texture }>;
@@ -159,6 +165,7 @@ export async function createGround(map: MapPackage, { terrain, aerial }: GroundS
       uRoadsMap: { value: roadsMap },
       uLayMap: { value: layTexture(map.summary) },
       uBrickMap: { value: brickTexture(map.summary) },
+      ...patternUniforms(map.summary),
       uLawnFar: { value: linearColor(LAWN_COLORS.body) },
       uLawnMap: { value: createLawnTexture(random) },
       uLawnTile: { value: LAWN_TILE_METERS },
@@ -190,6 +197,17 @@ function layTexture({ lines, areaMeters }: MapPackage["summary"]): DataTexture {
   const texture = new DataTexture(bytes, columns, rows);
   texture.needsUpdate = true;
   return texture;
+}
+
+function patternUniforms({ brickPatterns }: MapPackage["summary"]): Readonly<{ uPatternMap: { value: DataTexture }; uPatternArea: { value: Vector4 } }> {
+  const { bytes, columns, rows, reach } = planBrickPatterns(brickPatterns);
+  const texture = new DataTexture(bytes, columns, rows);
+  texture.magFilter = LinearFilter;
+  texture.minFilter = LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = 16;
+  texture.needsUpdate = true;
+  return { uPatternMap: { value: texture }, uPatternArea: { value: asRectangle(reach) } };
 }
 
 function brickTexture({ lines, areaMeters }: MapPackage["summary"]): DataTexture {
