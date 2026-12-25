@@ -62,6 +62,8 @@ Measured: 65.1 m long; ground 9.1 at the north end, 7.9 at the south end, 1.2 m 
 | Row of square windows above the canopy | Street View 41.65843,-91.54985 facing 90 (2024-06) | done | Slanted reveals not made |
 | Pale metal canopy ring round the whole tower above the lobby | Street View 41.65843,-91.54985 facing 90 (2024-06) | done |  |
 | Two-storey lobby glass set back behind pale piers | Street View 41.65843,-91.54985 facing 90 (2024-06) | done | Curtains and furniture behind the glass not made |
+| Pale concrete wall along the east sidewalk of Hawkins Dr, as high as a car, with the planter behind it filled almost to its top | Street View 41.65843,-91.54985 facing 40, 90 and 140 (2024-06); north end of the canopy also from the aerial | done | The north end of the wall at z 285 is read by eye; shrubs and small trees in the planter and the panel joints of the wall not made; the wall turning east at the south corner not made |
+| Long canopy over the wall: flat pale roof, a thick round tube along the road edge, thin posts behind the wall | Street View 41.65843,-91.54985 facing 40, 90 and 140 (2024-06); north end of the canopy also from the aerial; both ends solved from the picture with the wall line from the aerial | simplified | Posts stand upright, in the picture they lean toward the road; brackets under the tube not made |
 
 ## North side
 
