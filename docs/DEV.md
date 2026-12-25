@@ -207,3 +207,7 @@ Put them in `schools/<school>/`; the page works without them.
 
 - `look-real.webp` and `look-drawn.webp`: the same view of the school's best-known building in both looks, square, 224 pixels. They become the cards in the lower right that switch the look
 - `logo.svg`: shown while loading. Only with permission from its owner
+
+## The dream at the start
+
+A school's `landmarks` may give `start` (where the eyes open) and `crowd` (one shirt per taken seat). While the picture is blurred the seats are full and cheering; the crowd leaves before the picture is clear. Times are in `src/app/opening.ts` and `src/app/dream.ts`. Browsers allow no sound before the first click, so the page waits for one. Replay with `&opening`
