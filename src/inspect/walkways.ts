@@ -9,33 +9,45 @@ type Pace = Readonly<{ x: number; z: number; along: number; aside: readonly [num
 
 const PACE = 0.5;
 const AT_A_DOOR = 2;
+const ONE_WALL = 6;
 const SIDESTEPS = [-1.5, -1, -0.5, 0, 0.5, 1, 1.5];
 const HIGHEST_STEP = 0.75;
 const EYE = 1.3;
 const ACROSS = [-0.3, 0, 0.3] as const;
 
 export function walkFaults(walks: readonly Walk[], world: WalkWorld, waterLevel = Number.NEGATIVE_INFINITY): WalkFault[] {
-  return walks.flatMap((walk) => {
+  return walks.filter((walk) => !isSquare(walk)).flatMap((walk) => {
     const paces = pacesOf(walk.points);
     const length = paces.at(-1)?.along ?? 0;
-    const isInside = ({ along }: Pace): boolean => along > AT_A_DOOR && along < length - AT_A_DOOR;
+    const isInside = ({ along }: Pick<Pace, "along">): boolean => along > AT_A_DOOR && along < length - AT_A_DOOR;
     const heights = paces.reduce<readonly number[]>((known, { x, z }) => [...known, world.surfaceAt(x, z, known.at(-1) ?? world.surfaceAt(x, z, 0))], []);
-    const stops = stopsOn(paces.map((pace, index) => SIDESTEPS.map((side) => !isInside(pace) || !world.isBlocked(pace.x + pace.aside[0] * side, pace.z + pace.aside[1] * side, heights[index] ?? 0))));
-    const walls = paces.flatMap(({ x, z }, index) => (stops.has(index) ? [{ x, z, kind: heights[index] === waterLevel ? "a walk under water" as const : "a wall across the walk" as const, detail: walk.kind }] : []));
+    const free = paces.map((pace, index) => SIDESTEPS.map((side) => !world.isBlocked(pace.x + pace.aside[0] * side, pace.z + pace.aside[1] * side, heights[index] ?? 0)));
+    const entries = stopsOn(free);
+    const exits = stopsOn(free.toReversed()).map((index) => paces.length - 1 - index).filter((exit) => !entries.some((entry) => Math.abs((paces[entry]?.along ?? 0) - (paces[exit]?.along ?? 0)) < ONE_WALL));
+    const stops = new Set([...entries, ...exits].filter((index) => isInside(paces[index] ?? { along: 0 })));
+    const isFlooded = (index: number): boolean => heights[index] === waterLevel;
+    const walls = paces.flatMap(({ x, z }, index) => (stops.has(index) && !isFlooded(index) ? [{ x, z, kind: "a wall across the walk" as const, detail: walk.kind }] : []));
+    const firstInside = paces.findIndex(isInside);
+    const floods = paces.flatMap((pace, index) => (isInside(pace) && isFlooded(index) && (index === firstInside || !isFlooded(index - 1)) ? [{ x: pace.x, z: pace.z, kind: "a walk under water" as const, detail: walk.kind }] : []));
     const drops = paces.flatMap((pace, index) => {
       const step = (heights[index] ?? 0) - (heights[index - 1] ?? heights[index] ?? 0);
       return isInside(pace) && Math.abs(step) > HIGHEST_STEP ? [{ x: pace.x, z: pace.z, kind: "a sudden drop" as const, detail: `${Math.abs(step).toFixed(1)} m on a ${walk.kind}` }] : [];
     });
-    return [...walls, ...drops];
+    return [...walls, ...floods, ...drops];
   });
 }
 
-function stopsOn(free: readonly (readonly boolean[])[]): ReadonlySet<number> {
-  return free.reduce<Readonly<{ reached: readonly boolean[]; stops: ReadonlySet<number> }>>(({ reached, stops }, open, index) => {
+function isSquare({ kind, points }: Walk): boolean {
+  const [first, last] = [points[0], points.at(-1)];
+  return kind === "pedestrian" && points.length > 3 && first?.[0] === last?.[0] && first?.[1] === last?.[1];
+}
+
+function stopsOn(free: readonly (readonly boolean[])[]): readonly number[] {
+  return free.reduce<Readonly<{ reached: readonly boolean[]; stops: readonly number[] }>>(({ reached, stops }, open, index) => {
     if (!reached.includes(true)) return { reached: open, stops };
     const next = open.map((isOpen, side) => isOpen && runAround(open, side).some((near) => reached[near] === true));
-    return { reached: next, stops: next.includes(true) ? stops : new Set([...stops, index]) };
-  }, { reached: SIDESTEPS.map(() => true), stops: new Set() }).stops;
+    return { reached: next, stops: next.includes(true) ? stops : [...stops, index] };
+  }, { reached: [], stops: [] }).stops;
 }
 
 function runAround(open: readonly boolean[], side: number): number[] {

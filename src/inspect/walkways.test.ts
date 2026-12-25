@@ -32,6 +32,23 @@ describe("walking every mapped walk", () => {
     expect(walkFaults([walk], { ...flat, isBlocked: (x, z) => Math.abs(x - 10 - z * 2) < 1.4 })).toHaveLength(1);
   });
 
+  it("reports where a drive that begins inside a garage comes out, not where it begins", () => {
+    const faults = walkFaults([walk], { ...flat, isBlocked: (x) => x < 12 });
+    expect(faults).toHaveLength(1);
+    expect(Math.abs((faults[0]?.x ?? 0) - 12)).toBeLessThan(1);
+  });
+
+  it("reports both walls of a building that a walk runs through", () => {
+    expect(walkFaults([walk], { ...flat, isBlocked: (x) => x > 5 && x < 15 })).toHaveLength(2);
+  });
+
+  it("does not walk around the edge of a square, but does walk a path that comes back to its start", () => {
+    const ring = [[0, 0], [20, 0], [20, 20], [0, 0]] as const;
+    const walled = { ...flat, isBlocked: (x: number) => x > 9 && x < 11 };
+    expect(walkFaults([{ kind: "pedestrian", points: ring }], walled)).toEqual([]);
+    expect(walkFaults([{ kind: "footway", points: ring }], walled)).not.toEqual([]);
+  });
+
   it("tells a flooded walk from a walled one", () => {
     const flooded = { surfaceAt: () => -3, isBlocked: () => true };
     expect(walkFaults([walk], flooded, -3)).toMatchObject([{ kind: "a walk under water" }]);
