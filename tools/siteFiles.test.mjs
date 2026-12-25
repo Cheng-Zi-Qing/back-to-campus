@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isOnSite, leaksIn, privateNotes, siteName } from "./siteFiles.mjs";
 
 describe("isOnSite", () => {
-  it.each(["index.html", "map.html", "_headers", "assets/map-abc.js", "sky/sunny_cumulus.jpg", "sound/trees_in_wind.mp3", "textures/leaves/blade_0.png", "schools/ui/map.json", "schools/ui/terrain.i16.gz"])("keeps %s", (file) => {
+  it.each(["index.html", "map.html", "_headers", "assets/map-abc.js", "sky/sunny_cumulus.jpg", "sound/trees_in_wind.mp3", "textures/leaves/blade_0.png", "schools/ui/map.json", "schools/ui/terrain.i16.gz", "schools/ui/ground.webp", "schools/ui/aerial.webp"])("keeps %s", (file) => {
     expect(isOnSite(file, "ui")).toBe(true);
   });
 

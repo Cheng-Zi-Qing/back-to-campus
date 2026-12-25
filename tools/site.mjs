@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import { mapVersion, packHeights } from "./packMap.mjs";
 import { isOnSite, leaksIn, privateNotes, siteName } from "./siteFiles.mjs";
 
 const [schoolId, where] = process.argv.slice(2);
@@ -11,7 +12,10 @@ const MAP = `public/schools/${schoolId}`;
 const LARGEST_FILE = 25 * 1024 * 1024;
 const WRANGLER = "wrangler@4.177.0";
 const COMPATIBILITY_DATE = "2026-12-01";
-const HEADERS = "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n";
+const FOREVER = "public, max-age=31536000, immutable";
+const FOR_A_DAY = "public, max-age=86400, stale-while-revalidate=604800";
+const HEADERS = Object.entries({ "/assets/*": FOREVER, "/schools/*": FOREVER, "/textures/*": FOR_A_DAY, "/sky/*": FOR_A_DAY, "/sound/*": FOR_A_DAY }).map(([path, cache]) => `${path}\n  Cache-Control: ${cache}\n`).join("");
+const PICTURE_PACKER = ["run", "-q", "--no-project", "--python", "3.12", "--with-requirements", "factory/requirements.txt", "python", "factory/pack_pictures.py"];
 const TEXT = /\.(?:html|js|css|json)$/;
 const say = (text) => process.stdout.write(`${text}\n`);
 const run = (program, args, env = {}) => {
@@ -21,8 +25,15 @@ const run = (program, args, env = {}) => {
 const filesIn = (folder) => readdirSync(folder, { recursive: true }).filter((file) => statSync(join(folder, file)).isFile());
 
 if (!existsSync(`${MAP}/map.json`)) throw new Error(`${schoolId} has no map yet: run pnpm school ${schoolId} first`);
-run("pnpm", ["-s", "exec", "vite", "build", "--outDir", FOLDER, "--emptyOutDir", "--logLevel", "warn"], { VITE_PACKED_HEIGHTS: "1" });
-for (const name of ["terrain.i16", "roofs.i16"]) writeFileSync(`${FOLDER}/schools/${schoolId}/${name}.gz`, gzipSync(readFileSync(`${MAP}/${name}`), { level: 9 }));
+const version = mapVersion(["map.json", "aerial.jpg", "ground.png", "roads.png", "terrain.i16", "roofs.i16"].map((name) => ({ name, bytes: readFileSync(`${MAP}/${name}`) })));
+run("pnpm", ["-s", "exec", "vite", "build", "--outDir", FOLDER, "--emptyOutDir", "--logLevel", "warn"], { VITE_MAP_VERSION: version });
+const { areaMeters } = JSON.parse(readFileSync(`${MAP}/map.json`, "utf8"));
+for (const name of ["terrain.i16", "roofs.i16"]) {
+  const bytes = readFileSync(`${MAP}/${name}`);
+  const levels = new Int16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
+  writeFileSync(`${FOLDER}/schools/${schoolId}/${name}.gz`, gzipSync(packHeights(levels, areaMeters.east - areaMeters.west), { level: 9 }));
+}
+run("uv", [...PICTURE_PACKER, MAP, `${FOLDER}/schools/${schoolId}`], { PYTHONDONTWRITEBYTECODE: "1" });
 writeFileSync(`${FOLDER}/_headers`, HEADERS);
 writeFileSync(`${FOLDER}/index.html`, readFileSync(`${FOLDER}/index.html`, "utf8").replace("map.html${window.location.search}", `map.html\${window.location.search || "?school=${schoolId}"}`));
 for (const file of filesIn(FOLDER).filter((file) => !isOnSite(file, schoolId))) rmSync(join(FOLDER, file));

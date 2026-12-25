@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { requirePresent } from "../invariant";
+import { unpackHeights } from "./packedHeights";
 
 const areaSchema = z.object({ west: z.number(), east: z.number(), north: z.number(), south: z.number() });
 const planPointSchema = z.tuple([z.number(), z.number()]);
@@ -117,20 +118,32 @@ export type MapPackage = Readonly<{ summary: MapSummary; terrain: Int16Array; ro
 
 export class MapMissingError extends Error {}
 
+const PACKED_VERSION = import.meta.env["VITE_MAP_VERSION"] as string | undefined;
+
 export async function loadMapPackage(schoolId: string): Promise<MapPackage> {
-  const base = `/schools/${schoolId}`;
+  const address = addressIn(`/schools/${schoolId}`);
   const [summary, terrain, roofs] = await Promise.all([
-    fetchFile(`${base}/map.json`).then(async (response) => mapSchema.parse(await response.json())),
-    fetchHeights(`${base}/terrain.i16`),
-    fetchHeights(`${base}/roofs.i16`),
+    fetchFile(address("map.json")).then(async (response) => mapSchema.parse(await response.json())),
+    fetchHeights(address, "terrain.i16"),
+    fetchHeights(address, "roofs.i16"),
   ]);
-  return { summary, terrain, roofs, aerialUrl: `${base}/aerial.jpg`, groundUrl: `${base}/ground.png`, roadsUrl: `${base}/roads.png` };
+  const columns = summary.areaMeters.east - summary.areaMeters.west;
+  const pictures = PACKED_VERSION === undefined ? ["aerial.jpg", "ground.png", "roads.png"] as const : ["aerial.webp", "ground.webp", "roads.webp"] as const;
+  const [aerialUrl, groundUrl, roadsUrl] = [address(pictures[0]), address(pictures[1]), address(pictures[2])];
+  return { summary, terrain: terrain(columns), roofs: roofs(columns), aerialUrl, groundUrl, roadsUrl };
 }
 
-async function fetchHeights(url: string): Promise<Int16Array> {
-  if (!import.meta.env["VITE_PACKED_HEIGHTS"]) return new Int16Array(await (await fetchFile(url)).arrayBuffer());
-  const { body } = await fetchFile(`${url}.gz`);
-  return new Int16Array(await new Response(requirePresent(body, "packed heights").pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+type AddressOf = (file: string) => string;
+const addressIn = (base: string): AddressOf => (file) => (PACKED_VERSION === undefined ? `${base}/${file}` : `${base}/${file}?v=${PACKED_VERSION}`);
+
+async function fetchHeights(address: AddressOf, file: string): Promise<(columns: number) => Int16Array> {
+  if (PACKED_VERSION === undefined) {
+    const levels = new Int16Array(await (await fetchFile(address(file))).arrayBuffer());
+    return () => levels;
+  }
+  const { body } = await fetchFile(address(`${file}.gz`));
+  const packed = new Uint8Array(await new Response(requirePresent(body, "packed heights").pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  return (columns) => unpackHeights(packed, columns);
 }
 
 async function fetchFile(url: string): Promise<Response> {
