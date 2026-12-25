@@ -2,7 +2,7 @@
 
 The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-Google Street View: east side 41.67069,-91.54035 facing 270 (2019-07), 41.67082,-91.54032 facing 272, 41.67102,-91.54035 facing 290, 41.67053,-91.54035 facing 250 (2024-06); west side 41.67065,-91.54086, 41.67079,-91.54086, 41.67099,-91.54085 facing 90, 41.67111,-91.54086 facing 140 (2016-09); south side 41.67047,-91.54061 facing 0 (2021-11); north side 41.67141,-91.54069 facing 180 (2024-06, mostly hidden by trees), mainly use the one of the northwest corner; for the roof see the Google satellite picture (viewed in 2026)
+Google Street View: east side 41.67069,-91.54035 facing 270 (2019-07), 41.67082,-91.54032 facing 272, 41.67102,-91.54035 facing 290, 41.67053,-91.54035 facing 250 (2024-06); west side 41.67065,-91.54086, 41.67079,-91.54086, 41.67099,-91.54085 facing 90 (2016-09); 41.67111,-91.54086 facing 140 (2016-09, nothing newer); south side 41.67047,-91.54061 facing 0 (2021-11); north side 41.67141,-91.54069 facing 180 (2024-06, mostly hidden by trees), mainly use the one of the northwest corner; for the roof see the Google satellite picture (viewed in 2026)
 
 Left-right window positions: the camera Street View gives is too close to the wall (about 10% on the east side, about 20% on the west), corrected by the left-right symmetry of the building and a 3 m storey height
 

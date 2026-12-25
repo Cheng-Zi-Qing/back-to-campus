@@ -1059,3 +1059,10 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Grass showing on sidewalks as round spots and thin strips: the old rule treated everything "not bright enough" as grass, so building shadows and tree crowns became grass. Color cannot separate grass in shadow from concrete, so judge by patch: keep those connected to lawns that can be seen, remove those that are isolated and that nobody can see
 - For a cleanup change, produce a comparison picture of "what was removed" before trusting it: the first version wrongly deleted real lawn under the big trees north of `Seamans Center`, which looking only at the fixed junction would not reveal
 - Calibrate a Google satellite picture before measuring on it: find a building whose outline is known and divide its real width by the pixels. The "60m" or "70m" in the address is not a scale, one zoom level covers several such numbers. In round 37 two lawns were registered a third too small because of this
+
+## Outdoor steps with planters: the south plaza of `Main Library` (round 39)
+
+- One frontal Street View is enough when its camera is checked first: compute where a known building corner should appear, and go on only when it agrees within a meter. The spacing of repeated things (planters 6.0 m apart) came out the same from Street View and from the satellite picture
+- On the satellite picture, tall roofs lean, so the roof edge is no reference for things on the ground. Take the width from the roof for the scale, then measure from one thing on the ground to the next; the absolute position comes from the laser scan
+- Lower the ground 0.3 m under the treads with `terrainGrades` (`from`, `to`) and add a thin slab at the head and the toe, because the drawn ground is a 2 m mesh and leaves a notch there
+- Shared parts: `src/architecture/globeLamp.ts` (lamp with five globes), `src/architecture/slopingPlanter.ts` (brick bed along a flight, with flowers), `addStairFlight` with `railAt: "middle"`

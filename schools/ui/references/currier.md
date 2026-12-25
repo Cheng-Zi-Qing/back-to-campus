@@ -57,7 +57,7 @@ Measured: 94.4 m long; ground at the north end -1.4, at the south end 2.2, the t
 
 | Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
-| North wing gable: quoins on both sides, two columns of windows, projecting stair tower and a strip of glass block, stepped parapet | courtyard Street View 2015-10: 41.66675,-91.53590 facing 90, 41.66690,-91.53580 facing 120 | done | Left half of the parapet hidden by trees, made like the right half |
+| North wing gable: quoins on both sides, two columns of windows, projecting stair tower and a strip of glass block, stepped parapet | courtyard Street View 41.66675,-91.53590 facing 90 (2015-10); 41.66690,-91.53580 facing 120 (2015-10, nothing newer) | done | Left half of the parapet hidden by trees, made like the right half |
 | South wing gable: quoins, stepped parapet, red iron fire escape | Street View 2015-10: 41.66579,-91.53581 facing 40, laser scan | done | Fire escape seen only from the side; number of levels from the laser scan |
 | The roof half facing the courtyard is almost flat, one storey more than on the street side | L1 | done | Windows of that storey are guessed |
 | Courtyard low building, west half 9.4 m high, east half 8.6 m; two stair towers | A1, L1 | done | Windows of the low building are guessed |

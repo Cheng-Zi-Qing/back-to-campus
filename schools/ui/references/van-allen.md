@@ -2,7 +2,7 @@
 
 The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-Google Street View from 2022-11 to 2025-08 (all four sides looked at): north side 41.66247,-91.53231 facing 180 (2022-11), 41.66247,-91.53300 facing 130, 41.66247,-91.53165 facing 235; west side 41.66218,-91.53303 facing 90 and 41.66210,-91.53312 facing 95 (2025-08); south side 41.66162,-91.53195 facing 0, 41.66163,-91.53207 facing 355 (2015-10); east side 41.66190,-91.53165 facing 290, 41.66180,-91.53165 facing 235 (2015-10). Windows, panel joints and doors are measured with `pnpm photo:wall`.
+Google Street View from 2022-11 to 2025-08 (all four sides looked at): north side 41.66247,-91.53231 facing 180 (2022-11), 41.66247,-91.53300 facing 130, 41.66247,-91.53165 facing 235; west side 41.66218,-91.53303 facing 90 and 41.66210,-91.53312 facing 95 (2025-08); south side 41.66162,-91.53195 facing 0 (2015-10, nothing newer); 41.66163,-91.53207 facing 355 (2015-10); east side 41.66190,-91.53165 facing 290, 41.66180,-91.53165 facing 235 (2015-10). Windows, panel joints and doors are measured with `pnpm photo:wall`.
 
 Address: 30 North Dubuque Street; year built: unknown; roof 22.9 m
 

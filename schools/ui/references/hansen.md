@@ -12,7 +12,7 @@ The photos are copyrighted; they are used only for comparison and are not put in
 
 Heights come from the raw laser scan: practice hall eaves 22.8 m, ridge 32.0 m; brick building roof deck 18.2 to 19.2 m, parapet 19.7 m; the raised strip in the middle 22.5 m; lobby roof 22.3 m; ground about 8.9 m.
 
-Google Street View in 2021-11 (all four sides viewed): east wall 41.65965,-91.55390 facing 215, 41.65943,-91.55388 facing 242; lobby 41.65910,-91.55365 facing 242 (2015-10); south side 41.65890,-91.55335 facing 275; southwest side 41.65942,-91.55535 facing 30, 41.65869,-91.55427 facing 45 and 85; north end 41.66036,-91.55462 facing 235. Window and door positions are measured with `pnpm photo:wall`.
+Google Street View in 2021-11 (all four sides viewed): east wall 41.65965,-91.55390 facing 215, 41.65943,-91.55388 facing 242; lobby 41.65910,-91.55365 facing 242 (2015-10, nothing newer); south side 41.65890,-91.55335 facing 275; southwest side 41.65942,-91.55535 facing 30, 41.65869,-91.55427 facing 45 and 85; north end 41.66036,-91.55462 facing 235. Window and door positions are measured with `pnpm photo:wall`.
 
 ## East side
 

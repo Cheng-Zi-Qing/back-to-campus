@@ -2,7 +2,7 @@
 
 The procedure is in `docs/BUILDING.md`. Do not write the model before this is filled in.
 
-Google Street View (2024-07 unless noted): east side 41.65398,-91.53623, 41.65407,-91.53623, 41.65425,-91.53623 facing 270; northeast corner 41.65442,-91.53636 facing 205 (2021-10); north side 41.65444,-91.53670 facing 180; northwest corner 41.65444,-91.53704 facing 135, 41.65444,-91.53692 facing 165; west side 41.65408,-91.53786 facing 90 (2015-10, across the parking lot); south side 41.65371,-91.53623 facing 307, 41.65353,-91.53623 facing 320; for the roof see the Google satellite picture (viewed in 2026)
+Google Street View (2024-07 unless noted): east side 41.65398,-91.53623, 41.65407,-91.53623, 41.65425,-91.53623 facing 270; northeast corner 41.65442,-91.53636 facing 205 (2021-10); north side 41.65444,-91.53670 facing 180; northwest corner 41.65444,-91.53704 facing 135, 41.65444,-91.53692 facing 165; west side 41.65408,-91.53786 facing 90 (2015-10, nothing newer, across the parking lot); south side 41.65371,-91.53623 facing 307, 41.65353,-91.53623 facing 320; for the roof see the Google satellite picture (viewed in 2026)
 
 Position: the public map outline is about 1.5 m southeast of the laser scan; the laser scan is taken as correct. The vertical sizes of the north side are scaled down 8% to the laser parapet and ground, which agrees with a 4.4 m storey height and 3.7 m window spacing
 

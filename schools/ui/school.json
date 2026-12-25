@@ -196,7 +196,7 @@
     { "look": "brick", "spread": 3, "path": [[-200.4, 264.8], [-200.4, 250.6]], "evidence": "Main Library 南广场的西端，车道从下面进库：街景 41.65896,-91.53846 朝 270 度（2015-10，步行道没有更新的；位置和谷歌卫星图一致，2026 年查看），走线取激光" }
   ],
   "steepBanks": [
-    { "west": 365, "east": 450, "north": -1800, "south": -1660, "reason": "Mayflower Residence Hall 东面长满树的陡坡，露出石灰岩：街景 41.67731,-91.53173 朝 90 度（2015-10）" },
+    { "west": 365, "east": 450, "north": -1800, "south": -1660, "reason": "Mayflower Residence Hall 东面长满树的陡坡，露出石灰岩：街景 41.67731,-91.53173 朝 90 度（2015-10，没有更新的）" },
     { "west": -26, "east": -19, "north": -32, "south": 32, "reason": "Old Capitol 西台地：墙和台阶已经手工做了" },
     { "west": -530, "east": -510, "north": 260, "south": 272, "reason": "Hillcrest Residence Hall 餐厅外的之字形楼梯：墙已经手工做了" }
   ],
@@ -244,6 +244,7 @@
     { "west": -115, "east": -80, "north": 195, "south": 245, "reason": "Seamans Center 西边的楼：激光里有，航拍里已经拆掉，改成了种树的小广场" }
   ],
   "terrainGrades": [
+    { "ring": [[-201, 265], [-181.4, 265], [-181.4, 271.4], [-201, 271.4]], "from": [-191, 265, -12.45], "to": [-191, 271.4, -13.95], "evidence": "Ground under the wide steps south of Main Library, kept 0.3 m below the treads so that it does not show through them; the laser scan falls from -12.0 at z 265 to -13.6 at z 271" },
     { "ring": [[-200.4, 250.2], [-191, 250.2], [-191, 265.2], [-200.4, 265.2]], "height": -12.15, "evidence": "Main Library 南广场西沿是平的：激光在卸货车道口把落差抹进了广场；平地见街景 41.65896,-91.53846 朝 270 度（2015-10，步行道没有更新的；位置和谷歌卫星图一致，2026 年查看）" },
     { "ring": [[-22.3, -30.5], [-19.4, -30.5], [-19.4, 30.5], [-22.3, 30.5]], "height": -0.88, "evidence": "Old Capitol 西台地的平台：激光网格比台面高 0.1 米，会从铺地里冒出来" },
     { "ring": [[78.5, -150], [106.5, -150], [106.5, -145.4], [78.5, -145.4]], "height": -0.35, "evidence": "John Pappajohn Business Building 南门廊两侧楼梯的落地处：激光在墙根被灌木抬高了 0.5 米" },
@@ -269,6 +270,7 @@
     { "ring": [[-246.6, 346.7], [-242.3, 346.7], [-242.3, 349], [-246.6, 349]], "from": [-246.6, 0, -14.4], "to": [-243.6, 0, -15.6], "evidence": "Stanley Museum of Art 西南角通往停车场的室外楼梯，谷歌街景 2025-08" }
   ],
   "plantedAreas": [
+    { "ring": [[-217, 262.4], [-201.1, 262.4], [-201.1, 267], [-217, 267]], "evidence": "Lawn with trees between the loading drive of Main Library and the bicycle racks: Google satellite picture 41.65896,-91.5384 (viewed in 2026), Street View 41.65873,-91.53840 facing 350" },
     { "ring": [[-14.1, 263.8], [-9.8, 263.8], [-9.8, 279], [-11.5, 281], [-11.5, 327], [-14.1, 327]], "evidence": "S Capitol St 西侧的花坛和草带，在楼影里：街景 41.65873,-91.53618 朝 300 度（2024）、谷歌卫星图（2026 年查看）" },
     { "ring": [[648.2, 808.5], [664.6, 808.5], [664.6, 816], [648.2, 816]], "evidence": "Bowery St 南侧的前院草坪，在楼影里：谷歌卫星图（2026 年查看）" },
     { "ring": [[669.5, 808.5], [691.1, 808.5], [691.1, 816], [669.5, 816]], "evidence": "同上，东边一块" },

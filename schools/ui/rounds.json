@@ -507,5 +507,22 @@
     },
     "minutes": 28,
     "unmeasured": "the score does not see how old the evidence is; pnpm evidence counts it, 54 to 50"
+  },
+  {
+    "round": 39,
+    "date": "2026-12-25",
+    "did": "South plaza of Main Library rebuilt: three wide flights, four flower planters, five-globe lamps; ten old Street View positions checked again",
+    "learned": "Check a Street View camera on a known building corner first; on the satellite picture measure from one thing on the ground to the next, tall roofs lean",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 800,
+      "is": 800
+    },
+    "plain": {
+      "was": 86,
+      "is": 86
+    },
+    "minutes": 31,
+    "unmeasured": "the score does not see steps and planters; compared with Street View from the same spot, evidence 50 to 40"
   }
 ]

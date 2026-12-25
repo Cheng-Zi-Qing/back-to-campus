@@ -11,6 +11,7 @@ import type { SlabRoof } from "../../../src/architecture/slabRoof";
 import { addFlatTop, addWindowedWall } from "../../../src/architecture/windowedBlock";
 import type { WindowSpot } from "../../../src/architecture/windowedBlock";
 import type { Ring } from "../../../src/world/rings";
+import { addPlazaSteps } from "./libraryPlazaSteps";
 
 export const MAIN_LIBRARY_ID = 102239324;
 const BRICK = "redBrick";
@@ -75,6 +76,7 @@ export function buildLibraryPlaza(): ReadonlyMap<FacadeMaterial, BufferGeometry>
   const gate = frameOf({ x: [PLAZA.edge, PLAZA.edge + PLAZA.thick], z: GATE.z }, "west");
   for (let bar = 0.06; bar < gate.width; bar += 0.13) addBox(kit, gate, "door", { x: bar, bottom: PLAZA.level, top: PLAZA.level + PLAZA.high, width: 0.03, back: -0.2, front: -0.17 });
   for (const height of [0.08, PLAZA.high]) addBox(kit, gate, "door", { x: gate.width / 2, bottom: PLAZA.level + height - 0.05, top: PLAZA.level + height, width: gate.width, back: -0.22, front: -0.15 });
+  addPlazaSteps(kit);
   return kit.build();
 }
 
