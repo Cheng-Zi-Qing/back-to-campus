@@ -1186,3 +1186,5 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - What `pnpm flicker` still reports are two materials of the same layer, and windows in the plane of their wall. There the model has to say which one is in front
 - Before trusting a picture of a fault, make sure the camera stands outside: from inside a porch the window bars are behind their glass and show as a row of dots
 - The first list was full of false alarms: samples on the round quarter meter counted walls that only meet along an edge (all 107 at Carver-Hawkeye Arena), and undersides closed up inside a building. Look at the model of the largest group before repairing any building; when nothing overlaps there, repair the check
+- A check must name what it could not look at. A missing import kept one building from being built, and the list became shorter as if it had been repaired
+- When two blocks of one building share a plane, ask which one really stands out: the satellite picture showed 1 m between the two bars of the pharmacy building, the laser scan 1.2 m
