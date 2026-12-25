@@ -24,6 +24,19 @@ describe("walking every mapped walk", () => {
     expect(faults[0]?.x).toBeCloseTo(9.5, 0);
   });
 
+  it("steps aside for a wall that the mapped line only brushes", () => {
+    expect(walkFaults([walk], { ...flat, isBlocked: (x, z) => x > 5 && x < 15 && z > -0.4 && z < 3 })).toEqual([]);
+  });
+
+  it("does not slip through a slanting wall", () => {
+    expect(walkFaults([walk], { ...flat, isBlocked: (x, z) => Math.abs(x - 10 - z * 2) < 1.4 })).toHaveLength(1);
+  });
+
+  it("tells a flooded walk from a walled one", () => {
+    const flooded = { surfaceAt: () => -3, isBlocked: () => true };
+    expect(walkFaults([walk], flooded, -3)).toMatchObject([{ kind: "a walk under water" }]);
+  });
+
   it("lets a walk end at a door", () => {
     expect(walkFaults([walk], { ...flat, isBlocked: (x) => x > 19 })).toEqual([]);
   });

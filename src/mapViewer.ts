@@ -128,7 +128,7 @@ const terrain = createHeightGrid(summary.areaMeters, map.terrain);
 const roofs = createHeightGrid(summary.areaMeters, map.roofs);
 const streamOf = createRandomStreams(1847);
 const visitSeed = Math.floor(performance.timeOrigin);
-const ON_FOOT: ReadonlySet<string> = new Set(["footway", "path", "steps", "pedestrian", "cycleway"]);
+const TRIED_WAYS: ReadonlySet<string> = new Set(["footway", "path", "steps", "pedestrian", "cycleway", "service"]);
 const generated = { ...summary, lines: outsideOwned(summary.lines, crafted.ownedAreas) };
 const decks = readDecks(generated, terrain);
 const stairs = createStairs(planStairs(generated, terrain.heightAt));
@@ -418,7 +418,7 @@ if (new URLSearchParams(window.location.search).has("inspect")) {
     renderer, scene, terrain: withFilledGround(terrain, summary.retainingWalls), world: walkWorld, growAround: (spot, meters) => growth.growWithin(spot, meters),
     solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), covers: [trees], decks: [...decks, ...crafted.decks],
     walls: [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).map(({ ring }) => ring), ...crafted.walls],
-    trees: planted, lamps: lampSpots, signs: signSpots, walks: generated.lines.filter(({ kind, tunnel }) => ON_FOOT.has(kind) && !tunnel),
+    trees: planted, lamps: lampSpots, signs: signSpots, waterLevel: summary.waterLevel, walks: generated.lines.filter(({ kind, tunnel }) => TRIED_WAYS.has(kind) && !tunnel),
     camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); },
   }) });
 }
