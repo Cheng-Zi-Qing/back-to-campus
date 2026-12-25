@@ -45,7 +45,12 @@ const FINS = { bays: 7, corner: 3.8, foot: -10.4, upper: { sill: -2.2, height: 2
 const EAST_DOOR = { floor: -13.35, z: 204, half: 4.2, head: -10.7, canopy: 2.6 } as const;
 const NORTH_DOOR = { floor: -12, half: 4.4, head: -3.2 } as const;
 
-export const mainLibraryWalls: readonly Ring[] = [...[...LOW_WINGS.map(({ plot }) => plot), NORTH_FRONT].map(ringOf), UNDER.map(({ x, z }) => [x, z] as const)];
+const PLAZA = { edge: -200.4, level: -12.15, high: 1.05, thick: 0.35, north: 250.6, south: 264.8 } as const;
+const GATE = { z: [258.9, 260.8] } as const;
+const GARAGE = { z: [251.7, 258.6], floor: -16.95, head: -13.7 } as const;
+const PARAPETS: readonly Plot[] = [[PLAZA.north, GATE.z[0]], [GATE.z[1], PLAZA.south]].map(([from = 0, to = 0]) => ({ x: [PLAZA.edge, PLAZA.edge + PLAZA.thick], z: [from, to] }));
+
+export const mainLibraryWalls: readonly Ring[] = [...PARAPETS.map(ringOf), ...[...LOW_WINGS.map(({ plot }) => plot), NORTH_FRONT].map(ringOf), UNDER.map(({ x, z }) => [x, z] as const)];
 
 export function buildMainLibrary(): ReadonlyMap<FacadeMaterial, BufferGeometry> {
   const kit = createMeshKit<FacadeMaterial>();
@@ -54,6 +59,22 @@ export function buildMainLibrary(): ReadonlyMap<FacadeMaterial, BufferGeometry> 
   for (const wing of LOW_WINGS) addLowWing(kit, wing);
   addNorthFront(kit);
   for (const plot of [PLANT_ROOM, COOLING]) addParapetBlock(kit, { plot, foot: ROOF.slab.bottom, top: TOP.plant, drop: 0.3, wall: "metalPanel", coping: "metalPanel" });
+  return kit.build();
+}
+
+export function buildLibraryPlaza(): ReadonlyMap<FacadeMaterial, BufferGeometry> {
+  const kit = createMeshKit<FacadeMaterial>();
+  const mouth = frameOf({ x: [PLAZA.edge, PLAZA.edge + 1], z: GARAGE.z }, "west");
+  const across = { x: mouth.width / 2, width: mouth.width };
+  addBox(kit, mouth, "darkRoof", { ...across, bottom: GARAGE.floor, top: GARAGE.head, back: 0, front: 0.02 });
+  addBox(kit, mouth, CONCRETE, { ...across, bottom: GARAGE.head, top: GARAGE.head + 0.35, back: 0, front: 0.06 });
+  for (const plot of PARAPETS) for (const [material, bottom, top, over] of [[BRICK, PLAZA.level - 0.4, PLAZA.level + PLAZA.high, 0], [CONCRETE, PLAZA.level + PLAZA.high, PLAZA.level + PLAZA.high + 0.1, 0.05]] as const) {
+    const frame = frameOf(plot, "west");
+    addBox(kit, frame, material, { x: frame.width / 2, bottom, top, width: frame.width, back: -PLAZA.thick - over, front: over });
+  }
+  const gate = frameOf({ x: [PLAZA.edge, PLAZA.edge + PLAZA.thick], z: GATE.z }, "west");
+  for (let bar = 0.06; bar < gate.width; bar += 0.13) addBox(kit, gate, "door", { x: bar, bottom: PLAZA.level, top: PLAZA.level + PLAZA.high, width: 0.03, back: -0.2, front: -0.17 });
+  for (const height of [0.08, PLAZA.high]) addBox(kit, gate, "door", { x: gate.width / 2, bottom: PLAZA.level + height - 0.05, top: PLAZA.level + height, width: gate.width, back: -0.22, front: -0.15 });
   return kit.build();
 }
 
