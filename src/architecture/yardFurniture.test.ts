@@ -2,7 +2,7 @@ import { Box3 } from "three";
 import { describe, expect, it } from "vitest";
 import type { FacadeMaterial, Kit } from "./facade";
 import { createMeshKit } from "./meshKit";
-import { addBench, addBikeHoop, addLitterBin, addPicnicTable, addPoleLamp, addRaisedBed, bedRims } from "./yardFurniture";
+import { addBench, addBikeHoop, addLitterBin, addPicnicTable, addPoleLamp, addRaisedBed, addWaveRack, bedRims } from "./yardFurniture";
 import { isInsideRing } from "../world/rings";
 
 const extentOf = (add: (kit: Kit) => void): readonly number[][] => {
@@ -39,6 +39,19 @@ describe("yard furniture", () => {
     const [low = [], high = []] = extentOf((kit) => addPoleLamp(kit, { ...SPOT, high: 6 }));
     expect([low[1], high[1]]).toEqual([2.8, 9.1]);
     expect((high[2] ?? 0) - 20).toBeGreaterThan(20 - (low[2] ?? 0) + 0.5);
+  });
+
+  it("gives a double pole lamp a head on both sides at one height", () => {
+    const [low = [], high = []] = extentOf((kit) => addPoleLamp(kit, { ...SPOT, high: 6, isDouble: true }));
+    expect((high[2] ?? 0) - 20).toBeCloseTo(20 - (low[2] ?? 0), 1);
+  });
+
+  it("bends a wave rack from hoops in one line, joined low above the ground", () => {
+    const [low = [], high = []] = extentOf((own) => addWaveRack(own, { ...SPOT, hoops: 4, pitch: 0.9 }));
+    expect((high[0] ?? 0) - (low[0] ?? 0)).toBeCloseTo(3 * 0.9 + 0.3, 1);
+    expect(((low[0] ?? 0) + (high[0] ?? 0)) / 2).toBeCloseTo(10, 1);
+    expect([low[1], high[1]]).toEqual([2.8, 3.9]);
+    expect((high[2] ?? 0) - (low[2] ?? 0)).toBeLessThan(0.11);
   });
 
   it("walls a planting bed up to its top", () => {

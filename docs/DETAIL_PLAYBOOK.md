@@ -1254,3 +1254,14 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Paint wider than half a metre must be laid in strips: one wide band only follows the ground at its two edges and can cover the marks on top of it
 - The next name on that list, "a part without a name", was the ground itself: a ray also met the rough shape that is only drawn far away. A check that looks at the scene must take the nearest level of an `LOD` and nothing else, and must say the kind and color of a part that has no name
 - Halsey Hall had the same mark on two sides (2026-12-25). Street View from the alley and the street behind showed a whole shed, a door with a canopy, windows of glass blocks, and one window and three doors more on the side that counted as done. Count bays by the ratio between the end margin and the spacing, then let the scan decide between two counts: here a chimney had to stand between the sixth and the seventh window
+
+## A hand-made building with a repeated front
+
+- Find the grid before measuring single windows: read one bay from the squarest photo, then test the pitch against the far corner of the laser scan. Seven bays of 6.1 m came out within 5 cm of the wall found by the scan, and every window follows from four offsets
+- A door drawn on the public map at the end of a path may stand lower than the path. Look at the lowest points of the laser scan beside the wall: a patch 2.7 m below the lawn was a stair to the basement, hidden by yews in every street picture
+- `terrainCuts` works on a grid of one meter, so ground slopes for a meter beyond the ring. Start the cut one meter after the first step, make it one meter wider than a narrow pit, cover the dip outside its walls with a bed or a slab, and let the cut run on under the building beside it, or the ground shows in the corner of the pit. `pnpm walkways` also meets the coarse ground drawn for the far distance (cells of 5 and 10 m) and reports a narrow pit as pierced; look at a picture before believing it
+- A wall set forward from its neighbor needs its short return walls too. From the front nothing is missing; walk past the corner once
+- Cut the laser scan into strips of a quarter meter before calling a passage flat. At one meter a ramp 1.6 m wide and the lower strip beside it blended into level ground, and its railing was drawn on the wrong side. A height read once from one strip is not the height of the passage
+- Look again at the oldest photos after the model stands: a railing, a door sign and a ramp were in pictures taken hours before and had been passed over, and the checks said nothing
+- `pnpm sightlines` sees steps in depth of 2.5 cm and more, no change of color. Measure a flush band by hand from the solved camera and keep it out of `golden/sightlines.json`
+- Low walls around a bed block as thin strips along their edges, not as one filled ring, or `pnpm inspect` reports every plant in the bed as standing inside a wall

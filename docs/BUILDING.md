@@ -114,7 +114,9 @@ It automatically measures the length of the four sides, the ground height differ
 | Oval tower: crown ring, floors of windows between piers, full-height glass strips, canopy ring, all following one smoothed outline | example `schools/<school>/landmarks/childrensHospital.ts` (`spotsAt` places things by distance along the outline) |
 | Dormitory wall in bands of different brick, with tall windows that cross the bands, windows that wrap a corner, fine shadow lines between courses | `bandedWall.ts`: `addBandedWall`, `addGridWindow`, `addCornerPost`, `courseSpans` |
 | Terrace railing with panels of clear glass (or another material) between posts | `panelGuardrail.ts`: `addPanelGuardrail` |
-| Things in the yard: benches, litter bins, raised beds, picnic tables, bicycle hoops, street lamp with one arm | `yardFurniture.ts`: `addBench`, `addLitterBin`, `addRaisedBed`, `addPicnicTable`, `addBikeHoop`, `addPoleLamp` |
+| Things in the yard: benches, litter bins, raised beds, picnic tables, bicycle hoops, wave racks, street lamp with one or two heads (`isDouble`) | `yardFurniture.ts`: `addBench`, `addLitterBin`, `addRaisedBed`, `addPicnicTable`, `addBikeHoop`, `addWaveRack`, `addPoleLamp` |
+| Bed with a kerb that follows sloping ground: hedge beds, round tree wells, mulch along a wall | `kerbedBed.ts` `addKerbedBed`, with the ground height as a function of the spot; example `phillipsYard.ts` |
+| Pipe railing along a ramp, up and round its corners | `pipeRail.ts` `addPipeRail`, given the path at foot height; the ramp itself is `addWedge` in `slopingPlanter.ts`; example `phillipsSteps.ts` |
 | Stacked curved cantilevered slabs, downlights under the eaves, curved glass ribbons, round columns | `curvedBands.ts`: `smoothOutline`, `addBand`, `addDownlights`, `addGlassRibbon`, `addRoundColumns` |
 | A hall with crossing gables: roof, sloped-top glass walls, brick piers, diamond lattice panels | `crossGableHall.ts`: `addCrossGableRoof`, `addGableWall`, `addPier`, `addDiamondScreen` |
 | Large gabled shed (practice hall, warehouse) with a ridge skylight | `gabledShed.ts`: `addGabledShed`, `shedCorners` |
