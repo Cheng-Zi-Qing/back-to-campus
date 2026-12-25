@@ -1172,6 +1172,19 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A default surface for "nobody mapped it" hides how much is guessed: 1079 of 1119 drives had it
 - Save the inputs of one slow step and try the rule on them; a full rebuild takes 3 minutes, the ground alone about 1
 
+## A dormitory on a slope, with a dock, terraces and outside stairs (2026-12-25)
+
+- Compare the outline on the public map with the laser scan before the first wall: the dining wing of the first such building was up to 4 m off. When you correct it with `outlines` in `school.json`, a mapped driveway may stop short of the new wall, and `building:check` then says "0 of 0 mapped ways in". That is not a pass; write a test for the doors of the dock
+- The building smears into the scanned ground up to 3 m from its wall. A dock, a terrace or a paved yard next to a wall needs its own `terrainGrades`, with heights read further out. Keep the ring as small as the smear: a ring that is too large tilts good ground
+- A deck and the ground must share the end point: start the deck of an outside stair on its landing and end it one step into the walk, and read the ground height there after the map is rebuilt
+- A retaining wall drawn as two pieces leaves a hole at the corner. Draw one path around the corner and offset it with `offsetPath`
+- Solve the camera from four roof corners of the scan once per Street View picture, then read lamps, posts and doors from the ground or wall plane; keep the camera in `golden/sightlines.json` so the check can use it again. Throw the camera away when a corner misses by more than about 15 pixels. One bad corner bends the whole answer: a dock measured with a camera that missed one corner by 297 pixels stood 0.35 m off, with doors a quarter of a meter too low. For a flat wall seen head-on the share between two scanned corners of that wall is enough and safer
+- Compare a brick by three photos in different light before settling its color: every one of them showed the dark brick of the hall grayer than ours, by a different amount. Take the shared direction, not one photo
+- Map tags may lie about curbs: bollards measured in Street View stood in our road because our curb is 1 m further south. Move the bollards with the curb and write it in the checklist
+- After changing `school.json`, run `pnpm school <school> --rebuild`; without `--rebuild` it keeps the old map
+- A terrace wall may stand higher than its floor. Read wall top, railing top and floor as three numbers; the laser scan shows the wall as a thin line 0.3 to 0.5 m above the floor, and `pnpm sightlines` caught it after the pictures side by side had looked right
+- `pnpm proportions` reads `score.json`. A building made for the first time has no entry there: run `pnpm score <school>` and keep only the entry of your building when other desks work at the same time
+
 ## A check that measures by chance
 
 - `pnpm ground` compared the middle lightness of 80 random spots of road and walk. Streets are half dark asphalt and half pale concrete, so the middle of 80 spots jumped between 62 and 69, and a small change of the map drew 80 new spots: the check passed or failed by luck. With 400 spots it stays within 2. Before believing that a change broke a check, measure the version before the change with many more samples

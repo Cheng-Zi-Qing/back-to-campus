@@ -1,7 +1,8 @@
+import { CylinderGeometry, TorusGeometry } from "three";
 import { addPlane } from "./curvedBands";
 import { addBox } from "./facade";
 import type { FacadeMaterial, Kit } from "./facade";
-import { facadeFrame, sweepGeometry } from "./parts";
+import { facadeFrame, placedIn, sweepGeometry } from "./parts";
 import type { FacadeFrame, PlanPoint } from "./parts";
 
 export type YardSpot = Readonly<{ x: number; z: number; ground: number; turn?: number }>;
@@ -49,6 +50,29 @@ export function addPicnicTable(kit: Kit, spot: YardSpot): void {
   for (const back of [-1.35, 0.25]) addBox(kit, frame, METAL, { ...across, bottom: ground + seat - 0.05, top: ground + seat, back, front: back + 0.3 });
   addBox(kit, frame, METAL, { x: across.x, width: 0.12, bottom: ground - SUNK, top: ground + high - 0.06, back: -0.46, front: -0.34 });
   addBox(kit, frame, METAL, { x: across.x, width: 0.06, bottom: ground + 0.36, top: ground + 0.42, back: -1.3, front: 0.5 });
+}
+
+const POLE = { foot: 0.13, head: 0.09, arm: 0.5 } as const;
+const HEAD = { wide: 0.32, deep: 0.55, high: 0.14 } as const;
+
+export function addPoleLamp(kit: Kit, spot: YardSpot & Readonly<{ high: number }>): void {
+  const { ground, high } = spot;
+  const frame = frameAt(spot, { wide: HEAD.wide, deep: 0 });
+  const x = HEAD.wide / 2;
+  kit.add("tanPrecast", new CylinderGeometry(POLE.head, POLE.foot, high + SUNK, 12), placedIn(frame, x, ground + (high - SUNK) / 2, 0));
+  addBox(kit, frame, METAL, { x, bottom: ground + high - 0.35, top: ground + high + 0.05, width: 2 * POLE.foot, back: -POLE.foot, front: POLE.foot });
+  addBox(kit, frame, METAL, { x, bottom: ground + high - HEAD.high, top: ground + high, width: HEAD.wide, back: 0, front: POLE.arm + HEAD.deep });
+  addBox(kit, frame, "downlight", { x, bottom: ground + high - HEAD.high - 0.01, top: ground + high - HEAD.high, width: HEAD.wide - 0.08, back: POLE.arm, front: POLE.arm + HEAD.deep - 0.05 });
+}
+
+const HOOP = { wide: 0.75, high: 0.85, tube: 0.03 } as const;
+
+export function addBikeHoop(kit: Kit, spot: YardSpot): void {
+  const { wide, high, tube } = HOOP;
+  const frame = frameAt(spot, { wide, deep: 0 });
+  const arch = new TorusGeometry(wide / 2, tube, 6, 14, Math.PI);
+  kit.add(METAL, arch, placedIn(frame, wide / 2, spot.ground + high - wide / 2, 0));
+  for (const x of [0, wide]) kit.add(METAL, new CylinderGeometry(tube, tube, high - wide / 2 + SUNK, 6), placedIn(frame, x, spot.ground + (high - wide / 2 - SUNK) / 2, 0));
 }
 
 export function addRaisedBed(kit: Kit, { outline, ground, top, wall }: RaisedBed): void {
