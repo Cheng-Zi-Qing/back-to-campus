@@ -1,6 +1,6 @@
-import { CanvasTexture, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace } from "three";
+import { Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace } from "three";
 import type { Matrix4 } from "three";
-import { requirePresent } from "../invariant";
+import { keptTexture, penOf } from "../keptPicture";
 
 type LetterLine = Readonly<{ text: string; font: string; baseline: number; stretch?: number }>;
 
@@ -10,7 +10,7 @@ export function createLettering({ width, height, color, background, lines }: Let
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = Math.round((1024 * height) / width);
-  const brush = requirePresent(canvas.getContext("2d"), "lettering canvas");
+  const brush = penOf(canvas, "lettering canvas");
   if (background !== undefined) {
     brush.fillStyle = background;
     brush.fillRect(0, 0, canvas.width, canvas.height);
@@ -22,7 +22,7 @@ export function createLettering({ width, height, color, background, lines }: Let
     brush.setTransform(1, 0, 0, stretch, 0, baseline);
     brush.fillText(text, 512, 0, 1000);
   }
-  const lettering = new CanvasTexture(canvas);
+  const lettering = keptTexture(canvas);
   lettering.colorSpace = SRGBColorSpace;
   return new Mesh(new PlaneGeometry(width, height), new MeshStandardMaterial({ map: lettering, transparent: true, roughness: 0.6 }));
 }

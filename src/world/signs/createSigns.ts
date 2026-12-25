@@ -1,6 +1,8 @@
-import { CanvasTexture, ExtrudeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, Shape, SRGBColorSpace, Vector3 } from "three";
+import { ExtrudeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, Shape, SRGBColorSpace, Vector3 } from "three";
 import type { BufferGeometry, Material } from "three";
 import { requirePresent } from "../../invariant";
+import { keptTexture, penOf } from "../../keptPicture";
+import type { KeptTexture } from "../../keptPicture";
 import type { GroundHeight } from "../buildings/massing";
 import type { MapSummary } from "../mapPackage";
 import type { Ring } from "../rings";
@@ -87,11 +89,11 @@ function createFaces(sign: Sign, colors: SignColors, placement: Matrix4): Group 
   return faces;
 }
 
-function drawFace({ title, address }: Sign, colors: SignColors): CanvasTexture {
+function drawFace({ title, address }: Sign, colors: SignColors): KeptTexture {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(FACE.width * PIXELS_PER_METER);
   canvas.height = Math.round((FACE.top - FACE.bottom) * PIXELS_PER_METER);
-  const pen = requirePresent(canvas.getContext("2d"), "sign canvas");
+  const pen = penOf(canvas, "sign canvas");
   const margin = canvas.width * 0.07;
   const usable = canvas.width - 2 * margin;
   pen.fillStyle = colors.lettering;
@@ -108,7 +110,7 @@ function drawFace({ title, address }: Sign, colors: SignColors): CanvasTexture {
     pen.fillText(address, margin, y + size * 0.45, usable);
   }
   drawMark(pen, colors, margin);
-  const texture = new CanvasTexture(canvas);
+  const texture = keptTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;

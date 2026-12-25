@@ -1,6 +1,7 @@
-import { CanvasTexture, Color, MeshPhysicalMaterial, RepeatWrapping, SRGBColorSpace } from "three";
+import { Color, MeshPhysicalMaterial, RepeatWrapping, SRGBColorSpace } from "three";
 import { requirePresent } from "../invariant";
 import type { Random } from "../random";
+import { keptTexture } from "../keptPicture";
 
 const SIDE = 1024;
 const TILE_RADIANS = 0.16;
@@ -40,7 +41,7 @@ function paintCanopy(random: Random): HTMLCanvasElement {
 }
 
 export function createReflectingGlass(random: Random): MeshPhysicalMaterial {
-  const canopy = new CanvasTexture(paintCanopy(random));
+  const canopy = keptTexture(paintCanopy(random));
   canopy.wrapS = RepeatWrapping;
   canopy.wrapT = RepeatWrapping;
   canopy.colorSpace = SRGBColorSpace;
