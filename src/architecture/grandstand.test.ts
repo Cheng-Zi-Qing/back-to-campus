@@ -58,6 +58,14 @@ describe("an opening in a grandstand", () => {
   it("carries no bench over the hole", () => {
     expect(Array.from({ length: 12 }, (_, step) => openHeight("lightMetal", 6.6 + step * 0.2, 19)).every((height) => height === undefined)).toBe(true);
   });
+  it("runs no bench and no step through the walls beside the hole, wherever its edges fall between the rows", () => {
+    const UNEVEN: SeatingBlock = { ...BLOCK, openings: [{ along: 0.3, wide: 4, depth: [0.43, 0.61], floor: 3.2 }] };
+    const uneven = new Map([...partsOf(UNEVEN)].map(([name, geometry]) => [name, new Mesh(geometry, new MeshBasicMaterial({ side: DoubleSide }))]));
+    const hit = (name: FacadeMaterial, x: number, z: number): number | undefined => new Raycaster(new Vector3(x, 100, z), new Vector3(0, -1, 0)).intersectObject(requirePresent(uneven.get(name), name))[0]?.point.y;
+    const depths = Array.from({ length: 56 }, (_, step) => 16 * 0.43 + 0.02 + step * 0.05);
+    for (const z of [10.12, 12, 13.88]) expect(depths.filter((x) => hit("lightMetal", x, z) !== undefined)).toEqual([]);
+    expect(depths.filter((x) => (hit("concrete", x, 12) ?? 0) > 3.25)).toEqual([]);
+  });
   it("puts the aisles where they are asked for", () => {
     expect(openHeight("lightMetal", 2.95, 20)).toBeUndefined();
     expect([28, 30, 34].every((z) => Array.from({ length: 8 }, (_, step) => openHeight("lightMetal", 2 + step * 0.1, z)).some((height) => height !== undefined))).toBe(true);

@@ -592,5 +592,22 @@
     },
     "minutes": 25,
     "unmeasured": "a wall, a canopy and a planter beside a road are not in the score; proved by pictures from the Street View positions, pnpm inspect and pnpm hollows"
+  },
+  {
+    "round": 44,
+    "date": "2026-12-25",
+    "did": "Benches no longer run through the walls beside the ways into the Kinnick stands; the glass strips of the children's hospital are pale banded glass",
+    "learned": "A hole cut out of rows must end on whole rows; look at each repeated part once with a narrow field of view",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 806,
+      "is": 806
+    },
+    "plain": {
+      "was": 85,
+      "is": 85
+    },
+    "minutes": 16,
+    "unmeasured": "bench clipping and the look of a glass strip are not in the score; proved by a test that failed first and by pictures"
   }
 ]

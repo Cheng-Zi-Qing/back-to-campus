@@ -1095,3 +1095,5 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A long thing beside a road (wall, canopy, fence): take its line from the aerial, then find each end from one Street View by the heading of the end in the picture: the ray from the camera meets the line at the end. Check one end against the aerial; here both gave z 298 to within 2 m
 - The oblique aerial pushes a roof sideways by about 0.4 m for every meter of height, so a tower hides what stands at its foot on one side: read that side from Street View
 - A raised planter behind a wall is a `terrainGrades` ring that starts behind the wall face; a ring that starts on the wall line lifts the sidewalk in front of the wall
+- Anything cut out of rows (a way into a stand, an aisle) must end on whole rows: decide by the rows the hole touches, not by where the middle of a row lies, or the row at the edge runs through the side wall
+- Look at every repeated part once with a field of view of 12: a strip that reads as one dark sheet in a wide picture was banded glass

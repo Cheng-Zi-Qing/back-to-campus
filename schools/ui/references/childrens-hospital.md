@@ -30,7 +30,7 @@ Measured: 65.1 m long; ground 7.9 at the north end, 8.1 at the south end, 0.1 m 
 | Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
 | Pale metal crown ring overhanging the top floor | Street View 41.65793,-91.54825 facing 298 (2024-09) | done | The lettering on the crown is not made: only UNIVERSITY OF IOWA could be read |
-| Seven floors of square windows in pale panels, four to a segment, with a full-height blue glass strip between segments | Street View 41.65793,-91.54825 facing 298 (2024-09) | done | Slanted reveals of the window frames not made; the strips are spaced evenly round the oval |
+| Seven floors of square windows in pale panels, four to a segment, with a full-height strip of pale blue glass between segments, banded by four horizontal bars to a floor | Street View 41.65793,-91.54825 facing 298 (2024-09) | done | Slanted reveals of the window frames not made; the strips are spaced evenly round the oval; bars counted on Street View 41.65793,-91.54825 facing 293 with a field of view of 12 (2024-09) |
 | Glass ribbon floor, a band of metal louvers below it | Street View 41.65793,-91.54825 facing 298 (2024-09) | done |  |
 | Row of square windows above the canopy | Street View 41.65793,-91.54825 facing 298 (2024-09) | done | Slanted reveals not made |
 | Pale metal canopy ring round the whole tower above the lobby | Street View 41.65793,-91.54825 facing 298 (2024-09) | done |  |
@@ -44,7 +44,7 @@ Measured: 84.9 m long; ground 7.9 at the west end, 8.1 at the east end, 0.2 m ap
 | Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
 | Pale metal crown ring overhanging the top floor | Street View 41.65770,-91.54920 facing 0 (2024-09) | done | The lettering on the crown is not made: only UNIVERSITY OF IOWA could be read |
-| Seven floors of square windows in pale panels, four to a segment, with a full-height blue glass strip between segments | Street View 41.65770,-91.54920 facing 0 (2024-09), counted on Street View 41.65793,-91.54825 facing 298 (2024-09) | done | Slanted reveals of the window frames not made; the strips are spaced evenly round the oval |
+| Seven floors of square windows in pale panels, four to a segment, with a full-height strip of pale blue glass between segments, banded by four horizontal bars to a floor | Street View 41.65770,-91.54920 facing 0 (2024-09), counted on Street View 41.65793,-91.54825 facing 298 (2024-09) | done | Slanted reveals of the window frames not made; the strips are spaced evenly round the oval; bars counted on Street View 41.65793,-91.54825 facing 293 with a field of view of 12 (2024-09) |
 | Glass ribbon floor, a band of metal louvers below it | Street View 41.65770,-91.54920 facing 0 (2024-09) | done |  |
 | Row of square windows above the canopy | Street View 41.65770,-91.54920 facing 0 (2024-09) | done | Slanted reveals not made |
 | Pale metal canopy ring round the whole tower above the lobby | Street View 41.65770,-91.54920 facing 0 (2024-09) | done |  |
@@ -57,7 +57,7 @@ Measured: 65.1 m long; ground 9.1 at the north end, 7.9 at the south end, 1.2 m 
 | Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
 | Pale metal crown ring overhanging the top floor | Street View 41.65843,-91.54985 facing 90 (2024-06) | done | The lettering on the crown is not made: only UNIVERSITY OF IOWA could be read |
-| Seven floors of square windows in pale panels, four to a segment, with a full-height blue glass strip between segments | Street View 41.65843,-91.54985 facing 90 (2024-06), counted on Street View 41.65793,-91.54825 facing 298 (2024-09) | done | Slanted reveals of the window frames not made; the strips are spaced evenly round the oval |
+| Seven floors of square windows in pale panels, four to a segment, with a full-height strip of pale blue glass between segments, banded by four horizontal bars to a floor | Street View 41.65843,-91.54985 facing 90 (2024-06), counted on Street View 41.65793,-91.54825 facing 298 (2024-09) | done | Slanted reveals of the window frames not made; the strips are spaced evenly round the oval; bars counted on Street View 41.65793,-91.54825 facing 293 with a field of view of 12 (2024-09) |
 | Two glass ribbon floors between deep pale bands | Street View 41.65843,-91.54985 facing 90 (2024-06) | done |  |
 | Row of square windows above the canopy | Street View 41.65843,-91.54985 facing 90 (2024-06) | done | Slanted reveals not made |
 | Pale metal canopy ring round the whole tower above the lobby | Street View 41.65843,-91.54985 facing 90 (2024-06) | done |  |
@@ -72,7 +72,7 @@ Measured: 84.9 m long; ground 9.0 at the west end, 7.9 at the east end, 1.1 m ap
 | Part (top to bottom) | Evidence | State | Still missing |
 |---|---|---|---|
 | Pale metal crown ring overhanging the top floor | Street View 41.65893,-91.54915 facing 185 (2021-11) | done | The lettering on the crown is not made: only UNIVERSITY OF IOWA could be read |
-| Seven floors of square windows in pale panels, four to a segment, with a full-height blue glass strip between segments | Street View 41.65893,-91.54915 facing 185 (2021-11), counted on Street View 41.65793,-91.54825 facing 298 (2024-09) | done | Slanted reveals of the window frames not made; the strips are spaced evenly round the oval |
+| Seven floors of square windows in pale panels, four to a segment, with a full-height strip of pale blue glass between segments, banded by four horizontal bars to a floor | Street View 41.65893,-91.54915 facing 185 (2021-11), counted on Street View 41.65793,-91.54825 facing 298 (2024-09) | done | Slanted reveals of the window frames not made; the strips are spaced evenly round the oval; bars counted on Street View 41.65793,-91.54825 facing 293 with a field of view of 12 (2024-09) |
 | Two glass ribbon floors between deep pale bands | Street View 41.65893,-91.54915 facing 185 (2021-11) | done |  |
 | Row of square windows above the canopy | Street View 41.65893,-91.54915 facing 185 (2021-11) | done | Slanted reveals not made |
 | Pale metal canopy ring round the whole tower above the lobby | Street View 41.65893,-91.54915 facing 185 (2021-11) | done |  |

@@ -29,6 +29,7 @@ const BENCH = { from: 0.5, to: 0.86, high: 0.43, thick: 0.07 } as const;
 const PARAPET = 1;
 const OPENING_WALL = 0.25;
 const DOORWAY_HIGH = 2.3;
+const ROW_SLACK = 1e-6;
 
 const between = (a: PlanPoint, b: PlanPoint, share: number): PlanPoint => ({ x: a.x + (b.x - a.x) * share, z: a.z + (b.z - a.z) * share });
 const lengthOf = ([a, b]: Edge): number => Math.hypot(b.x - a.x, b.z - a.z);
@@ -41,10 +42,11 @@ export function rakeHeight(rake: Rake, share: number): number {
 }
 
 export function addSeating(kit: Kit, block: SeatingBlock): void {
-  const { front, back, profile, foot, walls, brick = "redBrick", face = brick, openings = [], parapet = PARAPET } = block;
+  const { front, back, profile, foot, walls, brick = "redBrick", face = brick, parapet = PARAPET } = block;
   const lineAt = (depth: number): Edge => [between(front[0], back[0], depth), between(front[1], back[1], depth)];
   const rows = Math.round(lengthOf([between(...front, 0.5), between(...back, 0.5)]) / ROW_DEEP);
   const stepAt = (row: number): number => rakeHeight(profile, (row + 0.5) / rows);
+  const openings = (block.openings ?? []).map((opening) => onWholeRows(opening, rows));
   const strip = (line: Edge, upper: Edge, [low, high]: Span): Quad => [at(line[0], low), at(line[1], low), at(upper[1], high), at(upper[0], high)];
   const cut = (line: Edge, [left, right]: Span): Edge => [between(...line, left), between(...line, right)];
   const gapsAt = (row: number): Span[] => openings.filter(({ depth: [from, to] }) => (row + 0.5) / rows > from && (row + 0.5) / rows < to).map(({ along, wide }) => {
@@ -71,6 +73,11 @@ export function addSeating(kit: Kit, block: SeatingBlock): void {
   walls.forEach((isWalled, side) => {
     if (isWalled) addEndWall(kit, { from: requirePresent(front[side], "front end"), to: requirePresent(back[side], "back end"), foot: foot.sides, profile, brick, parapet });
   });
+}
+
+function onWholeRows(opening: StandOpening, rows: number): StandOpening {
+  const [from, to] = opening.depth;
+  return { ...opening, depth: [Math.floor(from * rows + ROW_SLACK) / rows, Math.ceil(to * rows - ROW_SLACK) / rows] };
 }
 
 function without(spans: readonly Span[], gaps: readonly Span[]): Span[] {

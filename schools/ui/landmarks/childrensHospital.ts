@@ -31,8 +31,8 @@ const FLOORS = { bottom: CANOPY.top, top: CROWN.bottom } as const;
 const GLASS_BACK = 0.25;
 const SILL_OUT = 0.5;
 const PIER = { wide: 1.5, apart: 9 } as const;
-const SEGMENTS = { count: 12, windows: 4, strip: 3, pier: 1.2 } as const;
-const STRIP = { proud: 0.08, bar: 0.25, barProud: 0.14 } as const;
+const SEGMENTS = { count: 12, windows: 4, strip: 2.2, pier: 1.2 } as const;
+const STRIP = { proud: 0.08, bar: 0.1, barProud: 0.14, barsToFloor: 4, glass: "silverGlass" } as const satisfies Record<string, number | FacadeMaterial>;
 const DROP_OFF = { x: -1071.5, z: 274.5, alongX: 14, alongZ: 7.5, sides: 40, columnRadius: 0.6 } as const;
 const DROP_OFF_COLUMNS: readonly PlanPoint[] = [{ x: -1075.9, z: 272.5 }, { x: -1066.1, z: 274.7 }];
 const MAIN_DOORS: PlanPoint = { x: -1068.9, z: 290.9 };
@@ -80,7 +80,17 @@ const firstLouvered = tower.findIndex((spot, index) => facesSouthEast(spot) && !
 const louveredRun = offsetPath(tower, true, -GLASS_BACK / 2).map((_, index, line) => requirePresent(line[(firstLouvered + index) % line.length], "louvered corner")).filter((_, index) => facesSouthEast(requirePresent(tower[(firstLouvered + index) % tower.length], "tower corner")));
 const pierSpots = spotsAt(tower, evenly(around, Math.round(around / PIER.apart)));
 
-export const CHILDRENS_HOSPITAL_PLAN = { tower, lobby, canopy, crown, piers: pierSpots.map(({ from }) => from) } as const;
+const outwardAt = ({ from, to, along }: Spot): Readonly<{ x: number; z: number; outX: number; outZ: number }> => {
+  const length = Math.hypot(to.x - from.x, to.z - from.z);
+  return { x: from.x + ((to.x - from.x) * along) / length, z: from.z + ((to.z - from.z) * along) / length, outX: (to.z - from.z) / length, outZ: -(to.x - from.x) / length };
+};
+const FRAMED_FROM = 3;
+const floorHigh = (FLOORS.top - FLOORS.bottom) / KIND_OF_FLOOR.length;
+
+export const CHILDRENS_HOSPITAL_PLAN = {
+  tower, lobby, canopy, crown, piers: pierSpots.map(({ from }) => from), strips: stripSpots.map(outwardAt),
+  framedFloors: { bottom: FLOORS.bottom + FRAMED_FROM * floorHigh, top: FLOORS.top, count: KIND_OF_FLOOR.length - FRAMED_FROM },
+} as const;
 
 const ringOfOutline = (outline: readonly PlanPoint[]): Ring => outline.map(({ x, z }) => [x, z] as const);
 const squareAround = ({ x, z }: PlanPoint): Ring => [[x - DROP_OFF.columnRadius, z - DROP_OFF.columnRadius], [x + DROP_OFF.columnRadius, z - DROP_OFF.columnRadius], [x + DROP_OFF.columnRadius, z + DROP_OFF.columnRadius], [x - DROP_OFF.columnRadius, z + DROP_OFF.columnRadius]];
@@ -102,8 +112,6 @@ function addLobby(kit: Kit): void {
   addBand(kit, { outline: canopy, bottom: CANOPY.bottom, top: CANOPY.top, edge: METAL, underside: METAL });
 }
 
-const floorHigh = (FLOORS.top - FLOORS.bottom) / KIND_OF_FLOOR.length;
-
 function addFloor(kit: Kit, { spandrel, fill }: FloorKind, bottom: number): void {
   const [sill, top] = [bottom + spandrel, bottom + floorHigh];
   addWall(kit, { path: tower, closed: true, bottom, top: sill, material: METAL });
@@ -114,11 +122,12 @@ function addFloor(kit: Kit, { spandrel, fill }: FloorKind, bottom: number): void
 }
 
 function addGlassStrips(kit: Kit): void {
-  addUprights(kit, stripSpots, { material: GLASS, wide: SEGMENTS.strip, bottom: FLOORS.bottom, top: FLOORS.top, back: -GLASS_BACK, front: STRIP.proud });
-  KIND_OF_FLOOR.forEach((_, level) => {
-    const bottom = FLOORS.bottom + level * floorHigh;
+  addUprights(kit, stripSpots, { material: STRIP.glass, wide: SEGMENTS.strip, bottom: FLOORS.bottom, top: FLOORS.top, back: -GLASS_BACK, front: STRIP.proud });
+  const step = floorHigh / STRIP.barsToFloor;
+  for (let bar = 0; bar < KIND_OF_FLOOR.length * STRIP.barsToFloor; bar++) {
+    const bottom = FLOORS.bottom + bar * step;
     addUprights(kit, stripSpots, { material: METAL, wide: SEGMENTS.strip, bottom, top: bottom + STRIP.bar, back: -GLASS_BACK, front: STRIP.barProud });
-  });
+  }
 }
 
 function addMainDoors(kit: Kit): void {
