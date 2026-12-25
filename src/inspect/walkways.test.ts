@@ -1,0 +1,58 @@
+import { BoxGeometry, Group, Mesh, MeshBasicMaterial } from "three";
+import { describe, expect, it } from "vitest";
+import { piercedDecks, walkFaults } from "./walkways";
+
+const flat = { surfaceAt: () => 0, isBlocked: () => false };
+const walk = { kind: "footway", points: [[0, 0], [20, 0]] } as const;
+const deck = { kind: "path", width: 3, points: [{ x: 0, y: 4, z: 0 }, { x: 30, y: 4, z: 0 }] } as const;
+const wallAt = (x: number, y: number): Group => {
+  const wall = new Mesh(new BoxGeometry(0.3, 3, 6), new MeshBasicMaterial({ name: "brick" }));
+  wall.position.set(x, y, 0);
+  const group = new Group().add(wall);
+  group.updateMatrixWorld();
+  return group;
+};
+
+describe("walking every mapped walk", () => {
+  it("is quiet on open ground", () => {
+    expect(walkFaults([walk], flat)).toEqual([]);
+  });
+
+  it("reports a wall across the middle once", () => {
+    const faults = walkFaults([walk], { ...flat, isBlocked: (x) => x > 9 && x < 11 });
+    expect(faults).toHaveLength(1);
+    expect(faults[0]?.x).toBeCloseTo(9.5, 0);
+  });
+
+  it("steps aside for a wall that the mapped line only brushes", () => {
+    expect(walkFaults([walk], { ...flat, isBlocked: (x, z) => x > 5 && x < 15 && z > -0.4 && z < 3 })).toEqual([]);
+  });
+
+  it("does not slip through a slanting wall", () => {
+    expect(walkFaults([walk], { ...flat, isBlocked: (x, z) => Math.abs(x - 10 - z * 2) < 1.4 })).toHaveLength(1);
+  });
+
+  it("tells a flooded walk from a walled one", () => {
+    const flooded = { surfaceAt: () => -3, isBlocked: () => true };
+    expect(walkFaults([walk], flooded, -3)).toMatchObject([{ kind: "a walk under water" }]);
+  });
+
+  it("lets a walk end at a door", () => {
+    expect(walkFaults([walk], { ...flat, isBlocked: (x) => x > 19 })).toEqual([]);
+  });
+
+  it("reports a sudden drop, and no stairs", () => {
+    expect(walkFaults([walk], { ...flat, surfaceAt: (x) => (x > 10 ? -2 : 0) })).toHaveLength(1);
+    expect(walkFaults([{ ...walk, kind: "steps" }], { ...flat, surfaceAt: (x) => x * 0.6 })).toEqual([]);
+  });
+});
+
+describe("looking along a bridge", () => {
+  it("reports a wall that stands through it", () => {
+    expect(piercedDecks([deck], [wallAt(12, 5)])).toMatchObject([{ detail: expect.stringContaining("brick") as string }]);
+  });
+
+  it("does not mind what is under it or where it ends", () => {
+    expect(piercedDecks([deck], [wallAt(12, 1), wallAt(29.8, 5)])).toEqual([]);
+  });
+});

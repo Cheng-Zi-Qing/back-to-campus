@@ -1180,3 +1180,9 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Where a face shows no corner the scan knows, solve three panoramas together with shared unknown windows: one camera alone was off by up to 1 m, together they missed by 4 pixels
 - Before calling a wall unseen, work out by angles whether a parapet hides it and from how far away it would show
 - A scanned ground that climbs toward a garage or a tall wall is smeared by the scan. If the pavement in Street View is level, flatten it with `terrainGrades`
+
+## A check that measures by chance
+
+- `pnpm ground` compared the middle lightness of 80 random spots of road and walk. Streets are half dark asphalt and half pale concrete, so the middle of 80 spots jumped between 62 and 69, and a small change of the map drew 80 new spots: the check passed or failed by luck. With 400 spots it stays within 2. Before believing that a change broke a check, measure the version before the change with many more samples
+- A check in the browser fails without a number when the source is edited while it runs (the page reloads) or when the computer is overloaded (the page does not open in 60 seconds). That is no result: do not read it as a pass or as a fault
+- A mapped walk is a hand drawn line and can be a meter off. `pnpm walkways` therefore steps up to 1.5 m aside before it reports a wall, but never through one

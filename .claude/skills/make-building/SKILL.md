@@ -17,6 +17,8 @@ Read `docs/BUILDING.md` first and follow its order. Do not start the model befor
 7. `pnpm inspect <school> <place id> <folder outside the project>` with `pnpm dev --port 5199` running. Open `scan.jpg` and `pairs.jpg`, fix every difference, and answer the eight questions for each photo in `references/<place id>_views.json`. For a side without a photo, search first, then give the user the printed Google Street View link and ask for a screenshot
 8. For the path to the next building, read `docs/CONNECTIONS.md` and run `pnpm links <school> "<A>" "<B>"`. On a slope, run `pnpm walls <school>`: a sudden drop beside the building is often a retaining wall that the ground grid smeared into grass; confirm it on Street View and register it as `docs/GROUND.md` says
 
+   Then `pnpm walkways <school>`: nothing it reports may lie beside this building. Go over what is easy to forget: ways into parking under the ground, loading docks, outside stairs, covered corridors, and the walks, lawns and roads that touch the building
+
 9. Set its `detail` to `crafted` in `places.json` and run `pnpm harness <school>` for the next task
 
 **Done when** `pnpm building:check <school> <place id>` and `pnpm proportions <school> <place id>` say PASSED (no part still marked missing, no door, window or way in that is only simplified or guessed), `pnpm inspect` says PASSED (or only waits for photos the user was asked for), `pnpm check` passes, and every part without a photo is marked 「推测」 and reported to the user.

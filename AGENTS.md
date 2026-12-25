@@ -87,6 +87,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm hollows <school>` | List pits and humps in paved ground: spots that everything around them stands above or below by more than a kerb. A real one (a sunken court, a loading dock) goes into `knownHollows` in `school.json` with the evidence |
 | `pnpm closeup <school> [part of a name]` | Stand on each spot listed in `schools/<school>/closeups.json`, look down from standing height and measure the grain between neighbouring pixels; ground that is one stretched picture is a fault. Add a spot for every ground made by hand (a playing field, a plaza) |
 | `pnpm walls <school> [<west,north,east,south> <level>]` | List sudden drops in the ground near landmarks that no retaining wall explains; with a box and a height, print the line of the wall there, ready for `retainingWalls` in `school.json` (3 seconds) |
+| `pnpm walkways <school>` | Walk every mapped walk, stair, bridge and service drive from end to end in the real scene: walls across the way, walks under water, sudden drops, and anything that stands through a bridge or a corridor |
 | `pnpm bridges <school>` | Check that both ends of every bridge meet the ground, across the whole width (1 second) |
 | `pnpm outlines <school>`, `pnpm links <school>` | Check outlines, and the paths between buildings |
 | `LOOK=both pnpm shots <folder> both` | Same views in both looks, by day and at sunset, on one sheet |
