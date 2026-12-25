@@ -1,5 +1,6 @@
-import { Color, Group, HalfFloatType, NeutralToneMapping, PerspectiveCamera, Scene, NoColorSpace, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from "three";
+import { Color, Group, HalfFloatType, MathUtils, NeutralToneMapping, PerspectiveCamera, Scene, NoColorSpace, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from "three";
 import type { Object3D } from "three";
+import type { Sight } from "./inspect/sightlines";
 import { createDrawnGrade } from "./look/drawnGrade";
 import { dressIn } from "./look/dressing";
 import { allowDrawnShading } from "./look/drawnShading";
@@ -312,9 +313,19 @@ function walk(seconds: number): void {
   lookFromEyes(AWAKE);
 }
 
+let photoSight: Sight | undefined;
+
 function lookFromEyes({ lift, turn, roll }: typeof AWAKE): void {
+  if (photoSight !== undefined) return lookLikePhoto(photoSight);
   camera.position.set(position.x, position.y + EYE_HEIGHT, position.z);
   camera.rotation.set(gaze.pitch + lift, gaze.heading + turn, roll);
+}
+
+function lookLikePhoto({ eye, compass, pitch, fov }: Sight): void {
+  camera.position.set(...eye);
+  camera.rotation.set(MathUtils.degToRad(pitch), -MathUtils.degToRad(compass), 0);
+  camera.fov = fov;
+  camera.updateProjectionMatrix();
 }
 
 fitWindow();
@@ -420,6 +431,7 @@ if (new URLSearchParams(window.location.search).has("inspect")) {
     solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), covers: [trees], decks: [...decks, ...crafted.decks],
     walls: [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).map(({ ring }) => ring), ...crafted.walls],
     trees: planted, lamps: lampSpots, signs: signSpots, waterLevel: summary.waterLevel, walks: generated.lines.filter(({ kind, tunnel }) => TRIED_WAYS.has(kind) && !tunnel),
+    standAt: (sight) => { photoSight = sight; },
     camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); },
   }) });
 }

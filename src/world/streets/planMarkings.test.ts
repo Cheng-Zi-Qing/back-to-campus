@@ -75,6 +75,14 @@ describe("planMarkings", () => {
     expect(Math.max(...xs(bars)) + 0.3).toBeLessThan(5.5);
   });
 
+  it("paints one zebra where two overlapping roads are crossed at once", () => {
+    const zebra = street([[-10, 5], [10, 5]], { kind: "footway", crossing: "zebra", width: 2.6 });
+    const twins = [street([[0, -20], [0, 20]], { kind: "service", width: 8 }), street([[1.5, -20], [2.5, 20]], { kind: "service", width: 5 })];
+    const places = planMarkings([...twins, zebra]).filter(({ width }) => width === 0.6).map(({ points }) => ((points[0]?.[0] ?? 0) + (points.at(-1)?.[0] ?? 0)) / 2).toSorted((one, other) => one - other);
+    expect(places.length).toBeGreaterThan(4);
+    places.slice(1).forEach((place, index) => expect(place - (places[index] ?? 0)).toBeGreaterThan(1));
+  });
+
   it("paints nothing at a crossing known to be unmarked", () => {
     const bare = street([[-10, 5], [10, 5]], { kind: "footway", crossing: "none", width: 2.6 });
     expect(planMarkings([street(northSouth, { kind: "residential" }), bare])).toEqual([]);
