@@ -53,7 +53,8 @@ export function streetFaults(seen) {
     const { name } = spots[0];
     if (spots.length < FEWEST_SPOTS) return [];
     const lighter = middleOf(spots.map(({ aerial, ours }) => ours.lightness - aerial.lightness));
-    if (Math.abs(lighter) <= LIGHTNESS_STEP) return [];
+    const isAsLightSomewhere = lighter > 0 && spots.some(({ aerial, ours }) => ours.lightness - aerial.lightness <= LIGHTNESS_STEP);
+    if (Math.abs(lighter) <= LIGHTNESS_STEP || isAsLightSomewhere) return [];
     const { spot, aerial, ours, surface } = spots.find(({ aerial: photo, ours: drawn }) => drawn.lightness - photo.lightness === lighter);
     return [`${name} is ${Math.abs(lighter).toFixed(0)} ${lighter > 0 ? "lighter" : "darker"} than the aerial at ${spots.length} sunlit spots, for example ${Math.round(spot.x)},${Math.round(spot.z)}: aerial ${aerial.color}, ours ${ours.color}, drawn as ${surface ?? "an unknown surface"}`];
   });

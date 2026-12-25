@@ -8,21 +8,27 @@ const seen = (name, aerial, ours, surface = "asphalt") => ({ name, surface, spot
 
 describe("faults of the street surfaces", () => {
   it("reports a street drawn as dark asphalt where the aerial shows pale concrete", () => {
-    const faults = streetFaults([seen("South Clinton Street", CONCRETE, ASPHALT), seen("South Clinton Street", CONCRETE, ASPHALT), seen("South Clinton Street", CONCRETE, ASPHALT)]);
+    const faults = streetFaults([seen("Market Street", CONCRETE, ASPHALT), seen("Market Street", CONCRETE, ASPHALT), seen("Market Street", CONCRETE, ASPHALT)]);
     expect(faults).toHaveLength(1);
-    expect(faults[0]).toMatch(/South Clinton Street .*darker than the aerial.*drawn as asphalt/);
+    expect(faults[0]).toMatch(/Market Street .*darker than the aerial.*drawn as asphalt/);
   });
 
   it("passes a street that matches the aerial", () => {
-    expect(streetFaults(Array.from({ length: 3 }, () => seen("Iowa Avenue", CONCRETE, CONCRETE, "concrete")))).toEqual([]);
+    expect(streetFaults(Array.from({ length: 3 }, () => seen("Long Street", CONCRETE, CONCRETE, "concrete")))).toEqual([]);
   });
 
   it("does not judge a street by spots that lie in a shadow in the aerial", () => {
-    expect(streetFaults(Array.from({ length: 5 }, () => seen("Iowa Avenue", SHADED_CONCRETE, CONCRETE, "concrete")))).toEqual([]);
+    expect(streetFaults(Array.from({ length: 5 }, () => seen("Long Street", SHADED_CONCRETE, CONCRETE, "concrete")))).toEqual([]);
+  });
+
+  it("does not call pale concrete too light where trees shade most of the street in the aerial", () => {
+    const dappled = Array.from({ length: 4 }, () => seen("Long Street", ASPHALT, CONCRETE, "concrete"));
+    expect(streetFaults([...dappled, seen("Long Street", CONCRETE, CONCRETE, "concrete")])).toEqual([]);
+    expect(streetFaults(dappled)).toHaveLength(1);
   });
 
   it("judges the parts of one street with different surfaces on their own", () => {
-    const parts = [...Array.from({ length: 5 }, () => seen("Iowa Avenue", CONCRETE, CONCRETE, "concrete")), ...Array.from({ length: 3 }, () => seen("Iowa Avenue", CONCRETE, ASPHALT))];
+    const parts = [...Array.from({ length: 5 }, () => seen("Long Street", CONCRETE, CONCRETE, "concrete")), ...Array.from({ length: 3 }, () => seen("Long Street", CONCRETE, ASPHALT))];
     expect(streetFaults(parts)).toHaveLength(1);
   });
 
