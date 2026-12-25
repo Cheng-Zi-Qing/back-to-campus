@@ -221,3 +221,20 @@ For charts of visits, countries and devices, add the site to Cloudflare Web Anal
 ## The two looks
 
 Both looks live in one page, so that a switch needs no new loading. Shaders hold both versions behind `#ifdef DRAWN`; `dressIn` (`src/look/dressing.ts`) turns the define on or off for every material below an object. Anything added to the scene later must be dressed too, or it keeps the realistic look. Trees, the painted sky and the map drawing exist once per look and are made at the first switch.
+
+## Filming a flight
+
+`pnpm film <school> <name> <file.mp4> [draft|full]` draws every picture on its own, so the film never stutters however slow the computer is. `draft` is small, 10 pictures per second and takes about half a minute; judge the route on it first. `full` is 1080p at 60. Needs `ffmpeg` and the dev server. Keep films in `private/`, they are not committed.
+
+The route is `schools/<school>/films/<name>.json`:
+
+| Field | Meaning |
+|---|---|
+| `keys` | `at` in seconds, `x`, `z`, `up` in meters above the ground, `heading` and `pitch` in radians; two equal keys stand still |
+| `cut` | Ends the film here even if the keys go on, so that it can stop in the middle of a movement |
+| `nightfall` | `[from, to]` seconds in which day turns into sunset; hide it in a turn of the head |
+| `shaded` | The spot with sharp shadows while the camera is near it |
+| `sound`, `cheers` | Wind from `public/sound`; `volume` and `nearness` of the crowd over time |
+| `blink`, `black` | `[from, shut]` closes the eyes; then this many seconds of black and silence |
+
+What worked: push in until the building fills the picture before turning away; hold still for the one view that matters; end level at eye height, not looking up; let the picture and the sound stop on the same frame.
