@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { mapVersion, packHeights } from "./packMap.mjs";
-import { isOnSite, leaksIn, privateNotes, siteConfig, siteName } from "./siteFiles.mjs";
+import { isOnSite, leaksIn, privateNotes, siteConfig, siteName, withAnalytics } from "./siteFiles.mjs";
 
 const [schoolId, where] = process.argv.slice(2);
 if (!schoolId || (where !== undefined && !["try", "preview", "live"].includes(where))) throw new Error("usage: pnpm site <school> [try|preview|live], try runs the site on this computer, without a last word it only builds and checks");
@@ -37,6 +37,10 @@ for (const name of ["terrain.i16", "roofs.i16"]) {
 run("uv", [...PICTURE_PACKER, MAP, `${FOLDER}/schools/${schoolId}`], { PYTHONDONTWRITEBYTECODE: "1" });
 writeFileSync(`${FOLDER}/_headers`, HEADERS);
 writeFileSync(`${FOLDER}/index.html`, readFileSync(`${FOLDER}/index.html`, "utf8").replace("map.html${window.location.search}", `map.html\${window.location.search || "?school=${schoolId}"}`));
+if (where === "live") {
+  const { analyticsToken } = JSON.parse(readFileSync(`schools/${schoolId}/school.json`, "utf8"));
+  writeFileSync(`${FOLDER}/map.html`, withAnalytics(readFileSync(`${FOLDER}/map.html`, "utf8"), analyticsToken));
+}
 for (const file of filesIn(FOLDER).filter((file) => !isOnSite(file, schoolId))) rmSync(join(FOLDER, file));
 
 const notesFile = `private/schools/${schoolId}/memories.json`;

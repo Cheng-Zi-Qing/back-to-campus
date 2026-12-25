@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOnSite, leaksIn, privateNotes, siteName } from "./siteFiles.mjs";
+import { isOnSite, leaksIn, privateNotes, siteName, withAnalytics } from "./siteFiles.mjs";
 
 describe("isOnSite", () => {
   it.each(["index.html", "map.html", "_headers", "assets/map-abc.js", "sky/sunny_cumulus.jpg", "sound/trees_in_wind.mp3", "textures/leaves/blade_0.png", "schools/ui/map.json", "schools/ui/terrain.i16.gz", "schools/ui/ground.webp", "schools/ui/aerial.webp", "schools/ui/aerial-small.webp", "schools/ui/ground-small.webp", "schools/ui/roads-small.webp"])("keeps %s", (file) => {
@@ -35,5 +35,22 @@ describe("privateNotes", () => {
 describe("siteName", () => {
   it("gives the preview an address of its own", () => {
     expect([siteName("ui", "live"), siteName("ui", "preview")]).toEqual(["ui", "ui-preview"]);
+  });
+});
+
+describe("withAnalytics", () => {
+  const PAGE = "<body><p>campus</p></body>";
+
+  it("adds the beacon of the school at the end of the page", () => {
+    const page = withAnalytics(PAGE, "0123456789abcdef0123456789abcdef");
+    expect(page).toContain(`data-cf-beacon='{"token":"0123456789abcdef0123456789abcdef"}'></script></body>`);
+  });
+
+  it("leaves the page alone when the school has none", () => {
+    expect(withAnalytics(PAGE, undefined)).toBe(PAGE);
+  });
+
+  it("refuses anything that is not a public site token", () => {
+    expect(() => withAnalytics(PAGE, "'><script>")).toThrow("analyticsToken");
   });
 });
