@@ -47,7 +47,8 @@ const GROUND_GLSL = /* glsl */ `
   float isConcreteRoad = smoothstep(0.48, 0.52, surfaces.r);
   float brickInside = (texture2D(uBrickMap, areaUv).r * 255.0 - 128.0) / 32.0;
   vec4 pattern = patternAt(uPatternMap, uPatternArea, vSpot);
-  float isBrickRoad = max(smoothstep(-soft, soft, brickInside), pattern.a);
+  float isSlabPattern = texture2D(uPatternSlabs, (vSpot - uPatternArea.xy) / uPatternArea.zw).r * pattern.a;
+  float isBrickRoad = max(smoothstep(-soft, soft, brickInside), pattern.a - isSlabPattern);
   vec2 shores = smoothstep(-soft, soft, (surfaces.gb * 255.0 - 128.0) / 32.0 + ragged * 3.0);
   float inside = step(0.0, areaUv.x) * step(areaUv.x, 1.0) * step(0.0, areaUv.y) * step(areaUv.y, 1.0);
   float hasPhoto = step(0.0, aerialUv.x) * step(aerialUv.x, 1.0) * step(0.0, aerialUv.y) * step(aerialUv.y, 1.0);
@@ -84,7 +85,7 @@ const GROUND_GLSL = /* glsl */ `
   vec3 poured = POURED_CONCRETE * mix(vec3(1.0), tar / max(tarMean, vec3(0.02)), 0.4) * mix(0.84, 1.08, smoothstep(0.2, 0.45, drift)) * (1.0 + gravel * 0.35);
   float gutter = 1.0 - 0.34 * (1.0 - smoothstep(0.02, 0.55, edges.g + (drift - 0.35) * 0.3));
   asphalt = mix(mix(asphalt, poured, isConcreteRoad), brickRoad(vSpot, pixel), isBrickRoad) * gutter;
-  vec3 patterned = patternedBricks(pattern.rgb, vSpot, pixel);
+  vec3 patterned = mix(patternedBricks(pattern.rgb, vSpot, pixel), pattern.rgb * concrete / max(pourMean * uSidewalkGain, vec3(0.02)), isSlabPattern);
   asphalt = mix(asphalt, patterned * gutter, pattern.a);
   asphalt *= mix(vec3(1.0), mix(vec3(0.66, 0.62, 0.55), vec3(1.0), smoothstep(-0.02, 0.12, edges.g + (spotNoise(vSpot * 9.0) - 0.5) * 0.2)), isNearby);
   vec3 yardPour = YARD_CONCRETE * mix(vec3(1.0), pour / max(pourMean, vec3(0.02)), 0.5) * (1.0 + sandGrain) * mix(0.8, 1.06, stain) * mix(0.86, 1.08, smoothstep(0.2, 0.45, drift));
@@ -112,7 +113,7 @@ const RELIEF_GLSL = /* glsl */ `
   #include <normal_fragment_begin>
   float hasRelief = (1.0 - max(shores.x, shores.y)) * inside;
   float lawnShare = (1.0 - cover.r) * (1.0 - cover.g) * (1.0 - cover.b) * hasRelief;
-  float slabShare = cover.r * (1.0 - cover.g) * hasRelief * (1.0 - isYard) * (1.0 - pattern.a);
+  float slabShare = cover.r * (1.0 - cover.g) * hasRelief * (1.0 - isYard) * (1.0 - pattern.a + isSlabPattern);
   float tarShare = max(cover.g, cover.r * isTarYard * hasRelief);
   float reach = max(0.004, pixel);
   vec2 east = vec2(reach, 0.0);
@@ -138,7 +139,7 @@ const FRAGMENT_HEADER = /* glsl */ `
   varying float vHeight;
   uniform float uWaterLevel;
   uniform vec4 uPatternArea;
-  uniform sampler2D uPatternMap, uBrickMap, uLayMap, uAerialMap, uCoverMap, uRoadsMap, uLawnMap, uSidewalkMap, uAsphaltMap, uAsphaltNormal;
+  uniform sampler2D uPatternMap, uPatternSlabs, uBrickMap, uLayMap, uAerialMap, uCoverMap, uRoadsMap, uLawnMap, uSidewalkMap, uAsphaltMap, uAsphaltNormal;
   uniform vec4 uArea, uAerial;
   uniform vec3 uSidewalkGain, uAsphaltGain, uLawnFar;
   uniform float uSidewalkTile, uAsphaltTile, uLawnTile;
@@ -199,19 +200,23 @@ function layTexture({ lines, areaMeters }: MapPackage["summary"]): DataTexture {
   return texture;
 }
 
-function patternUniforms({ brickPatterns }: MapPackage["summary"]): Readonly<{ uPatternMap: { value: DataTexture }; uPatternArea: { value: Vector4 } }> {
-  const { bytes, columns, rows, reach } = planBrickPatterns(brickPatterns);
+function patternUniforms({ brickPatterns }: MapPackage["summary"]): Readonly<{ uPatternMap: { value: DataTexture }; uPatternSlabs: { value: DataTexture }; uPatternArea: { value: Vector4 } }> {
+  const { bytes, slabs, columns, rows, reach } = planBrickPatterns(brickPatterns);
   const texture = new DataTexture(bytes, columns, rows);
   texture.magFilter = LinearFilter;
   texture.minFilter = LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
   texture.anisotropy = 16;
   texture.needsUpdate = true;
-  return { uPatternMap: { value: texture }, uPatternArea: { value: asRectangle(reach) } };
+  return { uPatternMap: { value: texture }, uPatternSlabs: { value: maskTexture(slabs, { columns, rows }) }, uPatternArea: { value: asRectangle(reach) } };
 }
 
 function brickTexture({ lines, areaMeters }: MapPackage["summary"]): DataTexture {
   const { bytes, columns, rows } = planBrickRoads(lines, areaMeters);
+  return maskTexture(bytes, { columns, rows });
+}
+
+function maskTexture(bytes: Uint8Array<ArrayBuffer>, { columns, rows }: Readonly<{ columns: number; rows: number }>): DataTexture {
   const texture = new DataTexture(bytes, columns, rows, RedFormat);
   texture.unpackAlignment = 1;
   texture.magFilter = LinearFilter;

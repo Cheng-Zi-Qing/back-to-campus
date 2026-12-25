@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { patternColorAt, planBrickPatterns, trimmedAtBricks } from "./brickPatterns";
+import { isSlabAt, patternColorAt, planBrickPatterns, trimmedAtBricks } from "./brickPatterns";
 import type { BrickPatterns } from "./brickPatterns";
 import type { Ring } from "./rings";
 
@@ -38,6 +38,13 @@ describe("brick patterns", () => {
     expect(colorAt(patterns, [0, 0])).toBe(COLORS.tan);
     expect(colorAt(patterns, [30, 5])).toBe(COLORS.tan);
     expect(colorAt(patterns, [15, 2])).toBeUndefined();
+  });
+
+  it("tells colored slabs from bricks, also where bricks lie on top of them", () => {
+    const plan = planBrickPatterns(patternsOf([{ layers: [{ ring: square(10), color: "gray", finish: "slabs" }, { ring: square(2), color: "red" }] }]));
+    expect(isSlabAt(plan, [5, 5])).toBe(true);
+    expect(isSlabAt(plan, [0, 0])).toBe(false);
+    expect(isSlabAt(plan, [30, 0])).toBe(false);
   });
 
   it("plans nothing for a school without patterns", () => {
