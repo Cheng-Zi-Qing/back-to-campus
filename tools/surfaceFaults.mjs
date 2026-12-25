@@ -3,6 +3,7 @@ const HUE_DEGREES = 14;
 const HUE_DEGREES_IN_OTHER_LIGHT = 26;
 const GRAY_CHROMA = 9;
 const CHROMA_RATIO = 1.45;
+const CHROMA_RATIO_IN_OTHER_LIGHT = 2.3;
 const CHROMA_STEP = 8;
 const LIGHTNESS_STEP = 14;
 
@@ -35,7 +36,7 @@ function differencesOf(photo, ours, isOtherLight) {
   const turned = Math.abs(((ours.hue - photo.hue + 540) % 360) - 180);
   const isColored = Math.min(photo.chroma, ours.chroma) >= GRAY_CHROMA;
   const stronger = ours.chroma - photo.chroma;
-  const isFarInChroma = Math.abs(stronger) > CHROMA_STEP && Math.max(ours.chroma, photo.chroma) / Math.max(1, Math.min(ours.chroma, photo.chroma)) > CHROMA_RATIO;
+  const isFarInChroma = Math.abs(stronger) > CHROMA_STEP && Math.max(ours.chroma, photo.chroma) / Math.max(1, Math.min(ours.chroma, photo.chroma)) > (isOtherLight ? CHROMA_RATIO_IN_OTHER_LIGHT : CHROMA_RATIO);
   return [
     ...(!isOtherLight && Math.abs(lighter) > LIGHTNESS_STEP ? [`${Math.abs(lighter).toFixed(0)} ${lighter > 0 ? "lighter" : "darker"}`] : []),
     ...(isFarInChroma ? [stronger > 0 ? "more saturated" : "grayer"] : []),

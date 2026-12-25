@@ -1,3 +1,4 @@
+import { addPanelJoints } from "../../../src/architecture/panelJoints";
 import type { BufferGeometry } from "three";
 import { addPlane, addWall } from "../../../src/architecture/curvedBands";
 import { addBox } from "../../../src/architecture/facade";
@@ -82,6 +83,7 @@ const PORTAL = { x: -1243.5, face: 422.4, wide: 17, floor: 7.9, springing: 13.2,
 const PIER = { wide: 7, top: 24.4, front: 0.9 } as const;
 const PORTAL_FRAME = facadeFrame({ x: PORTAL.x + PORTAL.wide / 2, z: PORTAL.face }, { x: PORTAL.x - PORTAL.wide / 2, z: PORTAL.face });
 const BOARD_STEPS = [[41, 25.2, 37], [31, 37, 39], [20, 39, 40.2], [8, 40.2, 42]] as const;
+const BOARD_RIB = { wide: 6.8, high: 0.6 } as const;
 const SOUTH_BOARD = facadeFrame({ x: PORTAL.x + 20.5, z: 421.6 }, { x: PORTAL.x - 20.5, z: 421.6 });
 const NORTH_BOARD = facadeFrame({ x: -1262, z: 194 }, { x: -1221.5, z: 194 });
 
@@ -270,7 +272,10 @@ function addSouthPortal(kit: Kit): void {
 }
 
 function addBoards(kit: Kit): void {
-  for (const [width, bottom, top] of BOARD_STEPS) addBox(kit, SOUTH_BOARD, "zincPanel", { x: SOUTH_BOARD.width / 2, bottom, top, width, back: -1.7, front: 0 });
+  for (const [width, bottom, top] of BOARD_STEPS) {
+    addBox(kit, SOUTH_BOARD, "paleMetal", { x: SOUTH_BOARD.width / 2, bottom, top, width, back: -1.7, front: 0 });
+    addPanelJoints(kit, SOUTH_BOARD, { left: (SOUTH_BOARD.width - width) / 2, right: (SOUTH_BOARD.width + width) / 2, bottom, top, panel: BOARD_RIB });
+  }
   addBox(kit, SOUTH_BOARD, "bronze", { x: SOUTH_BOARD.width / 2, bottom: 26, top: 36.2, width: 38.6, back: -1.78, front: -1.7 });
   for (let post = 0; post <= 6; post++) addBox(kit, SOUTH_BOARD, "steel", { x: 2 + (post * (SOUTH_BOARD.width - 4)) / 6, bottom: 20, top: 25.2, width: 0.45, back: -1.2, front: -0.7 });
   addBox(kit, NORTH_BOARD, "lightMetal", { x: NORTH_BOARD.width / 2, bottom: 28.6, top: 31.2, width: NORTH_BOARD.width - 0.6, back: -2.3, front: -0.1 });

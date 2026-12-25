@@ -541,5 +541,22 @@
     },
     "minutes": 6,
     "unmeasured": "the score does not see windows and colors; compared with Street View from the same spot"
+  },
+  {
+    "round": 41,
+    "date": "2026-12-25",
+    "did": "Kinnick Stadium against Street View: brick color, deep east gateways with iron gates, panel joints and smoke glass on the west, silver glass on the north, ribbed back of the scoreboard",
+    "learned": "A checklist full of done says the parts exist, not that it looks like the photo: put both side by side and measure the colors",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 800,
+      "is": 800
+    },
+    "plain": {
+      "was": 86,
+      "is": 86
+    },
+    "minutes": 36,
+    "unmeasured": "the score does not see materials and colors; pnpm inspect ui kinnick compares the colors with Street View and passes"
   }
 ]
