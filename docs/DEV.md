@@ -89,7 +89,7 @@ A two-level approach:
 1. **The bulk of the buildings is generated from OpenStreetMap data**. Pull building outlines, floor counts, roads, sidewalks, rivers and green space within the extent from the `Overpass API` in one go, preprocess them into a `campus.json` kept in the repository, and extrude buildings from outlines at run time, with materials by type (red brick, limestone, glass). Building positions and sizes then match the real campus. The data license is ODbL; the game carries the attribution.
 2. **Landmarks are modeled by hand**: the Old Capitol, Kinnick Stadium, Carver-Hawkeye Arena, several bridges and the front doors of destination buildings. Assembled from basic three.js geometry, with no external model files.
 
-Terrain is treated as flat, the river is sunk, and bridges are ramps. The style is the original post's low-poly cartoon realism with soft lighting, set in autumn (red and yellow leaves).
+Terrain is treated as flat, the river is sunk, and bridges are ramps. The style is the original post's low-poly cartoon realism with soft lighting; the season is set in `src/assets/materials/season.ts` (spring).
 
 ## 3.1 Sunset over the Iowa River (the number one view)
 

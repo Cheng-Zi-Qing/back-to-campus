@@ -8,6 +8,7 @@ import { createLeafTexture, LEAF_TEXTURE_SIZE, loadLeafPhotos } from "../assets/
 import type { LeafPhotos } from "../assets/trees/leafTextures";
 import { TREE_RECIPES } from "../assets/trees/recipes";
 import type { TreeRecipe, TreeSpecies } from "../assets/trees/recipes";
+import { DRAWN_LEAF_LIGHT, SEASON } from "../assets/materials/season";
 import { loadSurface } from "../assets/materials/loadSurface";
 import { createBuriedTrunk, createCrownGeometry, createWoodGeometry, crownEdges, TRUNK_FOOT } from "../assets/trees/treeGeometry";
 import { createDrawnLeafTexture, inSmallerSprays } from "../look/drawnLeaves";
@@ -38,7 +39,7 @@ const FOOT_SPOTS = 12;
 const CROWN_FEET = new Map((Object.keys(TREE_RECIPES) as TreeSpecies[]).map((species) => [species, crownEdges(createCrownGeometry(TREE_RECIPES[species], createSeededRandom(1))).foot]));
 const LEAF_LIGHT_GLSL = /* glsl */ `
   #ifdef DRAWN
-    diffuseColor.rgb = max(vec3(0.0), mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 1.02)) * vec3(1.55, 1.3, 1.25) + vec3(0.03, 0.02, 0.01);
+    diffuseColor.rgb = max(vec3(0.0), mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 1.02)) * vec3(${DRAWN_LEAF_LIGHT[SEASON].join(", ")}) + vec3(0.03, 0.02, 0.01);
   #endif
   float backlit = pow(max(dot(normalize(-vViewPosition), normalize((viewMatrix * vec4(uSunDirection, 0.0)).xyz)), 0.0), 5.0);
   totalEmissiveRadiance += diffuseColor.rgb * uSunColor * (0.13 + 0.45 * backlit);
