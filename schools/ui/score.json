@@ -819,6 +819,10 @@
    "faults": [],
    "placement": []
   },
+  "university-services": {
+   "faults": [],
+   "placement": []
+  },
   "indoor-track": {
    "faults": [
     {
