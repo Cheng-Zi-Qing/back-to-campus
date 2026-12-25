@@ -9,7 +9,13 @@ export type Lay = Readonly<{ angle: number; slab: number; phase: number }>;
 export const SLAB_METERS = 1.8;
 const WIDEST_SLAB = 4;
 const LARGEST_SIDE = 4096;
-const BESIDE = 2.5;
+const BESIDE = 8;
+const NEIGHBOR_METERS = 12;
+const DEGREE = Math.PI / 180;
+const SAME_DIRECTION = 2 * DEGREE;
+const BENDS_LITTLE = 5 * DEGREE;
+const MOST_SLIP_METERS = 0.9;
+const AROUND = [-1, 0, 1].flatMap((right) => [-1, 0, 1].map((down) => [right, down] as const));
 const LAID_KINDS: ReadonlySet<string> = new Set(["footway", "path", "cycleway", "pedestrian"]);
 const [BYTE, WORD, CHANNELS] = [255, 65535, 4];
 const PLAIN: Lay = { angle: 0, slab: SLAB_METERS, phase: 0 };
@@ -23,9 +29,9 @@ export function planPavingLay(lines: readonly Walk[], area: Area): PavingLay {
   const bytes = new Uint8Array(columns * rows * CHANNELS);
   const nearest = new Float32Array(columns * rows).fill(Infinity);
   for (let cell = 0; cell < columns * rows; cell++) bytes.set(encodeLay(PLAIN), cell * CHANNELS);
-  const segments = lines.filter((line) => isLaidWalk(line) || isBrickRoad(line)).flatMap(({ points, width: walkWidth }) => points.slice(1).map((to, index) => ({ from: points[index] ?? to, to, walkWidth })));
-  for (const { from, to, walkWidth } of segments) {
-    const code = encodeLay(layOf(from, to, walkWidth));
+  const segments = [...withSharedLays(lines.filter(isLaidWalk).flatMap(segmentsOf)), ...lines.filter(isBrickRoad).flatMap(segmentsOf)];
+  for (const { from, to, walkWidth, lay } of segments) {
+    const code = encodeLay(lay);
     const reach = walkWidth / 2 + BESIDE;
     const [firstColumn, lastColumn] = cellsBetween([from[0], to[0]], { origin: area.west, reach, cellMeters, count: columns });
     const [firstRow, lastRow] = cellsBetween([from[1], to[1]], { origin: area.north, reach, cellMeters, count: rows });
@@ -41,6 +47,64 @@ export function planPavingLay(lines: readonly Walk[], area: Area): PavingLay {
     }
   }
   return { columns, rows, cellMeters, bytes };
+}
+
+type Segment = Readonly<{ from: Walk["points"][number]; to: Walk["points"][number]; walkWidth: number; lay: Lay }>;
+
+const segmentsOf = ({ points, width }: Walk): Segment[] =>
+  points.slice(1).flatMap((to, index) => {
+    const from = points[index] ?? to;
+    return from[0] === to[0] && from[1] === to[1] ? [] : [{ from, to, walkWidth: width, lay: layOf(from, to, width) }];
+  });
+
+const lengthOf = ({ from, to }: Segment): number => Math.hypot(to[0] - from[0], to[1] - from[1]);
+
+function offSquare(one: number, other: number): number {
+  const quarter = Math.PI / 2;
+  const turned = (((one - other) % quarter) + quarter) % quarter;
+  return Math.min(turned, quarter - turned);
+}
+
+function canShare(segment: Segment, { angle }: Lay): boolean {
+  const bend = offSquare(segment.lay.angle, angle);
+  return bend <= SAME_DIRECTION || (bend <= BENDS_LITTLE && lengthOf(segment) * Math.sin(bend) <= MOST_SLIP_METERS);
+}
+
+function placesAlong(segment: Segment): readonly (readonly [number, number])[] {
+  const { from, to } = segment;
+  const steps = Math.ceil(lengthOf(segment) / NEIGHBOR_METERS);
+  const places = Array.from({ length: steps + 1 }, (_, step) => [from[0] + ((to[0] - from[0]) * step) / steps, from[1] + ((to[1] - from[1]) * step) / steps]);
+  return [...new Map(places.map(([x = 0, z = 0]) => [Math.floor(x / NEIGHBOR_METERS), Math.floor(z / NEIGHBOR_METERS)] as const).map((place) => [place.join(), place])).values()];
+}
+
+function neighborhoodOf(segments: readonly Segment[]): (segment: Segment) => readonly Segment[] {
+  const blocks = new Map<string, Segment[]>();
+  for (const segment of segments) {
+    for (const place of placesAlong(segment)) {
+      const block = blocks.get(place.join()) ?? [];
+      block.push(segment);
+      blocks.set(place.join(), block);
+    }
+  }
+  return (segment) => placesAlong(segment).flatMap(([column, row]) => AROUND.flatMap(([right, down]) => blocks.get(`${column + right},${row + down}`) ?? []));
+}
+
+function withSharedLays(segments: readonly Segment[]): Segment[] {
+  const neighborsOf = neighborhoodOf(segments);
+  const shared = new Map<Segment, Lay>();
+  for (const leader of segments.toSorted((one, other) => lengthOf(other) - lengthOf(one))) {
+    if (shared.has(leader)) continue;
+    shared.set(leader, leader.lay);
+    const family = [leader];
+    for (const member of family) {
+      for (const next of neighborsOf(member)) {
+        if (shared.has(next) || !canShare(next, leader.lay)) continue;
+        shared.set(next, leader.lay);
+        family.push(next);
+      }
+    }
+  }
+  return segments.map((segment) => ({ ...segment, lay: shared.get(segment) ?? segment.lay }));
 }
 
 type Span = Readonly<{ origin: number; reach: number; cellMeters: number; count: number }>;

@@ -31,4 +31,22 @@ describe("paving lay", () => {
     expect(layAt(lay, AREA, [40, 37]).angle).toBeCloseTo(Math.PI / 4, 3);
     expect(layAt(lay, AREA, [-40, 30]).angle).toBe(0);
   });
+
+  it("lays walks that run side by side or meet square on one grid", () => {
+    const lay = planPavingLay([walk([[-60, 0], [60, 0]]), walk([[-20, 5.3], [30, 5.9]], 3), walk([[10, 0], [10, 40]], 2)], AREA);
+    const grid = layAt(lay, AREA, [-40, 0.5]);
+    expect(layAt(lay, AREA, [5, 6.5])).toEqual(grid);
+    expect(layAt(lay, AREA, [10, 25])).toEqual(grid);
+  });
+
+  it("keeps the slabs of a long walk along it even when a neighbor runs four degrees off", () => {
+    const four = (4 * Math.PI) / 180;
+    const lay = planPavingLay([walk([[-80, 0], [80, 0]]), walk([[-40, 5], [-40 + 80 * Math.cos(four), 5 + 80 * Math.sin(four)]])], AREA);
+    expect(layAt(lay, AREA, [30, 9.9]).angle).toBeCloseTo(four, 3);
+  });
+
+  it("does not share a grid between walks far from each other", () => {
+    const lay = planPavingLay([walk([[-50, -60], [50, -60]]), walk([[-40, 60.7], [40, 60.7]])], AREA);
+    expect(layAt(lay, AREA, [0, 60.5]).phase).not.toBeCloseTo(layAt(lay, AREA, [0, -60.5]).phase, 1);
+  });
 });
