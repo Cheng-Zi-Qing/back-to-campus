@@ -35,4 +35,6 @@ async function build() {
   if (missing.length > 0) await python("fetch.py", ...missing);
   process.stdout.write("2/2 building the map\n");
   await python("survey.py");
+  process.stdout.write("checking the lawns against the aerial\n");
+  await python("lawns.py");
 }

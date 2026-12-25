@@ -13,13 +13,14 @@ from scipy.spatial import cKDTree
 import describe_buildings
 from alignment import aerial_bounds, source_offset
 from carriageways import with_room_between, width_of_lanes
-from ground_plan import (REACH, ROAD_KINDS, STREET_KINDS, WALK_KINDS, Canvas, encode_distance, even_verge, kerb_lines, line_field, mask_field, ramp_points, without_grass_scraps, without_potholes,
+from ground_plan import (KERB_TOLERANCE, REACH, ROAD_KINDS, STREET_KINDS, WALK_KINDS, Canvas, encode_distance, even_verge, kerb_lines, line_field, mask_field, ramp_points, without_grass_scraps, without_potholes,
                          ring_field, round_corners, see_through_canopy)
 from aerial_colors import levels_of, streets_of, without_haze
 from doors import entrances_in
 from geo import LocalFrame, join_segments
 from grading import grade_terrain, with_planting
 from grounds import named_grounds
+from lawns import crowns_on, ground_colors, judged_where_seen, straight_edges, without_doubtful, without_slivers
 from rasters import choose_viewpoint, fill_gaps
 from ring_fit import is_within
 from roof_cover import bare_roof, eaves_under_ridge, is_clear_roof
@@ -293,6 +294,14 @@ def read_greenness(colors):
     return planted, ~paved
 
 
+def only_real_lawns(paved, roads, covers):
+    grass = (paved <= 0) & (roads <= 0)
+    taken = covers["standing"] | covers["water"].repeat(MASK_PER_METER, 0).repeat(MASK_PER_METER, 1)
+    kept = without_doubtful(without_slivers(grass, taken) & ~taken, covers["inSight"], covers["leafy"]) | (grass & taken)
+    is_cleared = ndimage.binary_dilation(grass & ~kept, iterations=2) & ~ndimage.binary_dilation(kept, iterations=2)
+    return np.where(is_cleared | (grass & ~kept), np.maximum(paved, KERB_TOLERANCE), paved)
+
+
 def classify_ground(site, planted, covers):
     canvas = Canvas(site.west, site.north, site.width, site.depth)
     lines = covers["lines"]
@@ -306,14 +315,15 @@ def classify_ground(site, planted, covers):
     islands = island_field(canvas, lots, covers["colors"], covers["trees"])
     lots = np.maximum(without_islands(lots, islands), ring_field(canvas, covers["asphalt"]))
     kerbed = np.maximum(kerbside, lots)
+    planted = straight_edges(planted)
     roads = without_potholes(canvas, np.maximum(kerbed, line_field(canvas, drives)), covers["trees"])
     paved = np.maximum(mask_field(~planted), line_field(canvas, walks))
     plazas = ring_field(canvas, covers["plazas"])
     paved = np.where((roads < 0) & (roads > -REACH), np.maximum(even_verge(paved), line_field(canvas, walks)), paved)
     paved = np.maximum(without_islands(paved, np.where(roads < 0, islands, -REACH)), plazas)
-    paved = with_planting(paved, ring_field(canvas, covers["beds"]))
-    bridges = line_field(canvas, [{"width": RAIL_BED, **line, "bridge": False, "tunnel": False} for line in lines + covers["rails"] if line["bridge"]]) > -CLOSE_TO_BRIDGE
     ballast = line_field(canvas, [{**rail, "width": RAIL_BED, "tunnel": False} for rail in covers["rails"]])
+    paved = with_planting(only_real_lawns(paved, np.maximum(roads, ballast), covers), ring_field(canvas, covers["beds"]))
+    bridges = line_field(canvas, [{"width": RAIL_BED, **line, "bridge": False, "tunnel": False} for line in lines + covers["rails"] if line["bridge"]]) > -CLOSE_TO_BRIDGE
     shores = classify_shores({**covers, "planted": planted, "crossed": bridges | (ballast > 0), "hard": np.maximum(roads, line_field(canvas, walks)) > 0})
     sand, rocks = mask_field(shores["sand"]), mask_field(shores["rocks"])
     paved = without_grass_scraps(canvas, np.maximum.reduce([paved, sand, rocks]), roads, covers["trees"])
@@ -564,7 +574,8 @@ def main(school_id):
         line["deck"] = joined["deck"]
     out.mkdir(parents=True, exist_ok=True)
     parking = [r for _, t, r in features if t.get("amenity") == "parking" and "building" not in t and t.get("parking") != "multi-storey"]
-    covers = {"canopy": ndimage.binary_opening((canopy > 3) & ~near_building), "parking": parking, "asphalt": paved_rings(school, "asphalt"), "colors": colors, "trees": trees, "lines": lines, "rails": rails, "hidden": built | river, "water": river, "untouched": untouched, "shaped": ground, "waterLevel": water_level, "built": built, "beaches": site.raster(beaches, MASK_PER_METER), "rockShores": school["sources"].get("rockShores"), "plazas": paved_rings(school, "concrete"), "beds": [area["ring"] for area in school.get("plantedAreas", [])]}
+    in_sight, crowns = ground_colors(colors), crowns_on(site, colors.shape[:2], trees)
+    covers = {"canopy": ndimage.binary_opening((canopy > 3) & ~near_building), "parking": parking, "asphalt": paved_rings(school, "asphalt"), "colors": colors, "standing": site.raster([building["ring"] for building in buildings], MASK_PER_METER), "leafy": in_sight["grass"] | crowns, "inSight": judged_where_seen(**in_sight, crowns=crowns), "trees": trees, "lines": lines, "rails": rails, "hidden": built | river, "water": river, "untouched": untouched, "shaped": ground, "waterLevel": water_level, "built": built, "beaches": site.raster(beaches, MASK_PER_METER), "rockShores": school["sources"].get("rockShores"), "plazas": paved_rings(school, "concrete"), "beds": [area["ring"] for area in school.get("plantedAreas", [])]}
     for line in lines:
         line["width"] = measured_width(line, school.get("stepWidths", [])) or line_width(line)
     lines = with_room_between(lines)

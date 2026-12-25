@@ -183,7 +183,7 @@ def walk_chain(following: dict[Any, Any], start: Any) -> list[Any]:
     return chain
 
 
-def simplify(points: Points) -> Points:
+def simplify(points: Points, tolerance: float = SIMPLIFY) -> Points:
     kept, pending = {0, len(points) - 1}, [(0, len(points) - 1)]
     spots = np.array(points)
     while pending:
@@ -193,7 +193,7 @@ def simplify(points: Points) -> Points:
         inner = spots[first + 1:last]
         away = distance_to_segment((inner[:, 0], inner[:, 1]), points[first], points[last])
         farthest = int(np.argmax(away))
-        if away[farthest] > SIMPLIFY:
+        if away[farthest] > tolerance:
             middle = first + 1 + farthest
             kept.add(middle)
             pending += [(first, middle), (middle, last)]
