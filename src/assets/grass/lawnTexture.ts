@@ -19,7 +19,7 @@ export function createLawnTexture(random: Random): Texture {
       const [x, y, angle] = [random() * PIXELS, random() * PIXELS, random() * Math.PI * 2];
       const length = randomBetween(random, 14, 38);
       const depth = blade / BLADES;
-      context.strokeStyle = css(random() < 0.07 ? LAWN_COLORS.dry : blend(LAWN_COLORS.shade, random() < 0.4 ? LAWN_COLORS.sunlit : LAWN_COLORS.body, 0.3 + 0.7 * depth));
+      context.strokeStyle = css(random() < LAWN_COLORS.dryShare ? LAWN_COLORS.dry : blend(LAWN_COLORS.shade, random() < 0.4 ? LAWN_COLORS.sunlit : LAWN_COLORS.body, 0.3 + 0.7 * depth));
       context.lineWidth = randomBetween(random, 1.6, 3.4);
       for (const [shiftX, shiftY] of wraps(x, y)) {
         context.beginPath();

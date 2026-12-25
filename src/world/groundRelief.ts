@@ -25,8 +25,9 @@ export const LAWN_TONE_GLSL = /* glsl */ `
   const float MOWN_STRIPE = 0.12;
   const vec2 MOWN_SEEN_FLAT = vec2(0.25, 0.8);
   const vec3 LAWN_IN_AERIAL = vec3(0.19, 0.2, 0.13);
-  const vec2 LAWN_TINT_RANGE = vec2(0.6, 1.6);
-  const float LAWN_TINT_SHARE = 1.0;
+  const vec3 LIGHT_OF = vec3(0.2126, 0.7152, 0.0722);
+  const vec2 LAWN_TINT_RANGE = vec2(0.75, 1.25);
+  const float LAWN_TINT_SHARE = 0.7;
   float lawnDrift(vec2 spot) {
     return spotNoise(spot / 5.3) * 0.6 + spotNoise(spot.yx / 1.9 + 17.0) * 0.4;
   }
@@ -46,7 +47,8 @@ export const LAWN_TONE_GLSL = /* glsl */ `
   }
 
   vec3 lawnTint(vec3 aerialSoft) {
-    return mix(vec3(1.0), clamp(aerialSoft / LAWN_IN_AERIAL, LAWN_TINT_RANGE.x, LAWN_TINT_RANGE.y), LAWN_TINT_SHARE);
+    float lighter = dot(aerialSoft, LIGHT_OF) / dot(LAWN_IN_AERIAL, LIGHT_OF);
+    return vec3(mix(1.0, clamp(lighter, LAWN_TINT_RANGE.x, LAWN_TINT_RANGE.y), LAWN_TINT_SHARE));
   }
 `;
 
