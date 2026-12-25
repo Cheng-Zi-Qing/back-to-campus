@@ -93,7 +93,7 @@ Five rounds in a row fixed the same building, and a single patrol then found tha
 
 1. **First find the building directory of the school's facilities department** (search `facilities building directory`). US public universities mostly have one page per building, with a photo and year built, much faster than searching for pictures building by building. First check that `robots.txt` allows it
 2. Write the address in `buildingDirectory` in `school.json`, and run `factory/facade_photos.py <school> <folder>` to get comparison sheets sorted by size. Make requests slowly; keep the photos only locally as reference, never on the web page
-3. Look at the sheets and fill in `looks`: `wall` (brick, stone, concrete, metal, siding), `tint` (the color of the lit face in the photo; the program darkens it automatically), `windows` (sash, punched, small, band, strip, glazed, few)
+3. Look at the sheets and fill in `looks`: `wall` (brick, stone, concrete, metal, siding), `tint` (the color of the lit face in the photo; the program darkens it automatically), `windows` (sash, punched, small, narrow, band, strip, glazed, few)
 4. Run `factory/describe_buildings.py <school>`, then compare before and after with `pnpm patrol` using the same seed
 
 - **A wrong name match is worse than no match**: an out-of-town clinic was matched to the main hospital. At the end the tool lists names that are not exactly the same; go through them one by one

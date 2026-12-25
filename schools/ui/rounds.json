@@ -524,5 +524,22 @@
     },
     "minutes": 31,
     "unmeasured": "the score does not see steps and planters; compared with Street View from the same spot, evidence 50 to 40"
+  },
+  {
+    "round": 40,
+    "date": "2026-12-25",
+    "did": "Patrol 457: Phillips Hall and Center for Disabilities and Development corrected from Street View, new narrow window type, the ground floor wall stays on the ground floor",
+    "learned": "Measure the window spacing from the picture with the focal length and the distance to the wall instead of guessing it",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 800,
+      "is": 800
+    },
+    "plain": {
+      "was": 86,
+      "is": 86
+    },
+    "minutes": 6,
+    "unmeasured": "the score does not see windows and colors; compared with Street View from the same spot"
   }
 ]

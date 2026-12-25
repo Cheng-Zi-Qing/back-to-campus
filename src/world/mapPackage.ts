@@ -16,7 +16,7 @@ const deckSchema = z.array(z.tuple([z.number(), z.number().nullable(), z.number(
 const wallLookSchema = z.object({
   wall: z.enum(["brick", "stone", "rubble", "concrete", "metal", "siding"]),
   tint: colorSchema,
-  windows: z.enum(["sash", "pair", "tall", "punched", "small", "band", "ribbon", "strip", "glazed", "few", "high", "hall", "none"]),
+  windows: z.enum(["sash", "pair", "tall", "punched", "small", "narrow", "band", "ribbon", "strip", "glazed", "few", "high", "hall", "none"]),
   bayMeters: z.number().positive().optional(),
   panelJoints: colorSchema.optional(),
 });

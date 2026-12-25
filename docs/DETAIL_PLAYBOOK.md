@@ -1066,3 +1066,9 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - On the satellite picture, tall roofs lean, so the roof edge is no reference for things on the ground. Take the width from the roof for the scale, then measure from one thing on the ground to the next; the absolute position comes from the laser scan
 - Lower the ground 0.3 m under the treads with `terrainGrades` (`from`, `to`) and add a thin slab at the head and the toe, because the drawn ground is a 2 m mesh and leaves a notch there
 - Shared parts: `src/architecture/globeLamp.ts` (lamp with five globes), `src/architecture/slopingPlanter.ts` (brick bed along a flight, with flowers), `addStairFlight` with `railAt: "middle"`
+
+## Correcting a template building from one Street View (round 40)
+
+- Measure the window spacing instead of guessing it from the look: spacing in pixels, divided by the focal length in pixels, times the distance from the camera to the wall. `Phillips Hall` had 2.4 m written down, the picture gives 1.4 m, so the front showed little more than half of its windows
+- Focal length in pixels = half the height of the picture / tan(half the vertical angle). The number before `y` in the address is the vertical angle
+- A rule for the ground floor (`lowerWall`) must stop at parts that stand on a roof; look at a building with several tiers before calling such a rule done
