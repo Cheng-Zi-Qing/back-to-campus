@@ -1,3 +1,5 @@
+import { HAS_FALLEN_LEAVES, SEASON } from "../assets/materials/season";
+
 export const DRAWN_GROUND_GLSL = /* glsl */ `
   #ifdef DRAWN
     float wash = spotNoise(vSpot / 6.0) * 0.55 + spotNoise(vSpot / 1.7 + 9.0) * 0.3 + spotNoise(vSpot * 1.9) * 0.15;
@@ -14,7 +16,7 @@ export const DRAWN_GROUND_GLSL = /* glsl */ `
   #endif
 `;
 
-export const FALLEN_LEAVES_GLSL = /* glsl */ `
+const DRIFTED_LEAVES_GLSL = /* glsl */ `
   #ifdef DRAWN
     vec2 leafCell = floor(vSpot / 0.24);
     vec2 leafDice = vec2(spotHash(leafCell + 13.0), spotHash(leafCell + 47.0));
@@ -28,3 +30,5 @@ export const FALLEN_LEAVES_GLSL = /* glsl */ `
     near = mix(near, leafTone, isLeaf * 0.9);
   #endif
 `;
+
+export const FALLEN_LEAVES_GLSL = HAS_FALLEN_LEAVES[SEASON] ? DRIFTED_LEAVES_GLSL : "";

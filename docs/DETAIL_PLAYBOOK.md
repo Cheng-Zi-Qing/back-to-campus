@@ -1123,3 +1123,8 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Before measuring something from a picture, read all the tags the public map has for it: lane directions, bike lanes and crossing paint were in the data and thrown away by the map build
 - `fc.assert` is asynchronous here: without `await` a failing property prints an unhandled error and the test still counts as passed. A new test that does not fail before the code is written has not been tested; break the code on purpose and see it fail
 - Run only one check that opens a browser at a time: three together starve each other of the graphics card and time out
+
+## One season for everything (2026-12-25)
+
+- Colors that belong to a season live together in `src/assets/materials/season.ts`: lawns, leaves of each broadleaf species, leaves on the ground, and the warm light of the drawn look on leaves. Changing one word changes them all
+- A tint tuned for one season spoils the next: the drawn look warmed all leaves for autumn and turned spring green into olive. When colors change, look at both looks and both times of day

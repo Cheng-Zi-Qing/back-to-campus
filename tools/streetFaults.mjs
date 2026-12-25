@@ -13,8 +13,10 @@ const LIGHTNESS_STEP = 12;
 
 const middleOf = (values) => values.toSorted((one, other) => one - other)[Math.floor(values.length / 2)];
 
+export const middleColor = (blocks) => colorOf([0, 1, 2].map((channel) => middleOf(blocks.map((block) => block[channel]))));
+
 export function roadLook(blocks) {
-  const color = colorOf([0, 1, 2].map((channel) => middleOf(blocks.map((block) => block[channel]))));
+  const color = middleColor(blocks);
   const [red, green, blue] = [1, 3, 5].map((start) => Number.parseInt(color.slice(start, start + 2), 16));
   return { color, lightness: labOf(color).lightness, isSunlit: red - blue >= SUNLIT_WARMTH && red >= green };
 }

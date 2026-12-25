@@ -204,6 +204,7 @@ The aerial is the answer for how ground looks from straight above, for a lawn as
 | Large patches | Lighter and darker patches come from the aerial, not from noise; in spring they stay green, only lighter or darker | Look at pictures |
 
 - Stripes swap light and dark on the two sides of the viewer, so they cancel in an average over the whole picture; measure each half of the picture on its own
+- One season for everything: lawns, leaves and leaves on the ground all follow `SEASON`. `pnpm trees` judges the crowns against the hues measured in Street View, saved in `schools/<school>/golden/leaves.json`
 - `pnpm grass` judges the realistic look by day, on lawns at least 72 m across that are clear of trees and buildings
 
 ## Streets: what the aerial shows (2026-12-24)

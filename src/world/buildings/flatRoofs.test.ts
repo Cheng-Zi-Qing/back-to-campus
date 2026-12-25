@@ -1,5 +1,6 @@
 import { Texture } from "three";
-import { describe, expect, it } from "vitest";
+import { createHeightGrid } from "../heightGrid";
+import { describe, expect, it, vi } from "vitest";
 import { createRoofs } from "./flatRoofs";
 import type { Building } from "../mapPackage";
 
@@ -16,5 +17,13 @@ describe("measured flat roofs", () => {
     createRoofs([hall], { roofs: { area, heightAt }, aerial: new Texture(), aerialMeters: area });
     expect(readings.length).toBeGreaterThan(400);
     expect(new Set(readings).size).toBe(readings.length);
+  });
+
+  it("makes an empty group without a complaint when every building has its own roof", () => {
+    const area = { west: 0, east: 2, north: 0, south: 2 };
+    const complaint = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(createRoofs([], { roofs: createHeightGrid(area, new Int16Array(4)), aerial: new Texture(), aerialMeters: area }).children).toEqual([]);
+    expect(complaint).not.toHaveBeenCalled();
+    complaint.mockRestore();
   });
 });
