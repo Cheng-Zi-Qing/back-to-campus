@@ -62,6 +62,19 @@ The example is `Stanley Residence Hall` and `Burge Residence Hall`. The user sai
 3. Write what you see into `bridgeLooks` in `school.json`: `way` is the public map id, `look` may set `railing`, `color`, `hasBarrier`, `arches`, `piers`, plus one line of evidence. Those not written are drawn with a gray horizontal-bar railing; spans over 34 meters get piers automatically, which is a guess
 4. After the changes run `pnpm school <school> --rebuild`, run `pnpm bridges` again, and take one picture each from both ends, the middle of the bridge and the riverside
 
+### Walk it, do not only compute it
+
+`pnpm links` and `pnpm bridges` compute on the map; `pnpm walkways <school>` walks every mapped walk, stair and bridge in the scene as it is drawn. Run it after changing a building, a bridge, a stair or the trees. It reports:
+
+| Report | Usual cause |
+|---|---|
+| a tree grows through a bridge | the tree was planted without looking up; `clearOfBridges` draws the crown in to the edge of the bridge |
+| something stands through the bridge | a railing where another bridge joins, a neighbor's wall, a porch in the way of a corridor |
+| a wall across the walk | the outline is too large, the passage under a building is closed, or the map has an indoor walk: look at Street View to tell which |
+| a sudden drop | two pieces of ground of different height meet without a stair or a wall |
+
+For every building check what is easy to forget: ways into parking under the ground, loading docks, outside stairs, covered corridors, and whether each walk, lawn and road around it meets the next one.
+
 ## 5. Limits of automatic correction
 
 `factory/roof_alignment.py` moves a building only when all of the following hold:
