@@ -4,7 +4,7 @@ import { reachOf, touches } from "../rings";
 import type { Reach, Ring } from "../rings";
 import { lengthOf, stationsAlong, subdivide } from "./ribbon";
 
-export type StreetLine = Pick<MapSummary["lines"][number], "kind" | "bridge" | "tunnel" | "width" | "points" | "lanes" | "oneway" | "crossing">;
+export type StreetLine = Pick<MapSummary["lines"][number], "kind" | "bridge" | "tunnel" | "width" | "points" | "lanes" | "lanesBackward" | "bikeLanes" | "oneway" | "crossing">;
 const STALL_LINE = 0.1;
 export type PaintColor = "white" | "yellow";
 export type Stripe = Readonly<{ points: Ring; width: number; color: PaintColor }>;
@@ -13,6 +13,7 @@ const MARKED_KINDS: ReadonlySet<string> = new Set(["primary", "secondary", "tert
 const CROSSED_KINDS: ReadonlySet<string> = new Set([...MARKED_KINDS, "residential", "unclassified", "service"]);
 const LANE_LINE = 0.12;
 const DOUBLE_GAP = 0.11;
+const BIKE_LANE = 1.5;
 const DASH = { painted: 3, cycle: 12 } as const;
 const SAMPLE = 1;
 const JUNCTION_CLEARANCE = 3;
@@ -51,17 +52,26 @@ export function planMarkings(lines: readonly StreetLine[]): Stripe[] {
 export const planBridgeMarkings = (bridge: StreetLine): Stripe[] => (MARKED_KINDS.has(bridge.kind) ? laneStripes(bridge, []) : []);
 
 function laneStripes(road: StreetLine, keepClear: readonly Spot[]): Stripe[] {
-  const { oneway, width } = road;
+  const { oneway, width, bikeLanes = [] } = road;
   const lanes = road.lanes ?? (oneway ? 1 : 2);
-  const laneWidth = width / lanes;
-  const borders = Array.from({ length: lanes - 1 }, (_, index) => ({ index, offset: (index + 1) * laneWidth - width / 2 }));
+  const [rightEdge, leftEdge] = [bikeLanes.includes("right") ? BIKE_LANE - width / 2 : -width / 2, bikeLanes.includes("left") ? width / 2 - BIKE_LANE : width / 2];
+  const laneWidth = (leftEdge - rightEdge) / lanes;
+  const borders = Array.from({ length: lanes - 1 }, (_, index) => ({ lanesOnRight: index + 1, offset: rightEdge + (index + 1) * laneWidth }));
   const runs = clearRuns(road.points, keepClear);
-  return borders.flatMap(({ index, offset }) => {
+  const bikeLines = bikeLanes.flatMap((side) => solid(runs, { offset: side === "left" ? leftEdge : rightEdge, color: "white" }));
+  const lanesForward = lanesAlong(road, lanes);
+  const laneLines = borders.flatMap(({ lanesOnRight, offset }) => {
     if (oneway) return dashed(runs, offset);
-    if (lanes % 2 === 0 && index === lanes / 2 - 1) return [-DOUBLE_GAP, DOUBLE_GAP].flatMap((shift) => solid(runs, { offset: offset + shift, color: "yellow" }));
-    const isBesideMiddleLane = lanes % 2 === 1 && Math.abs(offset) < laneWidth;
+    if (lanesOnRight === lanesForward) return [-DOUBLE_GAP, DOUBLE_GAP].flatMap((shift) => solid(runs, { offset: offset + shift, color: "yellow" }));
+    const isBesideMiddleLane = lanesForward === undefined && Math.abs(lanesOnRight - lanes / 2) < 1;
     return isBesideMiddleLane ? solid(runs, { offset, color: "yellow" }) : dashed(runs, offset);
   });
+  return [...laneLines, ...bikeLines];
+}
+
+function lanesAlong({ lanesBackward }: StreetLine, lanes: number): number | undefined {
+  if (lanesBackward) return lanes - lanesBackward;
+  return lanes % 2 === 0 ? lanes / 2 : undefined;
 }
 
 function solid(runs: readonly Ring[], { offset, color }: Readonly<{ offset: number; color: PaintColor }>): Stripe[] {

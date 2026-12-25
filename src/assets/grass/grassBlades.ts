@@ -18,6 +18,7 @@ const BLADES_PER_TUFT = 5;
 const BLADE_HEIGHT = 0.058;
 const STEEPEST_LAWN = 0.6;
 const BLADE_SPLAY = 0.55;
+const BLADE_ROOT_LIGHT = "0.85";
 
 const LEAN_TOWARD = WIND_TOWARD;
 const WAVES_TOWARD = { wide: WIND_TOWARD, fine: WIND_TOWARD + 0.25 } as const;
@@ -52,14 +53,20 @@ const BLADE_GLSL = /* glsl */ `
   #endif
   vRise = position.y / ${BLADE_HEIGHT};
   vTint = mix(aGrowth.z, 0.35, smoothstep(5.0, 20.0, distanceAway));
-  vTone = lawnTone(root) * mowing(root, uEye.xz) * (0.72 + 0.4 * clump);
+  vTone = lawnTone(root) * mowing(root, vec3(root.x, ground.x, root.y) - uEye) * (0.72 + 0.4 * clump);
+  #ifndef DRAWN
+    vec2 aerialUv = (root - uAerial.xy) / uAerial.zw;
+    float hasPhoto = step(0.0, aerialUv.x) * step(aerialUv.x, 1.0) * step(0.0, aerialUv.y) * step(aerialUv.y, 1.0);
+    vTone *= mix(vec3(1.0), lawnTint(textureLod(uAerialMap, vec2(aerialUv.x, 1.0 - aerialUv.y), 4.0).rgb), hasPhoto);
+  #endif
 `;
 
 const HEADER_GLSL = /* glsl */ `
   attribute vec2 aSpot;
   attribute vec3 aGrowth;
   uniform vec3 uEye;
-  uniform vec4 uArea;
+  uniform vec4 uArea, uAerial;
+  uniform sampler2D uAerialMap;
   uniform float uWind;
   uniform float uBreeze;
   uniform float uVeer;
@@ -86,13 +93,13 @@ const HEADER_GLSL = /* glsl */ `
   }
 `;
 
-export type GrassGround = Readonly<{ area: Vector4; coverMap: Texture; heightsCentimeters: Int16Array }>;
+export type GrassGround = Readonly<{ area: Vector4; coverMap: Texture; heightsCentimeters: Int16Array; aerial: Texture; aerialArea: Vector4 }>;
 export type GrassBlades = Readonly<{ mesh: Group; follow: (eye: Vector3, wind: Readonly<{ seconds: number; breeze: number; veer: number }>) => void }>;
 
-export function createGrassBlades({ area, coverMap, heightsCentimeters }: GrassGround, random: Random): GrassBlades {
+export function createGrassBlades({ area, coverMap, heightsCentimeters, aerial, aerialArea }: GrassGround, random: Random): GrassBlades {
   const terrain = new DataTexture(new Float32Array(heightsCentimeters).map((height) => height / 100), area.z, area.w, RedFormat, FloatType);
   terrain.needsUpdate = true;
-  const uniforms = { uEye: { value: new Vector3() }, uWind: { value: 0 }, uBreeze: { value: 0 }, uVeer: { value: 0 }, uArea: { value: area }, uCoverMap: { value: coverMap }, uTerrain: { value: terrain } };
+  const uniforms = { uEye: { value: new Vector3() }, uWind: { value: 0 }, uBreeze: { value: 0 }, uVeer: { value: 0 }, uArea: { value: area }, uCoverMap: { value: coverMap }, uTerrain: { value: terrain }, uAerialMap: { value: aerial }, uAerial: { value: aerialArea } };
   const mesh = new Group().add(...LAYERS.map((layer) => createLayer(layer, uniforms, random)));
   return {
     mesh,
@@ -115,7 +122,7 @@ function createLayer(layer: Layer, shared: Readonly<Record<string, IUniform>>, r
       .replace("#include <begin_vertex>", BLADE_GLSL);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying float vRise;\nvarying float vTint;\nvarying vec3 vTone;\nvarying float vGust;\nvarying float vWash;\nuniform vec3 uShade, uBody, uSunlit, uDry;")
-      .replace("#include <map_fragment>", "vec3 tip = vTint > 0.93 ? uDry : mix(uBody, uSunlit, vTint * 0.8);\ndiffuseColor.rgb = mix(uShade * 0.6, tip * 1.1, smoothstep(0.0, 0.7, vRise)) * vTone;\n#ifdef DRAWN\ndiffuseColor.rgb = mix(mix(vec3(0.17, 0.34, 0.1), vec3(0.3, 0.46, 0.12), smoothstep(0.4, 0.62, vWash)), mix(vec3(0.4, 0.58, 0.16), vec3(0.72, 0.82, 0.36), vGust), vRise * vRise * 0.85);\n#endif")
+      .replace("#include <map_fragment>", `vec3 tip = vTint > ${(1 - LAWN_COLORS.dryShare).toFixed(2)} ? uDry : mix(uBody, uSunlit, vTint * 0.8);\ndiffuseColor.rgb = mix(uShade * ${BLADE_ROOT_LIGHT}, tip * 1.1, smoothstep(0.0, 0.7, vRise)) * vTone;\n` + "#ifdef DRAWN\ndiffuseColor.rgb = mix(mix(vec3(0.17, 0.34, 0.1), vec3(0.3, 0.46, 0.12), smoothstep(0.4, 0.62, vWash)), mix(vec3(0.4, 0.58, 0.16), vec3(0.72, 0.82, 0.36), vGust), vRise * vRise * 0.85);\n#endif")
       .replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;");
   };
   const mesh = new Mesh(createTufts(layer, random), material);

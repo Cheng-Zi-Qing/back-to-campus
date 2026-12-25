@@ -1,7 +1,8 @@
 import type { Area, MapSummary } from "./mapPackage";
+import { isBrickRoad } from "./brickRoads";
 import { nearestOnSegment } from "./segments";
 
-type Walk = Pick<MapSummary["lines"][number], "kind" | "bridge" | "tunnel" | "width" | "points">;
+type Walk = Pick<MapSummary["lines"][number], "kind" | "surface" | "bridge" | "tunnel" | "width" | "points">;
 export type PavingLay = Readonly<{ columns: number; rows: number; cellMeters: number; bytes: Uint8Array<ArrayBuffer> }>;
 export type Lay = Readonly<{ angle: number; slab: number; phase: number }>;
 
@@ -20,7 +21,7 @@ export function planPavingLay(lines: readonly Walk[], area: Area): PavingLay {
   const bytes = new Uint8Array(columns * rows * CHANNELS);
   const nearest = new Float32Array(columns * rows).fill(Infinity);
   for (let cell = 0; cell < columns * rows; cell++) bytes.set(encodeLay(PLAIN), cell * CHANNELS);
-  const segments = lines.filter(({ kind, bridge, tunnel }) => LAID_KINDS.has(kind) && !bridge && !tunnel).flatMap(({ points, width: walkWidth }) => points.slice(1).map((to, index) => ({ from: points[index] ?? to, to, walkWidth })));
+  const segments = lines.filter((line) => (LAID_KINDS.has(line.kind) && !line.bridge && !line.tunnel) || isBrickRoad(line)).flatMap(({ points, width: walkWidth }) => points.slice(1).map((to, index) => ({ from: points[index] ?? to, to, walkWidth })));
   for (const { from, to, walkWidth } of segments) {
     const code = encodeLay(layOf(from, to, walkWidth));
     const reach = walkWidth / 2 + BESIDE;

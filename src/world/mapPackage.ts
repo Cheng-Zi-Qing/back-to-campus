@@ -96,7 +96,7 @@ const mapSchema = z.object({
   buildings: z.array(buildingSchema),
   trees: z.array(z.object({ x: z.number(), z: z.number(), height: z.number(), crownRadius: z.number(), crownBase: z.number().optional(), species: speciesSchema })),
   lines: z.array(
-    z.object({ kind: z.string(), bridge: z.boolean(), tunnel: z.boolean(), width: z.number(), points: z.array(planPointSchema), deck: deckSchema.optional(), lanes: z.number().int().positive().nullable(), oneway: z.boolean(), crossing: z.enum(["zebra", "lines", "none"]).nullable(), surface: z.string().nullable().optional(), bridgeLook: bridgeLookSchema.optional() }),
+    z.object({ kind: z.string(), bridge: z.boolean(), tunnel: z.boolean(), width: z.number(), points: z.array(planPointSchema), deck: deckSchema.optional(), lanes: z.number().int().positive().nullable(), lanesBackward: z.number().int().positive().nullable().optional(), bikeLanes: z.array(z.enum(["left", "right"])).optional(), oneway: z.boolean(), crossing: z.enum(["zebra", "lines", "none"]).nullable(), surface: z.string().nullable().optional(), bridgeLook: bridgeLookSchema.optional() }),
   ),
   kerbs: z.array(z.array(planPointSchema).min(2)),
   ramps: z.array(z.tuple([z.number(), z.number(), z.number()])),

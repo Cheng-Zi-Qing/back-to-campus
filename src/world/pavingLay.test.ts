@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { layAt, planPavingLay, SLAB_METERS } from "./pavingLay";
 
 const AREA = { west: -100, east: 100, north: -100, south: 100 };
-const walk = (points: [number, number][], width = 2.6): Parameters<typeof planPavingLay>[0][number] => ({ kind: "footway", bridge: false, tunnel: false, width, points });
+const walk = (points: [number, number][], width = 2.6): Parameters<typeof planPavingLay>[0][number] => ({ kind: "footway", surface: null, bridge: false, tunnel: false, width, points });
 
 describe("paving lay", () => {
   it("lays plain ground square to the map", () => {

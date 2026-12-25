@@ -191,3 +191,36 @@ The code is in `factory/grading.py`; rebuild the map after changes.
 - Vertical walls at the water (round 98, `factory/quays.py`): a wall is raised only when all four hold, all measured on the raw, unsmoothed ground. Hard paved ground, full height within one meter of the shore, flat from three to five meters, and more than two meters above the water. A rubble slope is only half height one meter from shore, and this rules it out
 - The aerial has different pixels per meter horizontally and vertically; convert them separately when comparing
 - Rubble revetments (round 99, `rubble_mask`): large boulders are recognized by light and dark variation in the aerial; rubble is too small for that. Look at four things instead: light colored, no green, sloping ground, paved continuously up from the water's edge; stop at roads, bridges and railways
+
+## Lawns: what the eye sees (2026-12-24)
+
+The aerial is the answer for how ground looks from straight above, for a lawn as for water (see [WATER.md](WATER.md)). `pnpm grass <school>` finds open lawns in the map, looks down on them and compares; the shared part of both checks is `tools/fromAbove.mjs`.
+
+| What you see | The law | How to check |
+|---|---|---|
+| Color | The season is a decision, not a property of the data: aerials are mostly flown in autumn, when lawns are dull olive with dry patches. The season to draw is written in `SEASON` in `src/assets/materials/season.ts` (spring, set by the user 2026-12-24), and the lawn color of that season is a golden case measured in Street View of that time of year, `schools/<school>/golden/lawns.json`. The aerial then says only where a lawn is lighter or darker, never its hue. Without a golden case the lawn is judged against the aerial | `pnpm grass` |
+| Mowing stripes | Stripes are grass leaning two ways. They show when you look flat along the lean and almost vanish from above. Most campus lawns show none in the aerial; a sports field may. Draw them only as strongly as the aerial shows them | `pnpm grass` compares neighboring strips with the aerial's |
+| Blades near the viewer | Blades are detail on the same lawn. The ground under your feet, the ring where the blades thin out and the lawn beyond must have one average color, from the ground and from the air | `pnpm grass` looks down from 30 m and compares the three |
+| Large patches | Lighter and darker patches come from the aerial, not from noise; in spring they stay green, only lighter or darker | Look at pictures |
+
+- Stripes swap light and dark on the two sides of the viewer, so they cancel in an average over the whole picture; measure each half of the picture on its own
+- `pnpm grass` judges the realistic look by day, on lawns at least 72 m across that are clear of trees and buildings
+
+## Streets: what the aerial shows (2026-12-24)
+
+Pointed out by the user on South Clinton Street beside the mall: the public map called it asphalt with three lanes, and that is what was drawn. The aerial and Street View show pale concrete, angled parking on both sides, a painted median, zebra crossings and planted kerb bulges. The public map is a starting point; what is seen from above and from the street overrules it.
+
+| What you see | The law | How to check |
+|---|---|---|
+| Surface | A street from above is as light as the same street in the aerial. Concrete is pale, asphalt dark; old asphalt bleaches but stays darker than concrete | `pnpm streets <school>` looks down on every named street and compares with the aerial |
+| Width | The paved width runs from kerb to kerb, and includes parking. `lanes` counts moving lanes only | Aerial, then `streetFixes` |
+| Markings | The double yellow line lies between the two directions. The public map often says where: `lanes:forward` and `lanes:backward`. Only without them does an odd number of lanes mean a middle turning lane with yellow on both sides. `cycleway=lane` is a painted bike lane with a white line beside it; a shared lane has none | `factory/road_lanes.py`, `src/world/streets/planMarkings.ts`; look at Street View, correct with `streetFixes` |
+| Crossings | Bars (zebra) or two lines, as seen. Where the public map says only that there is paint (`crossing:markings=yes`), the crossing gets the style most crossings of this school with a known style have | Street View |
+| Parking | Angled or parallel stalls along the kerb are part of the street, with white lines | Aerial |
+
+- With `roadsFromAerial` in `school.json` (`concreteFrom`: how light sunlit concrete is in this aerial, with the evidence) the map build turns a street that the aerial shows pale into concrete, whatever the public map says (`factory/road_surfaces.py`). Surfaces written in `streetFixes` and all brick surfaces stay
+- Pale proves concrete, dark proves nothing: concrete under trees is as dark in the aerial as asphalt. Never turn a street into asphalt from the aerial alone; look at Street View
+- Brick streets (`bricks`, `brick`, `paving_stones`, `sett`) are drawn as bricks laid across the street in broken courses, `src/world/brickRoads.ts`
+- A fault found by `pnpm streets` is corrected in `streetFixes` in `school.json`, with the way number, the tags and the evidence (place and month of the Street View picture), then the map is rebuilt
+- Shadow is not asphalt: in the aerial the shade of buildings and trees is dark and bluish, sunlit paving always has more red than blue. The check judges only sunlit spots, takes their middle and needs at least three; a street wholly in shade is not judged. A street drawn lighter than the aerial is a fault only if the aerial is nowhere as light: under trees one sunlit spot shows the true surface
+- Cars in the aerial are left out by taking the middle color of the patch, not the average

@@ -50,6 +50,10 @@ class DividedStreetTest(unittest.TestCase):
     def test_a_roundabout_is_as_wide_as_its_lanes(self):
         self.assertEqual(line_width({"kind": "secondary", "lanes": None, "width": None, "junction": "roundabout"}), 7.6)
 
+    def test_bike_lanes_need_room_beside_the_counted_lanes(self):
+        street = {"kind": "secondary", "lanes": 3, "width": None}
+        self.assertEqual(line_width({**street, "bikeLanes": ["left", "right"]}), line_width(street) + 3)
+
 
 if __name__ == "__main__":
     unittest.main()

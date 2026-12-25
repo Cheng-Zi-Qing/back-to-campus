@@ -1099,3 +1099,27 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Look at every repeated part once with a field of view of 12: a strip that reads as one dark sheet in a wide picture was banded glass
 - A ground picture of 26 pixels per meter is 13 screen pixels per texel from standing height: speckles painted into it become blobs. Paint only the layout and add a tiling grain in world coordinates (tile about 2 m, strokes 2 to 5 mm wide) for color, relief and frayed line edges; a tile under 1 m averages away to nothing at walking distance
 - A check that reads a picture must fail when the picture did not draw: with a broken shader the field vanished, the lawn under it showed, and the grain check passed on the wrong ground
+
+## Water that looks like soil (2026-12-24)
+
+- The rules for water are in [WATER.md](WATER.md); this is what went wrong. The river body was mixed from two browns by a noise tens of meters wide, and both browns were picked from a photo taken flat across the water. From above, where no sky is mirrored, that is a brown surface with cloudy patches: soil
+- A color picked from a low photo of water is mostly sky and far bank. Take the body color from the aerial, at spots that `pnpm water` finds in the terrain, and tune the school's `water` colors until the picture from above matches
+- Keep variety in water for what causes it in reality (ripples, wind streaks, shallows, shadows), and keep those out of the body color
+- Scripts that judge a surface from above must skip spots where the aerial itself is uneven: a bridge, a boat or a shadow stands there
+
+## Lawns that look painted (2026-12-24)
+
+- The rules are in [GROUND.md](GROUND.md), "Lawns: what the eye sees". Three causes were found by looking straight down and comparing with the aerial: stripes drawn at full strength at every angle, lawn colors picked by eye, and thatch under the blades darker than the turf beyond
+- Whatever colors the turf must color the blades the same way. The aerial tint was on the turf only, so every change of it would have drawn a ring around the viewer; both now call `lawnTint`
+- A GLSL snippet in a plain string does not fill in `${...}`. The page still loads, the material just is not drawn, and a color check then measures the ground under it. Read the first lines of a check's output: `drawing failed` means every number after it is void
+- A check that stands on "the aerial is even here" must skip places where it is not: a bridge over water, a painted sports field
+
+## Streets with the wrong surface (2026-12-25)
+
+- The rules are in [GROUND.md](GROUND.md), "Streets: what the aerial shows". The public map's `surface` was wrong on about 40 streets of one school; correcting them one by one hides that it is one fault
+- A rule that passes its own check can still be wrong. The first version also turned dark streets into asphalt, and `pnpm streets` was content, because the check and the rule read the same aerial with the same bias. Street View of four changed streets showed three wrong. Whenever a rule and its check share a source, look at some of the changed places in another source, and look in both directions of the change
+- A check that takes minutes is a check that is skipped. Flying the camera to 300 spots took over 25 minutes; drawing the same spots straight from above inside the page (`colorsFromAbove` in the inspector) takes 30 seconds
+- A new ground surface that follows the lines of the map needs no new picture from the factory: work out its edge at runtime from `lines`, as `brickRoads.ts` does
+- Before measuring something from a picture, read all the tags the public map has for it: lane directions, bike lanes and crossing paint were in the data and thrown away by the map build
+- `fc.assert` is asynchronous here: without `await` a failing property prints an unhandled error and the test still counts as passed. A new test that does not fail before the code is written has not been tested; break the code on purpose and see it fail
+- Run only one check that opens a browser at a time: three together starve each other of the graphics card and time out
