@@ -1,11 +1,12 @@
 import { DirectionalLight, FogExp2, HemisphereLight, Vector3 } from "three";
 import type { Mesh, Scene, Texture, WebGLRenderer } from "three";
+import type { Look } from "../look/look";
 import { sunDirection } from "../sunset/sunDirection";
 import { requirePresent } from "../invariant";
 import { passingClouds } from "./cloudDrift";
 import { bakeLighting, createPhotographedDome } from "./photographedSky";
 import { installRadialFog } from "./radialFog";
-import { WEATHER } from "./weather";
+import { WEATHER, weatherOf } from "./weather";
 import type { TimeOfDay, Weather } from "./weather";
 
 const SHADOW_RADIUS = 95;
@@ -13,7 +14,7 @@ const SUN_DISTANCE = 300;
 
 export type Atmosphere = Readonly<{
   addTime: (time: TimeOfDay, picture: Texture) => void;
-  setTime: (time: TimeOfDay) => void;
+  setTime: (time: TimeOfDay, look?: Look) => void;
   update: (target: Vector3) => void;
   hideSky: () => void;
   dimBy: (share: number) => void;
@@ -78,9 +79,9 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer): Atmosph
       scene.add(dome);
       skies.set(time, { dome, lighting: bakeLighting(renderer, domeOf(time, picture)) });
     },
-    setTime: (time) => {
+    setTime: (time, look = "real") => {
       scene.environment = requirePresent(skies.get(time), `sky of ${time}`).lighting;
-      shine(WEATHER[time]);
+      shine(weatherOf(look)[time]);
       showDome(time);
     },
   };

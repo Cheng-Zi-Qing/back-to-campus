@@ -1,3 +1,4 @@
+import type { Look } from "../look/look";
 import type { SunAngles } from "../sunset/sunDirection";
 import { SUN_ANGLES } from "../sunset/sunsetPalette";
 
@@ -7,7 +8,7 @@ type Rgb = readonly [number, number, number];
 export type LowSunClouds = Readonly<{ lit: CloudStops; shaded: CloudStops }>;
 type CloudStops = readonly [besideSun: number, near: number, across: number, far: number, opposite: number];
 
-export type DrawnPalette = Readonly<{ top: number; low: number; cloud: number; cloudShade: number; glow: number; glowReach: number; sun: number; light?: number; haze: number; hazeDensity: number; brightness: number; cloudsAcross: number; lowSunClouds?: LowSunClouds }>;
+export type DrawnPalette = Readonly<{ top: number; low: number; cloud: number; cloudShade: number; glow: number; glowReach: number; sun: number; light?: number; haze: number; hazeDensity: number; brightness: number; cloudsAcross: number; ownLight?: Light; lowSunClouds?: LowSunClouds }>;
 
 export type Weather = Readonly<{
   sky: Readonly<{ url: string; sunAcross: number }>;
@@ -21,6 +22,8 @@ export type Weather = Readonly<{
   water: Readonly<{ sunStrength: number; bodyLight: Rgb }>;
   glow: Readonly<{ leaves: number; lamps: number; windows: number; bloom: number; shafts: number }>;
 }>;
+
+type Light = Pick<Weather, "sun" | "fill" | "skyIntensity" | "water" | "glow">;
 
 const DAY_SUN = { azimuthDegrees: 144, elevationDegrees: 47 } as const;
 
@@ -40,14 +43,24 @@ export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
   sunset: {
     sky: { url: "/sky/evening_scattered.jpg", sunAcross: 0.598 },
     drawn: { top: 0x1b4596, low: 0x5a7ec6, cloud: 0xec8fa6, cloudShade: 0x7a74c0, glow: 0xff7c2e, glowReach: 1, sun: 0xffa050, light: 0.95, haze: 0x4e5886, hazeDensity: 0.0009, brightness: 1.25, cloudsAcross: 0.2,
-      lowSunClouds: { lit: [0xffb45c, 0xff8448, 0xb2566e, 0x4e4a7c, 0x323f76], shaded: [0x9c5040, 0x5c3f62, 0x3c3868, 0x2a3464, 0x20305c] } },
+      lowSunClouds: { lit: [0xffb45c, 0xff8448, 0xb2566e, 0x4e4a7c, 0x323f76], shaded: [0x9c5040, 0x5c3f62, 0x3c3868, 0x2a3464, 0x20305c] },
+      ownLight: {
+        sun: { color: 0xffb08a, intensity: 0.8, elevationDegrees: 5 },
+        fill: { fromSky: 0x9aa4c4, fromGround: 0x4a4a56, intensity: 0.45 },
+        skyIntensity: 0.29,
+        water: { sunStrength: 9, bodyLight: [0.13, 0.11, 0.15] },
+        glow: { leaves: 0.8, lamps: 1.7, windows: 0.62, bloom: 0.14, shafts: 0.35 },
+      } },
     visibleSun: SUN_ANGLES,
-    sun: { color: 0xffb08a, intensity: 0.8, elevationDegrees: 5 },
-    fill: { fromSky: 0x9aa4c4, fromGround: 0x4a4a56, intensity: 0.45 },
-    skyIntensity: 0.3,
+    sun: { color: 0xff9a6a, intensity: 1.1, elevationDegrees: 5 },
+    fill: { fromSky: 0x7c86a4, fromGround: 0xd0bdac, intensity: 1.95 },
+    skyIntensity: 0.38,
     exposure: 1,
     haze: { color: 0x4d5680, density: 0.0007 },
-    water: { sunStrength: 9, bodyLight: [0.13, 0.11, 0.15] },
-    glow: { leaves: 0.8, lamps: 1.7, windows: 0.62, bloom: 0.14, shafts: 0.35 },
+    water: { sunStrength: 9, bodyLight: [0.27, 0.23, 0.31] },
+    glow: { leaves: 1.6, lamps: 2.4, windows: 0.95, bloom: 0.11, shafts: 0.22 },
   },
 };
+
+export const weatherOf = (look: Look): Readonly<Record<TimeOfDay, Weather>> =>
+  look === "real" ? WEATHER : { day: { ...WEATHER.day, ...WEATHER.day.drawn.ownLight }, sunset: { ...WEATHER.sunset, ...WEATHER.sunset.drawn.ownLight } };

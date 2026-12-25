@@ -28,6 +28,7 @@ The limits come from the user's sunset photos, and `pnpm sky` checks them one by
 |---|---|---|
 | Ground (realistic) | The blue hour: dim, but lawns, trees and walls can be made out; street lamps and windows are the bright things. A phone exposes for the sky and presses the ground black (0.00 to 0.14 in the photos); the eye does not, so the photos set the sky and the clouds, not the ground | Brightness 0.09 to 0.4 of the sky's, near-black area no more than 30% |
 | Ground (drawn look) | The look's shade has no detail, and pressed as dark as the photos it becomes solid black. Buildings and trees must be visible | Brightness 0.12 to 0.45 of the sky's, near-black area no more than a fifth |
+| Walls (realistic) | Every building can be made out, also dark brick on the side away from the sunset. That side is lit by the sky and by light thrown back from the ground (`fill` in `weather.ts`) | At most 5% of the walls below 0.022 of white, judged by `pnpm facades`: brick at 0.028 can be read in a picture, at 0.013 it cannot |
 | Sky right at the horizon | The air is thickest, even from left to right, with no visible stripes or blocks | Brightness varies by no more than 5% |
 | Sun | Small and red, just touching the horizon | Altitude no more than 3.5 degrees |
 | Sky | Orange only as a narrow strip on the horizon, turning blue quickly upward, not pinkish or grayish | Saturation near the sun at least 0.5; reddish clear sky above 20 degrees no more than a tenth |
@@ -59,9 +60,9 @@ For anything newly added that the wind moves, write its direction into `src/atmo
 ## Order of changes
 
 1. First run `pnpm sky <school>` (about 35 seconds). If it does not report the fault the user described, first add a check that does
-2. Change the numbers in `weather.ts`; if that is not enough, change the shader (drawn look `src/look/drawnSky.ts`, realistic `src/atmosphere/photographedSky.ts`)
+2. Change the numbers in `weather.ts` (the drawn look keeps its own light in `drawn.ownLight`); if that is not enough, change the shader (drawn look `src/look/drawnSky.ts`, realistic `src/atmosphere/photographedSky.ts`)
 3. Look at pictures: toward the sun, away from it, both sides, looking up, looking down from the air, on both clear day and sunset
-4. Run `pnpm sky` again, and `pnpm wind` too if you touched the wind; it is done only when they pass
+4. Run `pnpm sky` again, `pnpm facades` (about a minute) after changing light, and `pnpm wind` too if you touched the wind; it is done only when they pass
 
 ## Known deviations
 
