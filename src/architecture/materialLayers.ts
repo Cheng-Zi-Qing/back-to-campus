@@ -7,12 +7,13 @@ const BLINDS: Layer = { kind: /blind|curtain(?!glass)/i, pushedBack: 2 };
 const GLASS: Layer = { kind: /glass|window|spandrel/i, pushedBack: 4 };
 const WALLS: readonly Layer[] = [
   { kind: /brick/i, pushedBack: 0 },
-  { kind: /concrete|block|precast|stucco|rubble/i, pushedBack: -1 },
-  { kind: /stone|ashlar|limestone|granite|slab|terracotta|panel|fluted|tile/i, pushedBack: -2 },
+  { kind: /concrete|block|stucco|rubble/i, pushedBack: -1 },
+  { kind: /precast/i, pushedBack: -2 },
+  { kind: /stone|ashlar|limestone|granite|slab|terracotta|panel|fluted|tile/i, pushedBack: -3 },
 ];
-const ROOFS: Layer = { kind: /roof|shingle/i, pushedBack: -3 };
-const TRIM: Layer = { kind: /./, pushedBack: -4 };
-const LAYERS: readonly Layer[] = [ROOMS, BLINDS, GLASS, ...WALLS, ROOFS, TRIM];
+const SHEETS: Layer = { kind: /roof|shingle|paleMetal/i, pushedBack: -4 };
+const TRIM: Layer = { kind: /./, pushedBack: -5 };
+const LAYERS: readonly Layer[] = [ROOMS, BLINDS, GLASS, ...WALLS, SHEETS, TRIM];
 const SLOPE_SHARE = 0.1;
 
 const layerOf = (material: string): Layer => LAYERS.find(({ kind }) => kind.test(material)) ?? TRIM;

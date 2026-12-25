@@ -34,6 +34,18 @@ describe("two faces in one place", () => {
     expect(doubleFaces([...pair(1.5), cover], flat)).toEqual([]);
   });
 
+  it("does not mind two walls that only meet along an edge", () => {
+    const lower = { material: "agedStone", geometry: wallAt(0, 1, 0, [40, 2, 0.3]) };
+    expect(doubleFaces([lower, { material: "limestonePanel", geometry: wallAt(0, 3, 0, [40, 2, 0.3]) }], flat)).toEqual([]);
+    expect(doubleFaces([lower, { material: "limestonePanel", geometry: wallAt(40, 1, 0, [40, 2, 0.3]) }], flat)).toEqual([]);
+  });
+
+  it("does not mind the underside of a block that sits inside a building, but does mind an open canopy", () => {
+    const blocks = [{ material: "agedStone", geometry: wallAt(0, 8, 0, [6, 2, 6]) }, { material: "limestonePanel", geometry: wallAt(0, 8.5, 0, [4, 3, 4]) }];
+    expect(doubleFaces(blocks, flat, () => true)).toEqual([]);
+    expect(doubleFaces(blocks, flat, () => false)).toHaveLength(1);
+  });
+
   it("finds it on slanting and on level faces too", () => {
     const slab = (): BufferGeometry => new PlaneGeometry(3, 3).rotateX(-Math.PI / 2 + 0.4).rotateY(0.7).translate(0, 5, 0);
     expect(doubleFaces([{ material: "darkRoof", geometry: slab() }, { material: "slateRoof", geometry: slab() }], flat).length).toBeGreaterThan(0);
