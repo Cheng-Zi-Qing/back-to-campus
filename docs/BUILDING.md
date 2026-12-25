@@ -208,6 +208,7 @@ It automatically measures the length of the four sides, the ground height differ
 | Slab between two heights: ramp, landing, stone cheek, coping | `src/architecture/slopedSlab.ts` `addSlopedSlab`, walked with `slabDeck` |
 | Freestanding stone wall on a curve with slots between piers | `src/architecture/slottedWall.ts` `addSlottedWall` |
 | Old style lantern post; street lamp on a stone block with two bells and two banners | `src/architecture/lanternPost.ts` `addLanternPost`, `src/architecture/bannerLamp.ts` `addBannerLamp` |
+| Round column for posters with a dome on top | `src/architecture/posterColumn.ts` `addPosterColumn` |
 | Dormitory wall: white paned windows with an air conditioner in the pane where it was seen, no stone frame | `src/architecture/dormWindow.ts` `addDormWall` |
 | Round pavilion with a folded roof; `bend` turns the wall once more under every tip, `skylight` puts a dome on the middle | `src/architecture/foldedPavilion.ts` `addFoldedPavilion` |
 | Low sign for a small building | add `"scale": 0.52` in `signs` in `school.json` |
