@@ -473,5 +473,22 @@
       "is": 86
     },
     "minutes": 22
+  },
+  {
+    "round": 37,
+    "date": "2026-12-25",
+    "did": "Grass spilling onto sidewalks: judged only where the ground is in sight, slivers removed, edges straightened",
+    "learned": "Shade and tree crowns read as grass; decide by whole pieces, and look at a picture of what a clean-up removed",
+    "filedIn": "docs/DETAIL_PLAYBOOK.md",
+    "score": {
+      "was": 800,
+      "is": 800
+    },
+    "plain": {
+      "was": 86,
+      "is": 86
+    },
+    "minutes": 64,
+    "unmeasured": "the score does not see the ground cover; pnpm lawns went from 467 faults to 0"
   }
 ]
