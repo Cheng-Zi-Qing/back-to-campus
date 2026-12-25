@@ -33,7 +33,7 @@ export function createCampusSound(memory: Memory): CampusSound {
       playing?.master.gain.setTargetAtTime(isMuted ? 0 : 1, playing.context.currentTime, FADE_SECONDS / 3);
     },
     cheer: (cheering, random) => {
-      if (playing === undefined) return;
+      if (playing?.context.state !== "running") return;
       playing.dreamless.gain.setTargetAtTime(cheering.volume > 0 ? 0 : 1, playing.context.currentTime, FADE_SECONDS);
       if (cheers !== undefined) {
         cheers.follow(cheering);

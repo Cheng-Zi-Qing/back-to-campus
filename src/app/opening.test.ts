@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { OPENING_SECONDS, openingAt, shouldOpen } from "./opening";
+import { OPENING_SECONDS, openingAt, shadeOf, shouldOpen } from "./opening";
 
 const moment = fc.double({ min: 0, max: OPENING_SECONDS, noNaN: true });
 
@@ -38,6 +38,19 @@ describe("opening the eyes", () => {
       const [now, next] = [openingAt(at), openingAt(Math.min(OPENING_SECONDS, at + 0.016))];
       expect(Math.abs(next.open - now.open)).toBeLessThan(0.12);
       expect(Math.abs(next.lift - now.lift)).toBeLessThan(0.02);
+    }));
+  });
+});
+
+describe("the light between the eyelids", () => {
+  it("is gone before the lids meet, so that a blink leaves no bright line", () => {
+    expect([0, 0.01, 0.03].map(shadeOf)).toEqual([1, 1, 1]);
+  });
+
+  it("comes back without a jump as the lids part", () => {
+    expect(shadeOf(0.2)).toBe(0);
+    fc.assert(fc.property(moment, (at) => {
+      expect(Math.abs(shadeOf(openingAt(at + 0.016).open) - shadeOf(openingAt(at).open))).toBeLessThan(0.25);
     }));
   });
 });

@@ -10,6 +10,7 @@ export const WORDS = {
   raisingBuildings: { en: "Raising the buildings, planting the trees", zh: "正在盖楼、种树" },
   drawingFirstView: { en: "Drawing the first view", zh: "正在画第一眼" },
   openEyes: { en: "Click to open your eyes", zh: "点一下，睁开眼" },
+  visits: { en: "came back to campus", zh: "人回来过" },
   connectionLost: { en: "The connection stopped. Click to try again", zh: "网络中断了，点一下重试" },
   missingMap: { en: "No map yet. First run: pnpm school", zh: "还没有地图，先运行：pnpm school" },
   drawnLook: { en: "Adventure look", zh: "冒险画风" },

@@ -42,6 +42,7 @@ import { loadMapPackage, MapMissingError } from "./world/mapPackage";
 import type { Place } from "./world/mapPackage";
 import { loadPicture, sharpen } from "./assets/loadPicture";
 import { createSpeaker, translatePage } from "./app/language";
+import { countVisit } from "./app/visits";
 import { createLoadingNote } from "./app/loadingNote";
 import { createAtlas } from "./app/atlas";
 import { createCampusDrawing } from "./app/campusDrawing";
@@ -467,4 +468,11 @@ if (opening === undefined) requestAnimationFrame(loading.finish);
 else {
   await loading.show("openEyes");
   opening.whenTouched(loading.finish);
+}
+const visits = await countVisit({ schoolId, isAutomated: navigator.webdriver }, { memory: window.localStorage, ask: window.fetch.bind(window) });
+if (visits !== undefined) {
+  const visitsLine = requirePresent(document.querySelector<HTMLElement>("#visits"), "#visits element");
+  const tellVisits = (): void => { visitsLine.textContent = `${visits.toLocaleString("en-US")} ${speaker.say("visits")}`; };
+  tellVisits();
+  speaker.onChange(tellVisits);
 }
