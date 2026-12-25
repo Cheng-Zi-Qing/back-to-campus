@@ -214,8 +214,8 @@ Pointed out by the user on South Clinton Street beside the mall: the public map 
 |---|---|---|
 | Surface | A street from above is as light as the same street in the aerial. Concrete is pale, asphalt dark; old asphalt bleaches but stays darker than concrete | `pnpm streets <school>` looks down on every named street and compares with the aerial |
 | Width | The paved width runs from kerb to kerb, and includes parking. `lanes` counts moving lanes only | Aerial, then `streetFixes` |
-| Markings | Draw the lines that are there: a middle turn lane has yellow lines on both sides, but a street with parking on both sides and one lane each way has one double yellow line. Count lanes in Street View before trusting `lanes` | Street View, then `streetFixes` |
-| Crossings | Bars (zebra) or two lines, as the aerial shows | Aerial |
+| Markings | The double yellow line lies between the two directions. The public map often says where: `lanes:forward` and `lanes:backward`. Only without them does an odd number of lanes mean a middle turning lane with yellow on both sides. `cycleway=lane` is a painted bike lane with a white line beside it; a shared lane has none | `factory/road_lanes.py`, `src/world/streets/planMarkings.ts`; look at Street View, correct with `streetFixes` |
+| Crossings | Bars (zebra) or two lines, as seen. Where the public map says only that there is paint (`crossing:markings=yes`), the crossing gets the style most crossings of this school with a known style have | Street View |
 | Parking | Angled or parallel stalls along the kerb are part of the street, with white lines | Aerial |
 
 - With `roadsFromAerial` in `school.json` (`concreteFrom`: how light sunlit concrete is in this aerial, with the evidence) the map build turns a street that the aerial shows pale into concrete, whatever the public map says (`factory/road_surfaces.py`). Surfaces written in `streetFixes` and all brick surfaces stay

@@ -20,6 +20,31 @@ describe("planMarkings", () => {
     expect(xs(stripes)).toEqual([-1.8, 1.8]);
   });
 
+  it("puts the double yellow line between the two directions, not beside a middle lane", () => {
+    const yellow = planMarkings([street(northSouth, { lanes: 3, lanesBackward: 1 })]).filter(({ color }) => color === "yellow");
+    expect(yellow).toHaveLength(2);
+    expect(xs(yellow)).toEqual([1.7, 1.9]);
+  });
+
+  it("divides every number of lanes with one double yellow line that has the backward lanes on its left", async () => {
+    await fc.assert(fc.property(fc.integer({ min: 2, max: 7 }).chain((lanes) => fc.tuple(fc.constant(lanes), fc.integer({ min: 1, max: lanes - 1 }))), ([lanes, lanesBackward]) => {
+      const width = lanes * 3;
+      const yellow = planMarkings([street(northSouth, { lanes, lanesBackward, width })]).filter(({ color }) => color === "yellow");
+      const middle = yellow.flatMap(({ points }) => points.map(([x]) => x)).reduce((sum, x, _, all) => sum + x / all.length, 0);
+      expect(yellow).toHaveLength(2);
+      expect(middle).toBeCloseTo(width / 2 - lanesBackward * 3, 5);
+    }));
+  });
+
+  it("paints a white line beside each bike lane and fits the other lanes between them", () => {
+    const stripes = planMarkings([street(northSouth, { lanes: 2, width: 10, bikeLanes: ["left", "right"] })]);
+    expect(xs(stripes.filter(({ color }) => color === "white"))).toEqual([-3.5, 3.5]);
+    expect(xs(stripes.filter(({ color }) => color === "yellow"))).toEqual([-0.1, 0.1]);
+    const oneSided = planMarkings([street(northSouth, { lanes: 2, width: 9.6, bikeLanes: ["right"] })]);
+    expect(xs(oneSided.filter(({ color }) => color === "white"))).toEqual([-3.3]);
+    expect(xs(oneSided.filter(({ color }) => color === "yellow"))).toEqual([0.6, 0.9]);
+  });
+
   it("paints only white dashes on a one-way street", () => {
     const stripes = planMarkings([street(northSouth, { lanes: 2, oneway: true })]);
     expect(stripes.length).toBeGreaterThan(5);

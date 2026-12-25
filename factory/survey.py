@@ -31,6 +31,7 @@ from stalls import find_rows
 from tree_shapes import with_crown_bases
 from trunks import off_the_road, planting_field
 from ring_fit import kept_inside
+from road_lanes import BIKE_LANE_WIDTH, backward_lanes, bike_lanes, crossing_marks, with_usual_crossings
 from road_surfaces import with_seen_surfaces
 from roof_boxes import boxes_on_tiers, find_roof_boxes, without_next_door
 from sloped_wings import roofed_parts
@@ -267,7 +268,7 @@ def line_width(line):
     if tagged <= max(lanes, 2) * WIDEST_LANE:
         return tagged
     if line["kind"] in STREET_KINDS and lanes > 2:
-        return width_of_lanes(lanes)
+        return width_of_lanes(lanes) + BIKE_LANE_WIDTH * len(line.get("bikeLanes", []))
     return ROAD_WIDTHS.get(line["kind"].removesuffix("_link"), 2.4)
 
 
@@ -351,15 +352,6 @@ def classify_shores(covers):
         return {"sand": sand, "rocks": rock_mask(layers, MASK_PER_METER)}
     rubble = rubble_mask({**layers, "taken": layers["taken"] | covers["crossed"], "ground": covers["untouched"]}, MASK_PER_METER)
     return {"sand": sand, "rocks": rubble}
-
-
-def crossing_marks(tags):
-    if tags.get("footway") != "crossing" and tags.get("path") != "crossing" and tags.get("cycleway") != "crossing":
-        return None
-    painted = tags.get("crossing:markings")
-    if painted in ("no", "surface") or (painted is None and tags.get("crossing") in ("unmarked", None)):
-        return "none"
-    return "zebra" if painted in ("zebra", "ladder") else "lines"
 
 
 def lane_count(tags):
@@ -560,8 +552,9 @@ def main(school_id):
 
     looks = bridge_looks(school.get("bridgeLooks", []), features)
     lines = [{"kind": t["highway"], "bridge": t.get("bridge") == "yes", "surface": t.get("surface"), "width": t.get("width"),
-              "footway": t.get("footway"), "lanes": lane_count(t), "junction": t.get("junction"), "oneway": t.get("oneway") in ("yes", "-1") or t.get("junction") == "roundabout", "crossing": crossing_marks(t), "name": t.get("name"), "tunnel": "tunnel" in t or t.get("indoor") == "yes",
+              "footway": t.get("footway"), "lanes": lane_count(t), "lanesBackward": backward_lanes(t), "bikeLanes": bike_lanes(t), "junction": t.get("junction"), "oneway": t.get("oneway") in ("yes", "-1") or t.get("junction") == "roundabout", "crossing": crossing_marks(t), "name": t.get("name"), "tunnel": "tunnel" in t or t.get("indoor") == "yes",
               "points": [[round(x, 2), round(z, 2)] for x, z in r], **looks.get(way, {})} for way, t, r in features if "highway" in t]
+    lines = with_usual_crossings(lines)
     if "roadsFromAerial" in school:
         held = {fix["way"] for fix in school.get("streetFixes", []) if "surface" in fix["tags"]}
         lines = with_seen_surfaces(lines, [way for way, t, _ in features if "highway" in t], colors, {"look": school["roadsFromAerial"], "corner": (site.west, site.north), "per_meter": MASK_PER_METER, "held": held})
