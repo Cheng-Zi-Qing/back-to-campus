@@ -1,12 +1,15 @@
-import type { RandomStreams } from "../random";
+import type { Object3D } from "three";
+import type { Random, RandomStreams } from "../random";
 import type { Deck } from "../world/bridges";
 import type { Piece } from "../world/growth";
 import type { HeightGrid } from "../world/heightGrid";
+import type { Language } from "./language";
 import type { Building, MapSummary } from "../world/mapPackage";
 import type { Ring } from "../world/rings";
 
 export type LandmarkPlant = MapSummary["trees"][number];
 export type StartPose = Readonly<{ x: number; z: number; heading: number; pitch: number }>;
+export type SchoolOpening = Readonly<{ caption: Readonly<Record<Language, string>>; dress: (random: Random) => readonly Object3D[] }>;
 export type SchoolLandmarks = Readonly<{
   create: (buildings: readonly Building[], terrain: HeightGrid, streamOf: RandomStreams) => Promise<readonly Piece[]>;
   decks: readonly Deck[];
@@ -16,6 +19,7 @@ export type SchoolLandmarks = Readonly<{
   withOwnRoof: ReadonlySet<number>;
   withOwnWalls: ReadonlySet<number>;
   start?: StartPose;
+  opening?: SchoolOpening;
 }>;
 type LandmarkModules = Readonly<Record<string, () => Promise<SchoolLandmarks>>>;
 

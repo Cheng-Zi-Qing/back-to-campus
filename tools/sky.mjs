@@ -1,4 +1,4 @@
-import { launch, moveTo, openMap } from "./openMap.mjs";
+import { launch, moveTo, openMap, turnTo } from "./openMap.mjs";
 import { cloudWarmth, colorFault, colorLeft, hazeFault, mirrorDifference, mirrorFault, shadowFault, sunFault, sunShownShare } from "./skyFaults.mjs";
 import { cloudLight, patchOf, blackShare, streakedShare, sunsetFaults, warmHighShare } from "./sunsetFaults.mjs";
 
@@ -51,9 +51,8 @@ async function streaksSeen(page) {
   return streakedShare(await pixelsSeen(page, LOOK_AT_HORIZON, { isHigh: true, turned: Math.PI, clip, size: { width, height: STREAK_BAND } }), width);
 }
 
-async function turnTo(page, time) {
-  if (await page.evaluate((wanted) => document.body.dataset.lighting !== wanted, time)) await page.keyboard.press("KeyT");
-  await page.waitForFunction((wanted) => document.body.dataset.lighting === wanted, time);
+async function settleAt(page, time) {
+  await turnTo(page, time);
   await page.waitForTimeout(100);
 }
 
@@ -67,7 +66,7 @@ async function lookUp(look) {
   await page.waitForFunction(() => window.campusInspector !== undefined);
   const times = [];
   for (const time of ["day", "sunset"]) {
-    await turnTo(page, time);
+    await settleAt(page, time);
     const moments = await page.evaluate((seconds) => seconds.map((second) => window.campusInspector.sky(second)), MOMENTS);
     const skies = await page.evaluate(() => window.campusInspector.mirrors());
     const nearGround = await hazeSeen(page);
@@ -75,7 +74,7 @@ async function lookUp(look) {
     times.push({ skies, sunset, look, time, moments, hazes: [nearGround], shadowsOff: await page.evaluate(() => window.campusInspector.shadowsOff()) });
   }
   times.at(-1).hazes.push(await hazeSeen(page));
-  await turnTo(page, "day");
+  await settleAt(page, "day");
   times[0].hazes.push(await hazeSeen(page));
   await page.close();
   return times;

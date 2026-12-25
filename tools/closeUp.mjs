@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { closeUpFaults, fineDetail } from "./closeUpFaults.mjs";
-import { launch, moveTo, openMap } from "./openMap.mjs";
+import { launch, moveTo, openMap, turnTo } from "./openMap.mjs";
 
 const LOOKING_DOWN = -0.5;
 const SETTLE_MS = 1800;
@@ -17,8 +17,7 @@ const poseOf = ({ stand }) => [...stand, LOOKING_DOWN].join(",");
 const browser = await launch();
 const page = await openMap(browser, { schoolId, pose: poseOf(asked[0]) });
 await page.addStyleTag({ content: ONLY_THE_CAMPUS });
-await page.keyboard.press("KeyT");
-await page.waitForFunction(() => document.body.dataset.lighting === "day");
+await turnTo(page, "day");
 const reader = await browser.newPage();
 const measured = [];
 for (const ground of asked) {

@@ -89,7 +89,7 @@ await server.close();
 if (shotsFolder !== undefined) await takeShots(reports[0]);
 
 async function takeShots({ building: { ring }, entries }) {
-  const { launch, openMap, moveTo } = await import("./openMap.mjs");
+  const { launch, openMap, moveTo, turnTo } = await import("./openMap.mjs");
   const { west, east, north, south } = boundsOf(ring);
   const [middleX, middleZ] = [(west + east) / 2, (north + south) / 2];
   const back = (length) => Math.max(VIEW.least, length * VIEW.share);
@@ -102,7 +102,7 @@ async function takeShots({ building: { ring }, entries }) {
   const browser = await launch();
   const shots = [...Object.entries(sides), ...ways].map(([name, [x, z, heading]]) => [name, `${x},${z},${heading},0.08`]);
   const page = await openMap(browser, { pose: shots[0][1], schoolId });
-  await page.keyboard.press("KeyT");
+  await turnTo(page, "day");
   for (const [name, pose] of shots) {
     await moveTo(page, pose);
     await page.waitForTimeout(600);

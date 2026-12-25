@@ -1,6 +1,6 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { saveContactSheet } from "./contactSheet.mjs";
-import { launch, moveTo, openMap } from "./openMap.mjs";
+import { launch, moveTo, openMap, turnTo } from "./openMap.mjs";
 import { pickViews } from "./patrolViews.mjs";
 
 const SETTLE_MS = 1800;
@@ -14,7 +14,7 @@ const views = pickViews(buildings, { seed, count: COUNT });
 await mkdir(folder, { recursive: true });
 const browser = await launch();
 const page = await openMap(browser, { pose: views[0].pose, schoolId: school });
-await page.keyboard.press("KeyT");
+await turnTo(page, "day");
 const shots = [];
 for (const [index, { name, pose }] of views.entries()) {
   await moveTo(page, pose);

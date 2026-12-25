@@ -26,6 +26,7 @@ const ROW_DEEP = 0.8;
 const SECTION_WIDE = 9;
 const AISLE_WIDE = 1.3;
 const BENCH = { from: 0.5, to: 0.86, high: 0.43, thick: 0.07 } as const;
+const SEAT_WIDE = 0.5;
 const PARAPET = 1;
 const OPENING_WALL = 0.25;
 const DOORWAY_HIGH = 2.3;
@@ -41,18 +42,46 @@ export function rakeHeight(rake: Rake, share: number): number {
   return low.y + ((high.y - low.y) * (share - low.share)) / (high.share - low.share);
 }
 
-export function addSeating(kit: Kit, block: SeatingBlock): void {
-  const { front, back, profile, foot, walls, brick = "redBrick", face = brick, parapet = PARAPET } = block;
+type Row = Readonly<{ level: number; spans: readonly Readonly<{ section: number; span: Span }>[]; near: Edge; far: Edge }>;
+
+function rowsOf(block: SeatingBlock) {
+  const { front, back, profile } = block;
   const lineAt = (depth: number): Edge => [between(front[0], back[0], depth), between(front[1], back[1], depth)];
   const rows = Math.round(lengthOf([between(...front, 0.5), between(...back, 0.5)]) / ROW_DEEP);
   const stepAt = (row: number): number => rakeHeight(profile, (row + 0.5) / rows);
   const openings = (block.openings ?? []).map((opening) => onWholeRows(opening, rows));
-  const strip = (line: Edge, upper: Edge, [low, high]: Span): Quad => [at(line[0], low), at(line[1], low), at(upper[1], high), at(upper[0], high)];
-  const cut = (line: Edge, [left, right]: Span): Edge => [between(...line, left), between(...line, right)];
   const gapsAt = (row: number): Span[] => openings.filter(({ depth: [from, to] }) => (row + 0.5) / rows > from && (row + 0.5) / rows < to).map(({ along, wide }) => {
     const half = wide / 2 / lengthOf(lineAt(row / rows));
     return [along - half, along + half];
   });
+  const benchRow = (row: number): Row => {
+    const [near, far] = [lineAt((row + BENCH.from) / rows), lineAt((row + BENCH.to) / rows)];
+    const sections = sectionsOf(lengthOf(near), block.aisles?.((row + 0.5) / rows));
+    return { near, far, level: stepAt(row) + BENCH.high, spans: sections.flatMap((section, index) => without([section], gapsAt(row)).map((span) => ({ section: block.aisles === undefined ? 0 : index, span }))) };
+  };
+  return { lineAt, rows, stepAt, openings, gapsAt, benchRows: Array.from({ length: rows }, (_, row) => benchRow(row)) };
+}
+
+const cut = (line: Edge, [left, right]: Span): Edge => [between(...line, left), between(...line, right)];
+
+export type Seat = Readonly<{ x: number; y: number; z: number; heading: number; section: number }>;
+
+export function seatsIn(block: SeatingBlock): Seat[] {
+  return rowsOf(block).benchRows.flatMap(({ level, spans, near, far }) => spans.flatMap(({ section, span }) => {
+    const [bench, behind] = [cut(near, span), cut(far, span)];
+    const count = Math.floor(lengthOf(bench) / SEAT_WIDE);
+    return Array.from({ length: count }, (_, index): Seat => {
+      const share = (index + 0.5) / count;
+      const [seat, back] = [between(...bench, share), between(...behind, share)];
+      return { ...seat, y: level, heading: Math.atan2(back.x - seat.x, back.z - seat.z), section };
+    });
+  }));
+}
+
+export function addSeating(kit: Kit, block: SeatingBlock): void {
+  const { front, back, profile, foot, walls, brick = "redBrick", face = brick, parapet = PARAPET } = block;
+  const { lineAt, rows, stepAt, openings, gapsAt, benchRows } = rowsOf(block);
+  const strip = (line: Edge, upper: Edge, [low, high]: Span): Quad => [at(line[0], low), at(line[1], low), at(upper[1], high), at(upper[0], high)];
   const steps = Array.from({ length: rows }, (_, row): Quad[] => {
     const [near, far, level] = [lineAt(row / rows), lineAt((row + 1) / rows), stepAt(row)];
     return without([[0, 1]], gapsAt(row)).flatMap((span) => [
@@ -60,14 +89,11 @@ export function addSeating(kit: Kit, block: SeatingBlock): void {
       strip(cut(near, span), cut(far, span), [level, level]),
     ]);
   });
-  const benches = Array.from({ length: rows }, (_, row): Quad[] => {
-    const [near, far, level] = [lineAt((row + BENCH.from) / rows), lineAt((row + BENCH.to) / rows), stepAt(row) + BENCH.high];
-    return without(sectionsOf(lengthOf(near), block.aisles?.((row + 0.5) / rows)), gapsAt(row)).flatMap((span) => [
-      strip(cut(near, span), cut(near, span), [level - BENCH.thick, level]), strip(cut(near, span), cut(far, span), [level, level]),
-    ]);
-  });
+  const benches = benchRows.flatMap(({ near, far, level, spans }) => spans.flatMap(({ span }): Quad[] => [
+    strip(cut(near, span), cut(near, span), [level - BENCH.thick, level]), strip(cut(near, span), cut(far, span), [level, level]),
+  ]));
   kit.add("concrete", quadsGeometry(steps.flat()));
-  kit.add("lightMetal", quadsGeometry(benches.flat()));
+  kit.add("lightMetal", quadsGeometry(benches));
   kit.add(face, quadsGeometry(without([[0, 1]], gapsAt(0)).map((span) => strip(cut(front, span), cut(front, span), [foot.front, stepAt(0)]))));
   for (const opening of openings) addStandOpening(kit, { opening, lineAt, profile });
   walls.forEach((isWalled, side) => {

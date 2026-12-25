@@ -46,7 +46,10 @@ import type { Destination, Spot } from "./app/destinations";
 import { MAP_STYLES } from "./app/mapStyle";
 import { createCamera } from "./app/photo";
 import { createMinimap } from "./app/minimap";
+import { playOpening, shouldOpen } from "./app/opening";
+import type { Opening } from "./app/opening";
 import { loadLandmarks, schoolIdFrom } from "./app/schoolLandmarks";
+import type { SchoolOpening } from "./app/schoolLandmarks";
 import { frontDoorOf } from "./world/buildings/frontDoor";
 import { createSigns, signRings } from "./world/signs/createSigns";
 import { createShopNames } from "./world/signs/shopNames";
@@ -165,7 +168,7 @@ composer.addPass(new SMAAPass());
 
 let position: WalkerPosition = { x: 0, y: 0, z: 0 };
 let gaze = { heading: 0, pitch: 0 };
-let time: TimeOfDay = "sunset";
+let time: TimeOfDay = "day";
 let isOverhead = false;
 let isFlying = false;
 const held = new Set<string>();
@@ -263,8 +266,12 @@ function walk(seconds: number): void {
   const up = axis(KEYS.up, KEYS.down);
   if (isFlying || up > 0) ({ position, isFlying } = stepFlyer(position, { ...input, up, pitch: gaze.pitch }, walkWorld.surfaceAt));
   else position = stepWalker(position, input, walkWorld);
+  lookFromEyes(gaze.pitch);
+}
+
+function lookFromEyes(pitch: number): void {
   camera.position.set(position.x, position.y + EYE_HEIGHT, position.z);
-  camera.rotation.set(gaze.pitch, gaze.heading, 0);
+  camera.rotation.set(pitch, gaze.heading, 0);
 }
 
 fitWindow();
@@ -330,6 +337,8 @@ cameraButton.addEventListener("click", () => {
   cameraButton.blur();
   void takePhoto();
 });
+const seenKey = `back-to-campus.opening.${schoolId}`;
+const opening = crafted.opening !== undefined && shouldOpen({ search: window.location.search, hasPose: poseFromAddress() !== undefined, wasSeen: window.localStorage.getItem(seenKey) !== null, wantsStill: window.matchMedia("(prefers-reduced-motion: reduce)").matches }) ? beginOpening(crafted.opening) : undefined;
 visit(poseFromAddress() ?? crafted.start ?? requirePresent(summary.places[0], "first place"));
 window.addEventListener("hashchange", () => {
   const pose = poseFromAddress();
@@ -356,13 +365,22 @@ function growRest(): void {
   growth.growFor(isOverhead ? orbit.target : position, GROWTH_MS_PER_FRAME);
   if (growth.isDone()) document.body.dataset["grown"] = "yes";
 }
+function beginOpening({ caption, dress }: SchoolOpening): Opening {
+  const eyelids = requirePresent(document.querySelector<HTMLElement>("#eyelids"), "#eyelids element");
+  requirePresent(eyelids.querySelector("p"), "words on the eyelids").textContent = caption[speaker.language()];
+  scene.add(...dress(streamOf("orientation day")));
+  return playOpening({ element: eyelids, onEnd: () => window.localStorage.setItem(seenKey, "yes") });
+}
 let previous = performance.now();
 let elapsedSeconds = 0;
 renderer.setAnimationLoop((now) => {
   const seconds = Math.min(MAX_FRAME_SECONDS, (now - previous) / 1000);
   previous = now;
   if (isOverhead) orbit.update();
-  else walk(seconds);
+  else if (opening?.isPlaying()) {
+    const { lift } = opening.advance(seconds);
+    lookFromEyes(gaze.pitch + lift);
+  } else walk(seconds);
   elapsedSeconds += seconds;
   const breeze = breezeAt(elapsedSeconds, visitSeed);
   leafLight.wind.value = elapsedSeconds;
