@@ -1,5 +1,5 @@
 const SHARED = [/^(?:index|map)\.html$/, /^_headers$/, /^assets\//, /^sky\//, /^sound\//, /^textures\//];
-const MAP_FILES = ["map.json", "aerial.jpg", "ground.png", "roads.png", "terrain.i16.gz", "roofs.i16.gz"];
+const MAP_FILES = ["map.json", "aerial.webp", "ground.webp", "roads.webp", "terrain.i16.gz", "roofs.i16.gz"];
 const SIGNS_OF_PRIVACY = [
   { pattern: /\/(?:Users|home)\/[\w.-]+\//, what: "a folder of this computer" },
   { pattern: /[\w.+-]+@[\w-]+\.(?:com|edu|org|net)\b/, what: "an e-mail address" },

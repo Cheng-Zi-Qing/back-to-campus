@@ -1,0 +1,24 @@
+import { createHash } from "node:crypto";
+
+const FORMAT = "1";
+
+export function packHeights(levels, columns) {
+  const steps = levels.map((level, index) => {
+    const left = index % columns === 0 ? 0 : levels[index - 1];
+    const above = index < columns ? 0 : levels[index - columns];
+    const corner = index % columns === 0 || index < columns ? 0 : levels[index - columns - 1];
+    return level - left - above + corner;
+  });
+  const packed = new Uint8Array(levels.length * 2);
+  steps.forEach((step, index) => {
+    packed[index] = step & 0xff;
+    packed[levels.length + index] = (step >> 8) & 0xff;
+  });
+  return packed;
+}
+
+export function mapVersion(files) {
+  const hash = createHash("sha256").update(FORMAT);
+  for (const { name, bytes } of files) hash.update(`\n${name} ${bytes.length}\n`).update(bytes);
+  return hash.digest("hex").slice(0, 12);
+}
