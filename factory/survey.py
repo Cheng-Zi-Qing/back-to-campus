@@ -31,6 +31,7 @@ from stalls import find_rows
 from tree_shapes import with_crown_bases
 from trunks import off_the_road, planting_field
 from ring_fit import kept_inside
+from road_surfaces import with_seen_surfaces
 from roof_boxes import boxes_on_tiers, find_roof_boxes, without_next_door
 from sloped_wings import roofed_parts
 from quays import CLOSE_TO_BRIDGE, quay_lines
@@ -561,6 +562,9 @@ def main(school_id):
     lines = [{"kind": t["highway"], "bridge": t.get("bridge") == "yes", "surface": t.get("surface"), "width": t.get("width"),
               "footway": t.get("footway"), "lanes": lane_count(t), "junction": t.get("junction"), "oneway": t.get("oneway") in ("yes", "-1") or t.get("junction") == "roundabout", "crossing": crossing_marks(t), "name": t.get("name"), "tunnel": "tunnel" in t or t.get("indoor") == "yes",
               "points": [[round(x, 2), round(z, 2)] for x, z in r], **looks.get(way, {})} for way, t, r in features if "highway" in t]
+    if "roadsFromAerial" in school:
+        held = {fix["way"] for fix in school.get("streetFixes", []) if "surface" in fix["tags"]}
+        lines = with_seen_surfaces(lines, [way for way, t, _ in features if "highway" in t], colors, {"look": school["roadsFromAerial"], "corner": (site.west, site.north), "per_meter": MASK_PER_METER, "held": held})
     rails = [{"bridge": t.get("bridge") == "yes", "points": [[round(x, 2), round(z, 2)] for x, z in r], **looks.get(way, {})} for way, t, r in features if "railway" in t]
     decks = cloud[kind == BRIDGE]
     for line in lines + rails:

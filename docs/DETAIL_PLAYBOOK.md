@@ -1113,3 +1113,10 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Whatever colors the turf must color the blades the same way. The aerial tint was on the turf only, so every change of it would have drawn a ring around the viewer; both now call `lawnTint`
 - A GLSL snippet in a plain string does not fill in `${...}`. The page still loads, the material just is not drawn, and a color check then measures the ground under it. Read the first lines of a check's output: `drawing failed` means every number after it is void
 - A check that stands on "the aerial is even here" must skip places where it is not: a bridge over water, a painted sports field
+
+## Streets with the wrong surface (2026-12-25)
+
+- The rules are in [GROUND.md](GROUND.md), "Streets: what the aerial shows". The public map's `surface` was wrong on about 40 streets of one school; correcting them one by one hides that it is one fault
+- A rule that passes its own check can still be wrong. The first version also turned dark streets into asphalt, and `pnpm streets` was content, because the check and the rule read the same aerial with the same bias. Street View of four changed streets showed three wrong. Whenever a rule and its check share a source, look at some of the changed places in another source, and look in both directions of the change
+- A check that takes minutes is a check that is skipped. Flying the camera to 300 spots took over 25 minutes; drawing the same spots straight from above inside the page (`colorsFromAbove` in the inspector) takes 30 seconds
+- A new ground surface that follows the lines of the map needs no new picture from the factory: work out its edge at runtime from `lines`, as `brickRoads.ts` does

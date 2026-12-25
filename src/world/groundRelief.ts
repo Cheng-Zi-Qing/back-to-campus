@@ -1,3 +1,4 @@
+import { BRICK_ROAD_GLSL } from "./brickRoads";
 import { PAVING_LAY_GLSL, SLAB_METERS } from "./pavingLay";
 export const NOISE_GLSL = /* glsl */ `
   float spotHash(vec2 cell) {
@@ -55,6 +56,7 @@ export const LAWN_TONE_GLSL = /* glsl */ `
 export const PAVING_RELIEF_GLSL = /* glsl */ `
   const float SLAB_METERS = ${SLAB_METERS.toFixed(1)};
   ${PAVING_LAY_GLSL}
+  ${BRICK_ROAD_GLSL}
   const float PATCH_CELL_METERS = 17.0;
 
   float slabEdge(vec2 spot) {
@@ -70,8 +72,8 @@ export const PAVING_RELIEF_GLSL = /* glsl */ `
     return octave(spot, 1.3, pixel) * 0.05 + octave(spot, 4.1, pixel) * 0.05 + octave(spot, 13.0, pixel) * 0.04;
   }
 
-  float asphaltHeight(vec2 spot, float pixel) {
-    return octave(spot, 0.7, pixel) * 0.035 + octave(spot, 26.0, pixel) * 0.006 + octave(spot, 105.0, pixel) * 0.0045 + octave(spot, 150.0, pixel) * 0.003;
+  float asphaltHeight(vec2 spot, float pixel, float isBrick) {
+    return isBrick > 0.5 ? brickHeight(spot, pixel) : octave(spot, 0.7, pixel) * 0.035 + octave(spot, 26.0, pixel) * 0.006 + octave(spot, 105.0, pixel) * 0.0045 + octave(spot, 150.0, pixel) * 0.003;
   }
 
   float slabHeight(vec2 spot, float pixel) {

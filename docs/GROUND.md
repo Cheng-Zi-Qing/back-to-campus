@@ -218,6 +218,9 @@ Pointed out by the user on South Clinton Street beside the mall: the public map 
 | Crossings | Bars (zebra) or two lines, as the aerial shows | Aerial |
 | Parking | Angled or parallel stalls along the kerb are part of the street, with white lines | Aerial |
 
+- With `roadsFromAerial` in `school.json` (`concreteFrom`: how light sunlit concrete is in this aerial, with the evidence) the map build turns a street that the aerial shows pale into concrete, whatever the public map says (`factory/road_surfaces.py`). Surfaces written in `streetFixes` and all brick surfaces stay
+- Pale proves concrete, dark proves nothing: concrete under trees is as dark in the aerial as asphalt. Never turn a street into asphalt from the aerial alone; look at Street View
+- Brick streets (`bricks`, `brick`, `paving_stones`, `sett`) are drawn as bricks laid across the street in broken courses, `src/world/brickRoads.ts`
 - A fault found by `pnpm streets` is corrected in `streetFixes` in `school.json`, with the way number, the tags and the evidence (place and month of the Street View picture), then the map is rebuilt
-- Shadow is not asphalt: in the aerial the shade of buildings and trees is dark and bluish, sunlit paving always has more red than blue. The check judges only sunlit spots, takes their middle and needs at least three; a street wholly in shade is not judged
+- Shadow is not asphalt: in the aerial the shade of buildings and trees is dark and bluish, sunlit paving always has more red than blue. The check judges only sunlit spots, takes their middle and needs at least three; a street wholly in shade is not judged. A street drawn lighter than the aerial is a fault only if the aerial is nowhere as light: under trees one sunlit spot shows the true surface
 - Cars in the aerial are left out by taking the middle color of the patch, not the average
