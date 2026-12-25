@@ -1,4 +1,4 @@
-import { BoxGeometry, Group, Mesh, MeshBasicMaterial } from "three";
+import { BoxGeometry, Group, LOD, Mesh, MeshBasicMaterial } from "three";
 import { describe, expect, it } from "vitest";
 import type { Deck } from "../world/bridges";
 import { piercedDecks, walkFaults } from "./walkways";
@@ -83,6 +83,16 @@ describe("looking along a bridge", () => {
     expect(piercedDecks([deck], [columnAt(12, 0.9)])).toHaveLength(1);
     expect(piercedDecks([floor], [columnAt(12, 0.9), columnAt(20, 0), columnAt(26, -0.9)])).toEqual([]);
     expect(piercedDecks([floor], [columnAt(8, 0), wallAt(20, 5)])).toMatchObject([{ detail: expect.stringContaining("brick") as string }]);
+  });
+
+  it("looks at things as they are seen from near, not at their rough shape for far away", () => {
+    const ground = new LOD();
+    ground.addLevel(wallAt(12, 1), 0);
+    ground.addLevel(wallAt(12, 5), 100);
+    expect(piercedDecks([deck], [ground])).toEqual([]);
+    const built = new LOD();
+    built.addLevel(wallAt(12, 5), 0);
+    expect(piercedDecks([deck], [built])).toHaveLength(1);
   });
 
   it("does not mind what is under it or where it ends", () => {
