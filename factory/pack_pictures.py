@@ -8,6 +8,7 @@ EXACT = ("ground.png", "roads.png")
 PHOTO = "aerial.jpg"
 PHOTO_QUALITY = 80
 SMALL_SHARE = 4
+SHARED = {"sky": 90, "textures": 85}
 
 
 def pack(source: Path, target: Path) -> None:
@@ -24,5 +25,14 @@ def pack(source: Path, target: Path) -> None:
         small.save(target / f"{Path(name).stem}-small.webp", lossless=name in EXACT, quality=PHOTO_QUALITY, method=4)
 
 
+
+def pack_shared(site: Path) -> None:
+    for folder, quality in SHARED.items():
+        for photo in sorted((site / folder).glob("*.jpg")):
+            Image.open(photo).convert("RGB").save(photo.with_suffix(".webp"), quality=quality, method=4)
+            photo.unlink()
+
+
 if __name__ == "__main__":
     pack(Path(sys.argv[1]), Path(sys.argv[2]))
+    pack_shared(Path(sys.argv[3]))

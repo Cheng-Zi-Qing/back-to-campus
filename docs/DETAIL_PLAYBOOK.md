@@ -1171,3 +1171,13 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Two facts packed into one channel of a picture blend at their border and show a third one: a line of slabs appeared between tar and road. Put the values so that a blend passes quickly through the wrong one, and let one side reach under its neighbor
 - A default surface for "nobody mapped it" hides how much is guessed: 1079 of 1119 drives had it
 - Save the inputs of one slow step and try the rule on them; a full rebuild takes 3 minutes, the ground alone about 1
+
+## Opening the page faster (2026-12-25)
+
+- Measure on the packed site with an ordinary line (`pnpm opening`), and make the check fail when the page itself failed: a page that broke early looked like a page that opened in 4 seconds
+- Look at when a file is asked for, not only at how large it is. Pictures were asked for after the map had arrived, the sky after the aerial; asking for all at once saved more than two seconds
+- Nothing has to wait for a picture: make the texture at once and let the picture arrive in it, wait only before the first frame
+- A long call to the graphics card is often a wait for earlier work. Setting the size of the canvas took 1.4 s because it stood behind the sky; the wait moved on to the next call until the work itself was started earlier, during the download
+- Send only what is read: roof heights are needed on and around buildings, 22 percent of the map
+- Before making a step faster, keep a fingerprint of its output; afterwards it must be the same byte for byte
+- Other programs change the times by seconds. Judge megabytes, order and freezes first, and compare times only when taken one after the other

@@ -1,6 +1,6 @@
 import type { Area, MapSummary } from "./mapPackage";
 import { isBrickRoad } from "./brickRoads";
-import { nearestOnSegment } from "./segments";
+import { distanceFrom } from "./segments";
 
 type Walk = Pick<MapSummary["lines"][number], "kind" | "surface" | "bridge" | "tunnel" | "width" | "points">;
 export type PavingLay = Readonly<{ columns: number; rows: number; cellMeters: number; bytes: Uint8Array<ArrayBuffer> }>;
@@ -28,21 +28,21 @@ export function planPavingLay(lines: readonly Walk[], area: Area): PavingLay {
   const [columns, rows] = [Math.ceil(width / cellMeters), Math.ceil(depth / cellMeters)];
   const bytes = new Uint8Array(columns * rows * CHANNELS);
   const nearest = new Float32Array(columns * rows).fill(Infinity);
-  for (let cell = 0; cell < columns * rows; cell++) bytes.set(encodeLay(PLAIN), cell * CHANNELS);
+  const words = new Uint32Array(bytes.buffer).fill(asWord(PLAIN));
   const segments = [...withSharedLays(lines.filter(isLaidWalk).flatMap(segmentsOf)), ...lines.filter(isBrickRoad).flatMap(segmentsOf)];
   for (const { from, to, walkWidth, lay } of segments) {
-    const code = encodeLay(lay);
+    const code = asWord(lay);
+    const distanceTo = distanceFrom(from, to);
     const reach = walkWidth / 2 + BESIDE;
     const [firstColumn, lastColumn] = cellsBetween([from[0], to[0]], { origin: area.west, reach, cellMeters, count: columns });
     const [firstRow, lastRow] = cellsBetween([from[1], to[1]], { origin: area.north, reach, cellMeters, count: rows });
     for (let row = firstRow; row <= lastRow; row++) {
       for (let column = firstColumn; column <= lastColumn; column++) {
-        const { distance } = nearestOnSegment(from, to, [area.west + (column + 0.5) * cellMeters, area.north + (row + 0.5) * cellMeters]);
         const cell = row * columns + column;
-        const beyond = distance - walkWidth / 2;
+        const beyond = distanceTo(area.west + (column + 0.5) * cellMeters, area.north + (row + 0.5) * cellMeters) - walkWidth / 2;
         if (beyond > BESIDE || beyond >= (nearest[cell] ?? 0)) continue;
         nearest[cell] = beyond;
-        bytes.set(code, cell * CHANNELS);
+        words[cell] = code;
       }
     }
   }
@@ -127,6 +127,8 @@ function encodeLay({ angle, slab, phase }: Lay): readonly [number, number, numbe
   const word = Math.round((angle / Math.PI) * WORD);
   return [word >> 8, word & BYTE, Math.round((phase / slab) * BYTE), Math.round((slab / WIDEST_SLAB) * BYTE)];
 }
+
+const asWord = (lay: Lay): number => new Uint32Array(Uint8Array.from(encodeLay(lay)).buffer)[0] ?? 0;
 
 export function layAt({ columns, cellMeters, bytes }: PavingLay, area: Area, [x, z]: readonly [number, number]): Lay {
   const start = (Math.floor((z - area.north) / cellMeters) * columns + Math.floor((x - area.west) / cellMeters)) * CHANNELS;

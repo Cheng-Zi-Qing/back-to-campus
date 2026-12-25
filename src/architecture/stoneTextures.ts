@@ -284,7 +284,7 @@ function blankCanvas(size: number = SIZE): CanvasRenderingContext2D {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
-  return requirePresent(canvas.getContext("2d"), "2D canvas context");
+  return requirePresent(canvas.getContext("2d", { willReadFrequently: true }), "2D canvas context");
 }
 
 function asTexture(context: CanvasRenderingContext2D, colorSpace: typeof SRGBColorSpace | typeof NoColorSpace): CanvasTexture {

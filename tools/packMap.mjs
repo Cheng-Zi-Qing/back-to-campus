@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-const FORMAT = "2";
+const FORMAT = "3";
 
 export function packHeights(levels, columns) {
   const steps = levels.map((level, index) => {
@@ -11,10 +11,24 @@ export function packHeights(levels, columns) {
   });
   const packed = new Uint8Array(levels.length * 2);
   steps.forEach((step, index) => {
-    packed[index * 2] = step & 0xff;
-    packed[index * 2 + 1] = (step >> 8) & 0xff;
+    const folded = (step << 1) ^ (step >> 15);
+    packed[index] = folded & 0xff;
+    packed[levels.length + index] = (folded >> 8) & 0xff;
   });
   return packed;
+}
+
+export function onlyAtBuildings(levels, { area, columns, buildings, margin }) {
+  const kept = new Int16Array(levels.length);
+  const rows = levels.length / columns;
+  for (const { ring } of buildings) {
+    const [across, along] = [ring.map(([x]) => x - area.west), ring.map(([, z]) => z - area.north)];
+    const [first, last] = [Math.max(0, Math.floor(Math.min(...across)) - margin), Math.min(columns, Math.ceil(Math.max(...across)) + margin + 1)];
+    for (let row = Math.max(0, Math.floor(Math.min(...along)) - margin); row <= Math.min(rows - 1, Math.ceil(Math.max(...along)) + margin); row++) {
+      kept.set(levels.subarray(row * columns + first, row * columns + last), row * columns + first);
+    }
+  }
+  return kept;
 }
 
 export function mapVersion(files) {

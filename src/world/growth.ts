@@ -2,7 +2,13 @@ import type { Object3D } from "three";
 
 type Viewer = Readonly<{ x: number; z: number }>;
 export type Piece = Viewer & Readonly<{ reach: number; build: () => readonly Object3D[] }>;
-export type Growth = Readonly<{ growWithin: (viewer: Viewer, meters: number) => void; growFor: (viewer: Viewer, milliseconds: number) => void; isDone: () => boolean }>;
+type Pace = Readonly<{ meters: number; milliseconds: number; breathe: () => Promise<void> }>;
+export type Growth = Readonly<{
+  growWithin: (viewer: Viewer, meters: number) => void;
+  growNearby: (viewer: Viewer, pace: Pace) => Promise<void>;
+  growFor: (viewer: Viewer, milliseconds: number) => void;
+  isDone: () => boolean;
+}>;
 type Site = Readonly<{ place: (built: readonly Object3D[]) => void; now: () => number }>;
 
 const gapTo = ({ x, z, reach }: Piece, viewer: Viewer): number => Math.hypot(x - viewer.x, z - viewer.z) - reach;
@@ -16,6 +22,15 @@ export function createGrowth(pieces: readonly Piece[], { place, now }: Site): Gr
   };
   return {
     growWithin: (viewer, meters) => nearestFirst(viewer).filter((piece) => gapTo(piece, viewer) < meters).forEach(build),
+    growNearby: async (viewer, { meters, milliseconds, breathe }) => {
+      let end = now() + milliseconds;
+      for (const piece of nearestFirst(viewer).filter((near) => gapTo(near, viewer) < meters)) {
+        build(piece);
+        if (now() < end) continue;
+        await breathe();
+        end = now() + milliseconds;
+      }
+    },
     growFor: (viewer, milliseconds) => {
       const end = now() + milliseconds;
       for (const piece of nearestFirst(viewer)) {

@@ -24,6 +24,16 @@ describe("growing the campus outward", () => {
     }));
   });
 
+  it("builds the first view in steps and lets the page breathe between them", async () => {
+    await fc.assert(fc.asyncProperty(fc.array(spot), async (spots) => {
+      const { growth, built } = growing(spots);
+      const steps: number[] = [];
+      await growth.growNearby(viewer, { meters: 300, milliseconds: 15, breathe: async () => { steps.push(built.length); } });
+      expect([...built].sort((a, b) => a - b)).toEqual(spots.flatMap((place, index) => (gapOf(place) < 300 ? [index] : [])));
+      expect(steps.every((count, index) => count - (steps[index - 1] ?? 0) <= 2)).toBe(true);
+    }));
+  });
+
   it("builds everything once, nearest first", async () => {
     await fc.assert(fc.property(fc.array(spot), (spots) => {
       const { growth, built } = growing(spots);

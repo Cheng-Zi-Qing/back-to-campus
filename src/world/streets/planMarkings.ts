@@ -92,9 +92,10 @@ export function clearRuns(points: Ring, keepClear: readonly Spot[]): Ring[] {
   const reach = lengthOf(points);
   const [startX, startZ] = requirePresent(points[0], "street start");
   const nearby = keepClear.filter(({ x, z, clearance }) => Math.hypot(x - startX, z - startZ) < reach + clearance);
+  const zones = nearby.map(({ x, z, clearance }) => ({ x, z, square: clearance > 0 ? clearance ** 2 : 0 }));
   const runs: Ring[number][][] = [[]];
   for (const spot of subdivide(points, SAMPLE)) {
-    const isClear = !nearby.some(({ x, z, clearance }) => Math.hypot(x - spot[0], z - spot[1]) < clearance);
+    const isClear = !zones.some(({ x, z, square }) => (x - spot[0]) ** 2 + (z - spot[1]) ** 2 < square);
     if (isClear) requirePresent(runs.at(-1), "current run").push(spot);
     else if (requirePresent(runs.at(-1), "current run").length > 0) runs.push([]);
   }

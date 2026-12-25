@@ -1,3 +1,4 @@
+import { pictureAddress } from "../assets/pictureAddress";
 import type { Look } from "../look/look";
 import type { SunAngles } from "../sunset/sunDirection";
 import { SUN_ANGLES } from "../sunset/sunsetPalette";
@@ -29,7 +30,7 @@ const DAY_SUN = { azimuthDegrees: 144, elevationDegrees: 47 } as const;
 
 export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
   day: {
-    sky: { url: "/sky/sunny_cumulus.jpg", sunAcross: 0.594 },
+    sky: { url: pictureAddress("/sky/sunny_cumulus.jpg"), sunAcross: 0.594 },
     drawn: { top: 0x62a9d8, low: 0xc9ebf0, cloud: 0xffffff, cloudShade: 0x9cc3e0, glow: 0xfff6dc, glowReach: 0.25, sun: 0xfffbe8, haze: 0xc2e6ee, hazeDensity: 0.0009, brightness: 1.5, cloudsAcross: 0.594 },
     visibleSun: DAY_SUN,
     sun: { color: 0xffebcf, intensity: 4.7, elevationDegrees: DAY_SUN.elevationDegrees },
@@ -41,7 +42,7 @@ export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
     glow: { leaves: 2.4, lamps: 0.15, windows: 0, bloom: 0.03, shafts: 0, floodlights: 0 },
   },
   sunset: {
-    sky: { url: "/sky/evening_scattered.jpg", sunAcross: 0.598 },
+    sky: { url: pictureAddress("/sky/evening_scattered.jpg"), sunAcross: 0.598 },
     drawn: { top: 0x1b4596, low: 0x5a7ec6, cloud: 0xec8fa6, cloudShade: 0x7a74c0, glow: 0xff7c2e, glowReach: 1, sun: 0xffa050, light: 0.95, haze: 0x4e5886, hazeDensity: 0.0009, brightness: 1.25, cloudsAcross: 0.2,
       lowSunClouds: { lit: [0xffb45c, 0xff8448, 0xb2566e, 0x4e4a7c, 0x323f76], shaded: [0x9c5040, 0x5c3f62, 0x3c3868, 0x2a3464, 0x20305c] },
       ownLight: {

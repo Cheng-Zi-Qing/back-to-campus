@@ -30,8 +30,13 @@ function lengthwise(run: Ring, width: number): Joint[] {
 function crosswise(run: Ring, width: number): Joint[] {
   const half = width / 2 - GUTTER;
   const stations = stationsAlong(run);
+  let reached = 0;
+  const stationAt = (along: number): (typeof stations)[number] => {
+    while (reached < stations.length - 1 && requirePresent(stations[reached], "joint station").along < along) reached += 1;
+    return requirePresent(stations[reached], "joint station");
+  };
   const wanted = Math.floor(requirePresent(stations.at(-1), "road end").along / SLAB.along);
-  return Array.from({ length: wanted }, (_, index) => requirePresent(stations.find(({ along }) => along >= (index + 0.5) * SLAB.along), "joint station")).map(({ x, z, sideX, sideZ }): Joint => {
+  return Array.from({ length: wanted }, (_, index) => stationAt((index + 0.5) * SLAB.along)).map(({ x, z, sideX, sideZ }): Joint => {
     const isSealed = chanceAt(x, z) < SEALED_SHARE;
     return { points: [[x - sideX * half, z - sideZ * half], [x + sideX * half, z + sideZ * half]], width: isSealed ? SEALED : SAWN, isSealed };
   });

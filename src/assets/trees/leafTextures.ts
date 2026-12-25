@@ -26,7 +26,10 @@ const TWIGS: Readonly<Record<LeafShape, Twigs>> = {
   needle: { count: 95, spacing: 3.6, leafLength: [26, 44], spread: 0.6 },
 };
 
-export async function loadLeafPhotos(): Promise<LeafPhotos> {
+let leafPhotos: Promise<LeafPhotos> | undefined;
+export const loadLeafPhotos = (): Promise<LeafPhotos> => (leafPhotos ??= fetchLeafPhotos());
+
+async function fetchLeafPhotos(): Promise<LeafPhotos> {
   const load = (name: string): Promise<HTMLImageElement> => new ImageLoader().loadAsync(`/textures/leaves/${name}.png`);
   const [blades, fronds] = await Promise.all([
     Promise.all(Array.from({ length: BLADE_COUNT }, (_, index) => load(`blade_${index}`))),

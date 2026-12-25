@@ -1,6 +1,6 @@
 import { ImageLoader, NoColorSpace, RepeatWrapping, SRGBColorSpace, Vector3 } from "three";
 import type { Texture } from "three";
-import { loadPicture } from "../loadPicture";
+import { pictureSoon } from "../loadPicture";
 import { SURFACES, surfaceUrl } from "./catalog";
 import type { SurfaceMap, SurfaceName } from "./catalog";
 import { linearGain } from "./matchColor";
@@ -9,15 +9,15 @@ export type Surface = Readonly<{ color: Texture; normal: Texture; rough: Texture
 
 export async function loadSurface(name: SurfaceName): Promise<Surface> {
   const { averageColor, targetColor, tileMeters } = SURFACES[name];
-  const load = async (map: SurfaceMap): Promise<Texture> => {
-    const texture = await loadPicture(surfaceUrl(name, map));
+  const load = (map: SurfaceMap): Texture => {
+    const texture = pictureSoon(surfaceUrl(name, map));
     texture.colorSpace = map === "color" ? SRGBColorSpace : NoColorSpace;
     texture.wrapS = RepeatWrapping;
     texture.wrapT = RepeatWrapping;
     texture.anisotropy = 16;
     return texture;
   };
-  const [color, normal, rough] = await Promise.all([load("color"), load("normal"), load("rough")]);
+  const [color, normal, rough] = [load("color"), load("normal"), load("rough")];
   return { color, normal, rough, gain: new Vector3(...linearGain(averageColor, targetColor)), tileMeters };
 }
 

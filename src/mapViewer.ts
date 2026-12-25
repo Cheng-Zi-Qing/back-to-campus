@@ -22,6 +22,8 @@ import { createAtmosphere } from "./atmosphere/atmosphere";
 import { breezeAt, veerAt } from "./atmosphere/breeze";
 import { WEATHER, weatherOf } from "./atmosphere/weather";
 import type { TimeOfDay } from "./atmosphere/weather";
+import { breathe } from "./app/breathe";
+import { warmUp } from "./look/warmUp";
 import { createCampusSound } from "./sound/campusSound";
 import { createSunShafts } from "./atmosphere/sunShafts";
 import { requirePresent } from "./invariant";
@@ -40,9 +42,9 @@ import { createFloodlights } from "./world/floodlights";
 import { createGround } from "./world/ground";
 import { createHeightGrid } from "./world/heightGrid";
 import { createLamps } from "./world/lamps";
-import { loadMapPackage, MapMissingError } from "./world/mapPackage";
+import { loadMapPackage, MapMissingError, picturesOf } from "./world/mapPackage";
 import type { Place } from "./world/mapPackage";
-import { loadPicture, sharpen } from "./assets/loadPicture";
+import { pictureSoon, picturesArrived, sharpen } from "./assets/loadPicture";
 import { createSpeaker, translatePage } from "./app/language";
 import { countVisit } from "./app/visits";
 import { createLoadingNote } from "./app/loadingNote";
@@ -65,7 +67,9 @@ import { createShopNames } from "./world/signs/shopNames";
 import { placeSigns } from "./world/signs/placeSigns";
 import { createQuays } from "./world/quays";
 import { createRetainingWalls, withFilledGround } from "./world/retainingWalls";
+import { askForFirstPictures, askForSky } from "./assets/firstPictures";
 import { loadSurface } from "./assets/materials/loadSurface";
+import { loadLeafPhotos } from "./assets/trees/leafTextures";
 import { tiledMaterial } from "./assets/materials/tiledMaterial";
 import { createRubbleTextures } from "./architecture/rubble";
 import { loadMemories, withMemories } from "./world/memories";
@@ -115,7 +119,19 @@ const opening = shouldOpen({ search: window.location.search, hasPose: poseFromAd
   : undefined;
 const loading = createLoadingNote(requirePresent(document.querySelector<HTMLElement>("#loading"), "#loading element"), { say: speaker.say, schoolId });
 for (const trouble of ["error", "unhandledrejection"] as const) window.addEventListener(trouble, loading.fail);
-const [map, crafted, memories] = await Promise.all([loadMapPackage(schoolId).catch(explainMissingMap), loadLandmarks(schoolId), loadMemories(schoolId)]);
+askForSky(look);
+const arriving = Promise.all([loadMapPackage(schoolId).catch(explainMissingMap), loadLandmarks(schoolId), loadMemories(schoolId)]);
+loadLeafPhotos().catch(() => undefined);
+askForFirstPictures(picturesOf(schoolId));
+const renderer = createRenderer(requirePresent(document.querySelector<HTMLElement>("#stage"), "#stage element"));
+const scene = new Scene();
+const camera = new PerspectiveCamera(58, 1, 0.2, 4000);
+camera.rotation.order = "YXZ";
+const day = await loadSkyPicture(WEATHER.day.sky.url, SRGBColorSpace);
+allowDrawnShading();
+const atmosphere = createAtmosphere(scene, renderer);
+atmosphere.addTime("day", day);
+const [map, crafted, memories] = await arriving;
 const { summary } = map;
 const nameTab = (): void => { document.title = `${summary.name} · ${speaker.say("title")}`; };
 nameTab();
@@ -132,7 +148,7 @@ const stairs = createStairs(planStairs(generated, terrain.heightAt));
 const signSpots = placeSigns(summary);
 const walkWorld = campusWalkWorld(summary, { terrain, decks, crafted, signs: signSpots });
 const signs = createSigns(signSpots, summary.signColors, terrain.heightAt);
-const aerial = await loadPicture(map.aerialUrl);
+const aerial = pictureSoon(map.aerialUrl);
 aerial.colorSpace = SRGBColorSpace;
 aerial.anisotropy = AERIAL_ANISOTROPY;
 
@@ -143,14 +159,6 @@ function drawingNow(): CampusDrawing {
   return known;
 }
 
-const renderer = createRenderer(requirePresent(document.querySelector<HTMLElement>("#stage"), "#stage element"));
-const scene = new Scene();
-const camera = new PerspectiveCamera(58, 1, 0.2, 4000);
-camera.rotation.order = "YXZ";
-const day = await loadSkyPicture(WEATHER.day.sky.url, SRGBColorSpace);
-allowDrawnShading();
-const atmosphere = createAtmosphere(scene, renderer);
-atmosphere.addTime("day", day);
 let sunsetSky: Promise<void> | undefined;
 const prepareSunset = (): Promise<void> => (sunsetSky ??= loadSkyPicture(WEATHER.sunset.sky.url, SRGBColorSpace).then((picture) => atmosphere.addTime("sunset", picture)));
 let drawnSky: DrawnSky | undefined;
@@ -169,12 +177,14 @@ const shopNames = createShopNames(ordinary, terrain.heightAt);
 const halls = summary.buildings.filter(({ isLandmark, id }) => isLandmark && !crafted.withOwnRoof.has(id)).map((hall) => ({ ...hall, isRoofMeasured: false }));
 await loading.show("raisingBuildings");
 const plantTrees = (wanted: Look): Promise<Group> => createTrees([...summary.trees, ...crafted.plants], { look: wanted, terrain: withFilledGround(terrain, summary.retainingWalls), streamOf, leafLight });
-const [landmarkPieces, ground, buildings, trees] = await Promise.all([
-  crafted.create(summary.buildings, terrain, streamOf),
-  createGround(map, { terrain, aerial }, streamOf("ground")),
-  createBuildings(ordinary, { ...roofSource, terrain, windowLights }, streamOf("building surfaces")),
-  plantTrees(look),
-]);
+const landmarkPieces = await crafted.create(summary.buildings, terrain, streamOf);
+await breathe();
+const ground = await createGround(map, { terrain, aerial }, streamOf("ground"));
+await breathe();
+const buildings = await createBuildings(ordinary, { ...roofSource, terrain, windowLights }, streamOf("building surfaces"));
+await breathe();
+const trees = await plantTrees(look);
+await breathe();
 const water = createWaterSurface(summary, { terrain, surfaces: ground.surfaces }, streamOf("river"));
 const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource), createBridges(decks, { terrain, waterLevel: summary.waterLevel, concrete: ground.concrete }), stairs, createQuays(summary.quays, { waterLevel: summary.waterLevel, paving: ground.material, concrete: ground.concrete }), createRetainingWalls(summary.retainingWalls, { ground: ground.material, concrete: ground.concrete, stone: createRubbleTextures(streamOf("retaining wall stone")), brick: tiledMaterial(await loadSurface("mallBrick")) }), createShoreRocks(summary.rocks, { groundAt: terrain.heightAt, waterLevel: summary.waterLevel }, streamOf("shore rocks"))];
 scene.add(...builtOnce, ground.blades.mesh, trees, lamps.group, signs.group, shopNames.group);
@@ -185,7 +195,9 @@ scene.add(floodlights.group);
 const isFilming = new URLSearchParams(window.location.search).has("film");
 const crowd = (opening === undefined && !isFilming) || crafted.crowd === undefined ? undefined : createCrowd(crafted.crowd(), streamOf("crowd"));
 if (crowd !== undefined) scene.add(crowd.mesh);
-const growth = createGrowth([...landmarkPieces, ...buildings.pieces, ...createStreets(summary, { terrain, groundMaterial: ground.material, concrete: ground.concrete })], { now: () => performance.now(), place: (built) => {
+await breathe();
+const streetPieces = createStreets(summary, { terrain, groundMaterial: ground.material, concrete: ground.concrete });
+const growth = createGrowth([...landmarkPieces, ...buildings.pieces, ...streetPieces], { now: () => performance.now(), place: (built) => {
   for (const part of built) {
     windowLights.addToBuildings(part);
     floodlights.addLamps(part);
@@ -253,7 +265,8 @@ async function changeTime(next: TimeOfDay): Promise<void> {
 }
 
 function fitWindow(): void {
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  const { width, height } = renderer.getSize(new Vector2());
+  if (width !== window.innerWidth || height !== window.innerHeight) renderer.setSize(window.innerWidth, window.innerHeight);
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -400,8 +413,12 @@ window.addEventListener("hashchange", () => {
   if (pose !== undefined) goTo(pose);
 });
 await setUpLook();
-growth.growWithin(position, FIRST_VIEW_METERS);
+await breathe();
+await growth.growNearby(position, { meters: FIRST_VIEW_METERS, milliseconds: GROWTH_MS_PER_FRAME, breathe });
 scene.updateMatrixWorld();
+await breathe();
+await picturesArrived();
+await warmUp(renderer, { scene, camera, target: composer.renderTarget1, pictures: [aerial, ground.cover, ground.surfaces] });
 scene.matrixWorldAutoUpdate = false;
 if (new URLSearchParams(window.location.search).has("inspect")) {
   const { createInspector } = await import("./inspect/inspector");
