@@ -170,6 +170,10 @@ It automatically measures the length of the four sides, the ground height differ
 | A whole tilted roof, with glass reaching right up under it | `src/architecture/tiltedRoof.ts`: `planeThrough` fixes the slope from three laser points, `addTiltedSlab` makes the roof slab, `addGlassUnderRoof` the glass |
 | Scoop windows and boxes projecting from a wall, any side profile | `src/architecture/projectingBox.ts` `addProjectingBox`, just give the side profile |
 | Enclosed bridge: solid panels top and bottom, glass in the middle, mullions may slant | `src/architecture/enclosedBridge.ts` `addEnclosedBridge` |
+| Dormitory wing of brick piers and metal panels: ribbed bands, sliding windows, window coolers, brick foot, glazed ends | `src/architecture/panelWing.ts` `addPanelWing`; just the band is `addRibbedBand`; material `greyMetal` |
+| Door porch of a tall stone slab with a curved metal vault leaning on it | `src/architecture/vaultedPorch.ts` `addVaultedPorch` |
+| Canopy with a zigzag edge on square columns, open to walk through | `src/architecture/zigzagCanopy.ts` `addZigzagCanopy` |
+| Glass wall along any bent or curved line, with doors in it; a single glass door | `src/architecture/glazedPath.ts` `addGlazedPath`, `addSingleGlassDoor` |
 | One building with connecting corridors and bridges | list all ids in `madeOf` in `places.json`, split the model into files, example `medicalEducationWalks.ts` |
 | Building with two symmetric ends | write only one end and mirror the plan to the other with `ENDS`, example `ecksteinPlan.ts` |
 | Ribbon windows near the ground turning white | `lowestGlass: "groundFacingGlass"` of `addRibbonWalls` |

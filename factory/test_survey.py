@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from survey import bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, under_stands, unmarked_deck_heights, with_measured_streets, with_shared_ends, with_usual_surface
+from survey import bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, under_stands, unmarked_deck_heights, with_measured_paths, with_measured_streets, with_shared_ends, with_usual_surface
 
 
 class PavedAreaTest(unittest.TestCase):
@@ -82,6 +82,24 @@ class MeasuredStreets(unittest.TestCase):
     def test_a_fix_for_a_street_that_is_not_on_the_map_is_refused(self):
         with self.assertRaisesRegex(ValueError, "99"):
             with_measured_streets(self.elements, [{"way": 99, "tags": {}, "evidence": "photo"}])
+
+
+class MeasuredPaths(unittest.TestCase):
+    class Grid:
+        def geographic(self, x, z):
+            return x / 10, -z / 10
+
+    walk = {"type": "way", "id": 7, "tags": {"highway": "footway"}, "nodes": [1, 2], "geometry": [{"lon": 0, "lat": 0}, {"lon": 9, "lat": 9}]}
+    road = {**walk, "id": 8}
+
+    def test_a_walk_drawn_through_a_wall_takes_the_line_that_was_measured(self):
+        moved = with_measured_paths([self.walk, self.road], [{"way": 7, "path": [[10, 20], [30, 20], [30, 40]], "evidence": "photo"}], self.Grid())
+        self.assertEqual(moved[0]["geometry"], [{"lon": 1, "lat": -2}, {"lon": 3, "lat": -2}, {"lon": 3, "lat": -4}])
+        self.assertEqual((moved[0]["nodes"][0], moved[0]["nodes"][-1], len(moved[0]["nodes"])), (1, 2, 3))
+        self.assertEqual(moved[1], self.road)
+
+    def test_a_fix_without_a_line_leaves_the_walk_where_it_is(self):
+        self.assertEqual(with_measured_paths([self.walk], [{"way": 7, "tags": {"surface": "concrete"}, "evidence": "photo"}], self.Grid()), [self.walk])
 
 
 class UsualRoadSurface(unittest.TestCase):

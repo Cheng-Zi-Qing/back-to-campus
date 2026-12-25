@@ -35,6 +35,7 @@ The lists are leads, not conclusions. Look at the view or a photo for every item
 6. List what you step on in turn walking from A's door to B's door: threshold, steps, landing, sidewalk, kerb, roadway, opposite sidewalk. Give the evidence for each
 7. Change things according to the list; what can go in the data does not go in the code:
    - a path's category, surface and width: `streetFixes` in `school.json`
+   - a walk the public map draws through a wall although it is outside: `path` in `streetFixes`, the measured line in meters from one end to the other; its two ends keep their place in the network
    - paths with no surface marked across the whole school: `usualRoadSurface` in `school.json`; look at five or more streets in Street View before writing it, and attach the evidence; if not written, they are drawn as asphalt. The aerial cannot tell asphalt from concrete, so do not use it to decide
    - parking lines seen in photos: `paintedStalls`
    - paving in front of doors, grass slopes: `pavedAreas`, `plantedAreas`
@@ -70,7 +71,7 @@ The example is `Stanley Residence Hall` and `Burge Residence Hall`. The user sai
 |---|---|
 | a tree grows through a bridge | the tree was planted without looking up; `clearOfBridges` draws the crown in to the edge of the bridge |
 | something stands through the bridge | a railing where another bridge joins, a neighbor's wall, a porch in the way of a corridor |
-| a wall across the walk | the outline is too large, the passage under a building is closed, or the map has an indoor walk: look at Street View to tell which |
+| a wall across the walk | the outline is too large, the passage under a building is closed, the map draws the walk a meter too close to the wall (`path` in `streetFixes`), or the map has an indoor walk: look at Street View to tell which |
 | a sudden drop | two pieces of ground of different height meet without a stair or a wall |
 
 For every building check what is easy to forget: ways into parking under the ground, loading docks, outside stairs, covered corridors, and whether each walk, lawn and road around it meets the next one.

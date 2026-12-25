@@ -28,6 +28,13 @@ describe("walking every mapped walk", () => {
     expect(walkFaults([walk], { ...flat, isBlocked: (x) => x > 19 })).toEqual([]);
   });
 
+  it("does not take the edge of a plaza for a walk, and does walk a footway that goes around", () => {
+    const around = [[0, 0], [20, 0], [20, 20], [0, 0]] as const;
+    const walled = { ...flat, isBlocked: (x: number, z: number) => x > 9 && x < 11 && z === 0 };
+    expect(walkFaults([{ kind: "pedestrian", points: around }], walled)).toEqual([]);
+    expect(walkFaults([{ kind: "footway", points: around }], walled)).toHaveLength(1);
+  });
+
   it("reports a sudden drop, and no stairs", () => {
     expect(walkFaults([walk], { ...flat, surfaceAt: (x) => (x > 10 ? -2 : 0) })).toHaveLength(1);
     expect(walkFaults([{ ...walk, kind: "steps" }], { ...flat, surfaceAt: (x) => x * 0.6 })).toEqual([]);

@@ -1171,3 +1171,12 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Two facts packed into one channel of a picture blend at their border and show a third one: a line of slabs appeared between tar and road. Put the values so that a blend passes quickly through the wrong one, and let one side reach under its neighbor
 - A default surface for "nobody mapped it" hides how much is guessed: 1079 of 1119 drives had it
 - Save the inputs of one slow step and try the rule on them; a full rebuild takes 3 minutes, the ground alone about 1
+
+## A dormitory and what lies around it (2026-12-25, Burge and Daum)
+
+- "What is behind the door" is a question for the ground plan first: two halls joined by a tunnel have no corridor above ground, and drawing one would be invention. Read the housing pages for the words tunnel, skywalk and lobby before looking for a corridor in pictures
+- A covered walk hides at the end of a curved front, where no picture taken from the street looks. Step along the front with the viewpoint every 5 m and look back along the wall
+- Heights read from one picture were 0.6 m too high on a street that slopes. Take floors and sidewalks from the laser scan and only the count of steps from the picture
+- Steps vanish when the smoothed ground keeps its slope through them. Give the foot of every flight and of every low wall its own `terrainGrades` area, then look at it from the street
+- Silver panels made with a white material look like plaster. Compare them with something white in the same picture, such as the roof edge
+- Before trusting an aerial for a bed or a walk, take off the lean: here roofs stand about half their height too far north, while the ground is in its place

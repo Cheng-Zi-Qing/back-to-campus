@@ -14,7 +14,7 @@ const EYE = 1.3;
 const ACROSS = [-0.3, 0, 0.3] as const;
 
 export function walkFaults(walks: readonly Walk[], world: WalkWorld): WalkFault[] {
-  return walks.flatMap((walk) => {
+  return walks.filter((walk) => !isPlazaEdge(walk)).flatMap((walk) => {
     const paces = pacesOf(walk.points);
     const length = paces.at(-1)?.along ?? 0;
     const isInside = ({ along }: Pace): boolean => along > AT_A_DOOR && along < length - AT_A_DOOR;
@@ -27,6 +27,11 @@ export function walkFaults(walks: readonly Walk[], world: WalkWorld): WalkFault[
     });
     return [...walls, ...drops];
   });
+}
+
+function isPlazaEdge({ kind, points }: Walk): boolean {
+  const [first, last] = [points[0], points.at(-1)];
+  return kind === "pedestrian" && points.length > 3 && first !== undefined && last !== undefined && first[0] === last[0] && first[1] === last[1];
 }
 
 function pacesOf(points: Walk["points"]): Pace[] {
