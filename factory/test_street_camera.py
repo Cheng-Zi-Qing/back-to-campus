@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from street_camera import Known, Sight, loose_sides, on_wall, project, stand
+from street_camera import Known, Sight, loose_sides, on_ground, on_wall, project, stand
 
 NORTH = Sight(heading=0, pitch=6, fov=60)
 EAST = Sight(heading=80, pitch=10, fov=80)
@@ -27,6 +27,16 @@ class StreetCameraTest(unittest.TestCase):
         assert reading is not None
         self.assertAlmostEqual(reading[0], 10, places=3)
         self.assertAlmostEqual(reading[1], -6.8, places=3)
+
+    def test_finds_where_a_thing_stands_on_the_ground(self) -> None:
+        bench = (-205.0, -14.5, -285.0)
+        spot = on_ground(EYE, NORTH, -14.5, project(EYE, NORTH, bench))
+        assert spot is not None
+        self.assertAlmostEqual(spot[0], bench[0], places=3)
+        self.assertAlmostEqual(spot[1], bench[2], places=3)
+
+    def test_says_nothing_about_ground_above_the_horizon(self) -> None:
+        self.assertIsNone(on_ground(EYE, NORTH, -14.5, (756, 10)))
 
     def test_says_nothing_about_a_wall_behind_the_camera(self) -> None:
         self.assertIsNone(on_wall(EYE, NORTH, ((-190.0, -250.0), (-215.0, -250.0)), (756, 390)))

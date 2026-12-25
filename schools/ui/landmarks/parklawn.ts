@@ -63,6 +63,7 @@ export function buildParklawn(): ReadonlyMap<FacadeMaterial, BufferGeometry> {
   }
   for (const side of ["north", "south"] as const) addSide(kit, side, END_COLUMNS[side]);
   addRoof(kit);
+  addTransformer(kit);
   for (const x of PARKLAWN_ENTRANCES.east) addStreetSteps(kit, x);
   return kit.build();
 }
@@ -118,6 +119,22 @@ function addRoof(kit: Kit): void {
   addHippedQuad(kit, { corners: [northWest, northEast, southEast, southWest], eaves, pitch, material: "lightMetal" });
 }
 type PlanCorner = ReturnType<typeof cornersOf>[number];
+
+const TRANSFORMER: Plot = { x: [-363.2, -362], z: [-1058.8, -1056.9] };
+const shrub = (x: number, z: number, height: number) => ({ x, z, height, crownRadius: height * 0.55, species: "shrub" as const });
+const DAYLILIES = [-361, -359.9].flatMap((x) => [-1060.6, -1059.6, -1058.6, -1057.6, -1056.6, -1055.6].map((z) => shrub(x, z, 0.7)));
+export const parklawnPlants = [
+  ...[-1038.6, -1040.2, -1041.8, -1043.2].map((z) => shrub(-364.7, z, 1.9)),
+  ...[-1072.3, -1074, -1075.6].map((z) => shrub(-364.7, z, 1.7)),
+  ...[-1051.6, -1052.9, -1061.6, -1062.8, -1064, -1069.2].map((z) => shrub(-364.9, z, 0.7)),
+  shrub(-360, -1052.3, 0.8), shrub(-360, -1046.2, 0.8),
+  ...DAYLILIES,
+];
+
+function addTransformer(kit: Kit): void {
+  const frame = frameOf(TRANSFORMER, "east");
+  addBox(kit, frame, "darkGreen", { x: frame.width / 2, bottom: 1.4, top: 2.95, width: frame.width, back: TRANSFORMER.x[0] - TRANSFORMER.x[1], front: 0 });
+}
 
 const STEPS = { from: 4.2, tread: 0.34, count: 8, rise: 0.15, half: 1.5, top: 1.98 } as const;
 

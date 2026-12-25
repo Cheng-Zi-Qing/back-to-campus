@@ -484,6 +484,16 @@
       }
     },
     {
+      "id": "rienow",
+      "name": "Rienow Residence Hall",
+      "detail": "crafted",
+      "note": "学生宿舍",
+      "osm": {
+        "kind": "way",
+        "id": 117021879
+      }
+    },
+    {
       "id": "burge",
       "name": "Burge Residence Hall",
       "detail": "measured",

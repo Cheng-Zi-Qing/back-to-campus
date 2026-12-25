@@ -1,6 +1,6 @@
 import type { BufferGeometry } from "three";
-import { addBox } from "../../../src/architecture/facade";
-import type { FacadeMaterial, Kit, WindowRow } from "../../../src/architecture/facade";
+import { addBox, frameOf } from "../../../src/architecture/facade";
+import type { FacadeMaterial, Kit, Plot, WindowRow } from "../../../src/architecture/facade";
 import { addFireEscape } from "../../../src/architecture/fireEscape";
 import type { LowArch } from "../../../src/architecture/lowArch";
 import { createMeshKit } from "../../../src/architecture/meshKit";
@@ -116,6 +116,8 @@ function addDoors(kit: Kit): void {
   addPorchArch(kit, endsOf(PORCH, 5), { width: 1.6, springing: 3.6, rise: 0.6, hasDoor: false });
 }
 
+const TOWER_FANS: readonly Plot[] = [{ x: [-564, -562.4], z: [220, 222.2] }, { x: [-557.4, -556.2], z: [229.4, 230.6] }];
+
 function addRoofHouses(kit: Kit): void {
   const house = (x: readonly [number, number], z: readonly [number, number], top: number, foot = 14) => addParapetBlock(kit, { plot: { x, z }, foot, top, drop: 0.35, wall: BRICK, coping: STONE });
   house([-590, -583], [157, 162.15], TOP.middle);
@@ -124,6 +126,10 @@ function addRoofHouses(kit: Kit): void {
   house([-570.5, -566.6], [281, 285], 18.8);
   house([-557.2, -554.6], [201, 215.6], 20.6, 17);
   addParapetBlock(kit, { plot: BOILER_ROOM, foot: HALL_FOOT, top: 6.35, drop: 0.2, wall: BRICK, coping: STONE });
+  for (const plot of TOWER_FANS) for (const side of ["north", "east", "south", "west"] as const) {
+    const frame = frameOf(plot, side);
+    addBox(kit, frame, "lightMetal", { x: frame.width / 2, bottom: TOP.tower - 0.6, top: TOP.tower + 0.5, width: frame.width, back: -0.5, front: 0 });
+  }
   const well = endsOf(TOWER, 7);
   addBox(kit, well, "steel", { x: well.width / 2, bottom: TOP.tower, top: TOP.tower + 0.05, width: 0.6, back: -0.3, front: 0 });
 }
