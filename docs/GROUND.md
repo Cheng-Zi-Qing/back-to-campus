@@ -245,6 +245,7 @@ Pointed out by the user on South Clinton Street beside the mall: the public map 
 - Pale proves concrete, dark proves nothing: concrete under trees is as dark in the aerial as asphalt. Never turn a street into asphalt from the aerial alone; look at Street View
 - Brick streets (`bricks`, `brick`, `paving_stones`, `sett`) are drawn as bricks laid across the street in broken courses, `src/world/brickRoads.ts`
 - A fault found by `pnpm streets` is corrected in `streetFixes` in `school.json`, with the way number, the tags and the evidence (place and month of the Street View picture), then the map is rebuilt
+- A parking lot is asphalt until its `surface` tag says concrete. When Street View shows concrete, add the lot to `streetFixes` with its way number, the same as a street; a driveway through a lot takes the look of the lot, so the lot must be right first
 - Shadow is not asphalt: in the aerial the shade of buildings and trees is dark and bluish, sunlit paving always has more red than blue. The check judges only sunlit spots, takes their middle and needs at least three; a street wholly in shade is not judged. A street drawn lighter than the aerial is a fault only if the aerial is nowhere as light: under trees one sunlit spot shows the true surface
 - Cars in the aerial are left out by taking the middle color of the patch, not the average
 

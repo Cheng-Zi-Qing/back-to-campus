@@ -230,6 +230,18 @@ def measured_width(line, flights):
     return near[0] if near else None
 
 
+def is_open_lot(tags):
+    return tags.get("amenity") == "parking" and "building" not in tags and tags.get("parking") != "multi-storey"
+
+
+def poured_lots(features):
+    return [ring for _, tags, ring in features if is_open_lot(tags) and tags.get("surface") in CONCRETE_SURFACES]
+
+
+def tarred_part(lots, poured, asked):
+    return np.maximum(np.minimum(lots, -poured), asked)
+
+
 def with_measured_streets(elements, fixes):
     tags_of = {fix["way"]: fix.get("tags", {}) for fix in fixes}
     missing = tags_of.keys() - {element["id"] for element in elements if element["type"] == "way"}
@@ -354,7 +366,9 @@ def classify_ground(site, planted, covers):
     lines = drives_like_their_yards(canvas, lines, covers["guessed"], {"yard": yard, "pale": pale})
     drives = [line for line in lines if line["kind"] == "service"]
     concrete = line_field(canvas, [line for line in streets + drives if line["surface"] in CONCRETE_SURFACES])
-    asphalt = np.maximum(line_field(canvas, [line for line in streets + drives if line["surface"] not in CONCRETE_SURFACES]), lots)
+    poured = ring_field(canvas, covers["poured"])
+    concrete = np.maximum(concrete, np.minimum(lots, poured))
+    asphalt = np.maximum(line_field(canvas, [line for line in streets + drives if line["surface"] not in CONCRETE_SURFACES]), tarred_part(lots, poured, ring_field(canvas, covers["asphalt"])))
     hidden = covers["hidden"].repeat(MASK_PER_METER, 0).repeat(MASK_PER_METER, 1)
     kerbs = [[[round(x, 2), round(z, 2)] for x, z in line] for line in kerb_lines(canvas, roads, kerbed, hidden)]
     grounds = {"lots": (lots > 0) & (kerbside <= 0) & (line_field(canvas, drives) <= 0), "open": roads > 0}
@@ -596,9 +610,9 @@ def main(school_id):
     for line, joined in zip([line for line in lines + rails if line["bridge"]], with_shared_ends([line for line in lines + rails if line["bridge"]])):
         line["deck"] = joined["deck"]
     out.mkdir(parents=True, exist_ok=True)
-    parking = [r for _, t, r in features if t.get("amenity") == "parking" and "building" not in t and t.get("parking") != "multi-storey"]
+    parking = [r for _, t, r in features if is_open_lot(t)]
     in_sight, crowns = ground_colors(colors), crowns_on(site, colors.shape[:2], trees)
-    covers = {"proof": in_sight["paving"] & ~crowns, "canopy": ndimage.binary_opening((canopy > 3) & ~near_building), "parking": parking, "asphalt": paved_rings(school, "asphalt"), "colors": colors, "standing": site.raster([building["ring"] for building in buildings], MASK_PER_METER), "leafy": in_sight["grass"] | crowns, "inSight": judged_where_seen(**in_sight, crowns=crowns), "trees": trees, "lines": lines, "rails": rails, "hidden": built | river, "water": river, "untouched": untouched, "shaped": ground, "waterLevel": water_level, "built": built, "beaches": site.raster(beaches, MASK_PER_METER), "rockShores": school["sources"].get("rockShores"), "plazas": paved_rings(school, "concrete"), "beds": [area["ring"] for area in school.get("plantedAreas", [])]}
+    covers = {"proof": in_sight["paving"] & ~crowns, "canopy": ndimage.binary_opening((canopy > 3) & ~near_building), "parking": parking, "poured": poured_lots(features), "asphalt": paved_rings(school, "asphalt"), "colors": colors, "standing": site.raster([building["ring"] for building in buildings], MASK_PER_METER), "leafy": in_sight["grass"] | crowns, "inSight": judged_where_seen(**in_sight, crowns=crowns), "trees": trees, "lines": lines, "rails": rails, "hidden": built | river, "water": river, "untouched": untouched, "shaped": ground, "waterLevel": water_level, "built": built, "beaches": site.raster(beaches, MASK_PER_METER), "rockShores": school["sources"].get("rockShores"), "plazas": paved_rings(school, "concrete"), "beds": [area["ring"] for area in school.get("plantedAreas", [])]}
     for line in lines:
         line["width"] = measured_width(line, school.get("stepWidths", [])) or line_width(line)
     lines = with_room_between(lines)

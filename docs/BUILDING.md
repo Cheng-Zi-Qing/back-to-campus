@@ -112,6 +112,9 @@ It automatically measures the length of the four sides, the ground height differ
 | Glass curtain walls, glass doors | `addCurtain`, `addGlassDoors` |
 | A large recessed entrance: slanted walls, overhanging second-floor glass, glass doors | `addRecessedEntrance`, `recessOutline` |
 | Oval tower: crown ring, floors of windows between piers, full-height glass strips, canopy ring, all following one smoothed outline | example `schools/<school>/landmarks/childrensHospital.ts` (`spotsAt` places things by distance along the outline) |
+| Dormitory wall in bands of different brick, with tall windows that cross the bands, windows that wrap a corner, fine shadow lines between courses | `bandedWall.ts`: `addBandedWall`, `addGridWindow`, `addCornerPost`, `courseSpans` |
+| Terrace railing with panels of clear glass (or another material) between posts | `panelGuardrail.ts`: `addPanelGuardrail` |
+| Things in the yard: benches, litter bins, raised beds, picnic tables, bicycle hoops, street lamp with one arm | `yardFurniture.ts`: `addBench`, `addLitterBin`, `addRaisedBed`, `addPicnicTable`, `addBikeHoop`, `addPoleLamp` |
 | Stacked curved cantilevered slabs, downlights under the eaves, curved glass ribbons, round columns | `curvedBands.ts`: `smoothOutline`, `addBand`, `addDownlights`, `addGlassRibbon`, `addRoundColumns` |
 | A hall with crossing gables: roof, sloped-top glass walls, brick piers, diamond lattice panels | `crossGableHall.ts`: `addCrossGableRoof`, `addGableWall`, `addPier`, `addDiamondScreen` |
 | Large gabled shed (practice hall, warehouse) with a ridge skylight | `gabledShed.ts`: `addGabledShed`, `shedCorners` |
