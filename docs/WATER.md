@@ -15,7 +15,7 @@ Set with the user, 2026-12-24, after the river looked like soil from above. Wate
 ## Where the numbers come from
 
 - **The body color is measured, not picked by eye.** `pnpm water <school>` prints the aerial's color at each open spot; the school's `water` colors in `school.json` are set so that the picture from above matches it. Do not copy a color from a photo taken flat across the water: that is mostly sky
-- **The aerial is the answer for the look from above, Street View from a bridge for the look across.** Write the place, direction and date of the Street View picture next to the school's `water` entry
+- **The aerial is the answer for the look from above, Street View from a bridge for the look across.** Save what you saw, with place, direction and date, in `schools/<school>/golden/water.json`
 - The aerial was taken on one day. After rain a river is browner, in a dry autumn greener; keep to the aerial unless the user remembers it otherwise, and then write that down as the reason
 
 ## Order of changes

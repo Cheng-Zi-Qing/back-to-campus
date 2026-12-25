@@ -10,6 +10,7 @@ export type RiverLook = Extract<MapSummary["water"], { look: "river" }>;
 
 export const RIVER_WAVES_TOWARD = [WIND_TOWARD - 0.1, WIND_TOWARD + 0.45, WIND_TOWARD - 0.35] as const;
 const WAVE_ANGLES = waveAngles(RIVER_WAVES_TOWARD);
+const EVEN_BODY = { darkest: "0.42", lightest: "0.58" } as const;
 const RIVER_HEADER = /* glsl */ `
   uniform vec3 uSilt, uShade;
 
@@ -25,7 +26,7 @@ const RIVER_HEADER = /* glsl */ `
 
   vec3 riverBody( vec2 spot ) {
     float silt = texture2D( normalSampler, spot / vec2( 60.0, 190.0 ) ).x + texture2D( normalSampler, spot.yx / 33.0 ).y;
-    return mix( uShade, uSilt, smoothstep( 0.7, 1.3, silt ) );
+    return mix( uShade, uSilt, mix( ${EVEN_BODY.darkest}, ${EVEN_BODY.lightest}, smoothstep( 0.7, 1.3, silt ) ) );
   }
 `;
 

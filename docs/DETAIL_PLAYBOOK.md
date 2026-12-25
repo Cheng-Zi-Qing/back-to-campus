@@ -1099,3 +1099,10 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Look at every repeated part once with a field of view of 12: a strip that reads as one dark sheet in a wide picture was banded glass
 - A ground picture of 26 pixels per meter is 13 screen pixels per texel from standing height: speckles painted into it become blobs. Paint only the layout and add a tiling grain in world coordinates (tile about 2 m, strokes 2 to 5 mm wide) for color, relief and frayed line edges; a tile under 1 m averages away to nothing at walking distance
 - A check that reads a picture must fail when the picture did not draw: with a broken shader the field vanished, the lawn under it showed, and the grain check passed on the wrong ground
+
+## Water that looks like soil (2026-12-24)
+
+- The rules for water are in [WATER.md](WATER.md); this is what went wrong. The river body was mixed from two browns by a noise tens of meters wide, and both browns were picked from a photo taken flat across the water. From above, where no sky is mirrored, that is a brown surface with cloudy patches: soil
+- A color picked from a low photo of water is mostly sky and far bank. Take the body color from the aerial, at spots that `pnpm water` finds in the terrain, and tune the school's `water` colors until the picture from above matches
+- Keep variety in water for what causes it in reality (ripples, wind streaks, shallows, shadows), and keep those out of the body color
+- Scripts that judge a surface from above must skip spots where the aerial itself is uneven: a bridge, a boat or a shadow stands there
