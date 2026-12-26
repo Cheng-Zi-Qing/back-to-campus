@@ -692,7 +692,7 @@ Symptom: rows of neat bright squares in a building's shadow, or broken bright li
 
 ## Several buildings in one outline (round 86)
 
-- The map often draws a whole hospital complex as one outline. In `splitFootprints` in `school.json`, write the two points of each cut, and for each piece the ID, the name and a point `inside` the building; after cutting, give each its own `looks`
+- The map often draws a whole hospital complex as one outline. In `splitFootprints` in `school.json`, write the two points of each cut, and for each piece the ID, the name and a point `inside` the building; after cutting, give each its own `looks`. A building without a name is cut the same way: leave `name` out of its pieces
 - `inside` must not fall in a courtyard; a wrong placement raises an error directly
 - For a tower rising above the roof, make only the exposed part, and leave the building itself to ordinary buildings
 - Shoot distant towers with `ZOOM=3 pnpm shots …`; work out the positions where the tower can be seen from the roof height, do not guess
@@ -842,7 +842,7 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 ## Names follow reality (2026-12-24)
 
 - The name under the minimap used to take the building with the nearest wall within 60 m, so standing right in front of the gold dome showed `Macbride Hall`; around 45 landmarks, 39% of points reported the wrong building. Now a building name shows only within 15 m of the building, otherwise the name of the grounds underfoot, and otherwise nothing
-- Building names in public maps go out of date (`Spence Laboratories of Psychology` was renamed long ago). Compare with Google Maps once and write the differences into `nameFixes` in `school.json`; after a rename, the `looks` and other entries in the same config written under the old name have to change too
+- Building names in public maps go out of date (`Spence Laboratories of Psychology` was renamed long ago). Compare with Google Maps once and write the differences into `nameFixes` in `school.json`; after a rename, the `looks` and other entries in the same config written under the old name have to change too. A building without a name on the public map is named by its OSM id: `"723237457": "316 Maddie"`
 - Boundaries of grounds: parks and stadiums are taken automatically from public maps; write the missing ones into `grounds` in `school.json`, with the source
 
 ## Sunset (2026-12-24)
@@ -1404,3 +1404,19 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Before working down the list of the score, sort it by kind: 22 of its faults were shrubs in planters counted as trees inside walls, a fifth of all points
 - A check of the ends says nothing about the middle: an overpass that lay on the highway met the ground at both ends and passed for weeks. Compare the whole length with the scan
 - When a measurement is thrown away as impossible, drop the odd points, not the whole row: two points on a roof cost a bridge its 60 good ones
+
+## A glass hall with rooms behind it (`Campus Recreation and Wellness Center`)
+- Clear glass at 0.46 opacity showed the wood ceiling as an orange wall across the whole front. By day the photo shows the sky in the glass and only shapes behind it: 0.66 opacity and dark ceilings keep the machines and the climbing wall in sight without that
+- Solve every Street View camera in the building's own turned axes. One file of cameras then gave windows, beds, benches and the `golden/sightlines.json` views for all four sides
+- A dark wall in haze or shade is not always the same dark wall. Beside the black panels stood brown brick and a red brick return; both were seen only after cropping two photos from different cameras side by side
+- A picture taken almost along a wall (15 degrees or less) moved windows by 1 to 2 m. Measure the wall again from a camera that faces it before writing the numbers down
+- Lowering the ground under a raised bed also lowers its plants, because plants stand on the terrain. Give them the depth of the soil as extra height
+- A bed drawn by the model on a sloping walk needs its ground read from the map at several stops. One straight slope between the ends was 0.2 m too low in the middle and the paving covered the soil
+## An apartment block with shops and a store on its corner (`316 Maddie`, `Kum & Go`)
+- A building that was torn down is still on the public map and in the laser scan, and it leaves trees behind on the map where the scan hit its roof. Take it off with `goneBuildings` first and rebuild, then look at the lot
+- A satellite picture can be older than Street View. Here it showed bare soil where Street View of the year before already had new concrete; let a dated picture decide what the ground is
+- Balcony bays repeat over six floors, but their parapets do not. Three bays stood 0.5 m under the wall beside them and the fourth only 0.1 m; measure the top of each one
+- When `pnpm inspect` reports the roof of the house next door, print the scan heights of that roof. A wing with a ridge of its own needs a cut in `splitFootprints`, not an entry in `scanExceptions`
+- When a camera misses scanned corners by up to 6 pixels with every choice of corners and zoom, leave that view out of `golden/sightlines.json` and use a closer picture from the same spot
+- A strip of grass 0.3 m wide along a wall means that the paved ring ends before the wall. Let the ring of a `pavedAreas` entry run 1 m under the building
+- When `node_modules` in a worktree is a link to the main checkout and the two `package.json` files differ, every `pnpm` command in the worktree removes the packages it does not list from the main checkout. Set `pnpm_config_verify_deps_before_run=false` in that shell before the first command

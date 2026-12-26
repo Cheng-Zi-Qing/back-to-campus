@@ -265,7 +265,7 @@ def describe(summary, tags, school, layers):
         spot, inside = window_of(building["ring"], summary["areaMeters"], layers["roofs"].shape)
         photo, covered = window_of(building["ring"], summary["aerialMeters"], layers["aerial"].shape[:2])
         corner = (summary["areaMeters"]["west"] + spot[1].start, summary["areaMeters"]["north"] + spot[0].start)
-        name = school.get("nameFixes", {}).get(building["name"], building["name"])
+        name = public_name(building["name"], school, building["id"])
         pitched = is_sloped(name, is_pitched(layers["roofs"][spot], inside), school)
         street = school.get("frontsToward", {}).get(building["name"]) or nearest_street(building, summary["lines"], alleys if kind == "garage" else streets)
         year = re.match(r"\d{4}", own_tags.get("start_date", ""))
@@ -319,8 +319,13 @@ def trusted_scan(scanned, look):
     return {"tiers": scanned["tiers"] if kept == "tiers" else [], "isRoofMeasured": False}
 
 
+def public_name(surveyed_name, school, identity):
+    fixes = school.get("nameFixes", {})
+    return fixes.get(str(identity)) or fixes.get(surveyed_name, surveyed_name)
+
+
 def named_facts(surveyed_name, school, *, identity=None):
-    name = school.get("nameFixes", {}).get(surveyed_name, surveyed_name)
+    name = public_name(surveyed_name, school, identity)
     looks = school.get("looks", {})
     return {"name": name, "look": looks.get(name) or looks.get(str(identity))}
 

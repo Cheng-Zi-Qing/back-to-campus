@@ -208,6 +208,10 @@ class NamedFactsTest(unittest.TestCase):
         school = {"nameFixes": {"Old Name": "Public Health"}, "looks": {"Public Health": {"wall": "stone"}}}
         self.assertEqual(describe_buildings.named_facts("Old Name", school), {"name": "Public Health", "look": {"wall": "stone"}})
 
+    def test_names_a_building_the_public_map_left_without_a_name(self):
+        self.assertEqual(describe_buildings.named_facts(None, {"nameFixes": {"7": "Corner House"}}, identity=7)["name"], "Corner House")
+        self.assertIsNone(describe_buildings.named_facts(None, {"nameFixes": {"7": "Corner House"}}, identity=8)["name"])
+
     def test_has_no_look_without_a_photo(self):
         self.assertEqual(describe_buildings.named_facts("Barn", {}), {"name": "Barn", "look": None})
 

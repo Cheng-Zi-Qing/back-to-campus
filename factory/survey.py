@@ -32,6 +32,7 @@ from roof_cover import bare_roof, eaves_under_ridge, is_clear_roof
 from islands import island_field, without_islands
 from roof_alignment import moved_elements, shifts_of
 from footprints import roof_cells
+from gone_buildings import parted_by_gone
 from stalls import find_rows
 from tree_shapes import as_seen, with_crown_bases
 from trunks import off_the_road, planting_field
@@ -528,7 +529,9 @@ def main(school_id):
     footprints = [(i, t, r[:-1]) for i, t, r in features if "building" in t and len(r) > 3]
     if school["sources"].get("addsMissingBuildings"):
         footprints += [(i, t, r[:-1]) for i, t, r in missing_buildings(site, roofs, site.raster([r for _, _, r in footprints], 2))]
+    footprints, torn_down = parted_by_gone(footprints, school)
     built = site.raster([r for _, _, r in footprints])
+    not_a_tree = built | site.raster([r for _, _, r in torn_down])
     water_level = float(np.median(cloud[kind == WATER, 1]))
     ground = ndimage.median_filter(fill_gaps(grid_statistic(site, cloud[kind == GROUND], "median")), size=3)
     ground = without_deck_tops(ground, [inside for inside in (site.raster([r]) for _, t, r in footprints if describe_buildings.is_ramp(t)) if inside.any()])
@@ -549,7 +552,7 @@ def main(school_id):
     colors = aerial_colors(site, school, scope, root)
     greenery, planted = read_greenness(colors)
     walls = ndimage.binary_dilation(built, iterations=2)
-    covers = {"blocked": ndimage.binary_dilation(built, iterations=4) | river, "walls": walls, "green": ndimage.binary_dilation(greenery[::MASK_PER_METER, ::MASK_PER_METER], iterations=2)}
+    covers = {"blocked": ndimage.binary_dilation(not_a_tree, iterations=4) | river, "walls": walls, "green": ndimage.binary_dilation(greenery[::MASK_PER_METER, ::MASK_PER_METER], iterations=2)}
     mapped = [site.local(e["lon"], e["lat"]) for e in osm["elements"] if e["type"] == "node" and e.get("tags", {}).get("natural") == "tree"]
     standing = without_felled(find_trees(site, np.clip(canopy, 0, 34), covers, {"mapped": mapped, "known": school["knownTrees"], "cloud": cloud, "ground": ground, "isLeafy": school["sources"].get("isLeafy", False)}), school.get("felledTrees", []))
     trees = as_seen(with_crown_bases(standing, cloud), school["knownTrees"])
