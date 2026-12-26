@@ -39,6 +39,12 @@ describe("ways that lead through a building", () => {
     expect(closed.length).toBeGreaterThan(0);
   });
 
+  it("hand the main entrance to another mapped door when the way opens the wall it stood in", () => {
+    const sides = planBuilding({ ...hall, doors: [[18, 0], [0, 15]] }, flat).masses.flatMap((mass) => mass.sides);
+    expect(sides.filter(({ entrance }) => entrance !== null).map(({ from, to }) => [from.x, to.x])).toEqual([[0, 0]]);
+    expect(sides.flatMap(({ sideDoors }) => sideDoors)).toEqual([]);
+  });
+
   it("have walls along both sides, a ceiling over them and columns where they were seen", () => {
     const spots = trianglesOf(hall).flat();
     const lies = (test: (x: number, y: number, z: number) => boolean): boolean => spots.some(([x = 0, y = 0, z = 0]) => test(x, y, z));

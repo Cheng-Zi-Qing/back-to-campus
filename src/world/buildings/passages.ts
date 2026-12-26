@@ -71,7 +71,17 @@ const clearOf = (rows: readonly WallRow[], holes: readonly Hole[]): WallRow[] =>
 
 export function withPassages(masses: readonly Mass[], passages: readonly Passage[]): readonly Mass[] {
   if (passages.length === 0) return masses;
-  return masses.map((mass, index) => (index > 0 ? mass : { ...mass, passages, sides: mass.sides.map((side) => withHoles(side, holesIn(side, passages))) }));
+  const opened = masses.map((mass, index) => (index > 0 ? mass : { ...mass, passages, sides: mass.sides.map((side) => withHoles(side, holesIn(side, passages))) }));
+  return hasEntrance(masses) && !hasEntrance(opened) ? withNextDoorAsEntrance(opened) : opened;
+}
+
+const hasEntrance = (masses: readonly Mass[]): boolean => masses.some(({ sides }) => sides.some(({ entrance }) => entrance !== null));
+
+function withNextDoorAsEntrance(masses: readonly Mass[]): readonly Mass[] {
+  const next = masses.flatMap(({ sides }) => sides).find(({ sideDoors }) => sideDoors.length > 0);
+  if (next === undefined) return masses;
+  const [entrance = null, ...sideDoors] = next.sideDoors;
+  return masses.map((mass) => ({ ...mass, sides: mass.sides.map((side) => (side === next ? { ...side, entrance, sideDoors, isFront: true } : side)) }));
 }
 
 function withHoles(side: WallSide, holes: readonly Hole[]): WallSide {
