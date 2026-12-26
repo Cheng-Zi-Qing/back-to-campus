@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { mirrorOnlyWhenSeen } from "./mirror";
 
 function pond() {
-  const card = { samples: true as boolean | null, ANY_SAMPLES_PASSED: 1, QUERY_RESULT_AVAILABLE: 2, QUERY_RESULT: 3, createQuery: () => ({}), beginQuery: () => undefined, endQuery: () => undefined, getQueryParameter: (_: unknown, asked: number) => (card.samples === null ? null : asked === 2 ? true : card.samples) };
+  const card = { samples: true as boolean | null, isReady: true, ANY_SAMPLES_PASSED: 1, QUERY_RESULT_AVAILABLE: 2, QUERY_RESULT: 3, createQuery: () => ({}), beginQuery: () => undefined, endQuery: () => undefined, getQueryParameter: (_: unknown, asked: number) => (card.samples === null ? null : asked === 2 ? card.isReady : card.samples) };
   const renderer = { getContext: () => card } as unknown as WebGLRenderer;
   const grass = new Object3D();
   const mirrored: boolean[] = [];
@@ -44,6 +44,54 @@ describe("the mirror of the water", () => {
     card.samples = null;
     draw(camera);
     expect(mirrored).toHaveLength(3);
+  });
+
+  it.each([
+    ["is put somewhere else", (camera: PerspectiveCamera) => camera.position.set(0, 0, 40)],
+    ["is turned round at once", (camera: PerspectiveCamera) => camera.rotation.set(0, 1.5, 0)],
+  ])("does not wait for the answer when the camera %s", (_, jump) => {
+    const { card, mirrored, draw } = pond();
+    const camera = new PerspectiveCamera();
+    card.samples = false;
+    draw(camera);
+    draw(camera);
+    expect(mirrored).toHaveLength(1);
+    jump(camera);
+    camera.updateMatrixWorld();
+    draw(camera);
+    expect(mirrored).toHaveLength(2);
+    draw(camera);
+    expect(mirrored).toHaveLength(2);
+  });
+
+  it("does not believe an answer about the place before the jump", () => {
+    const { card, mirrored, draw } = pond();
+    const camera = new PerspectiveCamera();
+    card.isReady = false;
+    card.samples = false;
+    draw(camera);
+    camera.position.set(0, 0, 40);
+    camera.updateMatrixWorld();
+    draw(camera);
+    card.isReady = true;
+    draw(camera);
+    expect(mirrored).toHaveLength(3);
+    draw(camera);
+    expect(mirrored).toHaveLength(3);
+  });
+
+  it("stays away while one walks and looks round without seeing water", () => {
+    const { card, mirrored, draw } = pond();
+    const camera = new PerspectiveCamera();
+    card.samples = false;
+    draw(camera);
+    for (let step = 1; step < 20; step++) {
+      camera.position.x = step * 0.1;
+      camera.rotation.y = step * 0.05;
+      camera.updateMatrixWorld();
+      draw(camera);
+    }
+    expect(mirrored).toHaveLength(1);
   });
 
   it("leaves out what nobody would find in it, only while it is drawn", () => {
