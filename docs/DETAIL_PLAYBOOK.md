@@ -1462,3 +1462,15 @@ At Iowa Memorial Union a ramp started 1.5 m inside the edge of the terrace, so t
 - Let the ramp floor reach a little under the terrace, 4 mm lower. Two edges that only touch leave a slit at every bend
 - A walking deck ends in a half circle: it carries a walker half its width past its last point. A wide deck beside a ramp then holds the walker up and drops them later. End it half its width earlier and fill the corner with a narrow one
 - Walk the ramp in a test, from the terrace to the ground. The paper check sees the holes, only the walk finds the step
+
+## Five ways a flat roof shows as paper
+
+Six buildings had a sheet with an open edge, and none of them needed a new wall.
+
+- **It ends under a window strip.** At Rienow Hall the roof ran to the outer face of the wall and came out in the recess of the top windows. End the roof at the inner face of the parapet
+- **It stops short of the neighbor.** At Petersen Hall and under the glass bulge of Voxman 25 cm were missing. Take the edge from the plan of the neighbor, not from a number typed again
+- **It runs on over the neighbor.** The link roof of the psychology building was a rectangle across an L, and lay 5 cm above the next roof. Draw the L
+- **It has no gable.** `addPitchedRoof` makes the two slopes only; close both ends with `addPlate`
+- **It has a top and an underside but no edge.** Use `addThickRoof` in `src/architecture/thickRoof.ts`: any outline, any slope, closed all around
+
+Before giving a new part a file name, list `src/architecture/`: a script that writes a file replaces an older part of the same name without a word.
