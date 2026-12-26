@@ -3,10 +3,13 @@ import { TRUNK_FOOT } from "../assets/trees/treeGeometry";
 import type { Deck, DeckEdge, DeckPoint } from "../world/bridges";
 import { decksUnderfoot, wallsAround } from "../world/campusGround";
 import type { CampusGround } from "../world/campusGround";
+import type { HeightGrid } from "../world/heightGrid";
+import { lampFooting } from "../world/lampFooting";
 import type { MapSummary } from "../world/mapPackage";
 import { retainingWallRings } from "../world/retainingWalls";
 import type { Ring } from "../world/rings";
 import { planStairs } from "../world/stairs";
+import { createWalkWorld } from "../world/surface";
 import { clearOfBridges } from "../world/treesBesideBridges";
 import { easedSlopes } from "./easedSlopes";
 import { gridOfSegments, meet } from "./segmentGrid";
@@ -43,18 +46,19 @@ const WALKED: ReadonlySet<string> = new Set(["footway", "path", "steps", "pedest
 
 export function campusSolids(summary: MapSummary, sources: SolidSources): Solid[] {
   const { terrain, plants, lamps, decks, crafted } = sources;
-  const post = (what: Post["what"], { x, z }: Readonly<{ x: number; z: number }>, radius: number): Post => {
-    const ground = terrain.heightAt(x, z);
+  const post = (what: Post["what"], { x, z }: Readonly<{ x: number; z: number }>, { radius, footing = terrain }: Readonly<{ radius: number; footing?: Pick<HeightGrid, "heightAt"> }>): Post => {
+    const ground = footing.heightAt(x, z);
     return { kind: "post", what, x, z, radius, foot: ground - BURIED, top: ground + POST_HEIGHT };
   };
   const { heightAt } = terrain;
+  const lampGround = lampFooting(terrain, createWalkWorld(terrain, [], decksUnderfoot(summary, sources)).surfaceAt);
   const stairs = planStairs(summary, heightAt).map(({ spine, width }): Deck => ({ kind: "path", width, points: spine.map(({ x, y, z }) => ({ x, y: y + STAIR_LIFT, z })) }));
   const walks = summary.lines.filter(({ kind, tunnel, bridge }) => WALKED.has(kind) && !tunnel && !bridge);
   const openings = gridOfSegments(summary.lines.filter(({ tunnel }) => !tunnel).map(({ points }) => points));
   const walkGrid = gridOfSegments(walks.map(({ points }) => points));
   return [
-    ...clearOfBridges([...summary.trees, ...plants], [...decks, ...crafted.decks], heightAt).map((tree) => post("tree", tree, Math.max(THINNEST_TRUNK, tree.crownRadius * TRUNK_FOOT))),
-    ...lamps.map((lamp) => post("lamp", lamp, LAMP_RADIUS)),
+    ...clearOfBridges([...summary.trees, ...plants], [...decks, ...crafted.decks], heightAt).map((tree) => post("tree", tree, { radius: Math.max(THINNEST_TRUNK, tree.crownRadius * TRUNK_FOOT) })),
+    ...lamps.map((lamp) => post("lamp", lamp, { radius: LAMP_RADIUS, footing: lampGround })),
     ...wallsAround(summary, sources).map(({ ring, open }): Wall => ({ ...wallOn(ring, heightAt, isKerbAcross(ring, walkGrid) ? KERB_LIP : OVERHEAD), ...(open === undefined ? {} : { open }) })),
     ...(crafted.rails ?? []).map(({ ring, level }): Wall => ({ kind: "wall", ring, foot: level - RAIL_FOOT, top: level + FENCE_HEIGHT })),
     ...retainingWallRings(summary.retainingWalls).map((ring) => wallOn(ring, heightAt, RETAINED_LIP)),
