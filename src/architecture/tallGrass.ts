@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute } from "three";
 import type { FacadeMaterial, Kit } from "./facade";
 
-export type GrassClump = Readonly<{ x: number; y: number; z: number; high: number; spread: number }>;
+export type GrassClump = Readonly<{ x: number; y: number; z: number; high: number; spread: number; blades?: number }>;
 const BLADES = 260;
 const GOLDEN_ANGLE = 2.39996;
 const BLADE_HALF = 0.014;
@@ -17,18 +17,18 @@ const unevenAt = (seed: number): number => {
 };
 
 export function addTallGrass(kit: Kit, clumps: readonly GrassClump[], material: FacadeMaterial): void {
-  const points = clumps.flatMap((clump, index) => Array.from({ length: BLADES }, (_, blade) => bladeOf(clump, blade, index)).flat());
+  const points = clumps.flatMap((clump, index) => Array.from({ length: clump.blades ?? BLADES }, (_, blade) => bladeOf(clump, blade, index)).flat());
   const geometry = new BufferGeometry().setAttribute("position", new Float32BufferAttribute(points, 3));
   geometry.computeVertexNormals();
   kit.add(material, geometry);
 }
 
-function bladeOf({ x, y, z, high, spread }: GrassClump, blade: number, clump: number): readonly number[] {
-  const share = Math.sqrt((blade + 0.5) / BLADES);
+function bladeOf({ x, y, z, high, spread, blades = BLADES }: GrassClump, blade: number, clump: number): readonly number[] {
+  const share = Math.sqrt((blade + 0.5) / blades);
   const angle = (blade + clump * 0.37) * GOLDEN_ANGLE;
   const [alongX, alongZ] = [Math.cos(angle), Math.sin(angle)];
   const [wx, wz] = [-alongZ * BLADE_HALF, alongX * BLADE_HALF];
-  const length = SHORTEST + (1 - SHORTEST) * unevenAt(blade + clump * BLADES);
+  const length = SHORTEST + (1 - SHORTEST) * unevenAt(blade + clump * blades);
   const out = spread * share * length;
   const tipY = y + high * (1 - DROOP * share ** 2) * length;
   const kneeY = y + high * KNEE.high * (1 - 0.5 * share ** 2) * length;

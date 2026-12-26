@@ -1,5 +1,7 @@
 import type { Probe } from "../architecture/openingProbe";
 import { InvariantError, requirePresent } from "../invariant";
+import { heightOnDeck } from "./bridges";
+import type { Deck } from "./bridges";
 import type { LinkLine, LinkSpot } from "./links";
 import { isInsideRing, reachOf, touches } from "./rings";
 import type { Ring } from "./rings";
@@ -63,6 +65,10 @@ export const laneFault = (probes: readonly Probe[]): string | null => {
   const faults = probes.map(vehicleFault);
   return faults.includes(null) ? null : (faults[0] ?? null);
 };
+
+export function floorsAt(decks: readonly Deck[], { x, z, ground }: LinkSpot & Readonly<{ ground: number }>): number[] {
+  return [ground, ...decks.flatMap((deck) => heightOnDeck(deck, x, z) ?? [])];
+}
 
 export function doorFault(probes: readonly Probe[]): string | null {
   if (probes.some(({ depth, headroom, material }) => DOOR_MATERIAL.test(material ?? "") || (depth > WAY_IN && Number.isFinite(headroom)))) return null;

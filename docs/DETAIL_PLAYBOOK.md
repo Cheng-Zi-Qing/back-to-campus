@@ -1309,3 +1309,15 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A graded sidewalk beside a plaza wall climbs for a meter. Let the low ring run on behind the wall and cover the dip in the plaza with a slab
 - A roof that meets a drum with cut corners also fills the triangle behind the cut. `pnpm proportions` reports it as a gap that the scan does not have
 - When `pnpm walkways` reports a wall or a drop on steps that can be walked, look at where the public map draws the line first: it can run 1 m beside the steps or through a stair shaft. Move the line with a `path` in `streetFixes`
+## A building of the 1960s beside a plaza newer than the scan (`English-Philosophy Building`)
+- When Street View is newer than the laser scan, measure the new ground from cameras solved against the old walls. The walls did not move, so every new wall, ramp and planter follows from them to about 0.2 m
+- A tree the scan still shows but a newer photo does not is written in `felledTrees` in `school.json` with the evidence; everything within 2.5 m of that point is left out
+- `brickPatterns` paints one picture over all its areas. A band 400 m away from the others makes every pattern coarse; draw a lone band as a thin strip that follows `heightAt` instead
+- An open brick crown on a roof (walls of one brick thickness with buttresses behind) looks like a solid block from the street. Slice the scan above the roof before closing it
+- Shade on the aerial turns lawns into paving along the north and west side of a tall building. Write them in `plantedAreas` from Street View
+- When a photo edge and ours differ, ask first which of three is wrong: the model, the pixel written down, or the camera. If known corners miss by unequal amounts, solve the camera again from scanned corners; a height you did not put into the solve (here the dock platform at -12.13) must come out right by itself
+- `fov` in `golden/sightlines.json` is the vertical one. Reading a photo with it as the horizontal one moves everything by a metre or more
+- Risers seen in one photo give the height of a landing only together with the distance. Compare with the treads in the laser scan before trusting either
+- `pnpm sightlines` sees depth only: a name sign, a door flush with the wall or a step seen flat gives a fault although it is in place. Compare those by eye in the `pnpm beside` pair
+- `pnpm building:check` looks for a door from the ground and from every deck over it, so a door at the end of a bridge walk counts. It reads the decks from the exports whose name ends in `Decks`. Prove the way over the deck with a walk test
+- Things solved along rays from one camera can all be at the wrong distance and still fit the picture. Fix the distance with the point where one of them touches the ground, then scale the rest about the camera; a printed number (here a clearance of 10'-5") tells whether it is right
