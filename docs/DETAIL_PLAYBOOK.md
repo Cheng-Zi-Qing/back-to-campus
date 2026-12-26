@@ -1402,3 +1402,5 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - **Ground lowered under a deck must end inside the deck.** The lowered ring reached a meter past the boards, and a walk that is level with them in the laser scan ended at a step of 0.39 m. `pnpm physics` got stuck there; `pnpm walkways` allows a higher step and said nothing. Let the ground slope down under the first boards
 - A planted bed listed as a wall must leave out the lamps that stand in it, or `pnpm score` counts them as lamps inside a wall
 - Before working down the list of the score, sort it by kind: 22 of its faults were shrubs in planters counted as trees inside walls, a fifth of all points
+- A check of the ends says nothing about the middle: an overpass that lay on the highway met the ground at both ends and passed for weeks. Compare the whole length with the scan
+- When a measurement is thrown away as impossible, drop the odd points, not the whole row: two points on a roof cost a bridge its 60 good ones
