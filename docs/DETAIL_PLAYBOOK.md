@@ -1176,6 +1176,8 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 
 - Measure on the packed site with an ordinary line (`pnpm opening`), and make the check fail when the page itself failed: a page that broke early looked like a page that opened in 4 seconds
 - Look at when a file is asked for, not only at how large it is. Pictures were asked for after the map had arrived, the sky after the aerial; asking for all at once saved more than two seconds
+- When the line is full, the order decides. With 18 files sharing it, the ground heights came last and the processor waited for them. Asking for the pictures only once the map is there lets them travel while the ground and the buildings are computed: 6.3 s became 5.7 s
+- A small file behind large ones can hold up everything. The buildings waited 0.8 s for 164 KB of leaf photos; asked for at the start, 5.7 s became 5.0 s. Profile the idle time too, not only the busy time
 - Nothing has to wait for a picture: make the texture at once and let the picture arrive in it, wait only before the first frame
 - A long call to the graphics card is often a wait for earlier work. Setting the size of the canvas took 1.4 s because it stood behind the sky; the wait moved on to the next call until the work itself was started earlier, during the download
 - Send only what is read: roof heights are needed on and around buildings, 22 percent of the map

@@ -121,9 +121,10 @@ const opening = shouldOpen({ search: window.location.search, hasPose: poseFromAd
 const loading = createLoadingNote(requirePresent(document.querySelector<HTMLElement>("#loading"), "#loading element"), { say: speaker.say, schoolId });
 for (const trouble of ["error", "unhandledrejection"] as const) window.addEventListener(trouble, loading.fail);
 askForSky(look);
-const arriving = Promise.all([loadMapPackage(schoolId, (summary) => void workAhead(summary)).catch(explainMissingMap), loadLandmarks(schoolId), loadMemories(schoolId)]);
+const mapPackage = loadMapPackage(schoolId, (summary) => void workAhead(summary));
+const arriving = Promise.all([mapPackage.catch(explainMissingMap), loadLandmarks(schoolId), loadMemories(schoolId)]);
 loadLeafPhotos().catch(() => undefined);
-askForFirstPictures(picturesOf(schoolId));
+void mapPackage.then(() => askForFirstPictures(picturesOf(schoolId)), () => undefined);
 const renderer = createRenderer(requirePresent(document.querySelector<HTMLElement>("#stage"), "#stage element"));
 const scene = new Scene();
 const camera = new PerspectiveCamera(58, 1, 0.2, 4000);
