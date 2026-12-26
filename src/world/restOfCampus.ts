@@ -25,7 +25,7 @@ export function createRestOfCampus(source: Source): RestOfCampus {
       growth.growFor(travel.spot(), milliseconds);
       if (!growth.isDone()) return;
       isGrown = true;
-      skies.atmosphere.drawFarShadowsAgain();
+      skies.atmosphere.drawShadowsAgain();
       gathering = gatherAlike([...scene.children.filter((thing) => thing !== grown), ...grown.children], { site: grown, prepare: (batch) => compileAhead(renderer, batch, { scene, camera, target: composer.renderTarget1 }) });
       void picturesArrived().then(() => { document.body.dataset["grown"] = "yes"; });
       void giveWeight(source);

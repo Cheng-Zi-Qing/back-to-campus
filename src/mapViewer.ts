@@ -153,7 +153,7 @@ function moveWorld(seconds: number, shaded: WalkerPosition): void {
   sound.follow(breeze);
   skies.blow(elapsedSeconds);
   if (look() === "drawn") skies.drawn()?.seeFrom(camera.position.y - plan.terrain.heightAt(camera.position.x, camera.position.z));
-  atmosphere.update(new Vector3(shaded.x, shaded.y, shaded.z));
+  atmosphere.update(new Vector3(shaded.x, shaded.y, shaded.z), camera.position);
   picture.shafts.aim(camera, atmosphere.visibleSun, lighting.shaftsNow());
   ground.blades.follow(camera, { seconds: elapsedSeconds, breeze, veer: veerAt(elapsedSeconds, visitSeed) });
   planner.follow(camera.position, camera.fov / FIELD_OF_VIEW);

@@ -14,8 +14,9 @@ export type Atmosphere = Readonly<{
   addTime: (time: TimeOfDay, picture: Texture) => void;
   rebakeLight: () => void;
   setTime: (time: TimeOfDay, look?: Look) => void;
-  update: (target: Vector3) => void;
-  drawFarShadowsAgain: () => void;
+  update: (target: Vector3, eye?: Vector3) => void;
+  drawShadowsAgain: () => void;
+  drawShadowsAlways: (isAlways: boolean) => void;
   hideSky: () => void;
   dimBy: (share: number) => void;
   blow: (seconds: number) => void;
@@ -70,8 +71,9 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer): Atmosph
       before.value = passing.before;
       beforeShare.value = passing.beforeShare;
     },
-    drawFarShadowsAgain: shadows.drawFarAgain,
-    update: (target) => shadows.follow(target, lightDirection),
+    drawShadowsAgain: shadows.drawAgain,
+    drawShadowsAlways: shadows.drawAlways,
+    update: (target, eye) => shadows.follow(target, lightDirection, eye),
     addTime: (time, picture) => {
       const dome = domeOf(time, picture);
       dome.visible = false;
@@ -86,7 +88,7 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer): Atmosph
       scene.environment = requirePresent(skies.get(time), `sky of ${time}`).lighting;
       shine(weatherOf(look)[time]);
       showDome(time);
-      shadows.drawFarAgain();
+      shadows.drawAgain();
     },
   };
 }

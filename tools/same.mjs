@@ -15,7 +15,7 @@ const SETTLED_MS = 6000;
 const MOVED_MS = 700;
 const PRESSED_MS = 900;
 const WASHED_MS = 3500;
-const FRAMES = 12;
+const FRAMES = 80;
 const isKeeping = mode === "--keep";
 if (!isKeeping && !existsSync(`${KEPT}/real.json`)) throw new Error("no pictures from before: run it with --keep on the version before the change");
 const { places } = JSON.parse(readFileSync(`public/schools/${schoolId}/map.json`, "utf8"));

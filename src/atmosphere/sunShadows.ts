@@ -1,13 +1,16 @@
-import { DirectionalLight, ShaderChunk } from "three";
-import type { Scene, Vector3 } from "three";
+import { DirectionalLight, ShaderChunk, Vector3 } from "three";
+import type { Scene } from "three";
 import { requirePresent } from "../invariant";
 
 type Layer = Readonly<{ radius: number; distance: number; pixels: number; normalBias: number; biasMeters: number }>;
-export type SunShadows = Readonly<{ sun: DirectionalLight; follow: (viewer: Vector3, towardSun: Vector3) => void; drawFarAgain: () => void }>;
+export type SunShadows = Readonly<{ sun: DirectionalLight; follow: (viewer: Vector3, towardSun: Vector3, eye?: Vector3) => void; drawAgain: () => void; drawAlways: (isAlways: boolean) => void }>;
 
 const NEAR: Layer = { radius: 95, distance: 900, pixels: 4096, normalBias: 0.06, biasMeters: 0.28 };
 const FAR: Layer = { radius: 900, distance: 1500, pixels: 4096, normalBias: 0.7, biasMeters: 0.5 };
 const DRAW_FAR_AGAIN_METERS = 200;
+const TREMBLING_METERS = 0.005;
+export const SETTLING_PICTURES = 60;
+export const RESTING_PICTURES = 60;
 
 const SUN_SHADOW = /* glsl */ `
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -67,13 +70,34 @@ export function createSunShadows(scene: Scene): SunShadows {
   const sun = createLayer(NEAR);
   const farSun = createLayer(FAR);
   farSun.intensity = 0;
-  farSun.shadow.autoUpdate = false;
+  for (const { shadow } of [sun, farSun]) shadow.autoUpdate = false;
   scene.add(sun, sun.target, farSun, farSun.target);
+  const [stoodAt, sawFrom] = [new Vector3(), new Vector3()];
   let isFarOutdated = true;
+  let stillPictures = 0;
+  const isNearOutdated = (viewer: Vector3, eye: Vector3): boolean => {
+    const hasMoved = stoodAt.distanceTo(viewer) > TREMBLING_METERS || sawFrom.distanceTo(eye) > TREMBLING_METERS;
+    if (hasMoved) {
+      stoodAt.copy(viewer);
+      sawFrom.copy(eye);
+    }
+    stillPictures = hasMoved ? 1 : stillPictures + 1;
+    return stillPictures <= SETTLING_PICTURES || (stillPictures - SETTLING_PICTURES) % RESTING_PICTURES === 0;
+  };
   return {
     sun,
-    drawFarAgain: () => { isFarOutdated = true; },
-    follow: (viewer, towardSun) => {
+    drawAgain: () => {
+      isFarOutdated = true;
+      stillPictures = 0;
+      sun.shadow.needsUpdate = true;
+    },
+    drawAlways: (isAlways) => {
+      sun.shadow.autoUpdate = isAlways;
+      stillPictures = 0;
+      sun.shadow.needsUpdate = true;
+    },
+    follow: (viewer, towardSun, eye = viewer) => {
+      if (isNearOutdated(viewer, eye)) sun.shadow.needsUpdate = true;
       aim(sun, NEAR, viewer, towardSun);
       if (!isFarOutdated && farSun.target.position.distanceTo(viewer) < DRAW_FAR_AGAIN_METERS) return;
       isFarOutdated = false;

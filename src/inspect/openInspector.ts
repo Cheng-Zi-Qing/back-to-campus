@@ -9,6 +9,7 @@ import type { Campus } from "../world/campusScene";
 import { partOf } from "../world/parts";
 import type { RestOfCampus } from "../world/restOfCampus";
 import { createEffects } from "./effects";
+import { withFreshShadows } from "./freshShadows";
 import { createInspector } from "./inspector";
 import type { Inspector } from "./inspector";
 
@@ -22,7 +23,7 @@ export function openInspector({ plan, crafted, campus, picture, skies, rest, vie
   const { ground, growth, grown, builtOnce, planner, water, trees } = campus;
   const { renderer, scene, camera, composer, occlusion, withoutOcclusion, shafts, bloom, smoothEdges, drawnGrade } = picture;
   const standing = summary.buildings.filter(blocksWalkers);
-  return createInspector({
+  return withFreshShadows(createInspector({
     renderer, scene, camera, terrain: plan.filled, world: plan.walkWorld, growAround: growth.growWithin,
     solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), covers: [trees], decks: [...plan.decks, ...crafted.decks],
     walls: [...standing.filter(({ id }) => !crafted.withOwnWalls.has(id)).map(({ ring }) => ring), ...crafted.walls],
@@ -33,5 +34,5 @@ export function openInspector({ plan, crafted, campus, picture, skies, rest, vie
     effects: createEffects({ renderer, composer, occlusion, withoutOcclusion, passes: { "sun shafts": shafts.pass, bloom, "smooth edges": smoothEdges, "drawn grade": drawnGrade } }),
     thingsOf: (part) => [...scene.children, ...grown.children].filter((thing) => partOf(thing) === part),
     sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: skies.blow, shadeAround: atmosphere.update,
-  });
+  }), atmosphere);
 }
