@@ -37,7 +37,7 @@ When another session works on the campus too, follow `docs/LANES.md`: `pnpm lane
    pnpm round <school> "<what was done>" "<what was learned>" <file it was written in>
    ```
 
-   It measures the campus again and refuses the round when another place became worse or nothing improved. A building that no longer comes from the template counts as an improvement. For work the score cannot show (windows, colors, sound) add `--unmeasured "<why>"` and prove it with pictures. Pass `"nothing new"` without a file when nothing was learned. The command refuses a lesson that was not written down, and tells you what is due: a patrol every 3 rounds, a review of the harness and a report every 5, a fresh session every 10
+   It measures the campus again and refuses the round when another place became worse or nothing improved. A building that no longer comes from the template and fewer paper-thin sheets (`pnpm paper`) count as improvements; more sheets refuse the round. For work the score cannot show (windows, colors, sound) add `--unmeasured "<why>"` and prove it with pictures. Pass `"nothing new"` without a file when nothing was learned. The command refuses a lesson that was not written down, and tells you what is due: a patrol every 3 rounds, a review of the harness and a report every 5, a fresh session every 10
 
 ## Several buildings at once
 

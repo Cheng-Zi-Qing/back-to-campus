@@ -42,10 +42,12 @@ export function verdict(before, now, { unmeasured }) {
   if (worse.length > 0) return { refusal: `made worse: ${worse.map(({ id, was, is }) => `${id} ${was} -> ${is}`).join(", ")}` };
   const [was, is] = [totalOf(before), totalOf(now)];
   const plain = before.plain && now.plain ? { was: before.plain.length, is: now.plain.length } : undefined;
-  if (is >= was && !hasFewerPlain(plain) && !unmeasured) return { refusal: `the score did not improve (${was} -> ${is}): keep working, or add --unmeasured "<why the score cannot show it>"` };
-  return { was, is, plain };
+  const sheets = before.sheets === undefined || now.sheets === undefined ? undefined : { was: before.sheets, is: now.sheets };
+  if (sheets !== undefined && sheets.is > sheets.was) return { refusal: `more paper-thin sheets: ${sheets.was} -> ${sheets.is}, see pnpm paper` };
+  if (is >= was && !hasFewer(plain) && !hasFewer(sheets) && !unmeasured) return { refusal: `the score did not improve (${was} -> ${is}): keep working, or add --unmeasured "<why the score cannot show it>"` };
+  return { was, is, plain, ...(sheets === undefined ? {} : { sheets }) };
 }
 
-const hasFewerPlain = (plain) => plain !== undefined && plain.is < plain.was;
+const hasFewer = (counted) => counted !== undefined && counted.is < counted.was;
 
-export const isStalled = (rounds) => rounds.length >= STALLED_AFTER && rounds.slice(-STALLED_AFTER).every(({ score, plain }) => score !== undefined && score.is >= score.was && !hasFewerPlain(plain));
+export const isStalled = (rounds) => rounds.length >= STALLED_AFTER && rounds.slice(-STALLED_AFTER).every(({ score, plain, sheets }) => score !== undefined && score.is >= score.was && !hasFewer(plain) && !hasFewer(sheets));

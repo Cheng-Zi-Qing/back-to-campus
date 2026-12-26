@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { launch, openMap } from "./openMap.mjs";
 import { areaOfPlace } from "./placeArea.mjs";
 import { plainBuildings } from "./scores.mjs";
+import { countSheets } from "./sheetCount.mjs";
 import { entrancesOf, knownWays, openWays } from "./openWays.mjs";
 
 const MARGIN = 8;
@@ -31,6 +32,8 @@ function patchesOf(schoolId) {
 
 export async function sweep(schoolId) {
   const patches = patchesOf(schoolId);
+  const counting = countSheets(schoolId);
+  counting.catch(() => undefined);
   const browser = await launch();
   const page = await openMap(browser, { schoolId, pose: "0,0,0,0", isInspected: true });
   await page.waitForFunction(() => window.campusInspector !== undefined);
@@ -49,5 +52,5 @@ export async function sweep(schoolId) {
   rmSync(folder, { recursive: true });
   const { places = {}, skipped = false } = JSON.parse(answer.trim().split("\n").at(-1));
   const rules = createHash("sha256").update(RULES.map((rule) => readFileSync(rule, "utf8")).join("\n")).digest("hex").slice(0, 12);
-  return { rules: skipped ? `${rules}-without-scan` : rules, plain: plainBuildings(readJson(`public/schools/${schoolId}/map.json`).buildings), places: { ...Object.fromEntries(rows.map(({ id, placement }) => [id, { faults: places[id] ?? [], placement }])), ways: { faults: [], placement: ways } } };
+  return { rules: skipped ? `${rules}-without-scan` : rules, sheets: await counting, plain: plainBuildings(readJson(`public/schools/${schoolId}/map.json`).buildings), places: { ...Object.fromEntries(rows.map(({ id, placement }) => [id, { faults: places[id] ?? [], placement }])), ways: { faults: [], placement: ways } } };
 }

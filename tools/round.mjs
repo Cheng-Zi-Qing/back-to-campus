@@ -16,16 +16,16 @@ const lesson = { date: new Date().toISOString().slice(0, 10), did, learned, file
 withRound(earlier, lesson, existsSync);
 
 const now = await sweep(schoolId);
-const { refusal, was, is, plain } = verdict(readJson(scoreFile), now, { unmeasured });
+const { refusal, was, is, plain, sheets } = verdict(readJson(scoreFile), now, { unmeasured });
 if (refusal !== undefined) {
   process.stderr.write(`round not recorded, ${refusal}\n`);
   process.exit(1);
 }
-const rounds = withRound(earlier, { ...lesson, score: { was, is }, plain, minutes: stopClock(schoolId), unmeasured }, existsSync);
+const rounds = withRound(earlier, { ...lesson, score: { was, is }, plain, sheets, minutes: stopClock(schoolId), unmeasured }, existsSync);
 writeFileSync(file, `${JSON.stringify(rounds, null, 2)}\n`);
 writeFileSync(scoreFile, `${JSON.stringify(now, null, 1)}\n`);
 startClock(schoolId);
-process.stdout.write(`round ${rounds.length} recorded, score ${was} -> ${is}${plain === undefined ? "" : `, buildings still from the template ${plain.was} -> ${plain.is}`}\n`);
+process.stdout.write(`round ${rounds.length} recorded, score ${was} -> ${is}${plain === undefined ? "" : `, buildings still from the template ${plain.was} -> ${plain.is}`}${sheets === undefined ? "" : `, paper-thin sheets ${sheets.was} -> ${sheets.is}`}\n`);
 for (const { name, todo } of dueAfter(rounds.length)) process.stdout.write(`due now, ${name}: ${todo}\n`);
 if (isStalled(rounds)) process.stdout.write(`no progress in the last ${STALLED_AFTER} rounds: mark that item (stuck) and take a different place\n`);
 process.stdout.write(`then: pnpm harness ${schoolId}\n`);

@@ -49,6 +49,14 @@ describe("the score of a campus", () => {
     expect(isStalled([{ score: { was: 9, is: 9 } }, { score: { was: 9, is: 9 }, plain: { was: 2, is: 1 } }])).toBe(false);
   });
 
+  it("accepts fewer paper-thin sheets as progress and refuses more of them", () => {
+    const [before, now] = [{ ...kept({ hall: 100 }), sheets: 41 }, { ...kept({ hall: 100 }), sheets: 35 }];
+    expect(verdict(before, now, {})).toMatchObject({ was: 100, is: 100, sheets: { was: 41, is: 35 } });
+    expect(verdict(now, before, { unmeasured: "new window frames" }).refusal).toContain("35 -> 41");
+    expect(verdict(kept({ hall: 100 }), now, {}).refusal).toContain("did not improve");
+    expect(isStalled([{ score: { was: 9, is: 9 } }, { score: { was: 9, is: 9 }, sheets: { was: 41, is: 35 } }])).toBe(false);
+  });
+
   it("refuses to compare scores that were made with different checks", () => {
     expect(verdict(kept({ hall: 100 }, "a"), kept({ hall: 10 }, "b"), {}).refusal).toContain("checks changed");
     expect(verdict(undefined, kept({ hall: 10 }), {}).refusal).toContain("no kept score");
