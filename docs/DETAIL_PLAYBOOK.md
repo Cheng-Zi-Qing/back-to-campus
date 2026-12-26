@@ -1381,3 +1381,24 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - **Lowest and highest scan points in the same cell tell a pit from a grating.** Where the lowest was 2.9 and the highest 6.4 the pit is covered at the ground; a list of lowest points alone would have dug a hole into the walk
 - **"Too small to measure" was not true.** Tables and paving bands could be read from the satellite picture once it was fitted to six roof corners of the scan (rotation 0.02 degrees, 0.112 m per pixel). When the fit gives more than a degree of rotation, two corners are paired wrongly
 - **Any glass counts as a door in `pnpm building:check`.** A mapped entrance on the east side passed for as long as cafe glazing stood there, and failed only when a grating came in front of it. It was the end of a skywalk one floor up. Two mapped entrances at the two ends of a bridge are the bridge, not doors at the ground
+
+## A building over a pond, with a wing in the air (2026-12-25, `Art Building West`)
+
+- Look the building up in `places.json` before adding it. It can be there under an older id with a template; a second entry gives two checklists and two sets of commands
+- **Solve one camera with a free field of view when its corners miss by unequal amounts.** A zoomed picture (`fov 25`) solved with fixed numbers put the walk 2 m off; with the field of view free, five corners agreed within 5 pixels
+- A thing seen from one side only looks straight. The red stair fitted two pictures as one straight flight; the third, taken along it, showed a bend. Triangulate the foot, each bend and the top on their own, each from two or more cameras
+- When a lamp or bin that you measured lands in a walk, the walk is the one to measure again, not the lamp to push aside
+- **A roof or underside whose rim lies in the plane of the wall shows as a line of dots.** Lowering the sheet is not enough: pull its outline a few centimeters inside the wall as well
+- An underside that is a single sheet has no front: where a landing ends over steps, close its front down to the ground, or the grass behind shows between the top step and the landing
+- Tag a pond in `streetFixes` with `water: lake` and a closed ring traced from the satellite picture; the map build then digs it and gives it water at the level of the river
+- Bare rock: send rays from solved cameras onto the scanned ground to find where it starts and ends, then lay `addRockFace` over that ground. Keep its tones close together; tones far apart look like camouflage
+- Pictures cut out of a screenshot need the offset of the cut added before they are measured. One forgotten offset of 60 pixels moved an underside by a meter
+- `pnpm building:check` calls every exported `build…` function with the height of the ground alone, `(heightAt)`. A function that wants an object there fails, and the check then says `NOT CHECKED, no build function` and `NOT PASSED`: give the parts that need the ground a function of their own that takes `heightAt`
+- A roof of skylight ridges is a row of saw teeth: read one north-south line of the laser scan with `pnpm scan:slice` and let each back slope run all the way down to the flat roof; ending it with a low wall halfway left a gap 1.5 m deep between two ridges
+- A pale or blue strip where two walls meet is a hole until shown otherwise: zoom in on it. The drum ended half a meter short of the studio and one looked into the building; every check passed. A test that sends rays from the street camera at the joint now holds it closed
+- A color box that a tool compares must be drawn on both pictures and looked at once: one lay over the search bar of Street View, one over shaded grass instead of the walk
+- Run `pnpm sightlines` before calling a support right. The blade in the pond looked right in every pair and stood 1.2 m off; its left and right edge from three solved cameras gave the corners, and showed that it is square to the wing, not to the map
+- An edge read off mirroring glass can be a tree in the glass: enlarge the strip of the photo before a number goes into `golden/sightlines.json`
+- **Ground lowered under a deck must end inside the deck.** The lowered ring reached a meter past the boards, and a walk that is level with them in the laser scan ended at a step of 0.39 m. `pnpm physics` got stuck there; `pnpm walkways` allows a higher step and said nothing. Let the ground slope down under the first boards
+- A planted bed listed as a wall must leave out the lamps that stand in it, or `pnpm score` counts them as lamps inside a wall
+- Before working down the list of the score, sort it by kind: 22 of its faults were shrubs in planters counted as trees inside walls, a fifth of all points

@@ -129,6 +129,8 @@ It automatically measures the length of the four sides, the ground height differ
 | Measure a building: laser shadow map, height map and aerial, same scale with coordinates | `pnpm building:scan <school> <place> <folder>`, about 2 seconds |
 | Read the numbers of a piece of the laser scan: height per cell, where the roof edge is | `pnpm scan:slice <school> <west,north,east,south> <low,high> [cell size in meters]`, about 1 second; only looks at points between the two heights |
 | Braces on a wall, truss web members | `strut.ts`: `addStrut`, given two end points |
+| Wall, plate or beam whose top and bottom slope on their own, and its ring for walking | `addSlantPanel`, `slantPanelRing`, `addSlantWall` in `src/architecture/slantPanel.ts`; example `artBuildingWestWing.ts` |
+| Bare rock on a steep bank, laid over the scanned ground with its rim sunk in | `addRockFace` in `src/architecture/rockFace.ts`; example `artBuildingWestBluff.ts` |
 | Pipe rail with two or three bars along any path, level or on a slope; `postsApart` for pickets | `addPipeRail` in `src/architecture/pipeRail.ts` |
 | What a walker bumps into at a raised bed with plants in it | `bedRims` in `src/architecture/yardFurniture.ts` |
 | Round tower or any curved wall: slabs, piers, rings and slits on one arc, flat frames along its chords for glass, sunshades and braces | `arcWall.ts`: `addArcSlab`, `chordFrames`, `onArc`, `arcPath`; angles in degrees, 90 is south; example `schools/<school>/landmarks/adlerTower.ts` |
