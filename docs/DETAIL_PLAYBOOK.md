@@ -1288,3 +1288,4 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Risers seen in one photo give the height of a landing only together with the distance. Compare with the treads in the laser scan before trusting either
 - `pnpm sightlines` sees depth only: a name sign, a door flush with the wall or a step seen flat gives a fault although it is in place. Compare those by eye in the `pnpm beside` pair
 - `pnpm building:check` measures doors from the bare ground. A door reached over a deck built well above it is reported as missing; prove that way in with a walk test
+- Things solved along rays from one camera can all be at the wrong distance and still fit the picture. Fix the distance with the point where one of them touches the ground, then scale the rest about the camera; a printed number (here a clearance of 10'-5") tells whether it is right
