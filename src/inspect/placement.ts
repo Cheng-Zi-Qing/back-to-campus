@@ -53,3 +53,11 @@ export const buried = (what: string, spots: readonly Spot[], surfaces: Pick<Surf
 
 export const swallowed = (what: string, spots: readonly Spot[], walls: readonly Ring[]): Fault[] =>
   spots.filter(({ x, z }) => walls.some((ring) => isInsideRing(ring, x, z))).map(({ x, z }) => ({ x, z, kind: "stands inside a wall", detail: what }));
+
+const SHRUB = "shrub";
+type Plant = Spot & Readonly<{ species: string }>;
+
+export const swallowedPlants = (plants: readonly Plant[], { walls, buildings }: Readonly<{ walls: readonly Ring[]; buildings: readonly Ring[] }>): Fault[] => [
+  ...swallowed("shrub", plants.filter(({ species }) => species === SHRUB), buildings),
+  ...swallowed("tree", plants.filter(({ species }) => species !== SHRUB), walls),
+];
