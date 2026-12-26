@@ -16,6 +16,7 @@ import { createGrowth } from "./world/growth";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { blocksWalkers } from "./world/buildings/raised";
 import { createWindowLights } from "./architecture/windowLights";
@@ -229,7 +230,10 @@ for (const thing of [...builtOnce, lamps.group, signs.group, shopNames.group, fl
 await loading.show("drawingFirstView");
 const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType }));
 const occlusion = createCornerShading(scene, camera);
+const withoutOcclusion = new RenderPass(scene, camera);
+withoutOcclusion.enabled = false;
 composer.addPass(occlusion);
+composer.addPass(withoutOcclusion);
 const shafts = createSunShafts();
 const bloom = new UnrealBloomPass(new Vector2(1, 1), WEATHER.sunset.glow.bloom, 0.75, 1.6);
 composer.addPass(shafts.pass);
@@ -237,7 +241,8 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const drawnGrade = createDrawnGrade();
 composer.addPass(drawnGrade);
-composer.addPass(new SMAAPass());
+const smoothEdges = new SMAAPass();
+composer.addPass(smoothEdges);
 
 const travel = createTravel(walkWorld);
 let position: WalkerPosition = travel.spot();
@@ -455,13 +460,14 @@ await warmUp(renderer, { scene, camera, target: composer.renderTarget1, pictures
 scene.matrixWorldAutoUpdate = false;
 if (new URLSearchParams(window.location.search).has("inspect")) {
   const { createInspector } = await import("./inspect/inspector");
+  const { createEffects } = await import("./inspect/effects");
   Object.assign(window, { campusInspector: createInspector({
     renderer, scene, terrain: withFilledGround(terrain, summary.retainingWalls), world: walkWorld, growAround: (spot, meters) => growth.growWithin(spot, meters),
     solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), covers: [trees], decks: [...decks, ...crafted.decks],
     walls: [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).map(({ ring }) => ring), ...crafted.walls],
     trees: planted, lamps: lampSpots, signs: signSpots, waterLevel: summary.waterLevel, walks: generated.lines.filter(({ kind, tunnel }) => TRIED_WAYS.has(kind) && !tunnel),
     standAt: (sight) => { photoSight = sight; },
-    draw: () => composer.render(), showWhole: planner.showWhole, thingsOf: (part) => [...scene.children, ...grown.children].filter((thing) => partOf(thing) === part),
+    draw: () => composer.render(), showWhole: planner.showWhole, effects: createEffects({ renderer, composer, occlusion, withoutOcclusion, passes: { "sun shafts": shafts.pass, bloom, "smooth edges": smoothEdges, "drawn grade": drawnGrade } }), thingsOf: (part) => [...scene.children, ...grown.children].filter((thing) => partOf(thing) === part),
     camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); },
   }) });
 }

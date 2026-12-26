@@ -2,6 +2,7 @@ import type { Object3D, WebGLRenderer } from "three";
 import type { Part } from "../world/parts";
 
 export type Hidden = Part | "shadows";
+export type Saving = Readonly<{ whole: number; saved: number }>;
 export type FrameWork = Readonly<{ calls: number; triangles: number; milliseconds: number }>;
 type Stage = Readonly<{ draw: () => void; thingsOf: (part: Part) => readonly Object3D[] }>;
 
@@ -26,4 +27,31 @@ export function drawFrames(renderer: WebGLRenderer, { draw, thingsOf }: Stage, {
   renderer.shadowMap.autoUpdate = true;
   info.autoReset = resets;
   return work;
+}
+
+type EffectStage = Readonly<{ draw: () => void; leaveOut: () => () => void; now: () => number }>;
+
+const middleOf = (values: readonly number[]): number => values.toSorted((one, other) => one - other)[Math.floor(values.length / 2)] ?? 0;
+
+export function savedWithout(renderer: WebGLRenderer, { draw, leaveOut, now }: EffectStage, pairs: number): Saving {
+  const card = renderer.getContext();
+  const pixel = new Uint8Array(4);
+  const drawToTheEnd = (): void => {
+    draw();
+    card.readPixels(0, 0, 1, 1, card.RGBA, card.UNSIGNED_BYTE, pixel);
+  };
+  const timeOfSettledPicture = (): number => {
+    drawToTheEnd();
+    const start = now();
+    drawToTheEnd();
+    return now() - start;
+  };
+  const measured = Array.from({ length: pairs }, () => {
+    const whole = timeOfSettledPicture();
+    const putBack = leaveOut();
+    const rest = timeOfSettledPicture();
+    putBack();
+    return { whole, saved: whole - rest };
+  });
+  return { whole: middleOf(measured.map(({ whole }) => whole)), saved: middleOf(measured.map(({ saved }) => saved)) };
 }

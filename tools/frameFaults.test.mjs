@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { frameFaults, heaviest, spreadOut } from "./frameFaults.mjs";
+import { frameFaults, heaviest, middleOne, spreadOut } from "./frameFaults.mjs";
 
 const view = (place, triangles, calls = 100) => ({ place, triangles, calls });
 
@@ -13,6 +13,10 @@ describe("the time of one picture", () => {
     expect(fault).toContain("Arena");
     expect(fault).toContain("sunset");
     expect(fault).toContain("21.4");
+  });
+
+  it("takes the view in the middle as the usual one", () => {
+    expect(middleOne([{ triangles: 9 }, { triangles: 1 }, { triangles: 4 }])).toEqual({ triangles: 4 });
   });
 
   it("stands only once where several named places lie close together", () => {

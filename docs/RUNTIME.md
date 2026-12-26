@@ -66,4 +66,19 @@ A line is what disappears when that part is hidden, in the picture and in the re
 - Whatever measures the campus from another place must call `showWhole` first, or thin parts are missing where nobody stands
 - Do not change source files while a check has the page open: the dev server reloads it and the check breaks off
 
-Still the largest: the mirror where water is seen (it needs its own, coarser choice), lamps, signs, rocks and walls that look the same at any distance, and thousands of separate objects. Views with few triangles are slow too (`MacLean Hall`, 50 ms), so part of the time goes into pixels, which this account does not show yet.
+Next, as seen then: the mirror where water is seen (it needs its own, coarser choice), lamps, signs, rocks and walls that look the same at any distance, and thousands of separate objects. Views with few triangles are slow too (`MacLean Hall`, 50 ms), so part of the time goes into pixels, which this account does not show yet.
+
+## Pixels and effects are in the account too (2026-12-25)
+
+`pnpm frames <school>` now says what every effect costs, for the heaviest view and for the one in the middle. The same view is drawn by turns with and without the effect, and the middle one of the differences counts, so a busy computer hardly moves it. `pnpm frames <school> "<place>"` measures one place only.
+
+- **Corner shading took 15 to 25 ms of a picture and takes under 1 now.** `transparencyAware: false` was set, but the N8AO package switches it on again when the first see-through thing arrives later, and then draws twice more. `src/look/cornerShading.ts` switches off that search as well; a test watches it. Only grass at one's feet looks slightly different, a little darker between the blades
+- The answer whether water is seen comes 2 to 6 pictures late, not one or two. After a jump the mirror is drawn at once and the late answer about the old place is thrown away. A tool must let 14 pictures pass after moving the camera
+- Glow, sun shafts and edge smoothing together cost a few milliseconds: not worth work now
+
+| | Objects | Million triangles | Milliseconds |
+|---|---|---|---|
+| Heaviest view (`Mayflower Residence Hall`) | 5789 | 12.5 | 60 to 89 |
+| Middle view (`Pappajohn Biomedical Discovery Building`) | 1324 | 4.7 | 33 to 49 |
+
+With a sixteenth of the pixels the middle view still takes about 25 of 35 ms. The rest is triangles and objects: grass 1.7 million and small things 1.35 million of 4.7 come next, then the mirror where water is seen (5.1 of 12.5).
