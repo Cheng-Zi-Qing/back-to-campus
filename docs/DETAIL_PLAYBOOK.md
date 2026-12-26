@@ -1576,3 +1576,14 @@ The building stands at 18 degrees. On a north-south grid every edge of it was a 
 - A house that steps up a slope is one outline with three roofs: cut it with `splitFootprints`, then give all the pieces the same entry in `looks`, by number, or each gets a wall of its own color
 - Try a rule for the whole campus on the saved scan (`roof_scan.i16`) before rebuilding: a rule that looked for decks by itself improved 37 houses and spoiled 115, and six gentler versions still spoiled more than they improved, so it was dropped. Count how many get worse, not only the one you looked at
 - A row of higher points along the edge of a flat roof is a parapet: keep the wall and sink the roof inside it (`Pappajohn Biomedical Discovery Building`, 0.85 m)
+
+## Three sides from the people who built it (`College of Public Health Building`, 2026-12-26)
+
+The directory photo showed one corner. The engineers' project page, an award listing and the campus news about the opening gave the long front, the west entrance and a picture from the air within a few minutes, and the building could be made without Street View.
+
+- Search for "<building> architect" first; the listing names the firms. Then open the project pages of the architect **and the engineers**, school design awards, and the gallery of the news story about the opening. Interiors tell something too: what one sees through the glass and where the floors are
+- Long windows in a wall seen at an angle: take the height of the wall in pixels at both ends, `r` = near height / far height, and `f` = share of the way in the picture. The share on the real wall is `f / (r - (r - 1) * f)`. Each row was measured alone; they did not share a rhythm, and one common grid would have been wrong on every side
+- The scan gives the box, the photo its underside: glass boxes that stick out show in the scan only as a lower roof, so read the height of their underside from the photo
+- After a fix to a height, run `pnpm levels` on that spot before reporting it. The two sunk roofs of `Pappajohn Biomedical Discovery Building` were reported as done while a cover of the shared wall part still lay across them; `addRibbonTower` now takes `parapet`
+- A roof window that looks like a pyramid from far away may be half of one: a slice in cells of 0.5 m shows whether all sides slope. At `Hardin Library for the Health Sciences` two plates rise from a corner and the third side stands upright, eight times in eight directions, so one part with a corner, two arms and a peak draws them all
+- When the checklist limit refuses a new building, do not raise it and do not rename the row: close an old open row for which the scan or a photo is already on the computer

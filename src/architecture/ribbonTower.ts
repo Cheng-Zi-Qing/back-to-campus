@@ -6,11 +6,12 @@ import { setBack } from "./glazedWall";
 import { addPlainWall, cornersOf } from "./parapetBlock";
 import { facadeFrame } from "./parts";
 import type { PlanPoint } from "./parts";
+import { addFlatTop } from "./windowedBlock";
 
 type Layer = readonly [bottom: number, top: number];
 export type RibbonTower = Readonly<{
   plot: Plot; sides: readonly Side[]; ribbons: readonly Layer[]; bottom: number; top: number;
-  wall: FacadeMaterial; frameMaterial: FacadeMaterial; pane: number; shade?: number; lowestGlass?: FacadeMaterial;
+  wall: FacadeMaterial; frameMaterial: FacadeMaterial; pane: number; shade?: number; parapet?: number; lowestGlass?: FacadeMaterial;
 }>;
 export type RibbonWalls = Omit<RibbonTower, "plot" | "sides"> & Readonly<{ outline: readonly PlanPoint[]; edges: readonly number[] }>;
 const EDGE_OF: Readonly<Record<Side, number>> = { north: 0, east: 1, south: 2, west: 3 };
@@ -28,13 +29,14 @@ export function addRibbonTower(kit: Kit, { plot, sides, ...look }: RibbonTower):
   addRibbonWalls(kit, { ...look, outline: cornersOf(plot), edges: sides.map((side) => EDGE_OF[side]) });
 }
 
-export function addRibbonWalls(kit: Kit, { outline, edges, ribbons, bottom, top, wall, frameMaterial, pane, shade = 0, lowestGlass = "curtainGlass" }: RibbonWalls): void {
+export function addRibbonWalls(kit: Kit, { outline, edges, ribbons, bottom, top, wall, frameMaterial, pane, shade = 0, parapet = 0, lowestGlass = "curtainGlass" }: RibbonWalls): void {
   const frames = edges.map((edge) => facadeFrame(requirePresent(outline[edge], "corner"), requirePresent(outline[(edge + 1) % outline.length], "next corner")));
   for (const [low, high] of spandrelsOf({ ribbons, bottom, top })) {
     for (const frame of frames) addPlainWall(kit, frame, { bottom: low, top: high, material: wall });
     addPlane(kit, { outline, height: low, material: wall, facing: "down" });
-    addPlane(kit, { outline, height: high, material: wall, facing: "up" });
+    if (parapet === 0 || high !== top) addPlane(kit, { outline, height: high, material: wall, facing: "up" });
   }
+  if (parapet > 0) addFlatTop(kit, { outline, top, drop: parapet, wall, trim: wall });
   const lowestSill = Math.min(...ribbons.map(([sill]) => sill));
   for (const [sill, head] of ribbons) {
     const glass = sill === lowestSill ? lowestGlass : "curtainGlass";
