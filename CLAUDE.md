@@ -8,7 +8,8 @@
 - Before making or changing the ground, lawns, roads or sidewalks, read `docs/GROUND.md`; after changing what the ground is made of or rebuilding the map, run `pnpm ground <school>`; after changing grass, run `pnpm grass <school>`; after changing a street's surface, run `pnpm streets <school>`; after changing how paving is laid, run `pnpm slabs <school>`; after changing lamps, run `pnpm lamps <school>`
 - Before making or changing the sky, clouds, sun, shadows or haze, read `docs/SKY.md`: everything starts from the sun and must obey physics; after the change, run `pnpm sky <school>` and `pnpm facades <school>`
 - Before making or changing a river, lake or pond, read `docs/WATER.md`: from above you see the water body in the aerial's color, seen flat you see the sky; after the change, run `pnpm water <school>`
-- After adding something that is loaded or built before the first view, run `pnpm site <school>` and `pnpm opening <school>`
+- Before changing how things are loaded, drawn near or far, or taken away again, read `docs/RUNTIME.md`: one grid, one planner, one account; no part decides on near and far by itself
+- After adding something that is loaded or built before the first view, run `pnpm site <school>` and `pnpm opening <school>`; after adding something that is drawn in every picture, or many things, run `pnpm frames <school>`
 - Before changing how one walks, jumps or bumps into things, read `docs/PHYSICS.md`; after that, and after adding solids, walls or decks, run `pnpm physics <school>`
 - Before making or changing the paths, doors and relative positions between two buildings, read `docs/CONNECTIONS.md`; first run `pnpm outlines <school>` and `pnpm links <school> "<building A>" "<building B>"`
 - Polish automatically by `docs/LOOP.md`; the list of problems and the progress are in `schools/<school>/PROGRESS.md`, update it after every round

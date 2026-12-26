@@ -233,7 +233,7 @@ Rules guarded automatically by tests: game modes do not import each other; game 
 - People can walk through walls into buildings; there is no collision yet
 - The shrubs, clipped hedges and low chain fences around the lawns in front of the four Pentacrest buildings are not done yet
 - Survey and compile are still combined in one file, `factory/survey.py`
-- The visuals are already tiled and simplified at a distance, but the data is still loaded all at once; there is no format version number
+- The visuals are already tiled and simplified at a distance, but every part has its own tiles and distances and the data is still loaded all at once; there is no format version number. How this gap is closed is in [RUNTIME.md](RUNTIME.md)
 - The automatic check that "no school name appears" is not written yet
 
 ## 9. To be discussed

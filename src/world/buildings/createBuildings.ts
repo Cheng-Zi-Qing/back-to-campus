@@ -3,6 +3,7 @@ import type { WindowLights } from "../../architecture/windowLights";
 import type { Random } from "../../random";
 import { groupIntoChunks, reachOfChunk } from "../chunks";
 import type { Piece } from "../growth";
+import { piecesOf } from "../parts";
 import type { HeightGrid } from "../heightGrid";
 import type { Building } from "../mapPackage";
 import { cornerOf, planRoofs } from "./flatRoofs";
@@ -69,5 +70,5 @@ export async function createBuildings(buildings: readonly Building[], source: Bu
     group.add(next.chunk.near);
     showNear(next.chunk, true);
   };
-  return { pieces: [...walls, ...roofs], group, follow };
+  return { pieces: [...piecesOf("plain buildings", walls), ...piecesOf("roofs", roofs)], group, follow };
 }

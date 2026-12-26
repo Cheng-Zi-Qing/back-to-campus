@@ -22,6 +22,7 @@
     "opening": "node tools/opening.mjs",
     "patrol": "node tools/patrol.mjs",
     "cost": "node tools/frameCost.mjs",
+    "frames": "node tools/frames.mjs",
     "links": "node tools/links.mjs",
     "bridges": "node tools/bridges.mjs",
     "flicker": "node tools/flicker.mjs",
