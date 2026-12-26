@@ -43,6 +43,12 @@ class SplitFootprints(unittest.TestCase):
         self.assertEqual({"building": "hospital", "name": "South"}, found[70])
         self.assertEqual("North", found[7]["name"])
 
+    def test_a_house_without_a_name_can_be_cut(self):
+        house = {"building": "apartments"}
+        cut = {"splitFootprints": [{"of": 7, "between": [[6.1, 8], [4, 8.1]], "parts": [{"id": 7, "inside": [2, 2]}, {"id": 70, "inside": [5, 15]}]}]}
+        self.assertEqual([(7, house), (70, house)], [(identity, tags) for identity, tags, _ in split_ways([(7, house, RING)], cut)])
+        self.assertEqual({7: house, 70: house}, tags_of_parts({7: house}, cut))
+
 
 if __name__ == "__main__":
     unittest.main()
