@@ -1275,3 +1275,12 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A planter as one closed collision ring puts its own trees "inside a wall". Use the rim only: `slottedWallRings` around the closed outline
 - A new plaza is grass until `pavedAreas` says otherwise: the aerial sees tree crowns, not concrete. Look at the first picture of the ground before trusting the model around it
 - `pnpm shots` counts headings against the compass: a positive one turns west. Compass 110 is -1.92
+
+## Glass and panel buildings of the 2000s (`Pomerantz Center`)
+
+- **Solve every camera together, then read every number from two of them.** Twelve panoramas shared about forty corners of the laser scan. An edge read from one camera on a guessed plane was wrong three times by one to two meters: the doors stood in front of the glass, not in it. An edge seen from two cameras gives its own plane
+- **Find the grid of levels first.** Sill, bar, sunshade and head repeat every 4.27 m on all wings, also where the plan turns by nine degrees. One table of levels in the plan file placed every window, bar and shade
+- A glass bay whose foot and head are not parallel is a twisted surface. As one quad it folds along its diagonal and swallows half of its bars. Divide it into small panes along the straight lines between foot and head
+- Planted shrubs stand on the ground of the map. In a raised bed they sink below the rim, and only the tallest one shows. Use `addBedShrubs` with the soil height
+- The laser scan smears a wing into the ground beside it. Before drawing a bed, compare its soil with the ground on a half-meter grid in a test: too low is grass coming through the mulch, too high is a floating bed
+- A building turned by a few degrees needs only one function from its own two axes to map meters. Every part takes a frame between two points, so nothing else has to know about the turn
