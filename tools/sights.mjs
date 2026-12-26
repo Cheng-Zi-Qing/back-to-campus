@@ -1,7 +1,8 @@
 import { mkdir } from "node:fs/promises";
 import { saveContactSheet } from "./contactSheet.mjs";
+import { readSchool, startLoader } from "./craftedParts.mjs";
 import { launch, openMap } from "./openMap.mjs";
-import { sightOf } from "./sightList.mjs";
+import { misplacedSight, sightOf } from "./sightList.mjs";
 
 const SIZE = { width: 1200, height: 800 };
 const FIRST_LOAD_MS = 20000;
@@ -11,6 +12,15 @@ const [schoolId, folder, ...spots] = process.argv.slice(2);
 if (!schoolId || !folder || spots.length === 0) throw new Error("usage: pnpm sights <school> <folder> name=x,y,z,compass[,pitch[,width of view]] ...");
 
 const sights = spots.map(sightOf);
+const { map, terrain } = readSchool(schoolId);
+const loader = await startLoader();
+const { createHeightGrid } = await loader.ssrLoadModule("/src/world/heightGrid.ts");
+await loader.close();
+const { heightAt } = createHeightGrid(map.areaMeters, terrain);
+for (const sight of sights) {
+  const fault = misplacedSight(sight, { groundAt: heightAt, buildings: map.buildings });
+  if (fault !== undefined) process.stderr.write(`camera ${sight.name} stands ${fault}\n`);
+}
 await mkdir(folder, { recursive: true });
 const browser = await launch();
 try {

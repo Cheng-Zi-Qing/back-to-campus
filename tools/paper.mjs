@@ -7,22 +7,22 @@ const { map, terrain } = readSchool(schoolId);
 const server = await startLoader();
 const SEEN_FROM = 9;
 const BESIDE = 0.2;
+const WITHOUT_WALLS = ["canopy", "shelter"];
 const say = (text) => process.stdout.write(`${text}\n`);
 
 try {
-  const [{ createHeightGrid }, { paperEdges }] = await Promise.all(["/src/world/heightGrid.ts", "/src/inspect/paperEdges.ts"].map((path) => server.ssrLoadModule(path)));
+  const [{ createHeightGrid }, { paperEdges }, { bodyOfTemplate }] = await Promise.all(["/src/world/heightGrid.ts", "/src/inspect/paperEdges.ts", "/src/inspect/templateBodies.ts"].map((path) => server.ssrLoadModule(path)));
   const { heightAt } = createHeightGrid(map.areaMeters, terrain);
   const { built } = await loadCrafted((path) => server.ssrLoadModule(path), schoolId, heightAt);
   const isWanted = (name) => name.toLowerCase().includes(wanted.toLowerCase());
   for (const { skipped } of built) if (skipped && isWanted(skipped)) say(`  not looked at: ${skipped}`);
-  const placed = built.filter(({ parts }) => parts instanceof Map).map(({ name, parts }) => {
-    const painted = [...parts].map(([material, geometry]) => ({ material, geometry }));
-    return { name, painted, bounds: painted.reduce((box, { geometry }) => box.expandByObject(new Mesh(geometry)), new Box3()).expandByScalar(BESIDE) };
-  });
+  const placedHouse = (name, painted) => ({ name, painted, bounds: painted.reduce((box, { geometry }) => box.expandByObject(new Mesh(geometry)), new Box3()).expandByScalar(BESIDE) });
+  const placed = built.filter(({ parts }) => parts instanceof Map).map(({ name, parts }) => placedHouse(name, [...parts].map(([material, geometry]) => ({ material, geometry }))));
+  const fromTemplate = map.buildings.filter(({ isLandmark, isOpenRoof, type }) => !isLandmark && !isOpenRoof && !WITHOUT_WALLS.includes(type)).map((house) => placedHouse(house.name ?? `${house.id}`, bodyOfTemplate(house)));
   const chosen = placed.filter(({ name }) => isWanted(name));
   if (chosen.length === 0) throw new Error(`no building made by hand called ${wanted}`);
   const faults = chosen.flatMap((house) => {
-    const nextDoor = placed.filter((other) => other !== house && other.bounds.intersectsBox(house.bounds)).flatMap(({ painted }) => painted);
+    const nextDoor = [...placed, ...fromTemplate].filter((other) => other !== house && other.bounds.intersectsBox(house.bounds)).flatMap(({ painted }) => painted);
     return paperEdges(house.painted, heightAt, { nextDoor }).map((fault) => ({ name: house.name, ...fault }));
   });
   const total = faults.reduce((sum, { open }) => sum + open, 0);
