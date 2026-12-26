@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { paperEdges } from "../inspect/paperEdges";
 import { requirePresent } from "../invariant";
 import type { FacadeMaterial } from "./facade";
-import { addSeating, clippedSouthOf, decksAlong, seatsIn, standEnd } from "./grandstand";
+import { addSeating, clippedSouthOf, decksAlong, seatsIn, standEnd, steppedSeams } from "./grandstand";
 import type { SeatingBlock } from "./grandstand";
 import { createMeshKit } from "./meshKit";
 
@@ -149,5 +149,31 @@ describe("the walls of a grandstand", () => {
     const wall = new Mesh(fronted, new MeshBasicMaterial({ side: DoubleSide }));
     const first = heightOf("concrete", 0.4, 10.3) ?? 0;
     expect(new Raycaster(new Vector3(0.1, 100, 10.3), new Vector3(0, -1, 0)).intersectObject(wall)[0]?.point.y).toBeCloseTo(first + 0.8);
+  });
+});
+
+describe("two blocks that meet at a bend", () => {
+  const seam = [{ x: 0, z: 0 }, { x: 0, z: 20 }] as const;
+  const rake = [{ share: 0, y: 2 }, { share: 1, y: 12 }];
+  const shared = { profile: rake, foot: { front: 0, sides: 0 }, walls: [false, false] } as const;
+  const west: SeatingBlock = { ...shared, front: [{ x: -20, z: 0 }, seam[0]], back: [{ x: -20, z: 20 }, seam[1]] };
+  const east: SeatingBlock = { ...shared, front: [seam[0], { x: 12, z: -4 }], back: [seam[1], { x: 30, z: 8 }] };
+
+  it("are reported when their steps have different heights along the seam", () => {
+    expect(steppedSeams([west, east])).toEqual([{ x: 0, z: 10, rows: [25, 23] }]);
+  });
+
+  it("have the same steps once they are given the same number of rows", () => {
+    expect(steppedSeams([west, { ...east, rows: 25 }])).toEqual([]);
+  });
+
+  it("keep every row on the plan of its own block", () => {
+    const rowsOfSeats = new Set(seatsIn({ ...east, rows: 25 }).map(({ y }) => y));
+    expect(rowsOfSeats.size).toBe(25);
+  });
+
+  it("are left alone when they only touch at one end", () => {
+    const beyond: SeatingBlock = { ...shared, front: [seam[1], { x: 20, z: 20 }], back: [{ x: 0, z: 33 }, { x: 20, z: 33 }] };
+    expect(steppedSeams([west, beyond])).toEqual([]);
   });
 });

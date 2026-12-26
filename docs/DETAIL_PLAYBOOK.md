@@ -1438,3 +1438,8 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - **Ask for the map before the program runs.** The first byte of a file on the live site took 0.5 to 0.8 s (`curl`), and the map was only asked for once the program had loaded. `pnpm site` now writes links for the map, both height files and the code of the buildings into the page: 8.0 to 7.6 s in a local copy with 0.45 s of delay added to every request
 - **More early downloads can be slower.** With the ground pictures and surfaces asked for early as well it took 8.4 to 8.6 s: they shared the line with the terrain, which everything waits for. Compare both versions under the same delay before keeping such a change; without the delay the local site hides it
 - What is left is mostly the amount: 10 MB take 4 s at 20 Mbit/s. The heights are already stored as differences to their neighbors. Rounding the terrain to 2 cm would take it from 2.8 to 2.2 MB, but that changes the ground and has not been tried
+
+## Stands that bend (2026-12-26, `Kinnick Stadium`)
+
+- **Blocks that share an edge need the same number of rows.** Each block counted its rows from its own depth, 37, 36 and 35, so at the bends the steps had different heights and red brick showed through the slits. Give them one `rows`; `steppedSeams(blocks)` in `src/architecture/grandstand.ts` names every seam where the counts differ. It also found two seams that `pnpm paper` had not reported
+- A sheet reported on top of a wall can be the lid of a hole: look down beside it. Between the side wall of the stand and the brick wall outside one could see the ground
