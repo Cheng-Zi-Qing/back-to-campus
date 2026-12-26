@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Deck } from "../world/bridges";
-import { buried, deckFaults, swallowed } from "./placement";
+import { buried, deckFaults, swallowed, swallowedPlants } from "./placement";
 
 const flatGround: Parameters<typeof deckFaults>[1] = { groundAt: () => 0, surfaceAt: () => 0, isBlocked: () => false };
 const ramp = (from: number, to: number): Deck => ({ kind: "path", width: 2, points: [{ x: 0, y: from, z: 0 }, { x: 10, y: to, z: 0 }] });
@@ -28,5 +28,13 @@ describe("placement faults", () => {
   it("finds a tree standing inside a building", () => {
     const wall = [[0, 0], [4, 0], [4, 4], [0, 4]] as const;
     expect(swallowed("tree", [{ x: 2, z: 2 }, { x: 9, z: 2 }], [wall])).toEqual([{ x: 2, z: 2, kind: "stands inside a wall", detail: "tree" }]);
+  });
+
+  it("lets a shrub stand in a planter, but not in a building, and a tree in neither", () => {
+    const planter = [[0, 0], [4, 0], [4, 4], [0, 4]] as const;
+    const building = [[10, 0], [14, 0], [14, 4], [10, 4]] as const;
+    const plants = (["shrub", "oak"] as const).flatMap((species) => [{ x: 2, z: 2, species }, { x: 12, z: 2, species }]);
+    const found = swallowedPlants(plants, { walls: [planter, building], buildings: [building] });
+    expect(found.map(({ x, detail }) => `${detail} ${x}`)).toEqual(["shrub 12", "tree 2", "tree 12"]);
   });
 });

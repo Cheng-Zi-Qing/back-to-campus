@@ -7,7 +7,7 @@ import { leavesOverBridges } from "../world/treesBesideBridges";
 import { lampFooting } from "../world/lampFooting";
 import type { Part } from "../world/parts";
 import type { WalkWorld } from "../walk/walker";
-import { buried, deckFaults, swallowed } from "./placement";
+import { buried, deckFaults, swallowed, swallowedPlants } from "./placement";
 import type { Fault } from "./placement";
 import { colorsFromAbove } from "./colorsFromAbove";
 import { crownsDrawn } from "./crowns";
@@ -29,14 +29,15 @@ import type { WalkFault } from "./walkways";
 const SIGHT_METERS = 60;
 const BESIDE_DECK_METERS = 25;
 type Spot = Readonly<{ x: number; z: number }>;
+type PlantedTree = Parameters<typeof leavesOverBridges>[0][number] & Parameters<typeof swallowedPlants>[0][number];
 type Campus = Readonly<{
   renderer: WebGLRenderer; scene: Scene; terrain: HeightGrid; world: WalkWorld; growAround: (spot: Spot, meters: number) => void;
-  solids: ReadonlySet<Object3D>; covers: readonly Object3D[]; decks: readonly Deck[]; walls: readonly Ring[]; trees: Parameters<typeof leavesOverBridges>[0]; lamps: readonly Spot[]; signs: readonly Spot[]; walks: Parameters<typeof walkFaults>[0]; waterLevel: number;
+  solids: ReadonlySet<Object3D>; covers: readonly Object3D[]; decks: readonly Deck[]; walls: readonly Ring[]; buildings: readonly Ring[]; trees: readonly PlantedTree[]; lamps: readonly Spot[]; signs: readonly Spot[]; walks: Parameters<typeof walkFaults>[0]; waterLevel: number;
   standAt: (sight: Sight | undefined) => void; draw: () => void; showWhole: () => void; effects: Readonly<Record<string, () => () => void>>; thingsOf: (part: Part) => readonly Object3D[]; camera: Camera; sun: Vector3; light: Vector3; blow: (seconds: number) => void; shadeAround: (spot: Vector3) => void;
 }>;
 export type Inspector = Readonly<{ lateShadows: (metersAhead: number) => number; standAt: (sight: Sight | undefined) => void; eye: () => readonly number[]; frame: (without: Hidden | undefined, frames: number) => FrameWork; effects: () => readonly string[]; saving: (effect: string, pairs: number) => Saving; walls: (views: readonly WallView[]) => number[]; colors: (spots: readonly Spot[], square: Readonly<{ meters: number; cells: number }>) => ReturnType<typeof colorsFromAbove>; edges: (view: Readonly<{ sight: Sight; lines: readonly SightLine[] }>) => SeenEdge[][]; heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; walkways: () => WalkFault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; mirrors: () => ReturnType<typeof skyInMirrors>; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
 
-export function createInspector({ renderer, scene, terrain, world, growAround, solids, covers, decks, walls, trees, lamps, signs, walks, waterLevel, standAt, draw, showWhole, effects, thingsOf, camera, sun, light, blow, shadeAround }: Campus): Inspector {
+export function createInspector({ renderer, scene, terrain, world, growAround, solids, covers, decks, walls, buildings, trees, lamps, signs, walks, waterLevel, standAt, draw, showWhole, effects, thingsOf, camera, sun, light, blow, shadeAround }: Campus): Inspector {
   return {
     standAt,
     eye: () => camera.position.toArray(),
@@ -85,9 +86,9 @@ export function createInspector({ renderer, scene, terrain, world, growAround, s
     faults: ({ west, east, north, south }) => {
       const isWithin = ({ x, z }: Spot): boolean => x > west && x < east && z > north && z < south;
       const surfaces = { groundAt: terrain.heightAt, surfaceAt: world.surfaceAt, isBlocked: world.isBlocked };
-      const footings: Readonly<Record<string, typeof surfaces>> = { lamp: { ...surfaces, groundAt: lampFooting(terrain, world.surfaceAt).heightAt } };
-      const standing = Object.entries({ tree: trees.filter(isWithin), lamp: lamps.filter(isWithin) });
-      return [...deckFaults(decks, surfaces), ...standing.flatMap(([what, spots]) => [...swallowed(what, spots, walls), ...buried(what, spots, footings[what] ?? surfaces)]), ...buried("sign", signs, surfaces)].filter(isWithin);
+      const lampSurfaces = { ...surfaces, groundAt: lampFooting(terrain, world.surfaceAt).heightAt };
+      const [plants, posts] = [trees.filter(isWithin), lamps.filter(isWithin)];
+      return [...deckFaults(decks, surfaces), ...swallowedPlants(plants, { walls, buildings }), ...buried("tree", plants, surfaces), ...swallowed("lamp", posts, walls), ...buried("lamp", posts, lampSurfaces), ...buried("sign", signs, surfaces)].filter(isWithin);
     },
   };
 }
