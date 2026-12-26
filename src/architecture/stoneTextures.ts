@@ -11,7 +11,7 @@ export const WHOLE_TILE_METERS = 3;
 export const ROOF_TILE_METERS = 4;
 
 export type SurfaceTextures = Readonly<{ color: KeptTexture; relief: KeptTexture }>;
-type Block = Readonly<{ x: number; y: number; width: number; height: number; hue: number; light: number; saturation: number; relief: number }>;
+export type Block = Readonly<{ x: number; y: number; width: number; height: number; hue: number; light: number; saturation: number; relief: number }>;
 
 export function createAshlarTextures(random: Random): SurfaceTextures {
   const blocks = layBlocks(random, { minHeight: 0.2, maxHeight: 0.36, minWidth: 0.42, maxWidth: 0.95, tileMeters: ASHLAR_TILE_METERS });
@@ -232,7 +232,7 @@ function blockTone(random: Random, depth: number): Pick<Block, "hue" | "light" |
 
 type Paint = Readonly<{ blocks: readonly Block[]; random: Random; mortar: string; mortarPixels: number; bedPixels?: number; grain: number; blotches: number; size?: number }>;
 
-function paintSurface({ blocks, random, mortar, mortarPixels, bedPixels = mortarPixels, grain, blotches, size = SIZE }: Paint): SurfaceTextures {
+export function paintSurface({ blocks, random, mortar, mortarPixels, bedPixels = mortarPixels, grain, blotches, size = SIZE }: Paint): SurfaceTextures {
   const color = blankCanvas(size);
   const relief = blankCanvas(size);
   color.fillStyle = mortar;
