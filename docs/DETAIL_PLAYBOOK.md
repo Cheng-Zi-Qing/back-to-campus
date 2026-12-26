@@ -1298,3 +1298,14 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - An outline that steps around a recess is easy to close at the wrong corner, and then the roof has a slit no picture from the street shows. `pnpm proportions` found it, `pnpm inspect` did not; look at the plan picture for thin strips of ground color, and test one point behind the recess
 - An edge to measure in `golden/sightlines.json` must be long and nearly level or upright at that spot. The tip of a thin panel seen end on moves 24 pixels in height for 5 pixels sideways and calls a good model wrong
 - A building turned by a few degrees needs only one function from its own two axes to map meters. Every part takes a frame between two points, so nothing else has to know about the turn
+## A building on a turned grid with folded walls (`Lindquist Center`)
+- **Find the grid in the scan, not in the photo.** The tips and corners of the roof edge fell on one grid of 7.315 m (24 ft) turned 0.57 degrees, and every bay, column and window followed from it. With the grid, one table of faces described 13 walls, and the first picture from the camera of the photo already fitted within a few pixels
+- One solved camera makes a wall flat: project the photo onto the plane of the wall and read windows in meters. Write the edges into `golden/sightlines.json` before the model exists
+- A thing in the yard that the scan does not show (a sign, a lamp, a light bollard) is placed by two pictures with solved cameras. Its height near the ground comes out about 0.3 m too low when the camera was solved from the roof: take the ground from the scan
+- Street View `fov` in the address is the angle from top to bottom. Read as the angle across, a window landed 17 m behind its wall
+- A dark triangle on the wall below a pointed bay is its shadow, not a part
+- A flight, its landing and the next flight are one deck. A deck reaches half its width past its ends, so a wide flight is laid as several narrow lanes, or it lifts the ground 7 m away
+- Plants stand on the terrain. A raised bed needs its soil height in `terrainGrades` too, on a ring that stays 1 m inside the walls, or its shrubs vanish behind them
+- A graded sidewalk beside a plaza wall climbs for a meter. Let the low ring run on behind the wall and cover the dip in the plaza with a slab
+- A roof that meets a drum with cut corners also fills the triangle behind the cut. `pnpm proportions` reports it as a gap that the scan does not have
+- When `pnpm walkways` reports a wall or a drop on steps that can be walked, look at where the public map draws the line first: it can run 1 m beside the steps or through a stair shaft. Move the line with a `path` in `streetFixes`

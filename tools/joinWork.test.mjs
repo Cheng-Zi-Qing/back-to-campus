@@ -29,6 +29,15 @@ describe("joining the work of two desks", () => {
     expect(joinText(conflict(['  "place": "a",', '  "at": {'], [], ['  "place": "b",', '  "at": {'])).open).toBe(1);
   });
 
+  it("keeps the rows and sections that both sides added to a document, sections apart", () => {
+    expect(joinText(conflict(["| Mon | hall |"], [], ["| Tue | tower |"])).text).toBe("before\n| Mon | hall |\n| Tue | tower |\nafter");
+    expect(joinText(conflict(["## Hall", "", "- brick"], [], ["## Tower", "", "- glass"])).text).toBe("before\n## Hall\n\n- brick\n\n## Tower\n\n- glass\nafter");
+  });
+
+  it("leaves a line of a document open when both sides wrote it anew", () => {
+    expect(joinText(conflict(["- [x] hall done"], ["- [ ] hall"], ["- [ ] hall, tower next"])).open).toBe(1);
+  });
+
   it("joins data by its structure and refuses two answers to one question", () => {
     const base = { views: [{ id: 1 }], at: 1 };
     expect(joinJson(base, { views: [{ id: 1 }, { id: 2 }], at: 1 }, { views: [{ id: 1 }, { id: 3 }], at: 5 })).toEqual({ views: [{ id: 1 }, { id: 2 }, { id: 3 }], at: 5 });
