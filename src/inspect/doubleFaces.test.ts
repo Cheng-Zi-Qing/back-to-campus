@@ -22,6 +22,14 @@ describe("two faces in one place", () => {
     expect(doubleFaces([{ material: "redBrick", geometry: wallAt(0, 1.5, 0) }, { material: "smoothStone", geometry: wallAt(1, 1.5, 0) }], flat)).toEqual([]);
   });
 
+  it("reports a face whose small lead is used up when the layers are moved apart", () => {
+    const wall = { material: "smoothStone", geometry: wallAt(0, 1.5, 0) };
+    const metal = (lead: number) => ({ material: "roofMetal", geometry: wallAt(1, 1.5, -lead) });
+    expect(doubleFaces([wall, metal(0.001)], flat)).toHaveLength(1);
+    expect(doubleFaces([wall, metal(0)], flat)).toEqual([]);
+    expect(doubleFaces([wall, metal(0.004)], flat)).toEqual([]);
+  });
+
   it("does not mind the same material twice, or two walls back to back", () => {
     expect(doubleFaces([{ material: "agedStone", geometry: wallAt(0, 1.5, 0) }, { material: "agedStone", geometry: wallAt(1, 1.5, 0) }], flat)).toEqual([]);
     expect(doubleFaces([{ material: "agedStone", geometry: wallAt(0, 1.5, 0) }, { material: "limestonePanel", geometry: wallAt(0, 1.5, 0.3) }], flat)).toEqual([]);

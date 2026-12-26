@@ -1,10 +1,11 @@
 import { Mesh, ShaderChunk } from "three";
 import type { Material, Object3D } from "three";
-import { LAYER_NAME, pushedBackOf } from "./materialLayers";
+import { LAYER_NAME, LAYER_STEP, pushedBackOf } from "./materialLayers";
+
+export { LAYER_STEP };
 
 type Seen = Readonly<{ near: number; far: number; distance: number; toward: number }>;
 
-export const LAYER_STEP = 0.001;
 const TOWARD = "LAYER_TOWARD";
 const DIGITS = 6;
 

@@ -10,6 +10,7 @@ const WALLS: readonly Layer[] = [
   { kind: /brick/i, pushedBack: 0 },
   { kind: /concrete|block|stucco|rubble/i, pushedBack: -1 },
   { kind: /precast/i, pushedBack: -2 },
+  { kind: /^wholeStone/, pushedBack: -3.5 },
   { kind: /stone|ashlar|limestone|granite|slab|terracotta|panel|fluted|tile/i, pushedBack: -3 },
 ];
 const SHEETS: Layer = { kind: /roof|shingle|paleMetal/i, pushedBack: -4 };
@@ -21,6 +22,7 @@ const layerOf = (material: string): Layer => LAYERS.find(({ kind }) => kind.test
 const isWindowInWall = (one: Layer, other: Layer): boolean => one === GLASS && WALLS.includes(other);
 
 export const pushedBackOf = (material: string): number => layerOf(material).pushedBack;
+export const LAYER_STEP = 0.001;
 export const LAYER_NAME = "layerName";
 
 export const isInFront = (one: string, other: string): boolean => layerOf(one).pushedBack < layerOf(other).pushedBack;
