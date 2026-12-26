@@ -42,6 +42,14 @@ class TypeTest(unittest.TestCase):
         self.assertEqual(type_of(building(), {"amenity": "restaurant"}, SCHOOL), "shop")
 
 
+class RampTest(unittest.TestCase):
+    def test_knows_a_parking_ramp_by_its_kind_or_its_name(self):
+        self.assertTrue(describe_buildings.is_ramp({"building": "parking"}))
+        self.assertTrue(describe_buildings.is_ramp({"building": "yes", "name": "Hospital Parking Ramp 3"}))
+        self.assertFalse(describe_buildings.is_ramp({"building": "yes", "name": "Parking Booth"}))
+        self.assertFalse(describe_buildings.is_ramp({"building": "university", "name": "Trowbridge Hall"}))
+
+
 class NeighbourTest(unittest.TestCase):
     def test_a_bare_roof_is_a_canopy_and_a_picnic_roof_a_shelter(self):
         self.assertEqual(type_of(building(kind="roof"), {}, SCHOOL), "canopy")

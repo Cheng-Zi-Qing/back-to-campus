@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from survey import brick_patterns, bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, poured_lots, tarred_part, under_stands, unmarked_deck_heights, with_measured_paths, with_measured_streets, with_shared_ends, with_usual_surface
+from survey import brick_patterns, bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, poured_lots, river_points, tarred_part, under_stands, unmarked_deck_heights, with_measured_paths, with_measured_streets, with_shared_ends, with_usual_surface
 
 
 class PavedAreaTest(unittest.TestCase):
@@ -178,3 +178,9 @@ class UnmarkedDecks(unittest.TestCase):
         x = np.linspace(-1, 9, 200)
         leaves = np.c_[x, 5 + np.arange(200) % 20 * 0.5, np.zeros(200), np.ones(200)]
         self.assertEqual([y for _, y, _ in unmarked_deck_heights(self.line, leaves)], [None, None, None])
+
+
+class RiverTest(unittest.TestCase):
+    def test_a_pond_high_over_the_river_is_not_the_river(self):
+        water = np.array([[0, -17.5, 0], [5, -20.6, 0], [9, 3.5, 0]])
+        self.assertEqual(river_points(water, -17.5)[:, 0].tolist(), [0, 5])
