@@ -73,6 +73,8 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer): Atmosph
     update: (target) => {
       sun.target.position.copy(target);
       sun.position.copy(target).addScaledVector(lightDirection, SUN_DISTANCE);
+      sun.updateMatrixWorld();
+      sun.target.updateMatrixWorld();
     },
     addTime: (time, picture) => {
       const dome = domeOf(time, picture);

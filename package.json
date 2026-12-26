@@ -45,6 +45,7 @@
     "join": "node tools/join.mjs",
     "recover": "node tools/recover.mjs",
     "trees": "node tools/trees.mjs",
+    "shadows": "node tools/shadows.mjs",
     "sky": "node tools/sky.mjs",
     "facades": "node tools/facades.mjs",
     "names": "node tools/names.mjs",

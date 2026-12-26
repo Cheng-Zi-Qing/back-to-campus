@@ -470,7 +470,7 @@ if (new URLSearchParams(window.location.search).has("inspect")) {
     trees: planted, lamps: lampSpots, signs: signSpots, waterLevel: summary.waterLevel, walks: generated.lines.filter(({ kind, tunnel }) => TRIED_WAYS.has(kind) && !tunnel),
     standAt: (sight) => { photoSight = sight; },
     draw: () => composer.render(), showWhole: () => { planner.showWhole(); ground.blades.showWhole(); gathering?.showApart(); }, effects: createEffects({ renderer, composer, occlusion, withoutOcclusion, passes: { "sun shafts": shafts.pass, bloom, "smooth edges": smoothEdges, "drawn grade": drawnGrade } }), thingsOf: (part) => [...scene.children, ...grown.children].filter((thing) => partOf(thing) === part),
-    camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); },
+    camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); }, shadeAround: atmosphere.update,
   }) });
 }
 const still = new Set<Object3D>([ground.group, buildings.group, trees, grown]);
