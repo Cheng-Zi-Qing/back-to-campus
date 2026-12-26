@@ -1528,5 +1528,14 @@ The walls had been checked against photos for weeks, and seven roofs were still 
 - Where nothing is built the ground counts as ours. The first version left such cells blank and missed a strip 4 m wide along the offices of the arena that was not there at all; trees and neighbors now show up in the list too
 - Moving one outline opens slots beside the next one. Run `pnpm proportions` after it: it found five slots 2 to 3 m wide that no picture had shown
 - Read the shape from the numbers, not only the height. The two skylights of `Carver-Hawkeye Arena` were cones; the scan shows the four middles of the sides high and the four corners low, which is two crossing gables (`crossGableGeometry` in `src/architecture/crossGable.ts`), turned 45 degrees to the frame above
-- A fault that `pnpm proportions` names under one building can belong to its neighbor. Look up which outline the point lies in first: all faults listed for `Hansen Football Performance Center` stood on other buildings
+- A fault that `pnpm proportions` names under one building can belong to its neighbor. Look up which outline the point lies in first: most faults listed for `Hansen Football Performance Center` stood on other buildings, but two were its own brick wing, 0.9 m too high, which the 1 m limit of `pnpm levels` does not list. Read `--numbers` for faults under 1 m
 - When an entrance moves, look at it from eye height: a second block hid the doors, and the ground sloped away under them where the old outline had covered it
+
+## A low block that stands too high may be an open yard (`College of Pharmacy Building`, 2026-12-26)
+
+The map drew one outline around the tower and the walls of its machine yard, and the model filled it with a solid box. `pnpm levels` called it 3.3 m too high; lowering the roof would have been wrong too.
+
+- When a low block is too high, look at the aerial before changing its height: machines, a duct and bare paving mean a yard, not a roof
+- Then run `pnpm scan:slice` over it at 1 m, from just above the ground: a line of high points one cell wide is a wall, a filled rectangle is a machine
+- Build walls, machines and floor one by one, and write a test that some points between them see the sky
+- The same goes for a roof behind a tall front wall: the middle can be meters lower than its two ends, so test the middle and both ends
