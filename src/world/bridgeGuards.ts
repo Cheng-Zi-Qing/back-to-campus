@@ -1,5 +1,5 @@
-import { heightOnDeck } from "./bridges";
 import type { Deck, DeckEdge } from "./bridges";
+import { deckSurface } from "./deckSurface";
 import { boxOutline, capped, partOf, stretch } from "./bridgeFrame";
 import type { DeckFrame, Outline, Quad } from "./bridgeFrame";
 
@@ -33,9 +33,10 @@ function closedParts(frame: DeckFrame, line: number, others: readonly Deck[]): D
   if (others.length === 0) return [frame];
   const count = Math.max(1, Math.ceil(frame.length / JUNCTION.every));
   const spots = Array.from({ length: count + 1 }, (_, index) => (index * frame.length) / count);
+  const surfaces = others.map(deckSurface);
   const isOpen = spots.map((along) => {
     const [x, y, z] = frame.sectionAt(along).at(line, 0);
-    return others.some((other) => Math.abs((heightOnDeck(other, x, z) ?? Number.POSITIVE_INFINITY) - y) < JUNCTION.level);
+    return surfaces.some((surfaceAt) => Math.abs((surfaceAt(x, z) ?? Number.POSITIVE_INFINITY) - y) < JUNCTION.level);
   });
   if (!isOpen.includes(true)) return [frame];
   const starts = spots.flatMap((along, index) => (isOpen[index] === false && isOpen[index - 1] !== false ? [along] : []));
