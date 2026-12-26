@@ -69,10 +69,10 @@ For a crafted building with its own decks, write one test in `schools/<school>/t
 
 ### Bridges
 
-1. Run `pnpm bridges <school>`: every bridge end must meet the ground across the whole width; it sorts by "height difference times road width", so start from the first
+1. Run `pnpm bridges <school>`: every bridge end must meet the ground across the whole width; it sorts by "height difference times road width", so start from the first. Then run `pnpm decks <school>`: a bridge that lies flat on the street below it meets the ground at both ends and passes the first check, only the laser scan shows it
 2. For every frequently used bridge, look at three things in Street View: deck (material, lane lines, barriers), railing (horizontal bars or vertical pickets, color), and the underside seen from the bank (arches or piers, how many)
 3. Write what you see into `bridgeLooks` in `school.json`: `way` is the public map id, `look` may set `railing`, `color`, `hasBarrier`, `arches`, `piers`, plus one line of evidence. Those not written are drawn with a gray horizontal-bar railing; spans over 34 meters get piers automatically, which is a guess
-4. After the changes run `pnpm school <school> --rebuild`, run `pnpm bridges` again, and take one picture each from both ends, the middle of the bridge and the riverside
+4. After the changes run `pnpm school <school> --rebuild`, run `pnpm bridges` and `pnpm decks` again, and take one picture each from both ends, the middle of the bridge and the riverside
 
 ### Walk it, do not only compute it
 
@@ -93,6 +93,8 @@ Service drives are walked too, so a ramp into parking that ends at a wall or fal
 A walk that is really indoors goes into `schools/<school>/golden/walkways.json` as `{ "indoors": [{ "x", "z", "evidence" }] }`; without evidence the check refuses the entry.
 
 Three causes explain most bridge ends that `pnpm bridges` reports. The map ends the bridge on the slope: `src/world/bridgeBanks.ts` carries the deck on to the top of the bank. The laser grid rounded a narrow bank off: `factory/abutments.py` fills its shoulders to the width of the bridge when the map is built. Stairs and ramps drawn as two short lines on top of each other: no rule can guess these, look at the satellite picture and Street View and make the structure by hand.
+
+A roof over the landing of a footbridge hides the end of the deck from the laser. `factory/roofed_ends.py` carries the deck on under it; without that, one roofed landing once threw away the measured height of a whole overpass and put it on the highway.
 
 For every building check what is easy to forget: ways into parking under the ground, loading docks, outside stairs, covered corridors, and whether each walk, lawn and road around it meets the next one.
 

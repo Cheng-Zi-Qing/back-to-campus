@@ -27,6 +27,7 @@ from ground_kinds import reached_on_foot, slab_grounds
 from lawns import crowns_on, ground_colors, judged_where_seen, straight_edges, without_doubtful, without_slivers
 from rasters import choose_viewpoint, fill_gaps
 from ring_fit import is_within
+from roofed_ends import is_even, without_roofed_ends
 from roof_cover import bare_roof, eaves_under_ridge, is_clear_roof
 from islands import island_field, without_islands
 from roof_alignment import moved_elements, shifts_of
@@ -450,18 +451,13 @@ def unmarked_deck_heights(points, cloud):
     return deck
 
 
-def is_even(deck):
-    known = [height for _, height, _ in deck if height is not None]
-    return all(abs(a - b) < STEEPEST_STEP for a, b in zip(known, known[1:]))
-
-
 def ends_of(deck):
     return [(x, height, z) for x, height, z in (deck[0], deck[-1])]
 
 
-def open_walkways(decks, rings):
+def open_walkways(decks, rings, stairs=frozenset()):
     touches_wall = lambda deck: any(is_within((x, z), ring, slack=AT_THE_WALL) for x, _, z in ends_of(deck) for ring in rings)
-    even = {index: deck for index, deck in enumerate(decks) if any(height is not None for _, height, _ in deck) and is_even(deck)}
+    even = {index: deck for index, deck in enumerate(decks) if any(height is not None for _, height, _ in deck) and is_even(deck, is_stair=index in stairs)}
     found = {index for index, deck in even.items() if not touches_wall(deck)}
     meets = lambda a, b: any((ax, az) == (bx, bz) and ay is not None and by is not None and abs(ay - by) < STEEPEST_STEP for ax, ay, az in ends_of(a) for bx, by, bz in ends_of(b))
     while True:
@@ -634,8 +630,9 @@ def main(school_id):
     for line, clear in zip(spans, settled_decks(spans)):
         line["deck"] = clear["deck"]
     unmarked = [line for line in lines + rails if line["bridge"] and all(height is None for _, height, _ in line["deck"])]
-    found = [unmarked_deck_heights(line["points"], cloud[kind == STANDING]) for line in unmarked]
-    for index in open_walkways(found, [building["ring"] for building in buildings]):
+    found = [without_roofed_ends(unmarked_deck_heights(line["points"], cloud[kind == STANDING])) for line in unmarked]
+    stairs = {index for index, line in enumerate(unmarked) if line.get("kind") == "steps"}
+    for index in open_walkways(found, [building["ring"] for building in buildings], stairs):
         unmarked[index]["deck"] = found[index]
     for line, joined in zip(spans, settled_decks(with_shared_ends(spans))):
         line["deck"] = joined["deck"]

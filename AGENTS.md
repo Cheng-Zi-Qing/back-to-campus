@@ -98,6 +98,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm flicker <school> [part of a file name]` | Find places where two materials of a building made by hand lie in one plane and flicker, without a browser (3 seconds for one building, half a minute for all) |
 | `pnpm walkways <school> [--shots <folder>]` | Walk every mapped walk, stair, bridge and service drive from end to end in the real scene: walls across the way, walks under water, sudden drops, and anything that stands through a bridge or a corridor |
 | `pnpm bridges <school>` | Check that both ends of every bridge meet the ground, across the whole width (1 second) |
+| `pnpm decks <school>` | Compare the height of every bridge deck with the laser scan: a footbridge that lies on the street it should cross is a fault (15 seconds) |
 | `pnpm outlines <school>`, `pnpm links <school>` | Check outlines, and the paths between buildings |
 | `LOOK=both pnpm shots <folder> both` | Same views in both looks, by day and at sunset, on one sheet |
 | `pnpm film <school> <name> <file.mp4> [draft\|full]` | Film a flight frame by frame from `schools/<school>/films/<name>.json`, with wind and cheers; needs ffmpeg and the dev server; see `docs/DEV.md` |
