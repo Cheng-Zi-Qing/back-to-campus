@@ -2,7 +2,7 @@ import { requirePresent } from "../invariant";
 import { addBox } from "./facade";
 import type { FacadeMaterial, Kit } from "./facade";
 import { addPlate } from "./foldedPavilion";
-import { facadeFrame, quadsGeometry } from "./parts";
+import { facadeFrame, placedIn, quadsGeometry } from "./parts";
 import type { FacadeFrame, PlanPoint } from "./parts";
 
 export type CrossGableHall = Readonly<{
@@ -27,6 +27,7 @@ type Triangle = readonly [HallSpot, HallSpot, HallSpot];
 const SLAB = 0.4;
 const FASCIA = 0.06;
 const WALL_GAP = 0.02;
+const GLASS = { back: 0.02, thick: 0.02 } as const;
 const BRICK_FRONT = 0.22;
 const PIER_FRONT = 0.5;
 const FIN = { wide: 0.13, front: 0.45, drop: 0.4 } as const;
@@ -116,7 +117,7 @@ export function addGableWall(kit: Kit, hall: CrossGableHall, { side, pierHalf, m
   const { frame, topAt, bends, peaks } = wall;
   const { width } = frame;
   const { foot, sill, brick } = hall;
-  addPlate(kit, frame, { material: "curtainGlass", outline: underRoof(wall, { left: 0, right: width, bottom: sill }), depth: 0.04 });
+  addPlate(kit, { ...frame, matrix: placedIn(frame, 0, 0, GLASS.back) }, { material: "curtainGlass", outline: underRoof(wall, { left: 0, right: width, bottom: sill }), depth: GLASS.thick });
   addBox(kit, frame, brick, { x: width / 2, bottom: foot, top: sill, width, back: -0.2, front: BRICK_FRONT });
   if (mullions === "bars") addBox(kit, frame, "precast", { x: width / 2, bottom: sill, top: sill + 0.12, width, back: 0, front: BRICK_FRONT + 0.06 });
   addBars(kit, wall, { sill, mullions });
