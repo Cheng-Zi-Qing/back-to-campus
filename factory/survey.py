@@ -40,7 +40,7 @@ from yards import drives_like_their_yards, pale_yards, sunlit, surface_levels, w
 from ring_fit import kept_inside
 from road_lanes import BIKE_LANE_WIDTH, backward_lanes, bike_lanes, crossing_marks, with_usual_crossings
 from road_surfaces import lightness, with_seen_surfaces
-from roof_boxes import boxes_on_tiers, find_roof_boxes, without_next_door
+from roof_boxes import boxes_on_tiers, find_roof_boxes, within_walls, without_next_door
 from sloped_wings import roofed_parts
 from foreign_heights import capped_roof, without_crane_arms
 from quays import CLOSE_TO_BRIDGE, quay_lines
@@ -611,7 +611,7 @@ def main(school_id):
             settled[window] = np.where(deck, calm, settled[window])
         standing_rings = set_on_each_other([{**tier, "ring": [(c + shift_x, r + shift_z) for c, r in tier["ring"]]} for tier in tiers], ring)
         buildings.append({"tiers": [{"ring": [[round(float(x), 2), round(float(z), 2)] for x, z in outline], "base": round(tier["base"], 2), "top": round(tier["top"], 2), "slope": tier["slope"]} for tier, outline in zip(tiers, standing_rings)],
-                          "roofBoxes": [{"ring": [[round(float(x + shift_x), 2), round(float(z + shift_z), 2)] for x, z in box["ring"]], "base": round(box["base"], 2), "top": round(box["top"], 2)} for box in boxes],
+                          "roofBoxes": [{"ring": [[round(float(x), 2), round(float(z), 2)] for x, z in within_walls([(x + shift_x, z + shift_z) for x, z in box["ring"]], ring)], "base": round(box["base"], 2), "top": round(box["top"], 2)} for box in boxes],
                           "id": identity, "name": tags.get("name"), "levels": tags.get("building:levels"), "kind": tags["building"],
                           "ring": [[round(x, 2), round(z, 2)] for x, z in ring],
                           "ground": round(floor, 2), "facade": facade_of(school, tags), "eaves": round(eaves, 2),

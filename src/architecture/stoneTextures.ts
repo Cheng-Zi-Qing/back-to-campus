@@ -178,6 +178,16 @@ export function createChannelGlassTextures(random: Random): SurfaceTextures {
   return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#7d9490", mortarPixels: 7, grain: 0, blotches: 20, size });
 }
 
+export const LEVEL_RIB_TILE_METERS = 4;
+const LEVEL_RIBS = { size: 1024, ribs: 16, shades: [{ light: 6, relief: 190 }, { light: 0, relief: 150 }, { light: -16, relief: 90 }] } as const;
+
+export function createLevelRibTextures(random: Random, { hue, saturation, light }: Readonly<{ hue: number; saturation: number; light: number }>): SurfaceTextures {
+  const { size, ribs, shades } = LEVEL_RIBS;
+  const high = size / ribs / shades.length;
+  const blocks = Array.from({ length: ribs }, (_, rib) => shades.map((shade, band): Block => ({ x: -20, y: (rib * shades.length + band) * high, width: size + 40, height: high, hue, saturation, light: light + shade.light, relief: shade.relief }))).flat();
+  return stoneSoon({ blocks, seed: seedFrom(random), mortar: `hsl(${hue} ${saturation}% ${light}%)`, mortarPixels: 0, grain: 0, blotches: 12, size });
+}
+
 export const RIBBED_PANEL_TILE_METERS = 5.875;
 const RIBBED = { size: 2048, rows: 4, strips: 28, ribs: 3, joint: 14 } as const;
 

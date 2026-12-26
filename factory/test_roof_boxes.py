@@ -2,7 +2,8 @@ import unittest
 
 import numpy as np
 
-from roof_boxes import find_roof_boxes, without_next_door
+from ring_fit import is_within
+from roof_boxes import find_roof_boxes, within_walls, without_next_door
 
 
 def deck(size=40, level=10.0):
@@ -59,6 +60,24 @@ class BoxesAtTheEdge(unittest.TestCase):
         heights[2:9, 12:20] = 13
         boxes, _ = find_roof_boxes(heights, inside, 10.0, direction=(1, 0))
         self.assertGreaterEqual(min(z for _, z in boxes[0]["ring"]), 2.9)
+
+
+HOUSE = [(0, 0), (20, 0), (20, 8), (16, 12), (0, 12)]
+
+
+class WithinWalls(unittest.TestCase):
+    def test_a_room_with_one_corner_beyond_a_slanting_wall_shrinks_until_it_stands_on_the_roof(self):
+        room = [(10, 2), (18, 2), (18, 11), (10, 11)]
+        placed = within_walls(room, HOUSE)
+        self.assertEqual(len(placed), 4)
+        for (ax, az), (bx, bz) in zip(placed, [*placed[1:], placed[0]]):
+            for share in np.linspace(0, 1, 30):
+                self.assertTrue(is_within((ax + (bx - ax) * share, az + (bz - az) * share), HOUSE))
+        self.assertGreater(abs(placed[1][0] - placed[0][0]), 6)
+
+    def test_a_room_inside_the_walls_stays_as_it_is(self):
+        room = [(3, 2), (9, 2), (9, 8), (3, 8)]
+        self.assertEqual(within_walls(room, HOUSE), room)
 
 
 class NextDoor(unittest.TestCase):

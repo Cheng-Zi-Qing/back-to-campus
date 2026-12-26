@@ -1557,3 +1557,14 @@ Street View could not be opened, but an earlier look had been written down as on
 - Write down what was seen in Street View with the place, the heading and the month, even when there is no time to build it
 - Low walls, kerbs and beds belong to a slice from 0.3 m under to 1 m over the ground; check the ones already built in the same slice
 - Test that the walk is free of walls and shrubs: a hedge had been planted straight across it
+
+## Turn the scan, not the building (`Jacobson Athletic Building`, 2026-12-26)
+
+The building stands at 18 degrees. On a north-south grid every edge of it was a staircase of mixed numbers, and it had stayed a box with small windows. With `pnpm scan:slice ... --wall x1,z1,x2,z2` along its north wall each row became one height, and the whole plan could be read off in one look: an arched roof that rises from 11.6 to 14.7 m, a raised strip on the ridge, a flat roof behind.
+
+- Write the model in the same turned coordinates, with one function that turns them into places on the map; the numbers in the code are then the numbers in the printout, and the test can use them too
+- Look in the university's building directory first: `best_entry` in `factory/facade_photos.py` finds the photo by name, and one photo from a corner was enough for the whole entrance
+- Two heights in the scan and two widths in the photo give the distance: the slanting wall was 27 pixels to the meter and the name wall 19, so the one stands 12 m in front of the other, as the scan says
+- Eleven corners known from the scan also give the camera of an ordinary photo (least squares, with the focal length free): the eye came out 1.7 m above the ground, and a sign that is not in the scan could be put where its foot meets the ground
+- A paved terrace may be the roof of a floor below. The sign is a path on the public map that ends under it: there is a door down there
+- A roof box is found on cells of one meter, so a corner of it could stand beyond a slanting wall (13 of 537 boxes, up to 0.8 m). `within_walls` in `factory/roof_boxes.py` shrinks such a box until all of it stands on the roof
