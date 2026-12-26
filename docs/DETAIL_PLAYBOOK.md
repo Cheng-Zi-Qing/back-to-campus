@@ -1518,3 +1518,15 @@ The walls had been checked against photos for weeks, and seven roofs were still 
 - Skylights and other things on a roof follow its slope. A flat box laid on the ridge floats at both ends
 - A new block that stands on a lower one starts at the roof of the lower one, not at the ground: from the ground up it fills the room behind the windows
 - One command for all checks (`pnpm health`) also compares how much each check looked at with the last time
+
+## Print the model beside the scan before touching a roof (`pnpm levels`, 2026-12-26)
+
+`pnpm levels <school> <part of a file name> <west,north,east,south> [step] [--numbers]` marks every cell where a building made by hand is more than 1 m higher or lower than the laser scan and lists the patches with both heights. No browser, about ten seconds.
+
+- Start with a step of 2 over the whole building, then a step of 1 with `--numbers` over one patch. A number stands for the whole cell that begins there: a point for a test lies half a step further in x and z
+- An open steel frame leaves hundreds of thin false lines; strips under three cells wide are therefore drawn but not listed
+- Where nothing is built the ground counts as ours. The first version left such cells blank and missed a strip 4 m wide along the offices of the arena that was not there at all; trees and neighbors now show up in the list too
+- Moving one outline opens slots beside the next one. Run `pnpm proportions` after it: it found five slots 2 to 3 m wide that no picture had shown
+- Read the shape from the numbers, not only the height. The two skylights of `Carver-Hawkeye Arena` were cones; the scan shows the four middles of the sides high and the four corners low, which is two crossing gables (`crossGableGeometry` in `src/architecture/crossGable.ts`), turned 45 degrees to the frame above
+- A fault that `pnpm proportions` names under one building can belong to its neighbor. Look up which outline the point lies in first: all faults listed for `Hansen Football Performance Center` stood on other buildings
+- When an entrance moves, look at it from eye height: a second block hid the doors, and the ground sloped away under them where the old outline had covered it
