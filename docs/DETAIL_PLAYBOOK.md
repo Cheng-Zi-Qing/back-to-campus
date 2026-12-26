@@ -1599,3 +1599,11 @@ Forty corners, three roof heights and points sticking out at 45 degrees looked l
 - Compare the public outline with the scan first: this one lay 3.5 m too far east on one side
 - An aerial leans: the oval planter beside `Pappajohn Biomedical Discovery Building` lies 3 m farther northwest in the scan than in the aerial. Take its shape from the aerial and its place from the scan
 - A round, ragged mound of heights beside a building is a tree, not a missing part: look at the aerial before writing it into the list of faults
+
+## A round building with a sawtooth roof (`Boyd Law Building`, 2026-12-26)
+
+- **Fit the circle first.** Every corner of the outline then becomes a heading, and windows, wall ends and eaves are all written as headings on the same circle
+- **Solve the camera of an air picture from roof corners.** Seventeen corners known from the scan and the aerial placed the camera mostly within 3 pixels, and each window on the curved wall could then be read as a heading and two heights. Before that the windows were spread by eye, and one was off by 7 degrees
+- **A step in a sawtooth roof is one barrel vault.** From the front they look like one eave, from the side like a row of arches; both come from the same quarter cylinder with closed ends
+- **A window facet in a curved wall is a chord.** A roof plane that follows the true circle sticks out in front of it: pull the plane in under the coping
+- **Dig the whole sunken court, tiers included, and lay a slab over the ground around it**, or grass grows through the tiers and the plaza sinks at the parapet
