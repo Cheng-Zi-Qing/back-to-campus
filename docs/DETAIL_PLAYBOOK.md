@@ -1490,3 +1490,11 @@ A missing import kept the courthouse from being built, and `pnpm paper` answered
 - `pnpm paper`, `pnpm flicker` and `pnpm round` now fail on `BROKEN`: a builder that needs nothing and still cannot be built
 - `not looked at` is a builder that asks for something the check does not know. It does not fail, so name these buildings in the report instead of saying the whole campus is clean
 - Zero sheets is not zero holes. Beside the hall roof of Adler a gap 0.9 m wide let one look through to the lawn, and no flat sheet had an open edge there. Look at the pictures of every place that was closed
+
+## Judge a material on a building, not on a sample wall
+
+Metal and glass looked right as panels on the sample page. On Art Building West the weathering steel was a checkerboard and the channel glass nearly white, both plain to see beside the Street View picture; on most other buildings the new list made no visible difference.
+
+- `createMaterialTrial` (`src/architecture/materialTrial.ts`) puts the old and the new materials on the same building and switches between them from one camera. A school opens it with `trial=materials` in the address; without it nothing changes
+- Tune against a photo of that building, then show the switch to the user
+- Where the switch shows nothing, do not move the building onto the new material
