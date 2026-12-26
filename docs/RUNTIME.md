@@ -137,3 +137,23 @@ Baking the ground into pictures ahead was the next step planned. Measured first,
 - The shader worked out lawn, slabs, tar, brick and yards for every pixel and mixed them by shares that were mostly zero. Now it works out only what is there. Pictures are still read outside the branches: inside, the card chooses another sharpness
 - About 200 single pixels of 920000 differ, along slab joints and lawn edges, where rounding puts a pixel on the other side of the joint
 - The versions were drawn by turns in one browser, pages that wait held still. A run of `pnpm frames` beside another program using the card gave 23 ms where this gave 13: compare by turns, never with a number from another day
+
+## Shadows rest when nothing moves (2026-12-26)
+
+The sharp shadows around the viewer were drawn again in every picture, about 200 objects by day and 340 at sunset, although nothing that casts a shadow moves in the wind: leaves sway, their shadows never did.
+
+| Milliseconds of one picture | Day, before | Day, at rest | Sunset, before | Sunset, at rest |
+|---|---|---|---|---|
+| Lawn at one's feet | 10.7 | 9.5 | 11.9 | 9.5 |
+| `The Pentacrest`, standing | 8.7 | 7.2 | 10.0 | 7.6 |
+| Street | 13.9 | 13.1 | 15.2 | 13.5 |
+| From 60 m up | 15.6 | 14.5 | 17.1 | 14.9 |
+| `Mayflower Residence Hall` | 13.4 | 12.9 | 14.3 | 13.3 |
+| `Old Capitol Museum` | 11.0 | 10.0 | 14.1 | 11.3 |
+
+- They are drawn in every picture while the viewer or the camera moves and for 60 pictures after, because buildings nearby still change to their fine form one by one. Then they rest, and are drawn once in 60 pictures, so that a forgotten cause stays wrong for a second at most (`src/atmosphere/sunShadows.ts`)
+- A standing body trembles by a fifth of a millimeter and slides downhill by a tenth of one a second, so only 5 mm count as moving. The first version compared exactly and never rested outside of `pnpm same`, which holds time still: **count the redraws with time running too**
+- **Walking costs what it did before.** Turning the head on the spot is free, since the camera does not move
+- Anything new that moves and casts a shadow must call `drawShadowsAgain`, or it will jerk once a second. This includes shadows of leaves in the wind, if they are ever made to sway
+- Inspectors hide things and measure, so shadows are drawn afresh for every picture they take (`src/inspect/freshShadows.ts`). `pnpm frames` therefore still shows the cost while walking
+- The far layer moves its middle only after 200 m; drawing it again at another place changes single pixels far away. When comparing pictures, do not have it drawn again in between
