@@ -7,6 +7,10 @@ describe("sheetsIn", () => {
     expect(sheetsIn("0 sheets in 76 buildings show a paper-thin edge, 0 m in all\nPASSED\n")).toBe(0);
   });
 
+  it("does not count a campus with a building that cannot be built", () => {
+    expect(() => sheetsIn("  BROKEN hall.ts buildHall: it cannot be built\n0 sheets in 75 buildings show a paper-thin edge, 0 m in all\n")).toThrow("cannot be built");
+  });
+
   it("does not take a broken check for a clean campus", () => {
     expect(() => sheetsIn("Error: no map")).toThrow("paper check");
   });
