@@ -1482,3 +1482,11 @@ Before giving a new part a file name, list `src/architecture/`: a script that wr
 - A roof that seems to hang over nothing may be right. At the Presidents Residence `pnpm scan:slice` showed the eave carrying straight on over a link that is set back 1.5 m; what was missing was the underside
 - Where two walls meet with a step of 25 cm, the step needs a wall of its own: look along the joint from the side
 - A round hub with few sides is narrower between its corners: start a fold at the middle of a side at `radius * cos(half the step)`
+
+## A check that passes because it saw nothing
+
+A missing import kept the courthouse from being built, and `pnpm paper` answered `0 sheets, PASSED`. The building had dropped out of the check with one line of text above the result.
+
+- `pnpm paper`, `pnpm flicker` and `pnpm round` now fail on `BROKEN`: a builder that needs nothing and still cannot be built
+- `not looked at` is a builder that asks for something the check does not know. It does not fail, so name these buildings in the report instead of saying the whole campus is clean
+- Zero sheets is not zero holes. Beside the hall roof of Adler a gap 0.9 m wide let one look through to the lawn, and no flat sheet had an open edge there. Look at the pictures of every place that was closed
