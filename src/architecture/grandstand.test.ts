@@ -1,8 +1,9 @@
 import { Mesh, MeshBasicMaterial, DoubleSide, Raycaster, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
+import { paperEdges } from "../inspect/paperEdges";
 import { requirePresent } from "../invariant";
 import type { FacadeMaterial } from "./facade";
-import { addSeating, clippedSouthOf, decksAlong } from "./grandstand";
+import { addSeating, clippedSouthOf, decksAlong, seatsIn, standEnd } from "./grandstand";
 import type { SeatingBlock } from "./grandstand";
 import { createMeshKit } from "./meshKit";
 
@@ -96,5 +97,57 @@ describe("decks along a bent back wall", () => {
     const [cut] = clippedSouthOf([{ x: 0, z: 10 }, { x: 10, z: 0 }], 4);
     expect(cut.z).toBeCloseTo(4);
     expect(cut.x).toBeCloseTo(6);
+  });
+});
+
+describe("a grandstand cut off along a line across its rows", () => {
+  const SLANTED: SeatingBlock = { ...BLOCK, front: [{ x: 0, z: 0 }, { x: 0, z: 40 }], back: [{ x: 16, z: 10 }, { x: 16, z: 50 }], cutSouthAt: 34, walls: [false, true] };
+  const cut = new Map([...partsOf(SLANTED)].map(([name, geometry]) => [name, new Mesh(geometry, new MeshBasicMaterial({ side: DoubleSide }))]));
+  const over = (name: FacadeMaterial, x: number, z: number): number | undefined => new Raycaster(new Vector3(x, 100, z), new Vector3(0, -1, 0)).intersectObject(requirePresent(cut.get(name), name))[0]?.point.y;
+
+  it("carries every row right up to the line and none beyond it", () => {
+    for (const x of [1, 6, 11, 15]) {
+      expect(over("concrete", x, 33.6)).toBeGreaterThan(1);
+      expect(over("concrete", x, 34.2)).toBeUndefined();
+    }
+  });
+  it("puts no bench and no seat beyond the line", () => {
+    expect(seatsIn(SLANTED).every(({ z }) => z < 34)).toBe(true);
+    expect(seatsIn(SLANTED).length).toBeGreaterThan(seatsIn({ ...SLANTED, cutSouthAt: 25 }).length);
+  });
+  it("closes the cut with a wall that climbs with the rows", () => {
+    const end = standEnd(SLANTED, 1);
+    expect(end.every(({ z }) => Math.abs(z - 34) < 1e-6)).toBe(true);
+    expect(end[0]?.y).toBeCloseTo(1);
+    expect(end.at(-1)?.y).toBeCloseTo(9);
+  });
+  it("starts the wall where the first row reaches the line when the front lies wholly beyond it", () => {
+    const end = standEnd({ ...SLANTED, front: [{ x: 0, z: 36 }, { x: 0, z: 76 }], back: [{ x: 16, z: 20 }, { x: 16, z: 60 }], cutSouthAt: 34 }, 1);
+    expect(end.every(({ z }) => Math.abs(z - 34) < 1e-6)).toBe(true);
+    expect(end[0]?.x).toBeCloseTo(2);
+    expect(end[0]?.y).toBeCloseTo(1.75);
+  });
+  it("follows its own end first where that lies in front of the line", () => {
+    const end = standEnd({ ...SLANTED, cutSouthAt: 45 }, 1);
+    expect(end[0]?.z).toBeCloseTo(40);
+    expect(end.at(-1)?.z).toBeCloseTo(45);
+    expect(end.some(({ x, z }) => Math.abs(x - 8) < 1e-6 && Math.abs(z - 45) < 1e-6)).toBe(true);
+  });
+});
+
+describe("the walls of a grandstand", () => {
+  it("have a thickness one can see from above", () => {
+    expect([0.05, 0.2].map((z) => heightOf("precast", 8, z) ?? 0).every((height) => height > 5)).toBe(true);
+  });
+  it("leave no paper-thin edge behind the last row or in front of an opening", () => {
+    const parts = partsOf({ ...BLOCK, openings: [{ along: 0.5, wide: 4, depth: [0.4, 0.6], floor: 3.2 }] });
+    const faults = paperEdges([...parts].map(([material, geometry]) => ({ material, geometry })), () => -50);
+    expect(faults.map(({ material, open, y }) => `${material} ${open.toFixed(1)} m at ${y.toFixed(1)}`)).toEqual([]);
+  });
+  it("can stand along the front too, above the first row", () => {
+    const fronted = partsOf({ ...BLOCK, frontParapet: 0.8 }).get("redBrick");
+    const wall = new Mesh(fronted, new MeshBasicMaterial({ side: DoubleSide }));
+    const first = heightOf("concrete", 0.4, 10.3) ?? 0;
+    expect(new Raycaster(new Vector3(0.1, 100, 10.3), new Vector3(0, -1, 0)).intersectObject(wall)[0]?.point.y).toBeCloseTo(first + 0.8);
   });
 });

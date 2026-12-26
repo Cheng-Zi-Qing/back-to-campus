@@ -27,6 +27,7 @@
     "bridges": "node tools/bridges.mjs",
     "decks": "node tools/decks.mjs",
     "flicker": "node tools/flicker.mjs",
+    "paper": "node tools/paper.mjs",
     "walls": "PYTHONDONTWRITEBYTECODE=1 uv run -q --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/find_walls.py",
     "lawns": "PYTHONDONTWRITEBYTECODE=1 uv run -q --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/lawns.py",
     "hollows": "PYTHONDONTWRITEBYTECODE=1 uv run -q --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/hollows.py",
