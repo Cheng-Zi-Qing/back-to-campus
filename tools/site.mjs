@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { mapVersion, onlyAtBuildings, packHeights } from "./packMap.mjs";
-import { isOnSite, leaksIn, privateNotes, siteConfig, siteName, withAnalytics } from "./siteFiles.mjs";
+import { isOnSite, leaksIn, privateNotes, siteConfig, siteName, withAnalytics, withEarlyDownloads } from "./siteFiles.mjs";
 
 const [schoolId, where] = process.argv.slice(2);
 if (!schoolId || (where !== undefined && !["try", "preview", "live"].includes(where))) throw new Error("usage: pnpm site <school> [try|preview|live], try runs the site on this computer, without a last word it only builds and checks");
@@ -18,6 +18,7 @@ const FOREVER = "public, max-age=31536000, immutable";
 const FOR_A_DAY = "public, max-age=86400, stale-while-revalidate=604800";
 const HEADERS = Object.entries({ "/assets/*": FOREVER, "/schools/*": FOREVER, "/textures/*": FOR_A_DAY, "/sky/*": FOR_A_DAY, "/sound/*": FOR_A_DAY }).map(([path, cache]) => `${path}\n  Cache-Control: ${cache}\n`).join("");
 const PICTURE_PACKER = ["run", "-q", "--no-project", "--python", "3.12", "--with-requirements", "factory/requirements.txt", "python", "factory/pack_pictures.py"];
+const LANDMARK_CODE = /^assets\/landmarks-[\w-]+\.js$/;
 const TEXT = /\.(?:html|js|css|json)$/;
 const say = (text) => process.stdout.write(`${text}\n`);
 const run = (program, args, env = {}) => {
@@ -40,6 +41,8 @@ for (const name of ["terrain.i16", "roofs.i16"]) {
 run("uv", [...PICTURE_PACKER, MAP, `${FOLDER}/schools/${schoolId}`, FOLDER], { PYTHONDONTWRITEBYTECODE: "1" });
 writeFileSync(`${FOLDER}/_headers`, HEADERS);
 writeFileSync(`${FOLDER}/index.html`, readFileSync(`${FOLDER}/index.html`, "utf8").replace("map.html${window.location.search}", `map.html\${window.location.search || "?school=${schoolId}"}`));
+const landmarks = filesIn(FOLDER).find((file) => LANDMARK_CODE.test(file));
+writeFileSync(`${FOLDER}/map.html`, withEarlyDownloads(readFileSync(`${FOLDER}/map.html`, "utf8"), { schoolId, version, landmarks }));
 if (where === "live") {
   const { analyticsToken } = JSON.parse(readFileSync(`schools/${schoolId}/school.json`, "utf8"));
   writeFileSync(`${FOLDER}/map.html`, withAnalytics(readFileSync(`${FOLDER}/map.html`, "utf8"), analyticsToken));

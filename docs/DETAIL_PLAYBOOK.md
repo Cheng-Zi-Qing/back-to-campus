@@ -1431,4 +1431,16 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - Do not estimate a test height from a printed grid: take the median of the scan points within half a meter of the spot
 - **Fit an upper part to the part it stands on, not to the outline of the building** (`General Hospital`, `Theatre Building`, 35 places in 17 buildings). Each upper part was cut from the laser scan by itself, so it reached up to 2.8 m out over the part below. The lower roof was then cut wrongly: a wedge was missing and its white edge hung in the air. `factory/standing_parts.py` sets every part on the one below, in order; a school can test its whole map for it, as `ui` does in `tests/standingParts.test.ts`
 - **An open roof end often means the wing itself has the wrong size** (`Medical Education Building`). Before closing a hole with one more wall, print the scan across the wing every half meter: two links were 3 m too deep and 1.3 m too high, and a cross wing stuck out of the wall it should end in. With the right sizes most of the holes were gone
+- **Ask the scan before adding the missing wall** (`Chemistry Building`). A hole under the edge of the link roof looked like one missing wall; the scan showed that the roof itself was 5.5 m too high there: a corner with two big ducts lies at 10.2 m, not 15.7 m. `pnpm paper` now prints the `pnpm scan:slice` command for the spot
 - Give every wall the height of its own eaves. One shared wall height pushed bricks through the low roofs and left a gap under the high ones
+
+## Opening the site sooner (2026-12-26, `pnpm opening`)
+
+- **Ask for the map before the program runs.** The first byte of a file on the live site took 0.5 to 0.8 s (`curl`), and the map was only asked for once the program had loaded. `pnpm site` now writes links for the map, both height files and the code of the buildings into the page: 8.0 to 7.6 s in a local copy with 0.45 s of delay added to every request
+- **More early downloads can be slower.** With the ground pictures and surfaces asked for early as well it took 8.4 to 8.6 s: they shared the line with the terrain, which everything waits for. Compare both versions under the same delay before keeping such a change; without the delay the local site hides it
+- What is left is mostly the amount: 10 MB take 4 s at 20 Mbit/s. The heights are already stored as differences to their neighbors. Rounding the terrain to 2 cm would take it from 2.8 to 2.2 MB, but that changes the ground and has not been tried
+
+## Stands that bend (2026-12-26, `Kinnick Stadium`)
+
+- **Blocks that share an edge need the same number of rows.** Each block counted its rows from its own depth, 37, 36 and 35, so at the bends the steps had different heights and red brick showed through the slits. Give them one `rows`; `steppedSeams(blocks)` in `src/architecture/grandstand.ts` names every seam where the counts differ. It also found two seams that `pnpm paper` had not reported
+- A sheet reported on top of a wall can be the lid of a hole: look down beside it. Between the side wall of the stand and the brick wall outside one could see the ground

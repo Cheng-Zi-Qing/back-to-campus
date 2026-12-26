@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sightOf } from "./sightList.mjs";
+import { misplacedSight, sightOf } from "./sightList.mjs";
 
 describe("a camera spot in the air", () => {
   it("reads the place, the compass, the tilt and the width of view", () => {
@@ -12,5 +12,22 @@ describe("a camera spot in the air", () => {
 
   it.each(["gate", "gate=1,2,3", "gate=1,2,x,90", "gate=1,,3,90", "../gate=1,2,3,90"])("refuses %s", (words) => {
     expect(() => sightOf(words)).toThrow("name=x,y,z,compass");
+  });
+});
+
+describe("a camera that would see nothing useful", () => {
+  const house = { name: "Hall", type: "campus", ring: [[0, 0], [10, 0], [10, 10], [0, 10]], eaves: 12, tiers: [{ ring: [[0, 0], [4, 0], [4, 10], [0, 10]], top: 20 }] };
+  const campus = { groundAt: () => 5, buildings: [house] };
+  const at = (eye) => misplacedSight({ eye }, campus);
+
+  it("names the building it stands in, up to the roof above that spot", () => {
+    expect(at([8, 9, 5])).toBe("inside Hall");
+    expect(at([2, 18, 5])).toBe("inside Hall");
+    expect(at([8, 13, 5])).toBeUndefined();
+  });
+
+  it("says when it is under the ground", () => {
+    expect(at([30, 4, 5])).toBe("under the ground, which lies at 5.0");
+    expect(at([30, 6.6, 5])).toBeUndefined();
   });
 });

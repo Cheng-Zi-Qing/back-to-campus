@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOnSite, leaksIn, privateNotes, siteName, withAnalytics } from "./siteFiles.mjs";
+import { isOnSite, leaksIn, privateNotes, siteName, withAnalytics, withEarlyDownloads } from "./siteFiles.mjs";
 
 describe("isOnSite", () => {
   it.each(["index.html", "map.html", "_headers", "assets/map-abc.js", "sky/sunny_cumulus.jpg", "sound/trees_in_wind.mp3", "textures/leaves/blade_0.png", "schools/ui/map.json", "schools/ui/terrain.i16.gz", "schools/ui/ground.webp", "schools/ui/aerial.webp", "schools/ui/aerial-small.webp", "schools/ui/ground-small.webp", "schools/ui/roads-small.webp"])("keeps %s", (file) => {
@@ -52,5 +52,24 @@ describe("withAnalytics", () => {
 
   it("refuses anything that is not a public site token", () => {
     expect(() => withAnalytics(PAGE, "'><script>")).toThrow("analyticsToken");
+  });
+});
+
+describe("withEarlyDownloads", () => {
+  const page = "<html><head><title>x</title></head><body></body></html>";
+
+  it("asks for the map with the very addresses the program uses, before the program runs", () => {
+    const early = withEarlyDownloads(page, { schoolId: "ui", version: "abc123", landmarks: "assets/landmarks-Xy_1.js" });
+    const head = early.slice(0, early.indexOf("</head>"));
+    for (const file of ["map.json", "terrain.i16.gz", "roofs.i16.gz"]) expect(head).toContain(`<link rel="preload" as="fetch" crossorigin href="/schools/ui/${file}?v=abc123">`);
+    expect(head).toContain('<link rel="modulepreload" crossorigin href="/assets/landmarks-Xy_1.js">');
+  });
+
+  it("leaves the pictures out, since they would share the line with the terrain and bring the first view later", () => {
+    expect(withEarlyDownloads(page, { schoolId: "ui", version: "abc123" })).not.toContain(".webp");
+  });
+
+  it("works for a school without buildings made by hand", () => {
+    expect(withEarlyDownloads(page, { schoolId: "nu", version: "abc123" })).not.toContain("modulepreload");
   });
 });
