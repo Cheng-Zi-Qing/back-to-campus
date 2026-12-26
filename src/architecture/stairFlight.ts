@@ -7,6 +7,8 @@ export type StairFlight = Readonly<{ plot: Plot; down: Side; from: number; to: n
 type FlightLook = Readonly<{ wall: FacadeMaterial; tread: FacadeMaterial; rail: FacadeMaterial; railAt?: "sides" | "middle" | "none" | readonly number[] }>;
 const RISER = 0.16;
 const TREAD_THICK = 0.06;
+const NOSING = 0.03;
+const JOINT = { high: 0.022, out: 0.012, short: 0.02 } as const;
 const RAIL_HIGH = 0.95;
 const RAIL_INSET = 0.06;
 
@@ -17,7 +19,8 @@ export function addStairFlight(kit: Kit, { plot, down, from, to, foot, risers = 
   const across = { x: frame.width / 2, width: frame.width };
   for (let step = 1; step < risers; step++) {
     const [top, back] = [from - step * rise, -run + (step - 1) * going];
-    addBox(kit, frame, wall, { ...across, bottom: foot, top: top - TREAD_THICK, back, front: back + going });
+    addBox(kit, frame, wall, { ...across, bottom: foot, top: top - TREAD_THICK, back, front: back + going - NOSING });
+    addBox(kit, frame, "darkRoof", { x: across.x, width: frame.width - JOINT.short, bottom: top - rise, top: top - rise + JOINT.high, back: back + going - 2 * NOSING, front: back + going - NOSING + JOINT.out });
     addBox(kit, frame, tread, { ...across, bottom: top - TREAD_THICK, top, back, front: back + going });
   }
   for (const x of railsAcross(railAt, frame.width)) addStepRail(kit, frame, { x, floor: from, run: [-run, 0], drop: from - to, high: RAIL_HIGH, material: rail });

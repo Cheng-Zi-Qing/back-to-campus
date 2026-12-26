@@ -29,6 +29,17 @@ describe("a flight of stairs", () => {
     expect(countOf(4)).toBe(3);
   });
 
+  it("sets every riser back under its tread and marks its foot with a dark joint", () => {
+    const kit = createMeshKit<FacadeMaterial>(new Set());
+    addStairFlight(kit, flightTo("south"), LOOK);
+    const parts = kit.build();
+    const boxOf = (material: FacadeMaterial): Box3 => new Box3().setFromBufferAttribute(parts.get(material)?.getAttribute("position") as never);
+    expect(boxOf("concrete").max.z).toBeLessThan(boxOf("steel").max.z - 0.02);
+    expect(boxOf("darkRoof").max.z).toBeLessThan(boxOf("steel").max.z);
+    expect(boxOf("darkRoof").max.z).toBeGreaterThan(boxOf("concrete").max.z);
+    expect(boxOf("darkRoof").min.y).toBeCloseTo(3, 1);
+  });
+
   it("leaves the rails out where a wide flight has its own", () => {
     const kit = createMeshKit<FacadeMaterial>(new Set());
     addStairFlight(kit, flightTo("south"), { ...LOOK, railAt: "none" });
