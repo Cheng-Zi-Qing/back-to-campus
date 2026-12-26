@@ -81,7 +81,7 @@ Next, as seen then: the mirror where water is seen (it needs its own, coarser ch
 | Heaviest view (`Mayflower Residence Hall`) | 5789 | 12.5 | 60 to 89 |
 | Middle view (`Pappajohn Biomedical Discovery Building`) | 1324 | 4.7 | 33 to 49 |
 
-With a sixteenth of the pixels the middle view still takes about 25 of 35 ms. The rest is triangles and objects: grass 1.7 million and small things 1.35 million of 4.7 come next, then the mirror where water is seen (5.1 of 12.5).
+With a sixteenth of the pixels the middle view still takes about 25 of 35 ms. That was read as triangles and objects, which the next step did not confirm (see below): grass 1.7 million and small things 1.35 million of 4.7 come next, then the mirror where water is seen (5.1 of 12.5).
 
 ## Grass and shore rocks (2026-12-25)
 
@@ -91,3 +91,5 @@ With a sixteenth of the pixels the middle view still takes about 25 of 35 ms. Th
 - Run at most two browsers beside the tests: with three, tests ran into their 5 second limit without a fault in the code
 
 Next: the mirror where water is seen (4.2 of 9.8 million triangles, half of all objects), then thousands of separate objects in trees and buildings.
+
+**Fewer triangles saved little time.** Drawn by turns, the planner's choice was only 1 to 2 ms quicker than everything whole at three ordinary places, and the numbers at Mayflower were useless. Another program was using the graphics card during these runs, so this has to be measured again on a quiet computer. What the disturbed runs point to, `guessed` until then: full-screen effects together about 15 ms, the shading of the ground about 12, the browser's own work 7. Measure these before the mirror. Check with `ps` that nothing else is busy before trusting milliseconds.
