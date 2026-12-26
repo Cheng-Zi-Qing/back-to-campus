@@ -5,5 +5,7 @@ declare module "n8ao" {
     readonly beautyRenderTarget: { depthTexture: { type: TextureDataType } };
     constructor(scene: Scene, camera: Camera, width: number, height: number);
     readonly configuration: Record<string, unknown>;
+    autoDetectTransparency: boolean;
+    detectTransparency(): void;
   }
 }

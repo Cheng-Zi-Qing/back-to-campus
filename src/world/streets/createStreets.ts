@@ -12,9 +12,8 @@ import type { Ring } from "../rings";
 import { drapedHeight } from "./drape";
 import type { HeightAt } from "./drape";
 import { indexRamps, KERB, planKerb } from "./kerbs";
-import { planJoints } from "./planJoints";
+import { jointsOf, markingsOf } from "../workAhead";
 import type { Joint } from "./planJoints";
-import { planMarkings } from "./planMarkings";
 import { planStalls } from "./planStalls";
 import type { Stripe } from "./planMarkings";
 import { stationsAlong, subdivide } from "./ribbon";
@@ -50,8 +49,8 @@ export function createStreets({ kerbs, ramps, lines, stalls, brickPatterns }: Ma
     } }));
   return [
     ...piecesOf(kerbs, (kerb) => kerb, (kerb, chunkAt) => addKerb(planKerb(kerb, rampIndex), heightAt, chunkAt)),
-    ...piecesOf([...offBricks(planMarkings(lines)), ...planStalls(stalls)], ({ points }) => points, (stripe, chunkAt) => addStripe(stripe, heightAt, chunkAt)),
-    ...piecesOf(offBricks(planJoints(lines)), ({ points }) => points, (joint, chunkAt) => addJoint(joint, heightAt, chunkAt)),
+    ...piecesOf([...offBricks(markingsOf(lines)), ...planStalls(stalls)], ({ points }) => points, (stripe, chunkAt) => addStripe(stripe, heightAt, chunkAt)),
+    ...piecesOf(offBricks(jointsOf(lines)), ({ points }) => points, (joint, chunkAt) => addJoint(joint, heightAt, chunkAt)),
   ];
 }
 

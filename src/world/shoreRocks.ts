@@ -1,14 +1,15 @@
-import { Color, Euler, Group, IcosahedronGeometry, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from "three";
+import { Color, Euler, Group, IcosahedronGeometry, InstancedMesh, Matrix4, MeshStandardMaterial, OctahedronGeometry, Quaternion, Vector3 } from "three";
 import type { BufferGeometry } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { randomBetween } from "../random";
 import type { Random } from "../random";
 import type { GroundHeight } from "./buildings/massing";
 import { groupIntoChunks } from "./chunks";
+import type { Planner } from "./planner";
 import { shadeAsStone } from "./stoneShading";
 
 export type ShoreRock = readonly [x: number, z: number, size: number];
-type RockyShore = Readonly<{ groundAt: GroundHeight; waterLevel: number }>;
+type RockyShore = Readonly<{ groundAt: GroundHeight; waterLevel: number; planner?: Pick<Planner, "plan"> }>;
 type PlacedRock = Readonly<{ x: number; z: number; matrix: Matrix4; color: Color; shape: number }>;
 
 const CHUNK_METERS = 120;
@@ -19,18 +20,22 @@ const LARGEST_RUBBLE = 0.52;
 const TILT = 0.5;
 const PROUD_SHARE = 0.15;
 const SLOPE_REACH = 1;
+const PIXELS_PER_RADIAN = 1100;
+const FINE_FROM_PIXELS = 12;
+const PLAIN_FROM_PIXELS = 3;
+type StoneShapes = Readonly<{ fine: BufferGeometry; plain: BufferGeometry; coarse: BufferGeometry }>;
 
-export function createShoreRocks(rocks: readonly ShoreRock[], { groundAt, waterLevel }: RockyShore, random: Random): Group {
+export function createShoreRocks(rocks: readonly ShoreRock[], { groundAt, waterLevel, planner }: RockyShore, random: Random): Group {
   const group = new Group();
   if (rocks.length === 0) return group;
   const shapes = Array.from({ length: SHAPE_COUNT }, () => quarriedStone(random));
   const material = createStoneMaterial(waterLevel);
   const placed = rocks.map((rock) => placeRock(rock, groundAt, random));
   for (const { items } of groupIntoChunks(placed, CHUNK_METERS, (rock) => rock)) {
-    shapes.forEach((geometry, shape) => {
+    shapes.forEach((stone, shape) => {
       const own = items.filter((rock) => rock.shape === shape);
       if (own.length === 0) return;
-      const mesh = new InstancedMesh(geometry, material, own.length);
+      const mesh = new InstancedMesh(stone.fine, material, own.length);
       own.forEach(({ matrix, color }, index) => {
         mesh.setMatrixAt(index, matrix);
         mesh.setColorAt(index, color);
@@ -38,6 +43,7 @@ export function createShoreRocks(rocks: readonly ShoreRock[], { groundAt, waterL
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       group.add(mesh);
+      planShape(mesh, stone, planner);
     });
   }
   return group;
@@ -68,10 +74,41 @@ function slopeNormal(x: number, z: number, groundAt: GroundHeight): Vector3 {
   return new Vector3(fallX, 2 * SLOPE_REACH, fallZ).normalize();
 }
 
-function quarriedStone(random: Random): BufferGeometry {
-  const stone = mergeVertices(new IcosahedronGeometry(1, 1).deleteAttribute("normal").deleteAttribute("uv"));
-  const corners = stone.getAttribute("position");
+function planShape(mesh: InstancedMesh, { fine, plain, coarse }: StoneShapes, planner: RockyShore["planner"]): void {
+  mesh.computeBoundingSphere();
+  if (planner === undefined || mesh.boundingSphere === null) return;
+  const largest = Math.max(...Array.from({ length: mesh.count }, (_, index) => {
+    const matrix = new Matrix4();
+    mesh.getMatrixAt(index, matrix);
+    return 2 * matrix.getMaxScaleOnAxis();
+  }));
+  planner.plan({ middle: mesh.boundingSphere.center, reach: mesh.boundingSphere.radius, show: (meters) => {
+    const pixels = (largest * PIXELS_PER_RADIAN) / Math.max(1, meters);
+    mesh.geometry = pixels >= FINE_FROM_PIXELS ? fine : pixels >= PLAIN_FROM_PIXELS ? plain : coarse;
+  } });
+}
+
+function quarriedStone(random: Random): StoneShapes {
   const cuts = Array.from({ length: 7 }, () => ({ facing: new Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize(), depth: randomBetween(random, 0.55, 0.8) }));
+  const fine = cutStone(new IcosahedronGeometry(1, 1), cuts);
+  return { fine, plain: asBigAs(fine, cutStone(new IcosahedronGeometry(1, 0), cuts)), coarse: asBigAs(fine, cutStone(new OctahedronGeometry(1, 0), cuts)) };
+}
+
+function asBigAs(model: BufferGeometry, stone: BufferGeometry): BufferGeometry {
+  const share = Math.cbrt(volumeOf(model) / volumeOf(stone));
+  return stone.scale(share, share, share);
+}
+
+function volumeOf(stone: BufferGeometry): number {
+  const corners = stone.getAttribute("position");
+  const order = stone.index?.array ?? [];
+  const cornerAt = (index: number): Vector3 => new Vector3().fromBufferAttribute(corners, order[index] ?? 0);
+  return Array.from({ length: order.length / 3 }, (_, face) => cornerAt(face * 3).dot(cornerAt(face * 3 + 1).cross(cornerAt(face * 3 + 2))) / 6).reduce((sum, part) => sum + part, 0);
+}
+
+function cutStone(ball: BufferGeometry, cuts: readonly Readonly<{ facing: Vector3; depth: number }>[]): BufferGeometry {
+  const stone = mergeVertices(ball.deleteAttribute("normal").deleteAttribute("uv"));
+  const corners = stone.getAttribute("position");
   for (let index = 0; index < corners.count; index++) {
     const corner = new Vector3().fromBufferAttribute(corners, index);
     for (const { facing, depth } of cuts) {

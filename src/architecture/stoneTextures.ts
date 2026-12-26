@@ -1,27 +1,27 @@
-import { NoColorSpace, RepeatWrapping, SRGBColorSpace } from "three";
-import { keptTexture, penOf } from "../keptPicture";
 import type { KeptTexture } from "../keptPicture";
 import { randomBetween } from "../random";
 import type { Random } from "../random";
+import { STONE_PIXELS } from "./paintStone";
+import type { Block } from "./paintStone";
+import { stoneSoon } from "./stonePainter";
 
-const SIZE = 2048;
+const SIZE = STONE_PIXELS;
 export const ASHLAR_TILE_METERS = 5.6;
 export const SMOOTH_TILE_METERS = 6;
 export const WHOLE_TILE_METERS = 3;
 export const ROOF_TILE_METERS = 4;
 
 export type SurfaceTextures = Readonly<{ color: KeptTexture; relief: KeptTexture }>;
-export type Block = Readonly<{ x: number; y: number; width: number; height: number; hue: number; light: number; saturation: number; relief: number }>;
 
 export function createAshlarTextures(random: Random): SurfaceTextures {
   const blocks = layBlocks(random, { minHeight: 0.2, maxHeight: 0.36, minWidth: 0.42, maxWidth: 0.95, tileMeters: ASHLAR_TILE_METERS });
-  return paintSurface({ blocks, random, mortar: "#7d705a", mortarPixels: 1.8, grain: 90000, blotches: 260 });
+  return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#7d705a", mortarPixels: 1.8, grain: 90000, blotches: 260 });
 }
 
 export function createWeatheredAshlarTextures(random: Random): SurfaceTextures {
   const blocks = layBlocks(random, { minHeight: 0.2, maxHeight: 0.36, minWidth: 0.36, maxWidth: 0.85, tileMeters: ASHLAR_TILE_METERS })
     .map((block) => ({ ...block, ...weatheredTone(random, block) }));
-  return paintSurface({ blocks, random, mortar: "#8a7f70", mortarPixels: 1.6, grain: 110000, blotches: 320 });
+  return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#8a7f70", mortarPixels: 1.6, grain: 110000, blotches: 320 });
 }
 
 function weatheredTone(random: Random, { x, y }: Pick<Block, "x" | "y">): Tone {
@@ -36,19 +36,19 @@ function weatheredTone(random: Random, { x, y }: Pick<Block, "x" | "y">): Tone {
 export function createSmoothStoneTextures(random: Random): SurfaceTextures {
   const blocks = layBlocks(random, { minHeight: 0.52, maxHeight: 0.62, minWidth: 1.2, maxWidth: 1.9, tileMeters: SMOOTH_TILE_METERS })
     .map((block) => ({ ...block, hue: 39, saturation: 21, light: 72 + (block.light - 70) * 0.25, relief: 150 }));
-  return paintSurface({ blocks, random, mortar: "#a99d88", mortarPixels: 1.4, grain: 70000, blotches: 200 });
+  return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#a99d88", mortarPixels: 1.4, grain: 70000, blotches: 200 });
 }
 
 export function createPaleStoneTextures(random: Random): SurfaceTextures {
   const blocks = layBlocks(random, { minHeight: 0.5, maxHeight: 0.62, minWidth: 0.9, maxWidth: 1.9, tileMeters: SMOOTH_TILE_METERS })
     .map((block) => paleBlock(random, block));
-  return paintSurface({ blocks, random, mortar: "#a39c8e", mortarPixels: 1.1, grain: 70000, blotches: 70 });
+  return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#a39c8e", mortarPixels: 1.1, grain: 70000, blotches: 70 });
 }
 
 export function createWholeStoneTextures(random: Random): SurfaceTextures {
   const size = SIZE / 2;
   const block = { x: 0, y: 0, width: size, height: size, hue: 40, saturation: 12, light: 72.5, relief: 158 };
-  return paintSurface({ blocks: [block], random, mortar: "#a39c8e", mortarPixels: 0, grain: 17500, blotches: 65, size });
+  return stoneSoon({ blocks: [block], seed: seedFrom(random), mortar: "#a39c8e", mortarPixels: 0, grain: 17500, blotches: 65, size });
 }
 
 export const SHINGLE_TILE_METERS = 9;
@@ -57,7 +57,7 @@ export const PLANK_TILE_METERS = 4;
 export function createShingleTextures(random: Random): SurfaceTextures {
   const blocks = layBlocks(random, { minHeight: 0.5, maxHeight: 0.52, minWidth: 1.6, maxWidth: 4.2, tileMeters: SHINGLE_TILE_METERS });
   const steel = blocks.map((block) => ({ ...block, hue: 210, saturation: 4, light: randomBetween(random, 80, 83) }));
-  return paintSurface({ blocks: steel, random, mortar: "#8f9396", mortarPixels: 0.6, bedPixels: 1, grain: 0, blotches: 0 });
+  return stoneSoon({ blocks: steel, seed: seedFrom(random), mortar: "#8f9396", mortarPixels: 0.6, bedPixels: 1, grain: 0, blotches: 0 });
 }
 
 export const GLASS_BLOCK_TILE_METERS = 2;
@@ -65,19 +65,19 @@ export const GLASS_BLOCK_TILE_METERS = 2;
 export function createGlassBlockTextures(random: Random): SurfaceTextures {
   const side = { minHeight: 0.2, maxHeight: 0.2, minWidth: 0.2, maxWidth: 0.2, tileMeters: GLASS_BLOCK_TILE_METERS };
   const blocks = layBlocks(() => 0, side).map((block) => ({ ...block, hue: randomBetween(random, 150, 164), saturation: 11, light: randomBetween(random, 57, 63), relief: randomBetween(random, 140, 170) }));
-  return paintSurface({ blocks, random, mortar: "#c9d0c6", mortarPixels: 3, bedPixels: 3, grain: 0, blotches: 40 });
+  return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#c9d0c6", mortarPixels: 3, bedPixels: 3, grain: 0, blotches: 40 });
 }
 
 export function createPlankTextures(random: Random): SurfaceTextures {
   const blocks = layBlocks(random, { minHeight: 0.14, maxHeight: 0.15, minWidth: 1.4, maxWidth: 3.4, tileMeters: PLANK_TILE_METERS });
   const boards = blocks.map((block) => ({ ...block, hue: randomBetween(random, 25, 31), saturation: 44, light: randomBetween(random, 42, 54) }));
-  return paintSurface({ blocks: boards, random, mortar: "#4a2c16", mortarPixels: 0.5, bedPixels: 2, grain: 9000, blotches: 60 });
+  return stoneSoon({ blocks: boards, seed: seedFrom(random), mortar: "#4a2c16", mortarPixels: 0.5, bedPixels: 2, grain: 9000, blotches: 60 });
 }
 
 export function createBandedStoneTextures(random: Random): SurfaceTextures {
   const blocks = layBlocks(random, { minHeight: 0.428, maxHeight: 0.43, minWidth: 1.1, maxWidth: 1.9, tileMeters: SMOOTH_TILE_METERS })
     .map((block) => paleBlock(random, block));
-  return paintSurface({ blocks, random, mortar: "#8b8474", mortarPixels: 0.7, bedPixels: 5, grain: 70000, blotches: 260 });
+  return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#8b8474", mortarPixels: 0.7, bedPixels: 5, grain: 70000, blotches: 260 });
 }
 
 const paleBlock = (random: Random, block: Block): Block => ({
@@ -102,7 +102,7 @@ export function createIronspotTextures(random: Random, { isStudded }: Readonly<{
     const stretcher = isStudded ? { ...brick, light: brick.light - 7 } : { ...brick, light: randomBetween(random, 38, 46) };
     return [{ ...header, x: start, width: wide * headerShare }, { ...stretcher, x: (start + wide * headerShare) % size, width: wide * (1 - headerShare) }];
   }).flat();
-  return paintSurface({ blocks, random, mortar: "#26272b", mortarPixels: 1.2, grain: 0, blotches: 0, size });
+  return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#26272b", mortarPixels: 1.2, grain: 0, blotches: 0, size });
 }
 
 export const METAL_PANEL_TILE_METERS = 8;
@@ -165,7 +165,7 @@ export function createMetalPanelTextures(random: Random, { hue, saturation, ligh
   const sheets = layBlocks(random, { minHeight: rowMeters, maxHeight: rowMeters, minWidth: lengths[0], maxWidth: lengths[1], tileMeters: METAL_PANEL_TILE_METERS })
     .map((block) => ({ ...block, hue, saturation, light: randomBetween(random, light[0], light[1]), ...palette[Math.floor(random() * palette.length)], relief: randomBetween(random, relief[0], relief[1]) }));
   const patches = perforated ? sheets.filter(() => random() < 0.3).map((sheet) => ({ ...sheet, y: sheet.y + sheet.height * 0.5, height: sheet.height * 0.46, light: sheet.light - randomBetween(random, 1.5, 4) })) : [];
-  return paintSurface({ blocks: [...sheets, ...patches], random, mortar: joint, mortarPixels: perforated ? 0.6 : 1.2, bedPixels: perforated ? 5 : 2.4, grain: perforated ? 60000 : 0, blotches: 0 });
+  return stoneSoon({ blocks: [...sheets, ...patches], seed: seedFrom(random), mortar: joint, mortarPixels: perforated ? 0.6 : 1.2, bedPixels: perforated ? 5 : 2.4, grain: perforated ? 60000 : 0, blotches: 0 });
 }
 
 export const CHANNEL_GLASS_TILE_METERS = 3;
@@ -175,7 +175,7 @@ export function createChannelGlassTextures(random: Random): SurfaceTextures {
   const { size, strips } = CHANNEL;
   const wide = size / strips;
   const blocks = Array.from({ length: strips }, (_, index): Block => ({ x: index * wide, y: -20, width: wide, height: size + 40, hue: 168, saturation: 16, light: randomBetween(random, 74, 82), relief: 160 }));
-  return paintSurface({ blocks, random, mortar: "#7d9490", mortarPixels: 7, grain: 0, blotches: 20, size });
+  return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#7d9490", mortarPixels: 7, grain: 0, blotches: 20, size });
 }
 
 export const RIBBED_PANEL_TILE_METERS = 5.875;
@@ -189,7 +189,7 @@ export function createRibbedPanelTextures(random: Random): SurfaceTextures {
     const tone = { hue: randomBetween(random, 14, 28), saturation: randomBetween(random, 6, 13), light: randomBetween(random, 77, 87) };
     return Array.from({ length: ribs }, (_unused, rib): Block => ({ ...tone, x: (strip * ribs + rib) * wide, y: row * high, width: wide, height: high - joint, relief: rib === 1 ? 175 : 135 }));
   }).flat();
-  return paintSurface({ blocks, random, mortar: "#8b8683", mortarPixels: 1.6, grain: 12000, blotches: 40, size });
+  return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#8b8683", mortarPixels: 1.6, grain: 12000, blotches: 40, size });
 }
 
 type Coursing = Readonly<{ minHeight: number; maxHeight: number; minWidth: number; maxWidth: number; tileMeters: number }>;
@@ -230,69 +230,8 @@ function blockTone(random: Random, depth: number): Pick<Block, "hue" | "light" |
   return { hue: randomBetween(random, 38, 43), saturation: randomBetween(random, 18, 23), light: randomBetween(random, 68, 72.5) };
 }
 
-type Paint = Readonly<{ blocks: readonly Block[]; random: Random; mortar: string; mortarPixels: number; bedPixels?: number; grain: number; blotches: number; size?: number }>;
+export const createPatinaTextures = (random: Random): SurfaceTextures =>
+  stoneSoon({ blocks: [], seed: seedFrom(random), mortar: "#9c9d9c", jointRelief: "#808080", mortarPixels: 0, grain: 0, blotches: 700 });
 
-export function paintSurface({ blocks, random, mortar, mortarPixels, bedPixels = mortarPixels, grain, blotches, size = SIZE }: Paint): SurfaceTextures {
-  const color = blankCanvas(size);
-  const relief = blankCanvas(size);
-  color.fillStyle = mortar;
-  color.fillRect(0, 0, size, size);
-  relief.fillStyle = "#3a3a3a";
-  relief.fillRect(0, 0, size, size);
-  for (const block of blocks) {
-    for (const x of block.x + block.width > size ? [block.x, block.x - size] : [block.x]) {
-      const rect = [x + mortarPixels, block.y + bedPixels, block.width - 2 * mortarPixels, block.height - 2 * bedPixels] as const;
-      color.fillStyle = `hsl(${block.hue} ${block.saturation}% ${block.light}%)`;
-      color.fillRect(...rect);
-      relief.fillStyle = `rgb(${block.relief} ${block.relief} ${block.relief})`;
-      relief.fillRect(...rect);
-    }
-  }
-  for (let index = 0; index < blotches; index++) weatherStain(color, random, size);
-  for (let index = 0; index < grain; index++) {
-    const dark = random() < 0.55;
-    const [x, y, speck] = [random() * size, random() * size, randomBetween(random, 1, 3.4)];
-    color.fillStyle = dark ? "rgba(70, 52, 34, 0.10)" : "rgba(255, 248, 230, 0.12)";
-    color.fillRect(x, y, speck * 1.6, speck);
-    relief.fillStyle = dark ? "rgba(0, 0, 0, 0.16)" : "rgba(255, 255, 255, 0.12)";
-    relief.fillRect(x, y, speck * 1.6, speck);
-  }
-  return { color: asTexture(color, SRGBColorSpace), relief: asTexture(relief, NoColorSpace) };
-}
-
-function weatherStain(context: CanvasRenderingContext2D, random: Random, size: number = SIZE): void {
-  const [x, y, radius] = [random() * size, random() * size, randomBetween(random, 30, 190)];
-  const stain = context.createRadialGradient(x, y, 0, x, y, radius);
-  const tone = random() < 0.6 ? "96, 74, 50" : "255, 246, 226";
-  stain.addColorStop(0, `rgba(${tone}, 0.085)`);
-  stain.addColorStop(1, `rgba(${tone}, 0)`);
-  context.fillStyle = stain;
-  context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-}
-
-export function createPatinaTextures(random: Random): SurfaceTextures {
-  const color = blankCanvas();
-  const relief = blankCanvas();
-  color.fillStyle = "#9c9d9c";
-  color.fillRect(0, 0, SIZE, SIZE);
-  relief.fillStyle = "#808080";
-  relief.fillRect(0, 0, SIZE, SIZE);
-  for (let index = 0; index < 700; index++) weatherStain(color, random);
-  return { color: asTexture(color, SRGBColorSpace), relief: asTexture(relief, NoColorSpace) };
-}
-
-function blankCanvas(size: number = SIZE): CanvasRenderingContext2D {
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  return penOf(canvas, "2D canvas context");
-}
-
-function asTexture(context: CanvasRenderingContext2D, colorSpace: typeof SRGBColorSpace | typeof NoColorSpace): KeptTexture {
-  const texture = keptTexture(context.canvas);
-  texture.wrapS = RepeatWrapping;
-  texture.wrapT = RepeatWrapping;
-  texture.colorSpace = colorSpace;
-  texture.anisotropy = 16;
-  return texture;
-}
+const SEEDS = 2 ** 32;
+export const seedFrom = (random: Random): number => Math.floor(random() * SEEDS);

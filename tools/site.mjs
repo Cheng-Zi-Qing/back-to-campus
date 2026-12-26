@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { mapVersion, packHeights } from "./packMap.mjs";
+import { mapVersion, onlyAtBuildings, packHeights } from "./packMap.mjs";
 import { isOnSite, leaksIn, privateNotes, siteConfig, siteName, withAnalytics } from "./siteFiles.mjs";
 
 const [schoolId, where] = process.argv.slice(2);
@@ -12,6 +12,7 @@ const MAP = `public/schools/${schoolId}`;
 const LARGEST_FILE = 25 * 1024 * 1024;
 const WRANGLER = "wrangler@4.177.0";
 const CONFIG = ".wrangler/site.json";
+const ROOF_MARGIN = 3;
 const TRY_PORT = "5313";
 const FOREVER = "public, max-age=31536000, immutable";
 const FOR_A_DAY = "public, max-age=86400, stale-while-revalidate=604800";
@@ -28,13 +29,15 @@ const filesIn = (folder) => readdirSync(folder, { recursive: true }).filter((fil
 if (!existsSync(`${MAP}/map.json`)) throw new Error(`${schoolId} has no map yet: run pnpm school ${schoolId} first`);
 const version = mapVersion(["map.json", "aerial.jpg", "ground.png", "roads.png", "terrain.i16", "roofs.i16"].map((name) => ({ name, bytes: readFileSync(`${MAP}/${name}`) })));
 run("pnpm", ["-s", "exec", "vite", "build", "--outDir", FOLDER, "--emptyOutDir", "--logLevel", "warn"], { VITE_MAP_VERSION: version });
-const { areaMeters } = JSON.parse(readFileSync(`${MAP}/map.json`, "utf8"));
+const { areaMeters, buildings } = JSON.parse(readFileSync(`${MAP}/map.json`, "utf8"));
 for (const name of ["terrain.i16", "roofs.i16"]) {
   const bytes = readFileSync(`${MAP}/${name}`);
   const levels = new Int16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
-  writeFileSync(`${FOLDER}/schools/${schoolId}/${name}.gz`, gzipSync(packHeights(levels, areaMeters.east - areaMeters.west), { level: 9 }));
+  const columns = areaMeters.east - areaMeters.west;
+  const wanted = name === "roofs.i16" ? onlyAtBuildings(levels, { area: areaMeters, columns, buildings, margin: ROOF_MARGIN }) : levels;
+  writeFileSync(`${FOLDER}/schools/${schoolId}/${name}.gz`, gzipSync(packHeights(wanted, columns), { level: 9 }));
 }
-run("uv", [...PICTURE_PACKER, MAP, `${FOLDER}/schools/${schoolId}`], { PYTHONDONTWRITEBYTECODE: "1" });
+run("uv", [...PICTURE_PACKER, MAP, `${FOLDER}/schools/${schoolId}`, FOLDER], { PYTHONDONTWRITEBYTECODE: "1" });
 writeFileSync(`${FOLDER}/_headers`, HEADERS);
 writeFileSync(`${FOLDER}/index.html`, readFileSync(`${FOLDER}/index.html`, "utf8").replace("map.html${window.location.search}", `map.html\${window.location.search || "?school=${schoolId}"}`));
 if (where === "live") {

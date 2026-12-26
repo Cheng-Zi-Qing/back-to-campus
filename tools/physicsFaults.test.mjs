@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { followStretch, measureFall, measureJump, measurePace, physicsFaults, pushAgainst, walkInto } from "./physicsFaults.mjs";
+
+const SPEED = 1.6;
+
+function bodyIn({ isSolid = () => false, heightAt = () => 0, isGhost = false } = {}) {
+  let here = { x: 0, y: 0, z: 0 };
+  let speed = 0;
+  let rising = 0;
+  return {
+    place({ x, z, y = heightAt(x, z) }) {
+      [here, speed, rising] = [{ x, y, z }, 0, 0];
+      return here;
+    },
+    step({ forward, heading, isJumping, isRunning, seconds }) {
+      speed = isGhost ? forward * SPEED : speed + (forward * SPEED * (isRunning ? 3 : 1) - speed) * 0.15;
+      const [x, z] = [here.x - Math.sin(heading) * speed * seconds, here.z - Math.cos(heading) * speed * seconds];
+      const floor = heightAt(x, z);
+      if (!isGhost && isJumping && here.y <= floor) rising = 3;
+      rising -= 9.81 * seconds;
+      const y = isGhost ? floor : Math.max(floor, here.y + rising * seconds);
+      if (y === floor) rising = Math.max(0, rising);
+      here = !isGhost && isSolid(x, z) ? { ...here, y } : { x, y, z };
+      return here;
+    },
+  };
+}
+const round = (radius) => (x, z) => Math.hypot(x, z) < radius;
+const fine = { pushes: [], pace: { speed: 1.6, startShare: 0.1, stop: 0.2 }, jump: { rise: 0.45, landed: true }, fall: 0.78, ledges: { jumped: 0, tried: 9 }, hills: { climbed: 0, tried: 9 }, stuck: [], stepMs: 0.1 };
+
+describe("a body that walks the campus", () => {
+  it("sees whether a post stops it", () => {
+    expect(pushAgainst(bodyIn({ isSolid: round(0.6) }), { x: 0, z: 0, radius: 0.3 })).toBe(false);
+    expect(pushAgainst(bodyIn({ isGhost: true }), { x: 0, z: 0, radius: 0.3 })).toBe(true);
+  });
+
+  it("measures pace, jump and fall of a body with weight and of a ghost", () => {
+    const pace = measurePace(bodyIn(), { x: 0, z: 0 });
+    expect(pace.speed).toBeCloseTo(SPEED, 1);
+    expect(pace.startShare).toBeLessThan(0.3);
+    expect(measurePace(bodyIn({ isGhost: true }), { x: 0, z: 0 }).startShare).toBeCloseTo(1);
+    expect(measureJump(bodyIn(), { x: 0, z: 0 }).rise).toBeGreaterThan(0.3);
+    expect(measureJump(bodyIn({ isGhost: true }), { x: 0, z: 0 }).rise).toBe(0);
+    expect(measureFall(bodyIn(), { x: 0, z: 0 })).toBeCloseTo(0.78, 1);
+  });
+
+  it("notices a sudden lift onto an edge", () => {
+    const edge = (x) => (x > 1 ? 1 : 0);
+    expect(walkInto(bodyIn({ heightAt: edge }), { from: { x: 0, z: 0 }, to: { x: 2, z: 0 } }).jump).toBeCloseTo(1);
+  });
+
+  it("goes around a post on the way and reports a wall it cannot pass", () => {
+    const stretch = { from: [-5, 0], to: [5, 0] };
+    expect(followStretch(bodyIn({ isSolid: round(0.6) }), stretch)).toBeUndefined();
+    expect(followStretch(bodyIn({ isSolid: (x) => x > 0 }), stretch)).toBeDefined();
+  });
+
+  it("passes a sound body and names each fault of a ghost", () => {
+    expect(physicsFaults(fine)).toEqual([]);
+    const faults = physicsFaults({ ...fine, pushes: [{ what: "trees", through: 200, tried: 200 }], pace: { speed: 3.2, startShare: 1, stop: 0 }, jump: { rise: 0, landed: true }, fall: Number.POSITIVE_INFINITY, ledges: { jumped: 4, tried: 9 }, hills: { climbed: 5, tried: 9 }, stuck: [{ x: 1, z: 2 }], stepMs: 2 });
+    expect(faults).toHaveLength(10);
+    expect(faults[0]).toBe("walks right through 200 of 200 trees");
+  });
+});

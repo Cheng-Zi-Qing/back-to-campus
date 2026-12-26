@@ -1,18 +1,20 @@
 import { alongWind, WIND_TOWARD } from "../../atmosphere/prevailingWind";
 import type { WindMove } from "../../atmosphere/prevailingWind";
-import { DataTexture, DoubleSide, FloatType, InstancedBufferAttribute, InstancedBufferGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, RedFormat, Vector3, Vector4 } from "three";
-import type { IUniform, Texture } from "three";
+import { DataTexture, DoubleSide, FloatType, Frustum, InstancedBufferAttribute, InstancedBufferGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, MeshStandardMaterial, RedFormat, Vector3, Vector4 } from "three";
+import type { Camera, IUniform, Texture } from "three";
 import { randomBetween } from "../../random";
 import type { Random } from "../../random";
 import { LAWN_COLORS, linearColor } from "../materials/catalog";
+import { isTileInSight, tileOf } from "./grassTiles";
+import type { Lawn, LawnView } from "./grassTiles";
 import { LAWN_TONE_GLSL, NOISE_GLSL } from "../../world/groundRelief";
 
-type Layer = Readonly<{ reach: number; tuftsPerSquareMeter: number; bladeWidth: number }>;
+type Layer = Lawn & Readonly<{ tuftsPerSquareMeter: number; bladeWidth: number }>;
 
 export const GRASS_REACH_METERS = 26;
 const LAYERS: readonly Layer[] = [
-  { reach: 6, tuftsPerSquareMeter: 900, bladeWidth: 0.0034 },
-  { reach: GRASS_REACH_METERS, tuftsPerSquareMeter: 78, bladeWidth: 0.006 },
+  { reach: 6, across: 4, tuftsPerSquareMeter: 900, bladeWidth: 0.0034 },
+  { reach: GRASS_REACH_METERS, across: 8, tuftsPerSquareMeter: 78, bladeWidth: 0.006 },
 ];
 const BLADES_PER_TUFT = 5;
 const BLADE_HEIGHT = 0.058;
@@ -24,6 +26,12 @@ const LEAN_TOWARD = WIND_TOWARD;
 const WAVES_TOWARD = { wide: WIND_TOWARD, fine: WIND_TOWARD + 0.25 } as const;
 export const GRASS_MOVES: readonly WindMove[] = [{ what: "grass leaning", toward: LEAN_TOWARD }, { what: "wide gusts over the grass", toward: WAVES_TOWARD.wide }, { what: "fine gusts over the grass", toward: WAVES_TOWARD.fine }];
 
+export const GRASS_DISTANCE_GLSL = /* glsl */ `
+  float grassDistance(float across, float eyeAbove) {
+    return length(vec2(across, max(0.0, eyeAbove - 2.2) * 2.6));
+  }
+`;
+
 const BLADE_GLSL = /* glsl */ `
   vec2 span = vec2(uReach * 2.0);
   vec2 away = mod(aSpot * span - uEye.xz, span) - span * 0.5;
@@ -31,11 +39,11 @@ const BLADE_GLSL = /* glsl */ `
   vec2 areaUv = (root - uArea.xy) / uArea.zw;
   vec3 cover = textureLod(uCoverMap, vec2(areaUv.x, 1.0 - areaUv.y), 0.0).rgb;
   float isLawn = step(max(cover.r, max(cover.g, cover.b)), 0.498) * step(0.0, areaUv.x) * step(areaUv.x, 1.0) * step(0.0, areaUv.y) * step(areaUv.y, 1.0);
-  float clump = 0.62 + 0.75 * spotNoise(root * 4.1);
-  float grown = isLawn * smoothstep(uReach, uReach * 0.55, length(away)) * aGrowth.x * clump;
-  float distanceAway = length(away);
-  float spread = 1.0 + distanceAway / 7.0;
   vec3 ground = terrainAt(root);
+  float distanceAway = grassDistance(length(away), uEye.y - ground.x);
+  float clump = 0.62 + 0.75 * spotNoise(root * 4.1);
+  float grown = isLawn * step(textureLod(uIndoors, areaUv, 0.0).r, 0.7) * smoothstep(uReach, uReach * 0.55, distanceAway) * aGrowth.x * clump;
+  float spread = 1.0 + distanceAway / 7.0;
   grown *= step(length(ground.yz), ${STEEPEST_LAWN});
   float turn = aGrowth.y * 6.2831853;
   vec3 blade = vec3(position.x * cos(turn) - position.z * sin(turn), position.y, position.x * sin(turn) + position.z * cos(turn)) * vec3(spread, 1.0, spread);
@@ -72,6 +80,7 @@ const HEADER_GLSL = /* glsl */ `
   uniform float uVeer;
   uniform float uReach;
   uniform sampler2D uCoverMap;
+  uniform sampler2D uIndoors;
   uniform sampler2D uTerrain;
   varying float vRise;
   varying float vTint;
@@ -80,6 +89,7 @@ const HEADER_GLSL = /* glsl */ `
   varying float vWash;
   ${NOISE_GLSL}
   ${LAWN_TONE_GLSL}
+  ${GRASS_DISTANCE_GLSL}
   vec3 terrainAt(vec2 spot) {
     vec2 cell = spot - uArea.xy - 0.5;
     ivec2 low = ivec2(floor(cell));
@@ -93,18 +103,24 @@ const HEADER_GLSL = /* glsl */ `
   }
 `;
 
-export type GrassGround = Readonly<{ area: Vector4; coverMap: Texture; heightsCentimeters: Int16Array; aerial: Texture; aerialArea: Vector4 }>;
-export type GrassBlades = Readonly<{ mesh: Group; follow: (eye: Vector3, wind: Readonly<{ seconds: number; breeze: number; veer: number }>) => void }>;
+export type GrassGround = Readonly<{ area: Vector4; coverMap: Texture; indoors: Texture; heightsCentimeters: Int16Array; aerial: Texture; aerialArea: Vector4 }>;
+export type GrassBlades = Readonly<{ mesh: Group; showWhole: () => void; follow: (camera: Camera, wind: Readonly<{ seconds: number; breeze: number; veer: number }>) => void }>;
 
-export function createGrassBlades({ area, coverMap, heightsCentimeters, aerial, aerialArea }: GrassGround, random: Random): GrassBlades {
+export function createGrassBlades({ area, coverMap, indoors, heightsCentimeters, aerial, aerialArea }: GrassGround, random: Random): GrassBlades {
   const terrain = new DataTexture(new Float32Array(heightsCentimeters).map((height) => height / 100), area.z, area.w, RedFormat, FloatType);
   terrain.needsUpdate = true;
-  const uniforms = { uEye: { value: new Vector3() }, uWind: { value: 0 }, uBreeze: { value: 0 }, uVeer: { value: 0 }, uArea: { value: area }, uCoverMap: { value: coverMap }, uTerrain: { value: terrain }, uAerialMap: { value: aerial }, uAerial: { value: aerialArea } };
-  const mesh = new Group().add(...LAYERS.map((layer) => createLayer(layer, uniforms, random)));
+  const uniforms = { uEye: { value: new Vector3() }, uWind: { value: 0 }, uBreeze: { value: 0 }, uVeer: { value: 0 }, uArea: { value: area }, uCoverMap: { value: coverMap }, uIndoors: { value: indoors }, uTerrain: { value: terrain }, uAerialMap: { value: aerial }, uAerial: { value: aerialArea } };
+  const tiles = LAYERS.flatMap((layer) => createLayer(layer, uniforms, random));
+  const mesh = new Group().add(...tiles.map(({ mesh: blades }) => blades));
   return {
     mesh,
-    follow: (eye, { seconds, breeze, veer }) => {
-      uniforms.uEye.value.copy(eye);
+    showWhole: () => {
+      for (const tile of tiles) tile.mesh.visible = true;
+    },
+    follow: (camera, { seconds, breeze, veer }) => {
+      const view = viewOf(camera);
+      for (const tile of tiles) tile.mesh.visible = isTileInSight(tile.tile, tile.layer, view);
+      uniforms.uEye.value.copy(view.eye);
       uniforms.uWind.value = seconds;
       uniforms.uBreeze.value = breeze;
       uniforms.uVeer.value = veer;
@@ -112,7 +128,14 @@ export function createGrassBlades({ area, coverMap, heightsCentimeters, aerial, 
   };
 }
 
-function createLayer(layer: Layer, shared: Readonly<Record<string, IUniform>>, random: Random): Mesh {
+function viewOf(camera: Camera): LawnView {
+  camera.updateMatrixWorld();
+  return { eye: new Vector3().setFromMatrixPosition(camera.matrixWorld), frustum: new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)) };
+}
+
+type GrassTile = Readonly<{ mesh: Mesh; tile: number; layer: Layer }>;
+
+function createLayer(layer: Layer, shared: Readonly<Record<string, IUniform>>, random: Random): readonly GrassTile[] {
   const material = new MeshStandardMaterial({ roughness: 0.8, side: DoubleSide });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared, { uReach: { value: layer.reach }, uShade: { value: linearColor(LAWN_COLORS.shade) }, uBody: { value: linearColor(LAWN_COLORS.body) }, uSunlit: { value: linearColor(LAWN_COLORS.sunlit) }, uDry: { value: linearColor(LAWN_COLORS.dry) } });
@@ -125,13 +148,15 @@ function createLayer(layer: Layer, shared: Readonly<Record<string, IUniform>>, r
       .replace("#include <map_fragment>", `vec3 tip = vTint > ${(1 - LAWN_COLORS.dryShare).toFixed(2)} ? uDry : mix(uBody, uSunlit, vTint * 0.8);\ndiffuseColor.rgb = mix(uShade * ${BLADE_ROOT_LIGHT}, tip * 1.1, smoothstep(0.0, 0.7, vRise)) * vTone;\n` + "#ifdef DRAWN\ndiffuseColor.rgb = mix(mix(vec3(0.17, 0.34, 0.1), vec3(0.3, 0.46, 0.12), smoothstep(0.4, 0.62, vWash)), mix(vec3(0.4, 0.58, 0.16), vec3(0.72, 0.82, 0.36), vGust), vRise * vRise * 0.85);\n#endif")
       .replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;");
   };
-  const mesh = new Mesh(createTufts(layer, random), material);
-  mesh.frustumCulled = false;
-  mesh.receiveShadow = true;
-  return mesh;
+  return createTufts(layer, random).map((tufts, tile) => {
+    const mesh = new Mesh(tufts, material);
+    mesh.frustumCulled = false;
+    mesh.receiveShadow = true;
+    return { mesh, tile, layer };
+  });
 }
 
-function createTufts({ reach, tuftsPerSquareMeter, bladeWidth }: Layer, random: Random): InstancedBufferGeometry {
+function createTufts({ reach, across, tuftsPerSquareMeter, bladeWidth }: Layer, random: Random): readonly InstancedBufferGeometry[] {
   const count = Math.round((2 * reach) ** 2 * tuftsPerSquareMeter);
   const blades = Array.from({ length: BLADES_PER_TUFT }, () => {
     const [angle, spread, lean] = [random() * Math.PI * 2, randomBetween(random, 0.005, 0.05), randomBetween(random, 0.012, 0.045)];
@@ -141,11 +166,25 @@ function createTufts({ reach, tuftsPerSquareMeter, bladeWidth }: Layer, random: 
     const corners = [x - sideX, 0, z - sideZ, x + sideX, 0, z + sideZ, x + Math.cos(angle) * lean, BLADE_HEIGHT * randomBetween(random, 0.65, 1), z + Math.sin(angle) * lean];
     return { corners, normals: [...outward, ...outward, ...outward] };
   });
-  const geometry = new InstancedBufferGeometry();
-  geometry.instanceCount = count;
-  geometry.setAttribute("position", new Float32BufferAttribute(blades.flatMap(({ corners }) => corners), 3));
-  geometry.setAttribute("normal", new Float32BufferAttribute(blades.flatMap(({ normals }) => normals), 3));
-  geometry.setAttribute("aSpot", new InstancedBufferAttribute(Float32Array.from({ length: count * 2 }, random), 2));
-  geometry.setAttribute("aGrowth", new InstancedBufferAttribute(Float32Array.from({ length: count * 3 }, (_, index) => (index % 3 === 0 ? randomBetween(random, 0.65, 1.25) : random())), 3));
-  return geometry;
+  const position = new Float32BufferAttribute(blades.flatMap(({ corners }) => corners), 3);
+  const normal = new Float32BufferAttribute(blades.flatMap(({ normals }) => normals), 3);
+  const spots = Float32Array.from({ length: count * 2 }, random);
+  const growths = Float32Array.from({ length: count * 3 }, (_, index) => (index % 3 === 0 ? randomBetween(random, 0.65, 1.25) : random()));
+  const tuftsByTile = Array.from({ length: across ** 2 }, (): number[] => []);
+  for (let tuft = 0; tuft < count; tuft++) tuftsByTile[tileOf([spots[tuft * 2] ?? 0, spots[tuft * 2 + 1] ?? 0], across)]?.push(tuft);
+  return tuftsByTile.map((tufts) => {
+    const geometry = new InstancedBufferGeometry();
+    geometry.instanceCount = tufts.length;
+    geometry.setAttribute("position", position);
+    geometry.setAttribute("normal", normal);
+    geometry.setAttribute("aSpot", new InstancedBufferAttribute(pickedFrom(spots, tufts, 2), 2));
+    geometry.setAttribute("aGrowth", new InstancedBufferAttribute(pickedFrom(growths, tufts, 3), 3));
+    return geometry;
+  });
+}
+
+function pickedFrom(values: Float32Array, tufts: readonly number[], size: number): Float32Array {
+  const picked = new Float32Array(tufts.length * size);
+  tufts.forEach((tuft, index) => picked.set(values.subarray(tuft * size, (tuft + 1) * size), index * size));
+  return picked;
 }

@@ -73,6 +73,7 @@ The first uses the first two places in the school's `places.json`, shoots both l
 - **Things lying on the ground take their height from the drawn surface**, not from measured values
 - **Draw repeating patterns fine up close and fade them far away**, or they flicker or break up in the distance
 - **When slow, look at the number of objects first, then triangles**: the same content split up is much slower than merged
+- **Measure the opening on the built site, not on the dev server**: `pnpm opening <school>` has the limits for time, megabytes, files that wait and freezes
 - **When loading is slow, record it once before changing anything**: `pnpm load <school>` lists the most time-consuming functions. The very first recording found eight seconds spent re-judging the same point; after the change, compare the output of the old and new code, which must be identical byte for byte
 - **Absolute frame rates cannot be trusted while the computer is busy**; compare only differences measured at the same moment
 

@@ -1,12 +1,13 @@
 import { Color, FogExp2 } from "three";
 import type { Scene, Texture, Vector3 } from "three";
+import { pictureAddress } from "../assets/pictureAddress";
 import { driftOnArrival, roamingDrift } from "../atmosphere/cloudDrift";
 import { createSkyDome } from "../atmosphere/skyDome";
 import { sunTurn } from "../atmosphere/skyPanorama";
 import { WEATHER } from "../atmosphere/weather";
 import type { TimeOfDay } from "../atmosphere/weather";
 
-export const PAINTED_CLOUDS_URL = "/sky/painted_cumulus.jpg";
+export const PAINTED_CLOUDS_URL = pictureAddress("/sky/painted_cumulus.jpg");
 
 const SKY_FRAGMENT = /* glsl */ `
   uniform vec3 uTop, uLow, uCloud, uCloudShade, uGlow, uSunColor;

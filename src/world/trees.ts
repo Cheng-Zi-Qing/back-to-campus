@@ -86,7 +86,7 @@ export async function createTrees(trees: readonly Tree[], { look, terrain, strea
     for (const { isConifer, form } of distantForms) {
       addAll(distant, stand(items.filter(({ species }) => CONIFERS.includes(species) === isConifer), form, { x, z }).slice(1));
     }
-    for (const mesh of near.children) mesh.castShadow = true;
+    for (const mesh of [near, far, distant].flatMap(({ children }) => children)) mesh.castShadow = true;
     const levels = new LOD();
     levels.position.set(x, 0, z);
     group.add(levels.addLevel(near, 0).addLevel(far, FAR_METERS).addLevel(distant, DISTANT_METERS));

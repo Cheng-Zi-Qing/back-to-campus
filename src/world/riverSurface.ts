@@ -33,7 +33,7 @@ const RIVER_HEADER = /* glsl */ `
 const RIVER_SHADING: readonly ShaderEdit[] = [
   ["vec4 noise = getNoise( worldPosition.xz * size );", "float away = distance( eye, worldPosition.xyz );\nfloat wind = ruffled( worldPosition.xz );"],
   ["vec3 surfaceNormal = normalize( noise.xzy * vec3( 1.5, 1.0, 1.5 ) );", "vec4 waves = riverWaves( worldPosition.xz, wind );\nvec3 surfaceNormal = waves.xyz;"],
-  ["sunLight( surfaceNormal, eyeDirection, 100.0, 2.0, 0.5, diffuseLight, specularLight );", "sunLight( surfaceNormal, eyeDirection, 260.0, 3.0, 0.5, diffuseLight, specularLight );"],
+  ["sunLight( surfaceNormal, eyeDirection, 100.0, 2.0, 0.5, diffuseLight, specularLight );", "sunLight( surfaceNormal, eyeDirection, 900.0, 0.8, 0.5, diffuseLight, specularLight );"],
   ["vec3 reflectionSample = vec3( texture2D( mirrorSampler, mirrorCoord.xy / mirrorCoord.w + distortion ) );", "vec3 reflectionSample = roughReflection( mirrorCoord.xy / mirrorCoord.w + distortion, vec2( 0.0012, mix( 0.004, 0.02, wind ) ) );"],
   ["float theta = max( dot( eyeDirection, surfaceNormal ), 0.0 );", "float theta = max( dot( eyeDirection, surfaceNormal ), 0.0 );\ntheta = mix( theta, 0.1 + 0.9 * theta, wind );"],
   ["vec3 scatter = theta * waterColor;", "vec3 scatter = riverBody( worldPosition.xz ) * pow( uBodyLight, vec3( 1.7 ) ) * clamp( 1.0 + waves.w * 1.5, 0.8, 1.25 );"],

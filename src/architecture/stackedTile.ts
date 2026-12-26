@@ -1,7 +1,9 @@
 import { randomBetween } from "../random";
 import type { Random } from "../random";
-import { paintSurface } from "./stoneTextures";
-import type { Block, SurfaceTextures } from "./stoneTextures";
+import type { Block } from "./paintStone";
+import { stoneSoon } from "./stonePainter";
+import { seedFrom } from "./stoneTextures";
+import type { SurfaceTextures } from "./stoneTextures";
 
 export type StackedTile = Readonly<{ hue: number; saturation: number; light: readonly [number, number]; joint: string; tileMeters: number }>;
 const ACROSS = 20;
@@ -19,4 +21,4 @@ export function stackedTiles(random: Random, { hue, saturation, light }: Stacked
 }
 
 export const createStackedTileTextures = (random: Random, tile: StackedTile): SurfaceTextures =>
-  paintSurface({ blocks: [...stackedTiles(random, tile)], random, mortar: tile.joint, mortarPixels: 4, grain: 0, blotches: 40 });
+  stoneSoon({ blocks: stackedTiles(random, tile), seed: seedFrom(random), mortar: tile.joint, mortarPixels: 4, grain: 0, blotches: 40 });

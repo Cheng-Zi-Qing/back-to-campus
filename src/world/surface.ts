@@ -11,7 +11,7 @@ const STEP_UP_METERS = 1.4;
 const RAIL_BODY = 0.25;
 const RAIL_REACH = { below: 0.7, above: 1.2 } as const;
 
-type Obstacle = Readonly<{ ring: Ring; level?: number; open?: readonly Ring[] }>;
+export type Obstacle = Readonly<{ ring: Ring; level?: number; open?: readonly Ring[] }>;
 
 export function createWalkWorld(terrain: HeightGrid, obstacles: readonly Obstacle[], decks: readonly Deck[]): WalkWorld {
   const bounded = obstacles.map(({ ring, level, open = [] }) => ({

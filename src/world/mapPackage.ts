@@ -124,18 +124,27 @@ export class MapMissingError extends Error {}
 
 const PACKED_VERSION = import.meta.env["VITE_MAP_VERSION"] as string | undefined;
 
-export async function loadMapPackage(schoolId: string): Promise<MapPackage> {
+export async function loadMapPackage(schoolId: string, whenRead: (summary: MapSummary) => void = () => undefined): Promise<MapPackage> {
   const address = addressIn(`/schools/${schoolId}`);
   const [summary, terrain, roofs] = await Promise.all([
-    fetchFile(address("map.json")).then(async (response) => mapSchema.parse(await response.json())),
+    fetchFile(address("map.json")).then(async (response) => {
+      const read = mapSchema.parse(await response.json());
+      whenRead(read);
+      return read;
+    }),
     fetchHeights(address, "terrain.i16"),
     fetchHeights(address, "roofs.i16"),
   ]);
   const columns = summary.areaMeters.east - summary.areaMeters.west;
   const heights = { summary, terrain: terrain(columns), roofs: roofs(columns) };
-  if (PACKED_VERSION === undefined) return { ...heights, aerialUrl: address("aerial.jpg"), groundUrl: address("ground.png"), roadsUrl: address("roads.png") };
+  return { ...heights, ...picturesOf(schoolId) };
+}
+
+export function picturesOf(schoolId: string): Pick<MapPackage, "aerialUrl" | "groundUrl" | "roadsUrl" | "sharpUrls"> {
+  const address = addressIn(`/schools/${schoolId}`);
+  if (PACKED_VERSION === undefined) return { aerialUrl: address("aerial.jpg"), groundUrl: address("ground.png"), roadsUrl: address("roads.png") };
   return {
-    ...heights, aerialUrl: address("aerial-small.webp"), groundUrl: address("ground-small.webp"), roadsUrl: address("roads-small.webp"),
+    aerialUrl: address("aerial-small.webp"), groundUrl: address("ground-small.webp"), roadsUrl: address("roads-small.webp"),
     sharpUrls: { aerial: address("aerial.webp"), ground: address("ground.webp"), roads: address("roads.webp") },
   };
 }
@@ -154,7 +163,7 @@ async function fetchHeights(address: AddressOf, file: string): Promise<(columns:
 }
 
 async function fetchFile(url: string): Promise<Response> {
-  const response = await fetchSteadily(url);
+  const response = await fetchSteadily(url, { urgency: "high" });
   if (response.headers.get("content-type")?.startsWith("text/html")) throw new MapMissingError(`Map file ${url} has not been built`);
   if (!response.ok) throw new Error(`Map file ${url} failed with status ${response.status}`);
   return response;

@@ -1,4 +1,4 @@
-import { Color, DataTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat } from "three";
+import { Color, DataTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat, Vector4 } from "three";
 import type { IUniform, ShaderMaterial } from "three";
 import { InvariantError } from "../invariant";
 import type { Random } from "../random";
@@ -11,6 +11,14 @@ const WAVES = { size: 512, longest: 4, shortest: 90, spread: 1.5, sharpness: 0.5
 const SHARED_HEADER = /* glsl */ `
   uniform sampler2D uWaves;
   uniform vec3 uBodyLight;
+  uniform sampler2D uSunReach;
+  uniform vec4 uSunArea;
+  uniform float uBleach;
+
+  vec3 asBleachedAsTheSky( vec3 light ) {
+    float bright = dot( light, vec3( 0.2126, 0.7152, 0.0722 ) );
+    return light * ( 1.0 + bright * uBleach ) / ( 1.0 + light * uBleach );
+  }
 
   vec3 waveLayer( vec2 spot, vec3 layer, float drift ) {
     vec2 downwind = vec2( cos( layer.y ), sin( layer.y ) );
@@ -24,14 +32,19 @@ const SHARED_HEADER = /* glsl */ `
     sum += texture2D( mirrorSampler, mirrored + blur * vec2( 1.0, 0.5 ) ).rgb * 0.18;
     sum += texture2D( mirrorSampler, mirrored + blur * vec2( -1.0, -0.5 ) ).rgb * 0.18;
     sum += texture2D( mirrorSampler, mirrored + blur * vec2( -0.6, 1.0 ) ).rgb * 0.18;
-    return sum + texture2D( mirrorSampler, mirrored + blur * vec2( 0.6, -1.0 ) ).rgb * 0.18;
+    return asBleachedAsTheSky( sum + texture2D( mirrorSampler, mirrored + blur * vec2( 0.6, -1.0 ) ).rgb * 0.18 );
   }
 `;
 
+const GLITTER_WHERE_THE_SUN_SHINES: ShaderEdit = [
+  "vec2 viewRight =",
+  "specularLight *= texture2D( uSunReach, ( worldPosition.xz - uSunArea.xy ) / uSunArea.zw ).r;\nvec2 viewRight =",
+];
+
 export function shadeWater(material: ShaderMaterial, { header, edits, uniforms, random }: WaterShading): void {
-  Object.assign(material.uniforms, uniforms, { uWaves: { value: waveTexture(random) }, uBodyLight: { value: new Color(1, 1, 1) } });
+  Object.assign(material.uniforms, uniforms, { uWaves: { value: waveTexture(random) }, uBodyLight: { value: new Color(1, 1, 1) }, uBleach: { value: 0 }, uSunReach: { value: null }, uSunArea: { value: new Vector4(0, 0, 1, 1) } });
   const opening: ShaderEdit = ["void main() {", `${SHARED_HEADER}${header}\nvoid main() {`];
-  material.fragmentShader = [opening, ...edits].reduce((shader, [from, to]) => {
+  material.fragmentShader = [opening, ...edits, GLITTER_WHERE_THE_SUN_SHINES].reduce((shader, [from, to]) => {
     if (!shader.includes(from)) throw new InvariantError(`Water shader no longer contains: ${from}`);
     return shader.replace(from, to);
   }, material.fragmentShader);

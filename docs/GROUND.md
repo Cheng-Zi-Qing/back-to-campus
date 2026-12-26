@@ -267,3 +267,8 @@ Pointed out by the user on South Clinton Street beside the mall: the public map 
 - Lamps are drawn only where they were seen. There is no rule that spreads them along walks: such a rule once put a lamp in front of the steps of the Old Capitol
 - List them as `lamps` (`x`, `z`) in `schools/<school>/landmarks/index.ts`, save the same places with their evidence in `golden/lamps.json`, then run `pnpm lamps <school>`
 - The laser scan hits a post too rarely to find lamps by it. Measure them from Street View, see "Finding posts from many views" in [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md)
+
+## Grass blades and where they end
+
+- Blades stand only around the viewer. From the air their edge was a circle that travelled along, and looked like a huge body of one's own. They now thin out with height too, from about 5 m up, and are gone at 10 m, where a blade is thinner than a pixel
+- No blades grow inside a building (`indoorCells` in `src/world/buildings/volumes.ts`), while what one can walk under keeps its ground

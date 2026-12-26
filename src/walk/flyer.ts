@@ -5,6 +5,10 @@ export type Flight = Readonly<{ position: WalkerPosition; isFlying: boolean }>;
 
 const FLY_SPEED = 9;
 const FAST_FLY_SPEED = 45;
+export type FlownWorld = Readonly<{ groundAt: (x: number, z: number, fromY: number) => number; topAt: (x: number, z: number, feet: number) => number }>;
+
+const BODY_REACH = 0.45;
+const BODY = [[0, 0], [BODY_REACH, 0], [-BODY_REACH, 0], [0, BODY_REACH], [0, -BODY_REACH]] as const;
 const STEEPEST = Math.PI / 2 - 0.001;
 
 export const clampPitch = (pitch: number): number => Math.min(STEEPEST, Math.max(-STEEPEST, pitch));
@@ -19,4 +23,18 @@ export function stepFlyer(position: WalkerPosition, { forward, right, up, headin
   const isComingDown = y < position.y;
   if (y > ground) return { position: { x, y, z }, isFlying: true };
   return { position: { x, y: ground, z }, isFlying: !isComingDown };
+}
+
+export function stepFlyerOutside(from: WalkerPosition, input: FlyInput, { groundAt, topAt }: FlownWorld): Flight {
+  const flight = stepFlyer(from, input, groundAt);
+  if (from.y < topAt(from.x, from.z, from.y)) return flight;
+  const topAround = (x: number, z: number, feet: number): number => Math.max(...BODY.map(([besideX, besideZ]) => topAt(x + besideX, z + besideZ, feet)));
+  const topFor = from.y < topAround(from.x, from.z, from.y) ? topAt : topAround;
+  const isBuried = ({ x, y, z }: WalkerPosition): boolean => y < topFor(x, z, y);
+  const { position } = flight;
+  if (!isBuried(position)) return flight;
+  const roof = topFor(position.x, position.z, position.y);
+  if (from.y >= roof) return { position: { ...position, y: roof }, isFlying: true };
+  const alongWall = [{ ...position, y: from.y }, { ...position, x: from.x }, { ...position, z: from.z }, { ...position, x: from.x, z: from.z }].find((spot) => !isBuried(spot));
+  return { position: alongWall ?? from, isFlying: true };
 }

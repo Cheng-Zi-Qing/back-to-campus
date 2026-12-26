@@ -15,7 +15,7 @@ export type ColumnShape = "round" | "square";
 export type Passage = Readonly<{ ring: Ring; top: number; columns: Ring; columnShape: ColumnShape }>;
 type Rect = Readonly<{ left: number; right: number; bottom: number; top: number }>;
 type Edge = Readonly<{ from: PlanPoint; to: PlanPoint }>;
-type Obstacle = Readonly<{ ring: Ring; open?: readonly Ring[] }>;
+export type OpenWall = Readonly<{ ring: Ring; open?: readonly Ring[] }>;
 type GroundHeight = (x: number, z: number) => number;
 
 const STEP = 0.1;
@@ -135,7 +135,31 @@ function writeColumn(writers: Writers, around: Ring, { bottom, top }: Readonly<{
   });
 }
 
-export const openGround = ({ ring, passages = [] }: Pick<Building, "ring" | "passages">): Obstacle[] => [
+export const openGround = ({ ring, passages = [] }: Pick<Building, "ring" | "passages">): OpenWall[] => [
   { ring, ...(passages.length === 0 ? {} : { open: passages.map((passage) => passage.ring) }) },
   ...passages.flatMap(({ ring: way, columns = [], columnShape = "round" }) => columns.map((spot) => ({ ring: cornersOf(spot, { radius: COLUMN_BODY, shape: columnShape, turned: directionOf(way) }) }))),
 ];
+
+export type Side = readonly [from: Ring[number], to: Ring[number]];
+const sidesOf = (ring: Ring): Side[] => ring.map((from, index) => [from, ring[(index + 1) % ring.length] ?? from]);
+
+export const isWalledIn = ({ ring, open = [] }: OpenWall, x: number, z: number): boolean => isInsideRing(ring, x, z) && !open.some((way) => isInsideRing(way, x, z));
+
+export function standingSides({ ring, open = [] }: OpenWall): Side[] {
+  if (open.length === 0) return sidesOf(ring);
+  const wall = { ring, open };
+  const outer = sidesOf(ring).flatMap((side) => partsWhere(side, (beside) => beside.some(([x, z]) => isWalledIn(wall, x, z))));
+  const linings = open.flatMap((way) => sidesOf(way)).flatMap((side) => partsWhere(side, (beside) => beside.some(([x, z]) => isWalledIn(wall, x, z)) && beside.some(([x, z]) => open.some((way) => isInsideRing(way, x, z)))));
+  return [...outer, ...linings];
+}
+
+function partsWhere([[fromX, fromZ], [toX, toZ]]: Side, isWanted: (beside: Ring) => boolean): Side[] {
+  const edge = { from: { x: fromX, z: fromZ }, to: { x: toX, z: toZ } };
+  const { at, length } = wallFrame(edge.from, edge.to);
+  if (length === 0) return [];
+  const [startX, , startZ] = at(0, 0, 0);
+  const [outX, , outZ] = at(0, 0, BESIDE);
+  const [asideX, asideZ] = [outX - startX, outZ - startZ];
+  const spotAt = (along: number): Ring[number] => { const [x, , z] = at(along, 0, 0); return [x, z]; };
+  return stretchesAlong(edge, (x, z) => isWanted([[x + asideX, z + asideZ], [x - asideX, z - asideZ]])).map(({ left, right }): Side => [spotAt(left), spotAt(right)]);
+}

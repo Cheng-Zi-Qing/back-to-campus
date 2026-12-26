@@ -5,6 +5,7 @@ import type { HeightGrid } from "../world/heightGrid";
 import type { Ring } from "../world/rings";
 import { leavesOverBridges } from "../world/treesBesideBridges";
 import { lampFooting } from "../world/lampFooting";
+import type { Part } from "../world/parts";
 import type { WalkWorld } from "../walk/walker";
 import { buried, deckFaults, swallowed } from "./placement";
 import type { Fault } from "./placement";
@@ -15,8 +16,11 @@ import { wallLights } from "./facades";
 import type { WallView } from "./facades";
 import { hazeOf, skyAt, skyInMirrors } from "./sky";
 import type { Haze, SkyMoment } from "./sky";
+import { drawFrames, savedWithout } from "./frame";
+import type { FrameWork, Hidden, Saving } from "./frame";
 import { edgesSeen } from "./sightlines";
 import type { SeenEdge, Sight, SightLine } from "./sightlines";
+import { lateShadows } from "./lateShadows";
 import { heightsFromAbove } from "./topView";
 import type { Patch } from "./topView";
 import { piercedDecks, walkFaults } from "./walkways";
@@ -28,21 +32,37 @@ type Spot = Readonly<{ x: number; z: number }>;
 type Campus = Readonly<{
   renderer: WebGLRenderer; scene: Scene; terrain: HeightGrid; world: WalkWorld; growAround: (spot: Spot, meters: number) => void;
   solids: ReadonlySet<Object3D>; covers: readonly Object3D[]; decks: readonly Deck[]; walls: readonly Ring[]; trees: Parameters<typeof leavesOverBridges>[0]; lamps: readonly Spot[]; signs: readonly Spot[]; walks: Parameters<typeof walkFaults>[0]; waterLevel: number;
-  standAt: (sight: Sight) => void; camera: Camera; sun: Vector3; light: Vector3; blow: (seconds: number) => void;
+  standAt: (sight: Sight | undefined) => void; draw: () => void; showWhole: () => void; effects: Readonly<Record<string, () => () => void>>; thingsOf: (part: Part) => readonly Object3D[]; camera: Camera; sun: Vector3; light: Vector3; blow: (seconds: number) => void; shadeAround: (spot: Vector3) => void;
 }>;
-export type Inspector = Readonly<{ standAt: (sight: Sight) => void; walls: (views: readonly WallView[]) => number[]; colors: (spots: readonly Spot[], square: Readonly<{ meters: number; cells: number }>) => ReturnType<typeof colorsFromAbove>; edges: (view: Readonly<{ sight: Sight; lines: readonly SightLine[] }>) => SeenEdge[][]; heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; walkways: () => WalkFault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; mirrors: () => ReturnType<typeof skyInMirrors>; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
+export type Inspector = Readonly<{ lateShadows: (metersAhead: number) => number; standAt: (sight: Sight | undefined) => void; eye: () => readonly number[]; frame: (without: Hidden | undefined, frames: number) => FrameWork; effects: () => readonly string[]; saving: (effect: string, pairs: number) => Saving; walls: (views: readonly WallView[]) => number[]; colors: (spots: readonly Spot[], square: Readonly<{ meters: number; cells: number }>) => ReturnType<typeof colorsFromAbove>; edges: (view: Readonly<{ sight: Sight; lines: readonly SightLine[] }>) => SeenEdge[][]; heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; walkways: () => WalkFault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; mirrors: () => ReturnType<typeof skyInMirrors>; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
 
-export function createInspector({ renderer, scene, terrain, world, growAround, solids, covers, decks, walls, trees, lamps, signs, walks, waterLevel, standAt, camera, sun, light, blow }: Campus): Inspector {
+export function createInspector({ renderer, scene, terrain, world, growAround, solids, covers, decks, walls, trees, lamps, signs, walks, waterLevel, standAt, draw, showWhole, effects, thingsOf, camera, sun, light, blow, shadeAround }: Campus): Inspector {
   return {
     standAt,
+    eye: () => camera.position.toArray(),
+    frame: (without, frames) => drawFrames(renderer, { draw, thingsOf }, { without, frames }),
+    effects: () => Object.keys(effects),
+    saving: (effect, pairs) => {
+      const leaveOut = effects[effect];
+      if (leaveOut === undefined) throw new Error(`unknown effect: ${effect}`);
+      return savedWithout(renderer, { draw, leaveOut, now: () => performance.now() }, pairs);
+    },
     edges: (view) => {
+      showWhole();
       const [x, , z] = view.sight.eye;
       growAround({ x, z }, SIGHT_METERS);
       scene.updateMatrixWorld();
       return edgesSeen(renderer, { scene, solids }, view);
     },
-    colors: (spots, square) => colorsFromAbove(renderer, { scene, groundAt: terrain.heightAt }, spots, square),
-    walls: (views) => wallLights(renderer, { scene, hidden: covers }, views),
+    colors: (spots, square) => {
+      showWhole();
+      return colorsFromAbove(renderer, { scene, groundAt: terrain.heightAt }, spots, square);
+    },
+    walls: (views) => {
+      showWhole();
+      return wallLights(renderer, { scene, hidden: covers }, views);
+    },
+    lateShadows: (metersAhead) => lateShadows(renderer, { draw, camera, shadeAround }, metersAhead),
     crowns: () => crownsDrawn(scene, terrain),
     sky: (seconds) => skyAt(renderer, { scene, sun, blow }, seconds),
     mirrors: () => skyInMirrors(renderer, { scene, sun, blow }),
@@ -50,6 +70,7 @@ export function createInspector({ renderer, scene, terrain, world, growAround, s
     shadowsOff: () => MathUtils.radToDeg(light.angleTo(sun)),
     haze: () => hazeOf(scene, camera.position.y - terrain.heightAt(camera.position.x, camera.position.z)),
     heights: (patch, cellsPerMeter) => {
+      showWhole();
       const middle = { x: (patch.west + patch.east) / 2, z: (patch.north + patch.south) / 2 };
       growAround(middle, Math.hypot(patch.east - patch.west, patch.south - patch.north) / 2);
       scene.updateMatrixWorld();

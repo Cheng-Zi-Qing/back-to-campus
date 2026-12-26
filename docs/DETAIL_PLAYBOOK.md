@@ -771,7 +771,7 @@ The time until the view appears dropped from about 8.1 seconds to 3.5 seconds, a
 - **Compute the position of things that do not move only once**: the campus has more than twenty thousand objects, drawn several times per frame and recomputed every time. Now `scene.matrixWorldAutoUpdate = false`, and each frame updates only the few groups in `moving`. When you later add something that moves to the ground, buildings, trees or crafted buildings, call `updateMatrixWorld` yourself
 - **Decide large patches of points by row**: to tell whether a patch of cells is inside an outline use `insideAlong`, do not call `isInsideRing` point by point; after changing it, use a checksum to prove the geometry is byte-for-byte identical
 - **Load images with `loadPicture`**: they are decoded on a background thread; each large image is loaded only once, where the aerial used to be loaded twice
-- **Turn off `transparencyAware` in ambient occlusion**: otherwise every frame draws twice more and walks the whole scene four more times, while the only transparent objects here are sign lettering and road markings
+- **Turn off `transparencyAware` in ambient occlusion**: otherwise every frame draws twice more and walks the whole scene four more times, while the only transparent objects here are sign lettering and road markings. Setting it to `false` is not enough: the package looks for see-through things in every picture and switches it on again; `src/look/cornerShading.ts` sets `autoDetectTransparency` to `false` too
 - Tried and useless: compiling the shader programs in advance did not change the total time, and it has been removed
 - **Near first, far later**: buildings, roofs, streets and crafted buildings all hand over `Piece`s with a position; `src/world/growth.ts` first builds those within 120 m of you and fills in the rest from near to far at about 30 ms per frame. New large items also hand over a `Piece`, do not build them outright. For crafted buildings use `pieceAt(id, () => [...])` in `landmarks/index.ts`
 - `document.body.dataset.grown` has a value only after everything has been filled in; the screenshot and patrol tools wait for it, so they never capture a half-built scene
@@ -1172,6 +1172,28 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A default surface for "nobody mapped it" hides how much is guessed: 1079 of 1119 drives had it
 - Save the inputs of one slow step and try the rule on them; a full rebuild takes 3 minutes, the ground alone about 1
 
+## Opening the page faster (2026-12-25)
+
+- Measure on the packed site with an ordinary line (`pnpm opening`), and make the check fail when the page itself failed: a page that broke early looked like a page that opened in 4 seconds
+- Look at when a file is asked for, not only at how large it is. Pictures were asked for after the map had arrived, the sky after the aerial; asking for all at once saved more than two seconds
+- When the line is full, the order decides. With 18 files sharing it, the ground heights came last and the processor waited for them. Asking for the pictures only once the map is there lets them travel while the ground and the buildings are computed: 6.3 s became 5.7 s
+- A small file behind large ones can hold up everything. The buildings waited 0.8 s for 164 KB of leaf photos; asked for at the start, 5.7 s became 5.0 s. Profile the idle time too, not only the busy time
+- Nothing has to wait for a picture: make the texture at once and let the picture arrive in it, wait only before the first frame
+- A long call to the graphics card is often a wait for earlier work. Setting the size of the canvas took 1.4 s because it stood behind the sky; the wait moved on to the next call until the work itself was started earlier, during the download
+- Send only what is read: roof heights are needed on and around buildings, 22 percent of the map
+- Before making a step faster, keep a fingerprint of its output; afterwards it must be the same byte for byte
+- Other programs change the times by seconds. Judge megabytes, order and freezes first, and compare times only when taken one after the other
+- To find who keeps the graphics card busy, ask for a fence (`fenceSync`) after every step and note when each one is done. Canvases drawn in 2D share the card's queue: a `filter` set for every single leaf kept it busy for 1 to 3 s, while leaf photos lit once in a few steps cost nothing and look the same
+- Compile the shaders first, wait for the fence, then send the pictures one by one; the other way round one call blocks the page for up to 2 s
+- Prove that data left out is not missed by computing the result with and without it, number by number. Pictures looked right while roofs across the edge of the map had changed
+- `pnpm check` writes an unpacked `dist`: build with `pnpm site` before timing
+- Cut long loops at places where nothing is half done and let the page breathe there, a dozen pieces at a time: a pause after every single piece adds up
+
+## Sun on water at sunset (2026-12-25)
+
+- A glitter that is only added to the surface shines through trees and houses. Work out once from the map which water the low sun reaches (highest things toward the sun, one sweep over the grid, under half a second) and let it glitter only there; the shadow map cannot say it when the light stands higher than the visible sun
+- With the camera level, a piece of water mirrors the piece of sky as far above the horizon as it lies below. That gives a check without knowing the scene
+- Lifting dark water with its body color makes it muddy again. Lift it with a cool light, or leave it dark
 ## Dormitory tower with a round lobby (2026-12-25, Stanley Residence Hall)
 
 - Old notes that say "no photo of this side" are worth testing again: the walks around the building had official Street View pictures of three of the four sides
