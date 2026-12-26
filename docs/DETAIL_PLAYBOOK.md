@@ -1507,3 +1507,14 @@ Metal and glass looked right as panels on the sample page. On Art Building West 
 - When a check says zero, compare the number of buildings it names with the number there are before reporting it
 - A roof that is only its slopes has no eaves. `addPitchedRoof`, `addHippedRoof`, `addHippedQuad` and `addPointedRoof` take an `eave` (height, depth, material) that puts a board under the edge
 - Before noting that a height is wrong, compare the model with the scan on the same grid, not one point: a point taken for the main roof of the courthouse was on the gable roof of its gate
+
+## Flat roofs are a list, not one block (`Iowa Memorial Union`, 2026-12-26)
+
+The walls had been checked against photos for weeks, and seven roofs were still 3 to 7 m wrong, each about 100 m2. Nobody walks up there, so nobody had looked.
+
+- Print the scan of the whole footprint on a grid of one meter (`pnpm scan:slice`), and the model on the same grid; mark each cell higher, lower or equal. The borders of the roofs show up as lines and can be read off, also the slanted ones
+- Write the heights read from the scan as a table in the test, one named point per roof, before moving anything. It fails on the old model and keeps the next change honest
+- A corner cut off a pitched roof shows in the scan as contour lines that turn: compare a row near the ridge with a row near the eave
+- Skylights and other things on a roof follow its slope. A flat box laid on the ridge floats at both ends
+- A new block that stands on a lower one starts at the roof of the lower one, not at the ground: from the ground up it fills the room behind the windows
+- One command for all checks (`pnpm health`) also compares how much each check looked at with the last time
