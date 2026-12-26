@@ -58,6 +58,6 @@ const SHRUB = "shrub";
 type Plant = Spot & Readonly<{ species: string }>;
 
 export const swallowedPlants = (plants: readonly Plant[], { walls, buildings }: Readonly<{ walls: readonly Ring[]; buildings: readonly Ring[] }>): Fault[] => [
-  ...swallowed("shrub", plants.filter(({ species }) => species === SHRUB), buildings),
+  ...swallowed("shrub", plants.filter(({ species, x, z }) => species === SHRUB && buildings.some((ring) => isInsideRing(ring, x, z))), walls),
   ...swallowed("tree", plants.filter(({ species }) => species !== SHRUB), walls),
 ];

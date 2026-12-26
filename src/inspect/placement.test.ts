@@ -37,4 +37,11 @@ describe("placement faults", () => {
     const found = swallowedPlants(plants, { walls: [planter, building], buildings: [building] });
     expect(found.map(({ x, detail }) => `${detail} ${x}`)).toEqual(["shrub 12", "tree 2", "tree 12"]);
   });
+
+  it("accepts a shrub under an upper floor that reaches out over the walls", () => {
+    const [outline, walls] = [[[0, 0], [10, 0], [10, 10], [0, 10]], [[0, 0], [7, 0], [7, 10], [0, 10]]] as const;
+    const shrubAt = (x: number) => ({ x, z: 5, species: "shrub" });
+    const found = swallowedPlants([shrubAt(9), shrubAt(3)], { walls: [walls], buildings: [outline] });
+    expect(found.map(({ x }) => x)).toEqual([3]);
+  });
 });
