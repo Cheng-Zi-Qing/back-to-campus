@@ -130,6 +130,8 @@ It automatically measures the length of the four sides, the ground height differ
 | Braces on a wall, truss web members | `strut.ts`: `addStrut`, given two end points |
 | Pipe rail with two or three bars along any path, level or on a slope; `postsApart` for pickets | `addPipeRail` in `src/architecture/pipeRail.ts` |
 | What a walker bumps into at a raised bed with plants in it | `bedRims` in `src/architecture/yardFurniture.ts` |
+| Round tower or any curved wall: slabs, piers, rings and slits on one arc, flat frames along its chords for glass, sunshades and braces | `arcWall.ts`: `addArcSlab`, `chordFrames`, `onArc`, `arcPath`; angles in degrees, 90 is south; example `schools/<school>/landmarks/adlerTower.ts` |
+| Walk lamp that is one upright tube, dark metal below and glowing above | `tubeLamp.ts` `addTubeLamp` |
 | Handrail going down along steps | `addStepRail` in `src/architecture/stepRail.ts` |
 | Brick wall framed by concrete columns and beams, one window band per bay | `addFramedWall` in `src/architecture/framedWall.ts`; `isBlank` is an end wall without windows |
 | Grandstand: steps, aisles, entrance gaps, padding at the field edge | `grandstand.ts`: `openings`, `aisles`, `face` of `addSeating` |
