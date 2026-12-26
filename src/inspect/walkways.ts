@@ -2,6 +2,7 @@ import { Color, LOD, Raycaster, Vector3 } from "three";
 import type { Material, Object3D } from "three";
 import type { Deck, DeckPoint } from "../world/bridges";
 import type { WalkWorld } from "../walk/walker";
+import { cellsUnder, trianglesBeside } from "./besideDecks";
 
 type Walk = Readonly<{ kind: string; points: readonly (readonly [number, number])[] }>;
 export type WalkFault = Readonly<{ x: number; z: number; kind: "a tree grows through a bridge" | "a walk under water" | "a wall across the walk" | "a sudden drop" | "something stands through the bridge"; detail: string }>;
@@ -70,9 +71,13 @@ function pacesOf(points: Walk["points"]): Pace[] {
 }
 
 export function piercedDecks(decks: readonly Deck[], solids: Iterable<Object3D>): WalkFault[] {
-  const seen = [...solids].flatMap(seenFromNear);
+  const cells = cellsUnder(decks);
+  const wholeOf = new Map([...solids].flatMap(seenFromNear).flatMap((whole) => {
+    const near = trianglesBeside(decks, whole, cells);
+    return near === undefined ? [] : [[near, whole] as const];
+  }));
   return decks.flatMap((deck) => {
-    const lanes = ACROSS.map((share) => hitsAlong(deck, deck.width * share, seen));
+    const lanes = ACROSS.map((share) => hitsAlong(deck, deck.width * share, wholeOf));
     const isBridge = deck.street !== undefined || deck.kind === "rail";
     const hits = isBridge ? lanes.flat() : (lanes[0] ?? []).filter(({ along }) => lanes.every((lane) => lane.some((other) => Math.abs(other.along - along) < ONE_OBSTACLE)));
     return hits.slice(0, 1).map(({ fault }) => fault);
@@ -84,7 +89,8 @@ function seenFromNear(part: Object3D): Object3D[] {
   return [...(part instanceof LOD ? [] : [part]), ...inside.flatMap(seenFromNear)];
 }
 
-function hitsAlong({ points }: Deck, side: number, solids: Object3D[]): Hit[] {
+function hitsAlong({ points }: Deck, side: number, wholeOf: ReadonlyMap<Object3D, Object3D>): Hit[] {
+  const solids = [...wholeOf.keys()];
   const lengths = points.slice(1).map((to, index) => apart(points[index] ?? to, to));
   const total = lengths.reduce((sum, length) => sum + length, 0);
   return points.slice(1).flatMap((to, index) => {
@@ -96,7 +102,7 @@ function hitsAlong({ points }: Deck, side: number, solids: Object3D[]): Hit[] {
     const start = new Vector3(from.x + outX * side, from.y + EYE, from.z + outZ * side);
     const ahead = new Vector3(to.x - from.x, to.y - from.y, to.z - from.z).normalize();
     return new Raycaster(start, ahead, near, far).intersectObjects(solids, false)
-      .map(({ object, point, distance }) => ({ along: before + distance, fault: { x: point.x, z: point.z, kind: "something stands through the bridge" as const, detail: `${nameOf(object)}, ${EYE} m above the floor` } }));
+      .map(({ object, point, distance }) => ({ along: before + distance, fault: { x: point.x, z: point.z, kind: "something stands through the bridge" as const, detail: `${nameOf(wholeOf.get(object) ?? object)}, ${EYE} m above the floor` } }));
   });
 }
 

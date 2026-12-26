@@ -54,6 +54,7 @@ from tiers import find_tiers, lowest_level
 
 STANDING, GROUND, WATER, BRIDGE = 1, 2, 9, 17
 UNMARKED_REACH = 1.1
+ROUNDING = 0.01
 FLAT_LAYER = 0.35
 FLAT_SHARE = 0.45
 FEWEST_DECK_POINTS = 5
@@ -442,7 +443,13 @@ def deck_heights(points, cloud):
     return deck
 
 
+def beside_line(points, cloud, reach):
+    xs, zs = [x for x, _ in points], [z for _, z in points]
+    return cloud[(cloud[:, 0] > min(xs) - reach) & (cloud[:, 0] < max(xs) + reach) & (cloud[:, 2] > min(zs) - reach) & (cloud[:, 2] < max(zs) + reach)]
+
+
 def unmarked_deck_heights(points, cloud):
+    cloud = beside_line(points, cloud, UNMARKED_REACH + ROUNDING)
     deck = []
     for x, _, z in deck_heights(points, cloud[:0]):
         near = np.sort(cloud[np.hypot(cloud[:, 0] - x, cloud[:, 2] - z) < UNMARKED_REACH, 1])
@@ -635,7 +642,8 @@ def main(school_id):
     for line, clear in zip(spans, settled_decks(spans)):
         line["deck"] = clear["deck"]
     unmarked = [line for line in lines + rails if line["bridge"] and all(height is None for _, height, _ in line["deck"])]
-    found = [without_roofed_ends(unmarked_deck_heights(line["points"], cloud[kind == STANDING])) for line in unmarked]
+    standing_points = cloud[kind == STANDING]
+    found = [without_roofed_ends(unmarked_deck_heights(line["points"], standing_points)) for line in unmarked]
     stairs = {index for index, line in enumerate(unmarked) if line.get("kind") == "steps"}
     for index in open_walkways(found, [building["ring"] for building in buildings], stairs):
         unmarked[index]["deck"] = found[index]

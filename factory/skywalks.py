@@ -8,6 +8,7 @@ LAYOUTS = {"skywalk": {"spacing": 16, "longest_free": 20, "inset": 0.9}, "canopy
 KERB_ROOM = 0.9
 MOST_MOVED = 7
 HIDDEN = 1.5
+ROUNDING = 0.01
 
 
 def is_skywalk(building, tags):
@@ -24,7 +25,13 @@ def pillars_of(ring, lines, kind="skywalk"):
         return []
     layout = LAYOUTS[kind]
     roads = [line for line in lines if line["kind"] in ROADS and not line["bridge"] and not line["tunnel"]]
+    roads = [road for road in roads if passes_by(road, ring)]
     return [spot for a, b in walls_of(ring) if math.dist(a, b) >= layout["longest_free"] for spot in along_wall((a, b), ring, roads, layout)]
+
+
+def passes_by(road, ring):
+    reach = road["width"] / 2 + KERB_ROOM + ROUNDING
+    return all(min(p[axis] for p in road["points"]) - reach < max(r[axis] for r in ring) and max(p[axis] for p in road["points"]) + reach > min(r[axis] for r in ring) for axis in (0, 1))
 
 
 def along_wall(wall, ring, roads, layout):
