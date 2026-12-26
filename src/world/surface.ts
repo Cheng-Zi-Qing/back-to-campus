@@ -4,13 +4,19 @@ import { deckSurface } from "./deckSurface";
 import type { HeightGrid } from "./heightGrid";
 import { isInsideRing } from "./rings";
 import type { Ring } from "./rings";
+import { distanceToRing } from "./segments";
 
 const BODY_RADIUS = 0.45;
 const STEP_UP_METERS = 1.4;
+const RAIL_BODY = 0.25;
+const RAIL_REACH = { below: 0.7, above: 1.2 } as const;
 
-export function createWalkWorld(terrain: HeightGrid, buildings: readonly Readonly<{ ring: Ring }>[], decks: readonly Deck[]): WalkWorld {
-  const bounded = buildings.map(({ ring }) => ({
+type Obstacle = Readonly<{ ring: Ring; level?: number }>;
+
+export function createWalkWorld(terrain: HeightGrid, obstacles: readonly Obstacle[], decks: readonly Deck[]): WalkWorld {
+  const bounded = obstacles.map(({ ring, level }) => ({
     ring,
+    level,
     west: Math.min(...ring.map(([x]) => x)) - BODY_RADIUS,
     east: Math.max(...ring.map(([x]) => x)) + BODY_RADIUS,
     north: Math.min(...ring.map(([, z]) => z)) - BODY_RADIUS,
@@ -19,8 +25,10 @@ export function createWalkWorld(terrain: HeightGrid, buildings: readonly Readonl
   const surfaces = decks.map(deckSurface);
   const around = [[BODY_RADIUS, 0], [-BODY_RADIUS, 0], [0, BODY_RADIUS], [0, -BODY_RADIUS]] as const;
   return {
-    isBlocked: (x, z) =>
-      bounded.some(({ ring, west, east, north, south }) => x > west && x < east && z > north && z < south && around.some(([dx, dz]) => isInsideRing(ring, x + dx, z + dz))),
+    isBlocked: (x, z, fromY) => {
+      const near = bounded.filter(({ west, east, north, south }) => x > west && x < east && z > north && z < south);
+      return near.some(({ ring, level }) => (level === undefined ? around.some(([dx, dz]) => isInsideRing(ring, x + dx, z + dz)) : isAtRail(fromY, level) && distanceToRing(ring, [x, z]) < RAIL_BODY));
+    },
     surfaceAt: (x, z, fromY) => {
       const ground = terrain.heightAt(x, z);
       const reachable = surfaces.map((heightAt) => heightAt(x, z)).filter((y) => y !== null && y > ground && y < fromY + STEP_UP_METERS);
@@ -28,6 +36,8 @@ export function createWalkWorld(terrain: HeightGrid, buildings: readonly Readonl
     },
   };
 }
+
+const isAtRail = (fromY: number, level: number): boolean => fromY > level - RAIL_REACH.below && fromY < level + RAIL_REACH.above;
 
 export const withWater = (world: WalkWorld, waterLevel: number): WalkWorld => ({
   isBlocked: (x, z, fromY) => world.isBlocked(x, z, fromY) || world.surfaceAt(x, z, fromY) < waterLevel,

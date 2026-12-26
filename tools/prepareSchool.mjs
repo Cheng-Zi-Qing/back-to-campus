@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { access, readFile } from "node:fs/promises";
+import { HEAVY_WORK, takeTurn } from "./browserTurn.mjs";
 import { fetchReadyMap, nextStep } from "./readyMap.mjs";
 
 const RAW_FILES = { osm: "osm.json", aerial: "aerial.jpg", lidar: "lidar.npy" };
@@ -33,6 +34,7 @@ async function build() {
   if (!(await isThere(`schools/${schoolId}/scope.json`))) await python("scope.py");
   process.stdout.write(missing.length === 0 ? "1/2 source data already here\n" : `1/2 downloading ${missing.join(", ")}\n`);
   if (missing.length > 0) await python("fetch.py", ...missing);
+  await takeTurn(HEAVY_WORK.mapBuild);
   process.stdout.write("2/2 building the map\n");
   await python("survey.py");
   process.stdout.write("checking the lawns against the aerial\n");

@@ -1,7 +1,10 @@
+import { CylinderGeometry, TorusGeometry } from "three";
 import { addPlane } from "./curvedBands";
 import { addBox } from "./facade";
 import type { FacadeMaterial, Kit } from "./facade";
-import { facadeFrame, sweepGeometry } from "./parts";
+import { requirePresent } from "../invariant";
+import type { Ring } from "../world/rings";
+import { facadeFrame, offsetPath, placedIn, sweepGeometry } from "./parts";
 import type { FacadeFrame, PlanPoint } from "./parts";
 
 export type YardSpot = Readonly<{ x: number; z: number; ground: number; turn?: number }>;
@@ -49,6 +52,59 @@ export function addPicnicTable(kit: Kit, spot: YardSpot): void {
   for (const back of [-1.35, 0.25]) addBox(kit, frame, METAL, { ...across, bottom: ground + seat - 0.05, top: ground + seat, back, front: back + 0.3 });
   addBox(kit, frame, METAL, { x: across.x, width: 0.12, bottom: ground - SUNK, top: ground + high - 0.06, back: -0.46, front: -0.34 });
   addBox(kit, frame, METAL, { x: across.x, width: 0.06, bottom: ground + 0.36, top: ground + 0.42, back: -1.3, front: 0.5 });
+}
+
+const POLE = { foot: 0.13, head: 0.09, arm: 0.5 } as const;
+const HEAD = { wide: 0.32, deep: 0.55, high: 0.14 } as const;
+
+export function addPoleLamp(kit: Kit, spot: YardSpot & Readonly<{ high: number; isDouble?: boolean }>): void {
+  const { ground, high, isDouble = false } = spot;
+  const reach = POLE.arm + HEAD.deep;
+  const frame = frameAt(spot, { wide: HEAD.wide, deep: 0 });
+  const x = HEAD.wide / 2;
+  kit.add("tanPrecast", new CylinderGeometry(POLE.head, POLE.foot, high + SUNK, 12), placedIn(frame, x, ground + (high - SUNK) / 2, 0));
+  addBox(kit, frame, METAL, { x, bottom: ground + high - 0.35, top: ground + high + 0.05, width: 2 * POLE.foot, back: -POLE.foot, front: POLE.foot });
+  addBox(kit, frame, METAL, { x, bottom: ground + high - HEAD.high, top: ground + high, width: HEAD.wide, back: isDouble ? -reach : 0, front: reach });
+  for (const back of isDouble ? [POLE.arm, 0.05 - reach] : [POLE.arm]) addBox(kit, frame, "downlight", { x, bottom: ground + high - HEAD.high - 0.01, top: ground + high - HEAD.high, width: HEAD.wide - 0.08, back, front: back + HEAD.deep - 0.05 });
+}
+
+const HOOP = { wide: 0.75, high: 0.85, tube: 0.03 } as const;
+
+export function addBikeHoop(kit: Kit, spot: YardSpot): void {
+  const { wide, high, tube } = HOOP;
+  const frame = frameAt(spot, { wide, deep: 0 });
+  const arch = new TorusGeometry(wide / 2, tube, 6, 14, Math.PI);
+  kit.add(METAL, arch, placedIn(frame, wide / 2, spot.ground + high - wide / 2, 0));
+  for (const x of [0, wide]) kit.add(METAL, new CylinderGeometry(tube, tube, high - wide / 2 + SUNK, 6), placedIn(frame, x, spot.ground + (high - wide / 2 - SUNK) / 2, 0));
+}
+
+export function bedRims(outline: readonly PlanPoint[]): Ring[] {
+  const inner = offsetPath(outline, true, -BED.thick);
+  const cornerOf = (path: readonly PlanPoint[], index: number): readonly [number, number] => {
+    const { x, z } = requirePresent(path[index % outline.length], "bed corner");
+    return [x, z];
+  };
+  return outline.map((_, index) => [cornerOf(outline, index), cornerOf(outline, index + 1), cornerOf(inner, index + 1), cornerOf(inner, index)]);
+}
+
+const WAVE = { wide: 0.26, high: 0.86, tube: 0.03, low: 0.09, bend: 0.12 } as const;
+
+export function addWaveRack(kit: Kit, spot: YardSpot & Readonly<{ hoops: number; pitch: number }>): void {
+  const { hoops, pitch, ground } = spot;
+  const { wide, high, tube, low, bend } = WAVE;
+  const frame = frameAt(spot, { wide: (hoops - 1) * pitch + wide, deep: 0 });
+  const shoulder = high - wide / 2;
+  const upright = (x: number, bottom: number): void => kit.add(METAL, new CylinderGeometry(tube, tube, shoulder - bottom, 8), placedIn(frame, x, ground + (shoulder + bottom) / 2, 0));
+  for (let hoop = 0; hoop < hoops; hoop++) {
+    const left = hoop * pitch;
+    kit.add(METAL, new TorusGeometry(wide / 2, tube, 6, 12, Math.PI), placedIn(frame, left + wide / 2, ground + shoulder, 0));
+    upright(left, hoop === 0 ? -SUNK : low + bend);
+    upright(left + wide, hoop === hoops - 1 ? -SUNK : low + bend);
+    if (hoop === hoops - 1) continue;
+    const [from, to] = [left + wide, left + pitch];
+    kit.add(METAL, new CylinderGeometry(tube, tube, to - from - 2 * bend, 8).rotateZ(Math.PI / 2), placedIn(frame, (from + to) / 2, ground + low, 0));
+    for (const [x, turn] of [[from + bend, Math.PI], [to - bend, 1.5 * Math.PI]] as const) kit.add(METAL, new TorusGeometry(bend, tube, 6, 6, Math.PI / 2).rotateZ(turn), placedIn(frame, x, ground + low + bend, 0));
+  }
 }
 
 export function addRaisedBed(kit: Kit, { outline, ground, top, wall }: RaisedBed): void {

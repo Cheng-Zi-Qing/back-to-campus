@@ -11,7 +11,7 @@ import { signRings } from "./signs/createSigns";
 import type { Sign } from "./signs/placeSigns";
 import { createWalkWorld, withWater } from "./surface";
 
-export type CampusGround = Readonly<{ terrain: HeightGrid; decks: readonly Deck[]; crafted: Pick<SchoolLandmarks, "decks" | "walls" | "withOwnWalls">; signs: readonly Sign[] }>;
+export type CampusGround = Readonly<{ terrain: HeightGrid; decks: readonly Deck[]; crafted: Pick<SchoolLandmarks, "decks" | "walls" | "withOwnWalls" | "rails">; signs: readonly Sign[] }>;
 
 export const decksUnderfoot = (summary: MapSummary, { decks, crafted }: CampusGround): Deck[] => [...decks, ...crafted.decks, ...quayDecks(summary.quays), ...retainingWallDecks(summary.retainingWalls)];
 
@@ -20,5 +20,5 @@ export const wallsAround = ({ buildings }: MapSummary, { crafted, signs }: Campu
 
 export function campusWalkWorld(summary: MapSummary, ground: CampusGround): WalkWorld {
   const rings = [...wallsAround(summary, ground), ...retainingWallRings(summary.retainingWalls)];
-  return withWater(createWalkWorld(ground.terrain, rings.map((ring) => ({ ring })), decksUnderfoot(summary, ground)), summary.waterLevel);
+  return withWater(createWalkWorld(ground.terrain, [...rings.map((ring) => ({ ring })), ...(ground.crafted.rails ?? [])], decksUnderfoot(summary, ground)), summary.waterLevel);
 }

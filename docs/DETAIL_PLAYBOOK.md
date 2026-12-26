@@ -1194,3 +1194,152 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A glitter that is only added to the surface shines through trees and houses. Work out once from the map which water the low sun reaches (highest things toward the sun, one sweep over the grid, under half a second) and let it glitter only there; the shadow map cannot say it when the light stands higher than the visible sun
 - With the camera level, a piece of water mirrors the piece of sky as far above the horizon as it lies below. That gives a check without knowing the scene
 - Lifting dark water with its body color makes it muddy again. Lift it with a cool light, or leave it dark
+## Dormitory tower with a round lobby (2026-12-25, Stanley Residence Hall)
+
+- Old notes that say "no photo of this side" are worth testing again: the walks around the building had official Street View pictures of three of the four sides
+- Solve the camera even when Google gives a position: here it was off by 5 m on one walk and 9 m on another. A camera that is solved from two corners of the roof puts window columns within 0.2 m
+- Count the windows storey by storey. The top two storeys had narrower windows in pairs with another spacing, and repeating the lower storeys would have been wrong
+- A mapped way in is not proof of a door: the walk that ends at the wall on the public map goes under a bridge in the photo, and the door drawn for it was invented
+- Laser ground read as the lowest height in cells of half a meter shows walls, docks and flights of steps at once: a column where the number jumps is a wall, two jumps with a flat between them are two flights
+- A sign with its base behind a low wall is right, a sign standing in the wall is not. `pnpm signs` now shoots rays at the lettering and through the body; the same command finds low walls with open corners
+- Look once more from straight in front with a narrow field of view: a door "hidden by the canopy in every picture" was visible between the canopy and the stair, and a chimney nobody had listed stood behind the tower
+- Ask the laser for the ground line in front of a wall and a stair before trusting a position read from one photo: both stood two meters too far out, on top of the mapped sidewalk, and `pnpm walkways` reported exactly that
+- A low wall with a raised lawn behind it is a retaining wall, not an ornament: register it in `retainingWalls`, then the lawn, the trees and the sign behind it stand at the right height
+
+## A tall dormitory with glass towers, and the stairs beside it (2026-12-25)
+
+- Window frames that break into dashes far away are fighting with the glass for depth, not too thin. One step of depth is distance squared / 3.4 million meters: 3 cm at 320 m, just the 3 cm a frame stands in front of its glass. `createWindowGlass` pushes the glass back by 4 steps, `stackedDepth.test.ts` guards it. Any other sheet a few centimeters in front of another needs the same, or a real gap
+- The number before `y` in a Street View address is the **vertical** field of view. Read as horizontal, every distance comes out twice as long
+- Measure a turned building in its own frame (origin at its center, axes along its walls). A wall is then one number and repeated windows line up at once; `createTurnedSite` turns the finished model
+- Where a face shows no corner the scan knows, solve three panoramas together with shared unknown windows: one camera alone was off by up to 1 m, together they missed by 4 pixels
+- A depth push for glass must not grow with the slope of the view (`polygonOffsetFactor` 0): seen from the side it pushed door panes behind their solid frame and doors turned into black boards
+- Compare from the solved camera of the owner's photo as well. From one spot across the river the wrong color of the tower tops and of the skybridge was plain at once, after eight close views had missed it
+- A `terrainGrades` ring also pulls down the ground about 2 m outside it. Drawn to the edge of a terrace it left a ditch 1 m deep across the footway beside it: end the ring 2 m inside the wall and run `pnpm walkways <school>` after the rebuild
+- Before calling a wall unseen, search for pictures as well (`docs/PHOTOS.md`): the owner's own page about the building had a 4032 pixel photo of courts that no panorama shows. Solve its camera from roof corners like that of a panorama, with the focal length as one more unknown. It also showed that windows copied from memory of the neighboring wall were 0.11 m off per column
+- A scanned ground that climbs toward a garage or a tall wall is smeared by the scan. If the pavement in Street View is level, flatten it with `terrainGrades`
+
+## A dormitory and what lies around it (2026-12-25, Burge and Daum)
+
+- "What is behind the door" is a question for the ground plan first: two halls joined by a tunnel have no corridor above ground, and drawing one would be invention. Read the housing pages for the words tunnel, skywalk and lobby before looking for a corridor in pictures
+- A covered walk hides at the end of a curved front, where no picture taken from the street looks. Step along the front with the viewpoint every 5 m and look back along the wall
+- Heights read from one picture were 0.6 m too high on a street that slopes. Take floors and sidewalks from the laser scan and only the count of steps from the picture
+- Steps vanish when the smoothed ground keeps its slope through them. Give the foot of every flight and of every low wall its own `terrainGrades` area, then look at it from the street
+- Silver panels made with a white material look like plaster. Compare them with something white in the same picture, such as the roof edge
+- Before trusting an aerial for a bed or a walk, take off the lean: here roofs stand about half their height too far north, while the ground is in its place
+
+
+## A dormitory on a slope, with a dock, terraces and outside stairs (2026-12-25)
+
+- Compare the outline on the public map with the laser scan before the first wall: the dining wing of the first such building was up to 4 m off. When you correct it with `outlines` in `school.json`, a mapped driveway may stop short of the new wall, and `building:check` then says "0 of 0 mapped ways in". That is not a pass; write a test for the doors of the dock
+- The building smears into the scanned ground up to 3 m from its wall. A dock, a terrace or a paved yard next to a wall needs its own `terrainGrades`, with heights read further out. Keep the ring as small as the smear: a ring that is too large tilts good ground
+- A deck and the ground must share the end point: start the deck of an outside stair on its landing and end it one step into the walk, and read the ground height there after the map is rebuilt
+- A retaining wall drawn as two pieces leaves a hole at the corner. Draw one path around the corner and offset it with `offsetPath`
+- Solve the camera from four roof corners of the scan once per Street View picture, then read lamps, posts and doors from the ground or wall plane; keep the camera in `golden/sightlines.json` so the check can use it again. Throw the camera away when a corner misses by more than about 15 pixels. One bad corner bends the whole answer: a dock measured with a camera that missed one corner by 297 pixels stood 0.35 m off, with doors a quarter of a meter too low. For a flat wall seen head-on the share between two scanned corners of that wall is enough and safer
+- Compare a brick by three photos in different light before settling its color: every one of them showed the dark brick of the hall grayer than ours, by a different amount. Take the shared direction, not one photo
+- Map tags may lie about curbs: bollards measured in Street View stood in our road because our curb is 1 m further south. Move the bollards with the curb and write it in the checklist
+- After changing `school.json`, run `pnpm school <school> --rebuild`; without `--rebuild` it keeps the old map
+- A terrace wall may stand higher than its floor. Read wall top, railing top and floor as three numbers; the laser scan shows the wall as a thin line 0.3 to 0.5 m above the floor, and `pnpm sightlines` caught it after the pictures side by side had looked right
+- `pnpm proportions` reads `score.json`. A building made for the first time has no entry there: run `pnpm score <school>` and keep only the entry of your building when other desks work at the same time
+
+## A check that measures by chance
+
+- `pnpm ground` compared the middle lightness of 80 random spots of road and walk. Streets are half dark asphalt and half pale concrete, so the middle of 80 spots jumped between 62 and 69, and a small change of the map drew 80 new spots: the check passed or failed by luck. With 400 spots it stays within 2. Before believing that a change broke a check, measure the version before the change with many more samples
+- A check in the browser fails without a number when the source is edited while it runs (the page reloads) or when the computer is overloaded (the page does not open in 60 seconds). That is no result: do not read it as a pass or as a fault
+- A mapped walk is a hand drawn line and can be a meter off. `pnpm walkways` therefore steps up to 1.5 m aside before it reports a wall, but never through one
+
+## Two materials in one plane
+
+- Brick and stone of the student union lay in one plane over 65 m2 and flickered; `pnpm flicker` then found 1311 such places in 50 buildings. The screen picks one of the two at random for every pixel and every frame
+- The cure for most of them is one rule instead of 1311 repairs: `src/architecture/materialLayers.ts` gives every kind of material a fixed place in line (rooms, glass, blinds, brick, concrete, precast, stone and panels, roofs and sheet metal, trim and doors), and `createParts` draws the higher one a hair nearer. Few layers and small steps: with a step for every material, trim would show through walls from a hundred meters
+- Glass stands behind everything solid. Placed before stone, it would cover stone frames 3 cm in front of it from 160 m on, because one step of depth grows with the square of the distance
+- What `pnpm flicker` still reports are two materials of the same layer, and windows in the plane of their wall. There the model has to say which one is in front
+- Before trusting a picture of a fault, make sure the camera stands outside: from inside a porch the window bars are behind their glass and show as a row of dots
+- The first list was full of false alarms: samples on the round quarter meter counted walls that only meet along an edge (all 107 at Carver-Hawkeye Arena), and undersides closed up inside a building. Look at the model of the largest group before repairing any building; when nothing overlaps there, repair the check
+- A check must name what it could not look at. A missing import kept one building from being built, and the list became shorter as if it had been repaired
+- When two blocks of one building share a plane, ask which one really stands out: the satellite picture showed 1 m between the two bars of the pharmacy building, the laser scan 1.2 m
+
+## One bridge above another
+
+- The laser looks down and sees only the upper deck. A spiral ramp that dives under itself got the height of the upper turn (3.7 m of climb in 3.4 m of way), and a riverside trail under a railway bridge got the height of the rails. `factory/stacked_decks.py`: where two decks cross on the plan, the covered part keeps the slope between the heights seen on both sides; with nothing seen outside, it has no height and lies on the ground
+- "A walk under water" four times, four causes: beyond the edge of the ground, a drive that was not raised like the walks, a borrowed bridge height, and a walk that slides down the bank beside a bridge end instead of meeting it (a real gap of 1.7 m). Look at the aerial first: none of the four was in the river
+
+## A side that was "guessed, no photo" (2026-12-25, Iowa Memorial Union)
+
+- The walk check named a stone wall across a raised walk. In truth it was a glass vestibule with doors on both sides, on a side marked "no photo" months of work ago. Before believing such a mark, open Street View on the **walks** around the building, not only on the streets
+- One view square to a wall gives every window: pixels between centers divided by the known length between two corners from the laser scan. Two parallel planes (the vestibule and the wall behind it) check each other
+- A fault list that is mostly false hides the true one. Four of nine "something stands through the bridge" were porch columns; with those gone, the real one was looked at the same day
+
+## Side-by-side pictures with the same camera (2026-12-25)
+
+- A comparison is only fair when both pictures have the same camera. Street View `fov` is the angle from top to bottom, usually 90 degrees or whatever the picture was zoomed to; our camera has 58. Seen with 58, a blue stall, a seat wall and a name sign were all out of the frame and looked missing
+- Solve the camera of the photo first, then stand there with the same angle. If an opening fills 16% of the photo and 6% of ours, the angle or the place is wrong, not the building
+- Paint wider than half a metre must be laid in strips: one wide band only follows the ground at its two edges and can cover the marks on top of it
+- The next name on that list, "a part without a name", was the ground itself: a ray also met the rough shape that is only drawn far away. A check that looks at the scene must take the nearest level of an `LOD` and nothing else, and must say the kind and color of a part that has no name
+- Halsey Hall had the same mark on two sides (2026-12-25). Street View from the alley and the street behind showed a whole shed, a door with a canopy, windows of glass blocks, and one window and three doors more on the side that counted as done. Count bays by the ratio between the end margin and the spacing, then let the scan decide between two counts: here a chimney had to stand between the sixth and the seventh window
+
+## A hand-made building with a repeated front
+
+- Find the grid before measuring single windows: read one bay from the squarest photo, then test the pitch against the far corner of the laser scan. Seven bays of 6.1 m came out within 5 cm of the wall found by the scan, and every window follows from four offsets
+- A door drawn on the public map at the end of a path may stand lower than the path. Look at the lowest points of the laser scan beside the wall: a patch 2.7 m below the lawn was a stair to the basement, hidden by yews in every street picture
+- `terrainCuts` works on a grid of one meter, so ground slopes for a meter beyond the ring. Start the cut one meter after the first step, make it one meter wider than a narrow pit, cover the dip outside its walls with a bed or a slab, and let the cut run on under the building beside it, or the ground shows in the corner of the pit. `pnpm walkways` also meets the coarse ground drawn for the far distance (cells of 5 and 10 m) and reports a narrow pit as pierced; look at a picture before believing it
+- A wall set forward from its neighbor needs its short return walls too. From the front nothing is missing; walk past the corner once
+- Cut the laser scan into strips of a quarter meter before calling a passage flat. At one meter a ramp 1.6 m wide and the lower strip beside it blended into level ground, and its railing was drawn on the wrong side. A height read once from one strip is not the height of the passage
+- Look again at the oldest photos after the model stands: a railing, a door sign and a ramp were in pictures taken hours before and had been passed over, and the checks said nothing
+- `pnpm sightlines` sees steps in depth of 2.5 cm and more, no change of color. Measure a flush band by hand from the solved camera and keep it out of `golden/sightlines.json`
+- Low walls around a bed block as thin strips along their edges, not as one filled ring, or `pnpm inspect` reports every plant in the bed as standing inside a wall
+
+## Old masonry halls (`Calvin Hall`, `Gilmore Hall`)
+
+- **The symmetry of an old hall is a second ruler.** A camera with few good corners was off by 25 pixels on the west side of Gilmore; the columns and bays repeat every 4.2 m about the middle, so the spacing from the good front plus the middle from the scan placed every window. Say in the checklist which numbers come from symmetry
+- **Zoom in before drawing a door from memory of a wide picture.** The side door of the annex was first drawn with a pediment. A picture with `fov=15` from the same spot showed a flat cornice, a double door with a glass strip and a stone diamond above. The same picture showed that the lane was concrete, not asphalt
+- Steps that the public map draws beside a wall may lead through it. Look at both ends in Street View, make the flight by hand, lower the ground 0.3 m under it with `terrainGrades`, and turn the mapped way into the walk that goes on from its top
+- A landing and the flight below it are one deck with three points. As two decks, the check looks past the end of the wide landing, lands far down the flight and reports an end in the air
+- A planter as one closed collision ring puts its own trees "inside a wall". Use the rim only: `slottedWallRings` around the closed outline
+- A new plaza is grass until `pavedAreas` says otherwise: the aerial sees tree crowns, not concrete. Look at the first picture of the ground before trusting the model around it
+- `pnpm shots` counts headings against the compass: a positive one turns west. Compass 110 is -1.92
+
+## Two buildings joined by a skywalk (2026-12-25, Becker and Adler)
+
+- Write down `heading`, `pitch` and `fov` with every Street View picture. The angle is the one from top to bottom, and 90 taken for 100 moved a whole wall by a window
+- Solve all pictures from one place as one camera. A round tower is the best test of it: both edges of its outline must touch the circle found in the laser scan, and no corner can be mistaken there
+- A satellite picture at 18 pixels per metre, laid on wall corners from the laser scan, gives the paving of a plaza in minutes. Cold gray stripes were stone setts, warm ones concrete; Street View named the material once and the colors gave every edge
+- Compare the light and dark of paving with a photo before anything else. Setts tinted from red brick stayed dark brown whatever the tint: a tint can only take light away, so a paler stone needs its own texture
+- Count steps in the photo and check them against the doors above them: seven steps left doors 1.6 m high under the canopy, five gave 2.1 m. A pair of numbers that share an edge finds the wrong one
+- Follow a recess with the paving down to the doors. The ground of a recessed entrance belongs to no walk on the public map and grows grass right up to the glass
+- Standing name signs go into `signs` in `school.json`, where `pnpm signs` can check them. Do not build one by hand
+- Test the eye height of a solved camera: it stands 2.3 to 2.5 m over the scanned ground. A camera solved from far roof corners alone came out half a metre too high, and then the roof, the foot of the glass and everything between them moved by the same amount. Put the eye right with one scanned height near the part that is being measured
+- Measured edges find what two pictures side by side hide. The slits and the stone ring of the tower sat 0.4 m too high, and the concrete band under the brick 0.26 m too low, after both had been looked at and called right
+
+## Glass and panel buildings of the 2000s (`Pomerantz Center`)
+
+- **Solve every camera together, then read every number from two of them.** Twelve panoramas shared about forty corners of the laser scan. An edge read from one camera on a guessed plane was wrong three times by one to two meters: the doors stood in front of the glass, not in it. An edge seen from two cameras gives its own plane
+- **Find the grid of levels first.** Sill, bar, sunshade and head repeat every 4.27 m on all wings, also where the plan turns by nine degrees. One table of levels in the plan file placed every window, bar and shade
+- A glass bay whose foot and head are not parallel is a twisted surface. As one quad it folds along its diagonal and swallows half of its bars. Divide it into small panes along the straight lines between foot and head
+- Planted shrubs stand on the ground of the map. In a raised bed they sink below the rim, and only the tallest one shows. Use `addBedShrubs` with the soil height
+- The laser scan smears a wing into the ground beside it. Before drawing a bed, compare its soil with the ground on a half-meter grid in a test: too low is grass coming through the mulch, too high is a floating bed
+- An outline that steps around a recess is easy to close at the wrong corner, and then the roof has a slit no picture from the street shows. `pnpm proportions` found it, `pnpm inspect` did not; look at the plan picture for thin strips of ground color, and test one point behind the recess
+- An edge to measure in `golden/sightlines.json` must be long and nearly level or upright at that spot. The tip of a thin panel seen end on moves 24 pixels in height for 5 pixels sideways and calls a good model wrong
+- A building turned by a few degrees needs only one function from its own two axes to map meters. Every part takes a frame between two points, so nothing else has to know about the turn
+## A building on a turned grid with folded walls (`Lindquist Center`)
+- **Find the grid in the scan, not in the photo.** The tips and corners of the roof edge fell on one grid of 7.315 m (24 ft) turned 0.57 degrees, and every bay, column and window followed from it. With the grid, one table of faces described 13 walls, and the first picture from the camera of the photo already fitted within a few pixels
+- One solved camera makes a wall flat: project the photo onto the plane of the wall and read windows in meters. Write the edges into `golden/sightlines.json` before the model exists
+- A thing in the yard that the scan does not show (a sign, a lamp, a light bollard) is placed by two pictures with solved cameras. Its height near the ground comes out about 0.3 m too low when the camera was solved from the roof: take the ground from the scan
+- Street View `fov` in the address is the angle from top to bottom. Read as the angle across, a window landed 17 m behind its wall
+- A dark triangle on the wall below a pointed bay is its shadow, not a part
+- A flight, its landing and the next flight are one deck. A deck reaches half its width past its ends, so a wide flight is laid as several narrow lanes, or it lifts the ground 7 m away
+- Plants stand on the terrain. A raised bed needs its soil height in `terrainGrades` too, on a ring that stays 1 m inside the walls, or its shrubs vanish behind them
+- A graded sidewalk beside a plaza wall climbs for a meter. Let the low ring run on behind the wall and cover the dip in the plaza with a slab
+- A roof that meets a drum with cut corners also fills the triangle behind the cut. `pnpm proportions` reports it as a gap that the scan does not have
+- When `pnpm walkways` reports a wall or a drop on steps that can be walked, look at where the public map draws the line first: it can run 1 m beside the steps or through a stair shaft. Move the line with a `path` in `streetFixes`
+## A building of the 1960s beside a plaza newer than the scan (`English-Philosophy Building`)
+- When Street View is newer than the laser scan, measure the new ground from cameras solved against the old walls. The walls did not move, so every new wall, ramp and planter follows from them to about 0.2 m
+- A tree the scan still shows but a newer photo does not is written in `felledTrees` in `school.json` with the evidence; everything within 2.5 m of that point is left out
+- `brickPatterns` paints one picture over all its areas. A band 400 m away from the others makes every pattern coarse; draw a lone band as a thin strip that follows `heightAt` instead
+- An open brick crown on a roof (walls of one brick thickness with buttresses behind) looks like a solid block from the street. Slice the scan above the roof before closing it
+- Shade on the aerial turns lawns into paving along the north and west side of a tall building. Write them in `plantedAreas` from Street View
+- When a photo edge and ours differ, ask first which of three is wrong: the model, the pixel written down, or the camera. If known corners miss by unequal amounts, solve the camera again from scanned corners; a height you did not put into the solve (here the dock platform at -12.13) must come out right by itself
+- `fov` in `golden/sightlines.json` is the vertical one. Reading a photo with it as the horizontal one moves everything by a metre or more
+- Risers seen in one photo give the height of a landing only together with the distance. Compare with the treads in the laser scan before trusting either
+- `pnpm sightlines` sees depth only: a name sign, a door flush with the wall or a step seen flat gives a fault although it is in place. Compare those by eye in the `pnpm beside` pair
+- `pnpm building:check` looks for a door from the ground and from every deck over it, so a door at the end of a bridge walk counts. It reads the decks from the exports whose name ends in `Decks`. Prove the way over the deck with a walk test
+- Things solved along rays from one camera can all be at the wrong distance and still fit the picture. Fix the distance with the point where one of them touches the ground, then scale the rest about the camera; a printed number (here a clearance of 10'-5") tells whether it is right

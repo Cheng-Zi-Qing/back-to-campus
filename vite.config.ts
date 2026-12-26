@@ -62,11 +62,12 @@ function serveMemories(): Plugin {
   };
 }
 
+const OTHER_DESKS = `${fileURLToPath(new URL("./.claude/worktrees", import.meta.url))}/**`;
 const PAGES = ["index.html", "map.html"].map((page) => fileURLToPath(new URL(page, import.meta.url)));
 
 export default defineConfig({
   build: { rolldownOptions: { input: PAGES } },
   assetsInclude: ["**/*.i16"],
   plugins: [saveStoneTuning(), serveMemories()],
-  server: { watch: { ignored: ["**/data/tuning/**"] } },
+  server: { watch: { ignored: ["**/data/tuning/**", OTHER_DESKS] } },
 });

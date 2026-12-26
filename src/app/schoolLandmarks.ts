@@ -6,6 +6,7 @@ import type { Piece } from "../world/growth";
 import type { FloodBank } from "../world/floodlights";
 import type { HeightGrid } from "../world/heightGrid";
 import type { Building, MapSummary } from "../world/mapPackage";
+import type { RailBlock } from "../world/railBlocks";
 import type { Ring } from "../world/rings";
 
 export type LandmarkPlant = MapSummary["trees"][number];
@@ -14,6 +15,7 @@ export type SchoolLandmarks = Readonly<{
   create: (buildings: readonly Building[], terrain: HeightGrid, streamOf: RandomStreams) => Promise<readonly Piece[]>;
   decks: readonly Deck[];
   walls: readonly Ring[];
+  rails?: readonly RailBlock[];
   plants: readonly LandmarkPlant[];
   lamps?: readonly PlanPoint[];
   ownedAreas: readonly Ring[];

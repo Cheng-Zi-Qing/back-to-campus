@@ -2,13 +2,14 @@ import { BufferAttribute, BufferGeometry, Group, LOD, Mesh } from "three";
 import type { MeshStandardMaterial } from "three";
 import { breathe } from "../app/breathe";
 import { splitArea } from "./chunks";
+import { DRAWN_CELL_METERS } from "./drawnGround";
 import type { HeightGrid } from "./heightGrid";
 import type { Area } from "./mapPackage";
 
 const CHUNK_METERS = 220;
 const CHUNKS_PER_BREATH = 12;
 const SKIRT_METERS = 2;
-const DETAIL_LEVELS = [{ cell: 2, from: 0 }, { cell: 5, from: 380 }, { cell: 10, from: 900 }] as const;
+const DETAIL_LEVELS = [{ cell: DRAWN_CELL_METERS, from: 0 }, { cell: 5, from: 380 }, { cell: 10, from: 900 }] as const;
 
 export async function createTerrain(terrain: HeightGrid, material: MeshStandardMaterial): Promise<Group> {
   const group = new Group();

@@ -26,7 +26,7 @@ const server = await startLoader();
 const load = (path) => server.ssrLoadModule(path);
 const [checks, { createHeightGrid }, { createOpeningProbe }, { placeSigns }, { isInsideRing }] = await Promise.all(["/src/world/buildingChecks.ts", "/src/world/heightGrid.ts", "/src/architecture/openingProbe.ts", "/src/world/signs/placeSigns.ts", "/src/world/rings.ts"].map(load));
 const { heightAt } = createHeightGrid(map.areaMeters, terrain);
-const { built, walls } = await loadCrafted(load, schoolId, heightAt);
+const { built, walls, decks } = await loadCrafted(load, schoolId, heightAt);
 const signOf = new Map(placeSigns(map).map((sign) => [sign.building, sign]));
 
 const boundsOf = (points) => ({ west: Math.min(...points.map(([x]) => x)), east: Math.max(...points.map(([x]) => x)), north: Math.min(...points.map(([, z]) => z)), south: Math.max(...points.map(([, z]) => z)) });
@@ -51,18 +51,20 @@ function inspect(building) {
   const { ring } = building;
   const parts = partsAround(ring);
   const probe = createOpeningProbe(parts);
-  const probeAt = (spot, along = 0) => {
+  const probesAt = (spot, along = 0) => {
     const { x, z, inward: [inX, inZ] } = checks.inwardAt(ring, spot);
-    const floor = heightAt(x - inX * OUTSIDE, z - inZ * OUTSIDE);
-    const found = probe({ x: x + inZ * along, z: z - inX * along, inward: [inX, inZ], floor });
-    return { ...found, material: found.material?.split("#")[0] ?? null };
+    const [standX, standZ] = [x - inX * OUTSIDE, z - inZ * OUTSIDE];
+    return checks.floorsAt(decks, { x: standX, z: standZ, ground: heightAt(standX, standZ) }).map((floor) => {
+      const found = probe({ x: x + inZ * along, z: z - inX * along, inward: [inX, inZ], floor });
+      return { ...found, material: found.material?.split("#")[0] ?? null };
+    });
   };
   const people = [...map.entrances.filter((entrance) => { const wall = checks.inwardAt(ring, entrance); return Math.hypot(wall.x - entrance.x, wall.z - entrance.z) < 1 && !checks.leadsIndoors(map.lines, entrance); }), ...checks.walksIntoWall(map.lines, ring)];
   const doors = people.filter((spot, index) => !people.slice(0, index).some((other) => Math.hypot(other.x - spot.x, other.z - spot.z) < SAME_DOOR));
   const lanes = checks.lanesIntoWall(map.lines, ring);
   const entries = [
-    ...lanes.map((spot) => ({ spot, kind: "driveway", fault: checks.laneFault(BESIDE_DOOR.map((along) => probeAt(spot, along))) })),
-    ...doors.map((spot) => { const fault = checks.doorFault(BESIDE_DOOR.map((along) => probeAt(spot, along))); const excuse = fault === null ? null : checks.excuseFor(unseenDoors, spot); return { spot, kind: "door", fault: excuse === null ? fault : null, excuse }; }),
+    ...lanes.map((spot) => ({ spot, kind: "driveway", fault: checks.laneFault(BESIDE_DOOR.flatMap((along) => probesAt(spot, along))) })),
+    ...doors.map((spot) => { const fault = checks.doorFault(BESIDE_DOOR.flatMap((along) => probesAt(spot, along))); const excuse = fault === null ? null : checks.excuseFor(unseenDoors, spot); return { spot, kind: "door", fault: excuse === null ? fault : null, excuse }; }),
   ];
   const checklist = `schools/${schoolId}/references/${placeOf(building)?.id}.md`;
   return { building, isBuilt: parts.size > 0, entries, sign: signNote(building), open: existsSync(checklist) ? checks.openStates(readFileSync(checklist, "utf8")) : null };

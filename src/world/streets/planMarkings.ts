@@ -5,8 +5,7 @@ import type { Reach, Ring } from "../rings";
 import { lengthOf, stationsAlong, subdivide } from "./ribbon";
 
 export type StreetLine = Pick<MapSummary["lines"][number], "kind" | "bridge" | "tunnel" | "width" | "points" | "lanes" | "lanesBackward" | "bikeLanes" | "oneway" | "crossing">;
-const STALL_LINE = 0.1;
-export type PaintColor = "white" | "yellow";
+export type PaintColor = "white" | "yellow" | "blue";
 export type Stripe = Readonly<{ points: Ring; width: number; color: PaintColor }>;
 
 const MARKED_KINDS: ReadonlySet<string> = new Set(["primary", "secondary", "tertiary", "primary_link", "secondary_link", "tertiary_link"]);
@@ -27,20 +26,11 @@ const KERB_GAP = 0.3;
 type Spot = Readonly<{ x: number; z: number; clearance: number }>;
 type Meeting = Readonly<{ x: number; z: number; walkX: number; walkZ: number; roadX: number; roadZ: number; halfSpan: number }>;
 
-export function planStalls(rows: MapSummary["stalls"]): Stripe[] {
-  return rows.flatMap(({ start: [x, z], step: [stepX, stepZ], depth: [depthX, depthZ], stalls }) =>
-    Array.from({ length: stalls + 1 }, (_, index): Stripe => {
-      const [backX, backZ] = [x + stepX * index, z + stepZ * index];
-      return { points: [[backX, backZ], [backX + depthX, backZ + depthZ]], width: STALL_LINE, color: "white" };
-    }),
-  );
-}
-
 export function planMarkings(lines: readonly StreetLine[]): Stripe[] {
   const grounded = lines.filter(({ bridge, tunnel }) => !bridge && !tunnel);
   const roads = grounded.filter(({ kind }) => CROSSED_KINDS.has(kind));
   const reaches = roads.map((road) => ({ road, roadReach: reachOf(road.points, TOUCH_MARGIN) }));
-  const crossings = grounded.filter(({ crossing }) => crossing !== null).flatMap((line) => reaches.flatMap(({ road, roadReach }) => meetingsOf(line, road, roadReach).map((meeting) => ({ meeting, style: line.crossing }))));
+  const crossings = grounded.filter(({ crossing }) => crossing !== null).flatMap((line) => joinedMeetings(reaches.flatMap(({ road, roadReach }) => meetingsOf(line, road, roadReach))).map((meeting) => ({ meeting, style: line.crossing })));
   const painted = crossings.filter(({ style }) => style !== "none");
   const keepClear = [...junctionsOf(roads.filter(({ kind }) => kind !== "service")), ...painted.map(({ meeting: { x, z } }) => ({ x, z, clearance: CROSSING_CLEARANCE }))];
   return [
@@ -132,6 +122,21 @@ function meetingsOf(walk: StreetLine, road: StreetLine, roadReach: Reach): Meeti
       return found === undefined ? [] : [{ ...found, halfSpan: road.width / 2 / Math.max(TURN_SINE, found.sine) - KERB_GAP }];
     });
   });
+}
+
+function joinedMeetings(meetings: readonly Meeting[]): Meeting[] {
+  return meetings.toSorted((one, other) => other.halfSpan - one.halfSpan).reduce<Meeting[]>((kept, next) => {
+    const twin = kept.findIndex(({ x, z, halfSpan }) => Math.hypot(next.x - x, next.z - z) < halfSpan + next.halfSpan);
+    const widest = kept[twin];
+    return widest === undefined ? [...kept, next] : kept.with(twin, spanOver(widest, next));
+  }, []);
+}
+
+function spanOver(widest: Meeting, other: Meeting): Meeting {
+  const away = (other.x - widest.x) * widest.walkX + (other.z - widest.z) * widest.walkZ;
+  const [from, to] = [Math.min(-widest.halfSpan, away - other.halfSpan), Math.max(widest.halfSpan, away + other.halfSpan)];
+  const middle = (from + to) / 2;
+  return { ...widest, x: widest.x + widest.walkX * middle, z: widest.z + widest.walkZ * middle, halfSpan: (to - from) / 2 };
 }
 
 type Segment = readonly [Ring[number], Ring[number]];

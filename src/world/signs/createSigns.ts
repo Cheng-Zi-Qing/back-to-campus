@@ -1,6 +1,8 @@
-import { CanvasTexture, ExtrudeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, Shape, SRGBColorSpace, Vector3 } from "three";
+import { ExtrudeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, Shape, SRGBColorSpace, Vector3 } from "three";
 import type { BufferGeometry, Material } from "three";
 import { requirePresent } from "../../invariant";
+import { keptTexture, penOf } from "../../keptPicture";
+import type { KeptTexture } from "../../keptPicture";
 import type { GroundHeight } from "../buildings/massing";
 import type { MapSummary } from "../mapPackage";
 import type { Ring } from "../rings";
@@ -9,10 +11,10 @@ import type { Sign } from "./placeSigns";
 type SignColors = MapSummary["signColors"];
 export type Signs = Readonly<{ group: Group; follow: (viewer: Readonly<{ x: number; z: number }>) => void }>;
 
-const SIZE = { width: 1.3, thick: 0.3, base: 0.55, low: 2.15, high: 2.38, edge: 0.13 } as const;
+export const SIGN_SIZE = { width: 1.3, thick: 0.3, base: 0.55, low: 2.15, high: 2.38, edge: 0.13 } as const;
 const READABLE_METERS = 70;
 const PIXELS_PER_METER = 420;
-const FACE = { width: SIZE.width - SIZE.edge - 0.06, bottom: SIZE.base + 0.12, top: SIZE.low - 0.06 } as const;
+export const SIGN_FACE = { width: SIGN_SIZE.width - SIGN_SIZE.edge - 0.06, bottom: SIGN_SIZE.base + 0.12, top: SIGN_SIZE.low - 0.06 } as const;
 
 export function createSigns(signs: readonly Sign[], colors: SignColors, groundAt: GroundHeight): Signs {
   const stone = new MeshStandardMaterial({ color: colors.stone, roughness: 0.92 });
@@ -38,7 +40,7 @@ export function createSigns(signs: readonly Sign[], colors: SignColors, groundAt
 
 export const signRings = (signs: readonly Sign[]): Ring[] =>
   signs.map(({ x, z, facing: [outX, outZ], scale }) => {
-    const [halfWide, halfThick] = [(SIZE.width * scale) / 2, (SIZE.thick * scale) / 2];
+    const [halfWide, halfThick] = [(SIGN_SIZE.width * scale) / 2, (SIGN_SIZE.thick * scale) / 2];
     return ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([side, front]) => [x + outZ * side * halfWide + outX * front * halfThick, z - outX * side * halfWide + outZ * front * halfThick] as const);
   });
 
@@ -54,7 +56,7 @@ function copies(geometry: BufferGeometry, material: Material, placements: readon
   return mesh;
 }
 
-const topAt = (x: number): number => SIZE.low + (SIZE.high - SIZE.low) * Math.sin(((x + SIZE.width / 2) / SIZE.width) * (Math.PI / 2));
+const topAt = (x: number): number => SIGN_SIZE.low + (SIGN_SIZE.high - SIGN_SIZE.low) * Math.sin(((x + SIGN_SIZE.width / 2) / SIGN_SIZE.width) * (Math.PI / 2));
 
 function slab(left: number, right: number, bottom: number, thick: number): BufferGeometry {
   const outline = new Shape().moveTo(left, bottom).lineTo(right, bottom);
@@ -66,32 +68,32 @@ function slab(left: number, right: number, bottom: number, thick: number): Buffe
 }
 
 function stoneShape(): BufferGeometry {
-  const [left, right] = [-SIZE.width / 2, SIZE.width / 2];
-  const inner = left + SIZE.edge;
-  const outline = new Shape().moveTo(left, -0.5).lineTo(right, -0.5).lineTo(right, SIZE.base).lineTo(inner, SIZE.base).lineTo(inner, topAt(inner)).lineTo(left, topAt(left)).closePath();
-  return new ExtrudeGeometry(outline, { depth: SIZE.thick, bevelEnabled: false }).translate(0, 0, -SIZE.thick / 2);
+  const [left, right] = [-SIGN_SIZE.width / 2, SIGN_SIZE.width / 2];
+  const inner = left + SIGN_SIZE.edge;
+  const outline = new Shape().moveTo(left, -0.5).lineTo(right, -0.5).lineTo(right, SIGN_SIZE.base).lineTo(inner, SIGN_SIZE.base).lineTo(inner, topAt(inner)).lineTo(left, topAt(left)).closePath();
+  return new ExtrudeGeometry(outline, { depth: SIGN_SIZE.thick, bevelEnabled: false }).translate(0, 0, -SIGN_SIZE.thick / 2);
 }
 
-const panelShape = (): BufferGeometry => slab(-SIZE.width / 2 + SIZE.edge, SIZE.width / 2, SIZE.base, SIZE.thick - 0.05);
+const panelShape = (): BufferGeometry => slab(-SIGN_SIZE.width / 2 + SIGN_SIZE.edge, SIGN_SIZE.width / 2, SIGN_SIZE.base, SIGN_SIZE.thick - 0.05);
 
 function createFaces(sign: Sign, colors: SignColors, placement: Matrix4): Group {
   const faces = new Group();
-  const height = FACE.top - FACE.bottom;
+  const height = SIGN_FACE.top - SIGN_FACE.bottom;
   const material = new MeshStandardMaterial({ map: drawFace(sign, colors), roughness: 0.5, transparent: true });
   for (const side of [1, -1]) {
-    const face = new Mesh(new PlaneGeometry(FACE.width, height), material);
-    const turn = new Matrix4().makeRotationY(side === 1 ? 0 : Math.PI).setPosition(SIZE.edge / 2, (FACE.top + FACE.bottom) / 2, side * (SIZE.thick / 2 - 0.02));
+    const face = new Mesh(new PlaneGeometry(SIGN_FACE.width, height), material);
+    const turn = new Matrix4().makeRotationY(side === 1 ? 0 : Math.PI).setPosition(SIGN_SIZE.edge / 2, (SIGN_FACE.top + SIGN_FACE.bottom) / 2, side * (SIGN_SIZE.thick / 2 - 0.02));
     face.applyMatrix4(placement.clone().multiply(turn));
     faces.add(face);
   }
   return faces;
 }
 
-function drawFace({ title, address }: Sign, colors: SignColors): CanvasTexture {
+function drawFace({ title, address }: Sign, colors: SignColors): KeptTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(FACE.width * PIXELS_PER_METER);
-  canvas.height = Math.round((FACE.top - FACE.bottom) * PIXELS_PER_METER);
-  const pen = requirePresent(canvas.getContext("2d"), "sign canvas");
+  canvas.width = Math.round(SIGN_FACE.width * PIXELS_PER_METER);
+  canvas.height = Math.round((SIGN_FACE.top - SIGN_FACE.bottom) * PIXELS_PER_METER);
+  const pen = penOf(canvas, "sign canvas");
   const margin = canvas.width * 0.07;
   const usable = canvas.width - 2 * margin;
   pen.fillStyle = colors.lettering;
@@ -108,7 +110,7 @@ function drawFace({ title, address }: Sign, colors: SignColors): CanvasTexture {
     pen.fillText(address, margin, y + size * 0.45, usable);
   }
   drawMark(pen, colors, margin);
-  const texture = new CanvasTexture(canvas);
+  const texture = keptTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;

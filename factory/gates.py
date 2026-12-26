@@ -13,7 +13,7 @@ def find_gates(building, lines):
     if building["type"] in WITHOUT_GATES or building["isLandmark"] or building["isOpenRoof"]:
         return []
     ring = [tuple(point) for point in building["ring"]]
-    found = []
+    found = [gate_at(mark, ring) for mark in building.get("knownGates", [])]
     for line in lines:
         if line["kind"] != "service" or line["bridge"] or line["tunnel"] or not is_near(line["points"], ring):
             continue
@@ -21,6 +21,13 @@ def find_gates(building, lines):
             if all(math.dist(spot, other) > SAME_GATE for other in found):
                 found.append(spot)
     return [[round(x, 2), round(z, 2)] for x, z in found]
+
+
+def gate_at(mark, ring):
+    spot = min((nearest_on(tuple(mark), *wall) for wall in walls_of(ring)), key=lambda on_wall: math.dist(mark, on_wall))
+    if math.dist(mark, spot) > REACH:
+        raise ValueError(f"knownGates: {mark} is {math.dist(mark, spot):.1f} m from the nearest wall")
+    return spot
 
 
 def is_near(points, ring):

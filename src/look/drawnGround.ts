@@ -15,6 +15,8 @@ export const DRAWN_GROUND_GLSL = /* glsl */ `
     yardPour = drawnPour * vec3(1.02, 0.98, 0.92) * roadWash;
     yardTar = vec3(0.215, 0.225, 0.245) * roadWash;
     asphalt = mix(mix(vec3(0.19, 0.2, 0.225), drawnPour, isConcreteRoad), drawnBrick, isBrickRoad) * roadWash;
+    patterned = pattern.rgb * roadWash;
+    asphalt = mix(asphalt, patterned, pattern.a);
   #endif
 `;
 

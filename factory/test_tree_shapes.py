@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from tree_shapes import compare, crown_edges, with_crown_bases
+from tree_shapes import as_seen, compare, crown_edges, with_crown_bases
 
 
 class TreeShapes(unittest.TestCase):
@@ -21,6 +21,20 @@ class TreeShapes(unittest.TestCase):
         street, unseen = with_crown_bases(trees, np.r_[leaves, [[0.2, 0, 0, 2]]])
         self.assertAlmostEqual(street["crownBase"], 3.7, delta=0.2)
         self.assertNotIn("crownBase", unseen)
+
+    def test_a_tree_seen_in_a_picture_takes_the_sizes_written_down_for_it(self):
+        trees = [{"x": 0, "z": 0, "height": 12.8, "crownRadius": 5.6, "species": "honeylocust"}, {"x": 4, "z": 0, "height": 7, "crownRadius": 2, "species": "oak"}]
+        near, other = as_seen(trees, [{"x": 0.5, "z": 0, "species": "honeylocust", "height": 9, "crownRadius": 3.5, "evidence": "Street View"}])
+        self.assertEqual(near, {"x": 0, "z": 0, "height": 9, "crownRadius": 3.5, "species": "honeylocust"})
+        self.assertEqual(other, trees[1])
+
+    def test_a_tree_known_by_its_kind_alone_keeps_the_measured_sizes(self):
+        trees = [{"x": 0, "z": 0, "height": 12.8, "crownRadius": 5.6, "species": "ginkgo"}]
+        self.assertEqual(as_seen(trees, [{"x": 0, "z": 0, "species": "ginkgo"}, {"x": 80, "z": 0, "species": "ginkgo"}]), trees)
+
+    def test_sizes_for_a_tree_that_is_not_on_the_map_are_refused(self):
+        with self.assertRaisesRegex(ValueError, "80, 0"):
+            as_seen([{"x": 0, "z": 0, "height": 5, "crownRadius": 2, "species": "oak"}], [{"x": 80, "z": 0, "species": "oak", "height": 9}])
 
     def test_heights_are_counted_from_the_ground_under_the_tree(self):
         leaves = np.c_[np.zeros(100), np.linspace(-7, -3, 100), np.zeros(100), np.ones(100)]

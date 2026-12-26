@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from survey import bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, under_stands, unmarked_deck_heights, with_measured_streets, with_shared_ends, with_usual_surface
+from survey import brick_patterns, bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, paved_rings, painted_stalls, plain_kinds, poured_lots, tarred_part, under_stands, unmarked_deck_heights, with_measured_paths, with_measured_streets, with_shared_ends, with_usual_surface
 
 
 class PavedAreaTest(unittest.TestCase):
@@ -9,6 +9,17 @@ class PavedAreaTest(unittest.TestCase):
         school = {"pavedAreas": [{"ring": "court"}, {"ring": "yard", "surface": "asphalt"}]}
         self.assertEqual((paved_rings(school, "concrete"), paved_rings(school, "asphalt")), (["court"], ["yard"]))
         self.assertEqual(paved_rings({}, "asphalt"), [])
+
+
+class ConcreteParkingLot(unittest.TestCase):
+    def test_a_lot_is_tarred_unless_its_surface_says_concrete(self):
+        lot = {"amenity": "parking"}
+        features = [(1, lot, "tar"), (2, {**lot, "surface": "concrete"}, "pale"), (3, {**lot, "surface": "asphalt"}, "black"), (4, {"surface": "concrete"}, "road")]
+        self.assertEqual(poured_lots(features), ["pale"])
+
+    def test_tar_stops_at_a_concrete_lot_but_stays_where_a_school_asks_for_it(self):
+        lots, poured, asked = np.array([3.0, 3.0, 3.0, -2.0]), np.array([-4.0, 2.0, 2.0, -4.0]), np.array([-4.0, -4.0, 1.0, -4.0])
+        self.assertEqual((tarred_part(lots, poured, asked) > 0).tolist(), [True, False, True, False])
 
 
 class GroundUnderStands(unittest.TestCase):
@@ -79,6 +90,13 @@ class MeasuredStreets(unittest.TestCase):
         self.assertEqual(fixed[1:], self.elements[1:])
         self.assertEqual(self.elements[0]["tags"]["highway"], "service")
 
+    def test_a_walk_seen_in_a_photo_is_moved_and_a_missing_one_is_added(self):
+        features = [(7, {"highway": "steps"}, [(0, 0), (9, 0)]), (8, {"highway": "footway"}, [(1, 1), (2, 2)])]
+        walks = with_measured_paths(features, [{"way": 7, "path": [[0, 0], [5, 0]], "evidence": "photo"}], [{"tags": {"highway": "footway"}, "path": [[5, 0], [6, 3]], "evidence": "photo"}])
+        self.assertEqual(walks[0][2], [(0, 0), (5, 0)])
+        self.assertEqual(walks[1], features[1])
+        self.assertEqual(walks[2][1:], ({"highway": "footway"}, [(5, 0), (6, 3)]))
+
     def test_a_fix_for_a_street_that_is_not_on_the_map_is_refused(self):
         with self.assertRaisesRegex(ValueError, "99"):
             with_measured_streets(self.elements, [{"way": 99, "tags": {}, "evidence": "photo"}])
@@ -105,6 +123,20 @@ class PaintedStalls(unittest.TestCase):
     def test_a_row_seen_in_a_photo_is_published_without_its_evidence(self):
         row = {"start": [1, 2], "step": [2.4, 0], "depth": [0, 4], "stalls": 1}
         self.assertEqual(painted_stalls([{**row, "evidence": "photo"}]), [row])
+
+    def test_the_look_of_a_row_is_published_with_it(self):
+        row = {"start": [1, 2], "step": [0, -8], "depth": [2.4, 0], "stalls": 1, "look": "accessible"}
+        self.assertEqual(painted_stalls([{**row, "evidence": "photo"}]), [row])
+
+
+class BrickPatterns(unittest.TestCase):
+    def test_a_pattern_is_published_without_its_evidence(self):
+        layers = [{"ring": [[0, 0], [1, 0], [1, 1]], "color": "red"}]
+        school = {"brickPatterns": {"colors": {"red": "#a05050"}, "areas": [{"evidence": "aerial", "layers": layers}]}}
+        self.assertEqual(brick_patterns(school), {"brickPatterns": {"colors": {"red": "#a05050"}, "areas": [{"layers": layers}]}})
+
+    def test_a_school_without_patterns_publishes_none(self):
+        self.assertEqual(brick_patterns({}), {})
 
 
 class BridgeLooksTest(unittest.TestCase):

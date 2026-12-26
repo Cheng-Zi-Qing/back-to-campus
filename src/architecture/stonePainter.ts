@@ -1,6 +1,7 @@
-import { NoColorSpace, RepeatWrapping, SRGBColorSpace, Texture } from "three";
+import { NoColorSpace, RepeatWrapping, SRGBColorSpace } from "three";
+import type { Texture } from "three";
 import { arrivesIn } from "../assets/loadPicture";
-import { requirePresent } from "../invariant";
+import { keptTexture, penOf } from "../keptPicture";
 import type { StonePaint } from "./paintStone";
 import type { PaintedStone, StoneOrder } from "./stonePainter.worker";
 
@@ -51,15 +52,14 @@ export function stoneSoon(paint: StonePaint): Readonly<{ color: Texture; relief:
 function plain(tone: string, colorSpace: typeof SRGBColorSpace | typeof NoColorSpace): Texture {
   const canvas = document.createElement("canvas");
   [canvas.width, canvas.height] = [1, 1];
-  const pen = requirePresent(canvas.getContext("2d"), "2D canvas context");
+  const pen = penOf(canvas, "2D canvas context");
   pen.fillStyle = tone;
   pen.fillRect(0, 0, 1, 1);
-  const texture: Texture = new Texture(canvas);
+  const texture = keptTexture(canvas);
   texture.flipY = false;
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
   texture.colorSpace = colorSpace;
   texture.anisotropy = SHARPNESS;
-  texture.needsUpdate = true;
   return texture;
 }

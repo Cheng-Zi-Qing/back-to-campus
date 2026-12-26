@@ -1,16 +1,23 @@
 import { chromium } from "playwright-core";
+import { takeTurn } from "./browserTurn.mjs";
 
 const MAP_URL = process.env.MAP_URL ?? "http://localhost:5199/map.html";
-const READY_MS = 60_000;
+const READY_MS = 180_000;
 const DRAWING_FAILURE = /Shader Error|Context Lost/i;
 
-export const launch = (extra = []) => chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--enable-gpu", "--no-proxy-server", ...extra] });
+export const LAUNCH_ARGS = ["--use-angle=metal", "--enable-gpu", "--no-proxy-server"];
 
-export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID ?? "ui", look = "real", isInspected = false, prepare = async () => {} }) {
+export async function launch(extra = []) {
+  await takeTurn();
+  return chromium.launch({ channel: "chrome", headless: true, args: [...LAUNCH_ARGS, ...extra] });
+}
+
+export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID ?? "ui", look = "real", isInspected = false, isResetExpected = false, prepare = async () => {} }) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 810 } });
+  await page.setViewportSize({ width: 1440, height: 810 });
   page.on("pageerror", (error) => process.stderr.write(`page error: ${error.message}\n`));
   page.on("console", (message) => {
-    if (!DRAWING_FAILURE.test(message.text())) return;
+    if (isResetExpected || !DRAWING_FAILURE.test(message.text())) return;
     process.exitCode = 1;
     process.stderr.write(`drawing failed, pictures are not usable: ${message.text().slice(0, 120)}\n`);
   });

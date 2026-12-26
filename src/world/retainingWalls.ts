@@ -9,7 +9,7 @@ import { sheet, wallMaterial } from "./quays";
 import type { Spot, Vertex } from "./quays";
 import type { Ring } from "./rings";
 
-export type RetainingWall = Readonly<{ look: "stone" | "concrete" | "brick"; hasRailing?: boolean; fill?: number; stations: readonly (readonly [x: number, foot: number, top: number, z: number, bank: number, apron: number])[] }>;
+export type RetainingWall = Readonly<{ look: "stone" | "concrete" | "brick" | "whitewash"; hasRailing?: boolean; railing?: "galvanized" | "black"; fill?: number; stations: readonly (readonly [x: number, foot: number, top: number, z: number, bank: number, apron: number])[] }>;
 type Station = Readonly<{ x: number; z: number; foot: number; top: number; bank: number; fill: number; along: number; back: readonly [x: number, z: number] }>;
 type WallLook = Readonly<{ ground: Material; concrete: Surface; stone: SurfaceTextures; brick: Material }>;
 
@@ -19,7 +19,9 @@ const LIP = 0.08;
 const FILL_LIFT = 0.02;
 const FOOTING = 0.6;
 const DRY = -1000;
-const RAILING = { high: 1, middle: 0.5, thick: 0.05, inset: 0.15, color: 0xb4b9ba } as const;
+const RAILING = { high: 1, middle: 0.5, thick: 0.05, inset: 0.15 } as const;
+const RAILING_COLORS = { galvanized: 0xb4b9ba, black: 0x2a2c2d } as const;
+const WHITEWASH = 0xd3d2ca;
 const UP: Spot = [0, 1, 0];
 
 export function createRetainingWalls(walls: readonly RetainingWall[], { ground, concrete, stone, brick }: WallLook): Group {
@@ -28,15 +30,20 @@ export function createRetainingWalls(walls: readonly RetainingWall[], { ground, 
   const faces: Readonly<Record<RetainingWall["look"], Material>> = {
     brick,
     concrete: wallMaterial(concrete, DRY),
+    whitewash: new MeshStandardMaterial({ color: WHITEWASH, roughness: 0.95, side: DoubleSide }),
     stone: new MeshStandardMaterial({ map: stone.color, bumpMap: stone.relief, bumpScale: 5, color: 0xb9b4a6, roughness: 0.95, side: DoubleSide }),
   };
   for (const { look, stations } of walls.map((wall) => ({ look: wall.look, stations: stationsOf(wall) }))) {
-    group.add(shadowed(masonry(stations), faces[look]), shadowed(caps(stations), look === "brick" ? faces.concrete : faces[look]), shadowed(fill(stations), ground));
+    group.add(shadowed(masonry(stations), faces[look]), shadowed(caps(stations), look === "brick" || look === "whitewash" ? faces.concrete : faces[look]), shadowed(fill(stations), ground));
   }
-  const railed = walls.filter(({ hasRailing }) => hasRailing).map(stationsOf);
-  if (railed.length > 0) group.add(railings(railed));
+  for (const [railing, color] of Object.entries(RAILING_COLORS)) {
+    const railed = walls.filter((wall) => wall.hasRailing && (wall.railing ?? "galvanized") === railing).map(stationsOf);
+    if (railed.length > 0) group.add(railings(railed, color));
+  }
   return group;
 }
+
+export const retainingWallMasonry = (walls: readonly RetainingWall[]): BufferGeometry[] => walls.map(stationsOf).flatMap((stations) => [masonry(stations), caps(stations)]);
 
 export const retainingWallDecks = (walls: readonly RetainingWall[]): Deck[] =>
   walls.map((wall) => ({
@@ -112,12 +119,12 @@ function barBetween(from: Station, to: Station, height: number): Matrix4 {
   return new Matrix4().compose(start.add(end).multiplyScalar(0.5), turn, new Vector3(along.length() + RAILING.thick, RAILING.thick, RAILING.thick));
 }
 
-function railings(walls: readonly (readonly Station[])[]): InstancedMesh {
+function railings(walls: readonly (readonly Station[])[], color: number): InstancedMesh {
   const bars = walls.flatMap((stations) => [
     ...stations.filter((_, index) => index % 2 === 0 || index === stations.length - 1).map(upright),
     ...spans(stations).flatMap(([from, to]) => [RAILING.middle, RAILING.high].map((height) => barBetween(from, to, height))),
   ]);
-  const mesh = new InstancedMesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: RAILING.color, roughness: 0.5, metalness: 0.4 }), bars.length);
+  const mesh = new InstancedMesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.4 }), bars.length);
   bars.forEach((bar, index) => mesh.setMatrixAt(index, bar));
   mesh.castShadow = true;
   return mesh;

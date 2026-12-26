@@ -1,5 +1,6 @@
-import { Color, Group, HalfFloatType, NeutralToneMapping, PerspectiveCamera, Scene, NoColorSpace, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from "three";
+import { Color, Group, HalfFloatType, MathUtils, NeutralToneMapping, PerspectiveCamera, Scene, NoColorSpace, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from "three";
 import type { Object3D } from "three";
+import type { Sight } from "./inspect/sightlines";
 import { createDrawnGrade } from "./look/drawnGrade";
 import { dressIn } from "./look/dressing";
 import { allowDrawnShading } from "./look/drawnShading";
@@ -33,6 +34,7 @@ import { isKeyOf, KEYS } from "./app/keys";
 import { clampPitch } from "./walk/flyer";
 import { createTravel } from "./walk/travel";
 import type { WalkerPosition } from "./walk/walker";
+import { DEPTH } from "./architecture/stackedDepth";
 import { outsideOwned, readDecks } from "./world/bridges";
 import { createBridges } from "./world/createBridges";
 import { createBuildings } from "./world/buildings/createBuildings";
@@ -53,6 +55,7 @@ import { createCampusDrawing } from "./app/campusDrawing";
 import type { CampusDrawing } from "./app/campusDrawing";
 import { destinationsOf, facing, nearestFree, nearestNamed, spotBeforeSign } from "./app/destinations";
 import type { Destination, Spot } from "./app/destinations";
+import { goldBuildings } from "./app/goldBuildings";
 import { MAP_STYLES } from "./app/mapStyle";
 import { createCamera } from "./app/photo";
 import { createMinimap } from "./app/minimap";
@@ -79,6 +82,7 @@ import { createStreets } from "./world/streets/createStreets";
 import { campusWalkWorld } from "./world/campusGround";
 import { workAhead } from "./world/workAhead";
 import { createTrees } from "./world/trees";
+import { clearOfBridges } from "./world/treesBesideBridges";
 import { createWaterSurface } from "./world/water";
 import "./style.css";
 
@@ -127,7 +131,7 @@ loadLeafPhotos().catch(() => undefined);
 void mapPackage.then(() => askForFirstPictures(picturesOf(schoolId)), () => undefined);
 const renderer = createRenderer(requirePresent(document.querySelector<HTMLElement>("#stage"), "#stage element"));
 const scene = new Scene();
-const camera = new PerspectiveCamera(58, 1, 0.2, 4000);
+const camera = new PerspectiveCamera(58, 1, DEPTH.near, 4000);
 camera.rotation.order = "YXZ";
 const day = await loadSkyPicture(WEATHER.day.sky.url, SRGBColorSpace);
 allowDrawnShading();
@@ -144,12 +148,13 @@ const terrain = createHeightGrid(summary.areaMeters, map.terrain);
 const roofs = createHeightGrid(summary.areaMeters, map.roofs);
 const streamOf = createRandomStreams(1847);
 const visitSeed = Math.floor(performance.timeOrigin);
+const TRIED_WAYS: ReadonlySet<string> = new Set(["footway", "path", "steps", "pedestrian", "cycleway", "service"]);
 const generated = { ...summary, lines: outsideOwned(summary.lines, crafted.ownedAreas) };
 const decks = readDecks(generated, terrain);
 const stairs = createStairs(planStairs(generated, terrain.heightAt));
 const signSpots = placeSigns(summary);
 const walkWorld = campusWalkWorld(summary, { terrain, decks, crafted, signs: signSpots });
-const signs = createSigns(signSpots, summary.signColors, terrain.heightAt);
+const signs = createSigns(signSpots, summary.signColors, withFilledGround(terrain, summary.retainingWalls).heightAt);
 const aerial = pictureSoon(map.aerialUrl);
 aerial.colorSpace = SRGBColorSpace;
 aerial.anisotropy = AERIAL_ANISOTROPY;
@@ -178,7 +183,8 @@ const ordinary = summary.buildings.filter(({ isLandmark }) => !isLandmark);
 const shopNames = createShopNames(ordinary, terrain.heightAt);
 const halls = summary.buildings.filter(({ isLandmark, id }) => isLandmark && !crafted.withOwnRoof.has(id)).map((hall) => ({ ...hall, isRoofMeasured: false }));
 await loading.show("raisingBuildings");
-const plantTrees = (wanted: Look): Promise<Group> => createTrees([...summary.trees, ...crafted.plants], { look: wanted, terrain: withFilledGround(terrain, summary.retainingWalls), streamOf, leafLight });
+const planted = clearOfBridges([...summary.trees, ...crafted.plants], [...decks, ...crafted.decks], terrain.heightAt);
+const plantTrees = (wanted: Look): Promise<Group> => createTrees(planted, { look: wanted, terrain: withFilledGround(terrain, summary.retainingWalls), streamOf, leafLight });
 const landmarkPieces = await crafted.create(summary.buildings, terrain, streamOf);
 await breathe();
 const ground = await createGround(map, { terrain, aerial }, streamOf("ground"));
@@ -266,6 +272,11 @@ async function changeTime(next: TimeOfDay): Promise<void> {
   document.body.dataset["lighting"] = next;
 }
 
+renderer.domElement.addEventListener("webglcontextrestored", () => {
+  atmosphere.rebakeLight();
+  void changeTime(time);
+});
+
 function fitWindow(): void {
   const { width, height } = renderer.getSize(new Vector2());
   if (width !== window.innerWidth || height !== window.innerHeight) renderer.setSize(window.innerWidth, window.innerHeight);
@@ -317,9 +328,19 @@ function walk(seconds: number): void {
   lookFromEyes(AWAKE);
 }
 
+let photoSight: Sight | undefined;
+
 function lookFromEyes({ lift, turn, roll }: typeof AWAKE): void {
+  if (photoSight !== undefined) return lookLikePhoto(photoSight);
   camera.position.set(position.x, position.y + EYE_HEIGHT, position.z);
   camera.rotation.set(gaze.pitch + lift, gaze.heading + turn, roll);
+}
+
+function lookLikePhoto({ eye, compass, pitch, fov }: Sight): void {
+  camera.position.set(...eye);
+  camera.rotation.set(MathUtils.degToRad(pitch), -MathUtils.degToRad(compass), 0);
+  camera.fov = fov;
+  camera.updateProjectionMatrix();
 }
 
 fitWindow();
@@ -331,12 +352,12 @@ function walkUpTo(wanted: Spot, target: Spot): void {
   const isSame = free.x === target.x && free.z === target.z;
   goTo({ ...free, heading: isSame ? gaze.heading : facing(free, target), pitch: 0 });
 }
-const atlas = createAtlas(requirePresent(document.querySelector<HTMLDialogElement>("#atlas"), "#atlas element"), { speaker, area: summary.areaMeters, drawingNow, destinations }, {
+const atlas = createAtlas(requirePresent(document.querySelector<HTMLDialogElement>("#atlas"), "#atlas element"), { speaker, area: summary.areaMeters, drawingNow, destinations, gold: goldBuildings(summary.buildings) }, {
   goToDestination: (destination: Destination) => {
     const { place, street, middle } = destination;
     const own = summary.buildings.find(({ id }) => id === destination.buildingId);
     const door = own === undefined ? undefined : frontDoorOf(own, terrain.heightAt);
-    const arrival = spotBeforeSign([...signSpots, ...(door === undefined ? [] : [door])], destination, { trees: [...summary.trees, ...crafted.plants], isBlocked: isTaken });
+    const arrival = spotBeforeSign([...signSpots, ...(door === undefined ? [] : [door])], destination, { trees: planted, isBlocked: isTaken });
     if (arrival !== undefined) return walkUpTo(arrival.stand, arrival.sign);
     return place === undefined ? walkUpTo(street ?? middle, middle) : goTo(place);
   },
@@ -428,7 +449,8 @@ if (new URLSearchParams(window.location.search).has("inspect")) {
     renderer, scene, terrain: withFilledGround(terrain, summary.retainingWalls), world: walkWorld, growAround: (spot, meters) => growth.growWithin(spot, meters),
     solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), covers: [trees], decks: [...decks, ...crafted.decks],
     walls: [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).map(({ ring }) => ring), ...crafted.walls],
-    trees: summary.trees, lamps: lampSpots, signs: signSpots,
+    trees: planted, lamps: lampSpots, signs: signSpots, waterLevel: summary.waterLevel, walks: generated.lines.filter(({ kind, tunnel }) => TRIED_WAYS.has(kind) && !tunnel),
+    standAt: (sight) => { photoSight = sight; },
     camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); },
   }) });
 }

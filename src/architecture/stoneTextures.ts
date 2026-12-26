@@ -1,4 +1,4 @@
-import type { Texture } from "three";
+import type { KeptTexture } from "../keptPicture";
 import { randomBetween } from "../random";
 import type { Random } from "../random";
 import { STONE_PIXELS } from "./paintStone";
@@ -11,7 +11,7 @@ export const SMOOTH_TILE_METERS = 6;
 export const WHOLE_TILE_METERS = 3;
 export const ROOF_TILE_METERS = 4;
 
-export type SurfaceTextures = Readonly<{ color: Texture; relief: Texture }>;
+export type SurfaceTextures = Readonly<{ color: KeptTexture; relief: KeptTexture }>;
 
 export function createAshlarTextures(random: Random): SurfaceTextures {
   const blocks = layBlocks(random, { minHeight: 0.2, maxHeight: 0.36, minWidth: 0.42, maxWidth: 0.95, tileMeters: ASHLAR_TILE_METERS });

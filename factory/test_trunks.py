@@ -1,7 +1,7 @@
 import unittest
 
 from ground_plan import Canvas, line_field
-from survey import line_width
+from survey import line_width, without_felled
 from trunks import off_the_road, planting_field
 
 CANVAS = Canvas(west=-20.0, north=-20.0, width=40, depth=40)
@@ -50,6 +50,11 @@ class LineWidthTest(unittest.TestCase):
 
     def test_a_slip_road_is_as_wide_as_a_road(self):
         self.assertGreater(line_width({"kind": "primary_link", "lanes": 1, "width": None}), 3.5)
+
+    def test_a_tree_the_scan_still_shows_but_a_newer_photo_does_not_is_left_out(self):
+        trees = [tree(3.0, 4.0), tree(15.0, 4.0)]
+        self.assertEqual(without_felled(trees, [{"x": 4.0, "z": 5.0, "evidence": "Street View"}]), [trees[1]])
+        self.assertEqual(without_felled(trees, []), trees)
 
 
 if __name__ == "__main__":

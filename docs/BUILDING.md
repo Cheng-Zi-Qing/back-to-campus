@@ -52,6 +52,7 @@ For places that show clearly head-on in Street View but where the model is alway
 3. Pick a few lines each way, horizontal and vertical, and write the pixel of each edge in the photo into `schools/<school>/golden/sightlines.json`: `row` is a horizontal line, `column` a vertical one
 4. Before changing the model, run `pnpm sightlines <school> <place>`. It draws our model from the same camera position and reports each line's error in meters; more than 0.35 meters fails
 5. For things standing in front of a wall (lamp piers, columns, signs), one photo cannot give the distance: find a second camera position to the side and intersect the two lines of sight
+6. `pnpm beside <school> <place> <folder>` puts our model next to the photo, from the same camera. `sightlines` only knows the edges you measured; the pair shows what nobody listed: at `Chemistry Building` it showed at once that the grass verges along two streets were missing. Look at the ground in the pair as long as at the walls. Solve one camera for every side, also when there is nothing to measure straight on
 
 Checks after finishing:
 
@@ -112,6 +113,11 @@ It automatically measures the length of the four sides, the ground height differ
 | Glass curtain walls, glass doors | `addCurtain`, `addGlassDoors` |
 | A large recessed entrance: slanted walls, overhanging second-floor glass, glass doors | `addRecessedEntrance`, `recessOutline` |
 | Oval tower: crown ring, floors of windows between piers, full-height glass strips, canopy ring, all following one smoothed outline | example `schools/<school>/landmarks/childrensHospital.ts` (`spotsAt` places things by distance along the outline) |
+| Dormitory wall in bands of different brick, with tall windows that cross the bands, windows that wrap a corner, fine shadow lines between courses | `bandedWall.ts`: `addBandedWall`, `addGridWindow`, `addCornerPost`, `courseSpans` |
+| Terrace railing with panels of clear glass (or another material) between posts | `panelGuardrail.ts`: `addPanelGuardrail` |
+| Things in the yard: benches, litter bins, raised beds, picnic tables, bicycle hoops, wave racks, street lamp with one or two heads (`isDouble`) | `yardFurniture.ts`: `addBench`, `addLitterBin`, `addRaisedBed`, `addPicnicTable`, `addBikeHoop`, `addWaveRack`, `addPoleLamp` |
+| Bed with a kerb that follows sloping ground: hedge beds, round tree wells, mulch along a wall | `kerbedBed.ts` `addKerbedBed`, with the ground height as a function of the spot; example `phillipsYard.ts` |
+| Pipe railing along a ramp, up and round its corners | `pipeRail.ts` `addPipeRail`, given the path at foot height; the ramp itself is `addWedge` in `slopingPlanter.ts`; example `phillipsSteps.ts` |
 | Stacked curved cantilevered slabs, downlights under the eaves, curved glass ribbons, round columns | `curvedBands.ts`: `smoothOutline`, `addBand`, `addDownlights`, `addGlassRibbon`, `addRoundColumns` |
 | A hall with crossing gables: roof, sloped-top glass walls, brick piers, diamond lattice panels | `crossGableHall.ts`: `addCrossGableRoof`, `addGableWall`, `addPier`, `addDiamondScreen` |
 | Large gabled shed (practice hall, warehouse) with a ridge skylight | `gabledShed.ts`: `addGabledShed`, `shedCorners` |
@@ -122,6 +128,10 @@ It automatically measures the length of the four sides, the ground height differ
 | Measure a building: laser shadow map, height map and aerial, same scale with coordinates | `pnpm building:scan <school> <place> <folder>`, about 2 seconds |
 | Read the numbers of a piece of the laser scan: height per cell, where the roof edge is | `pnpm scan:slice <school> <west,north,east,south> <low,high> [cell size in meters]`, about 1 second; only looks at points between the two heights |
 | Braces on a wall, truss web members | `strut.ts`: `addStrut`, given two end points |
+| Pipe rail with two or three bars along any path, level or on a slope; `postsApart` for pickets | `addPipeRail` in `src/architecture/pipeRail.ts` |
+| What a walker bumps into at a raised bed with plants in it | `bedRims` in `src/architecture/yardFurniture.ts` |
+| Round tower or any curved wall: slabs, piers, rings and slits on one arc, flat frames along its chords for glass, sunshades and braces | `arcWall.ts`: `addArcSlab`, `chordFrames`, `onArc`, `arcPath`; angles in degrees, 90 is south; example `schools/<school>/landmarks/adlerTower.ts` |
+| Walk lamp that is one upright tube, dark metal below and glowing above | `tubeLamp.ts` `addTubeLamp` |
 | Handrail going down along steps | `addStepRail` in `src/architecture/stepRail.ts` |
 | Brick wall framed by concrete columns and beams, one window band per bay | `addFramedWall` in `src/architecture/framedWall.ts`; `isBlank` is an end wall without windows |
 | Grandstand: steps, aisles, entrance gaps, padding at the field edge | `grandstand.ts`: `openings`, `aisles`, `face` of `addSeating` |
@@ -137,9 +147,17 @@ It automatically measures the length of the four sides, the ground height differ
 | Flat-roofed canopy (drop-off area, gas station) | type `canopy`, also drawn by `raised.ts`; lamps under it use `LAMP_UV` |
 | Concrete building whose wall tops fold into V shapes: raked-top walls, V walls, V walls with glass, white folded-plate roof | `foldedWall.ts`: `addRakedWall`, `addFold`, `addGlazedRake`, `addFoldCover`; material `boardConcrete` |
 | Doors of ordinary school buildings: one main door, a few side doors | automatic: `factory/doors.py` finds the positions, `src/world/buildings/sideDoors.ts` opens the doors; doors confirmed by photos or text go in `knownDoors` in the school config |
+| Vehicle entrances of garages and docks | automatic where a mapped driveway reaches the wall (`factory/gates.py`); an entrance seen in Street View where the map has no driveway goes in `knownGates` in the school config |
+| Walls patched from several bricks and stones with many openings; openings that touch become one | `src/architecture/patchworkWall.ts` `addPatchworkWall` |
+| Glass divided by bars at measured places, not evenly | `src/architecture/glassGrid.ts` `addGlassGrid` |
+| Ramps, stair cheeks, walls with a sloping top | `src/architecture/profileSolid.ts` `addProfileSolid` |
+| Slim railing along any path, level or sloping | `src/architecture/pathRail.ts` `addPathRail` |
+| Clumps of tall ornamental grass | `src/architecture/tallGrass.ts` `addTallGrass` |
+| Shrubs and bedding plants in a raised bed, standing on the soil height you give (planted shrubs stand on the ground of the map and sink below the wall of the bed) | `src/architecture/bedShrub.ts` `addBedShrubs` |
 | A row of arches: open, sealed or glazed | `src/architecture/arcade.ts` `addArcade` |
 | Terracotta or metal screen | `src/architecture/piercedScreen.ts` `addPiercedScreen` |
 | Flat-roofed block with parapet and coping stones | `src/architecture/parapetBlock.ts` `addParapetBlock` |
+| Wall with bays that fold out at 45 degrees, pointed or flat in front, from the ground, hanging, or below the roof; windows that fill the slanting sides | `foldedBays.ts` `addBayFace`; `topEdge` and `roofOutline` give the outline for `addFlatTop` and for the collision walls; example `lindquistPlan.ts` |
 | Wall of alternating wide and narrow bays: windows, pilasters, string courses | `src/architecture/bayWall.ts` `baysAlong`, `addBayWall` |
 | Tower top of two stacked stone slabs | `src/architecture/slabCrown.ts` `addSlabCrown` |
 | Portico with a pediment, column positions configurable | `src/architecture/templeFront.ts` `addTempleFront` |
@@ -170,6 +188,10 @@ It automatically measures the length of the four sides, the ground height differ
 | A whole tilted roof, with glass reaching right up under it | `src/architecture/tiltedRoof.ts`: `planeThrough` fixes the slope from three laser points, `addTiltedSlab` makes the roof slab, `addGlassUnderRoof` the glass |
 | Scoop windows and boxes projecting from a wall, any side profile | `src/architecture/projectingBox.ts` `addProjectingBox`, just give the side profile |
 | Enclosed bridge: solid panels top and bottom, glass in the middle, mullions may slant | `src/architecture/enclosedBridge.ts` `addEnclosedBridge` |
+| Dormitory wing of brick piers and metal panels: ribbed bands, sliding windows, window coolers, brick foot, glazed ends | `src/architecture/panelWing.ts` `addPanelWing`; just the band is `addRibbedBand`; material `greyMetal` |
+| Door porch of a tall stone slab with a curved metal vault leaning on it | `src/architecture/vaultedPorch.ts` `addVaultedPorch` |
+| Canopy with a zigzag edge on square columns, open to walk through | `src/architecture/zigzagCanopy.ts` `addZigzagCanopy` |
+| Glass wall along any bent or curved line, with doors in it; a single glass door | `src/architecture/glazedPath.ts` `addGlazedPath`, `addSingleGlassDoor` |
 | One building with connecting corridors and bridges | list all ids in `madeOf` in `places.json`, split the model into files, example `medicalEducationWalks.ts` |
 | Building with two symmetric ends | write only one end and mirror the plan to the other with `ENDS`, example `ecksteinPlan.ts` |
 | Ribbon windows near the ground turning white | `lowestGlass: "groundFacingGlass"` of `addRibbonWalls` |
@@ -184,6 +206,18 @@ It automatically measures the length of the four sides, the ground height differ
 | Rubble wall of uneven stones | crafted buildings use material `rubbleStone`; for ordinary houses write `"wall": "rubble"` in the school config; the texture is in `src/architecture/rubble.ts` |
 | Half-timbered gables, wood-framed windows flush on the wall | `src/architecture/halfTimber.ts` `addTimberedGable`, `addSurfaceWindow`; materials `darkTimber`, `stucco` |
 | Wood shingle roof | material `woodShingle`, with `addPitchedRoof` |
+| Window of a concrete building of the 1960s: glass at the bottom of a projecting box with splayed sides, one or two side by side | `src/architecture/splayedWindow.ts` `addSplayedWindow` |
+| Concrete parapet of deep coffers with ribs, open at the corners | `src/architecture/cofferedParapet.ts` `addCofferedParapet` |
+| Low wall of precast panels with stiles and a rail, level or falling with a ramp | `src/architecture/panelledWall.ts` `addPanelledWall`, blocked with `panelledWallRing` |
+| Low garden wall along a path with turns: closed corners, end caps, coping. Never lay it segment by segment, the outer corners stay open | `src/architecture/lowWall.ts` `addLowWall` |
+| Brick or stone wall of an old hall with its windows: curved stone brow, flat lintel, or a stone fan with a keystone; several lights, transom, louver, deep reveal | `src/architecture/browedWall.ts` `addBrowedWall` |
+| Railing along any path that climbs or falls (cheeks of steps, ramps, landings), with pickets or posts only | `src/architecture/slopedRail.ts` `addSlopedRail`; let people not walk through it with `slottedWallRings({ path, thick: 0.1 })` |
+| Slab between two heights: ramp, landing, stone cheek, coping | `src/architecture/slopedSlab.ts` `addSlopedSlab`, walked with `slabDeck` |
+| Freestanding stone wall on a curve with slots between piers | `src/architecture/slottedWall.ts` `addSlottedWall` |
+| Old style lantern post; street lamp on a stone block with two bells and two banners | `src/architecture/lanternPost.ts` `addLanternPost`, `src/architecture/bannerLamp.ts` `addBannerLamp` |
+| Round column for posters with a dome on top | `src/architecture/posterColumn.ts` `addPosterColumn` |
+| Dormitory wall: white paned windows with an air conditioner in the pane where it was seen, no stone frame | `src/architecture/dormWindow.ts` `addDormWall` |
+| Round pavilion with a folded roof; `bend` turns the wall once more under every tip, `skylight` puts a dome on the middle | `src/architecture/foldedPavilion.ts` `addFoldedPavilion` |
 | Low sign for a small building | add `"scale": 0.52` in `signs` in `school.json` |
 | Two brick colors, upper and lower, on an ordinary building | write `"lowerWall": { "tint", "meters", "isGrooved" }` in `looks` in the school config; `src/world/buildings/lowerWall.ts` |
 | Photo options for small houses: wall height, pitch, ridge direction, overhang | write `roofShape` in `looks`; for an example see `Law, Health Policy and Disability Center` in `school.json` |

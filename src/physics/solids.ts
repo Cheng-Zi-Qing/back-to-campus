@@ -7,6 +7,7 @@ import type { MapSummary } from "../world/mapPackage";
 import { retainingWallRings } from "../world/retainingWalls";
 import type { Ring } from "../world/rings";
 import { planStairs } from "../world/stairs";
+import { clearOfBridges } from "../world/treesBesideBridges";
 import { easedSlopes } from "./easedSlopes";
 import { gridOfSegments, meet } from "./segmentGrid";
 import type { Segment, SegmentGrid } from "./segmentGrid";
@@ -30,6 +31,7 @@ const KERB_LIP = 0.15;
 const THIN_WALL = 0.7;
 const LONGEST_MITER = 1.5;
 const FENCED_FROM = 0.5;
+const RAIL_FOOT = 0.1;
 const STAIR_LIFT = 0.1;
 const FENCE_INSET = 0.08;
 const FENCE_PIECE = 1.5;
@@ -40,7 +42,7 @@ const APPROACH_SLOPE = 0.5;
 const WALKED: ReadonlySet<string> = new Set(["footway", "path", "steps", "pedestrian", "cycleway"]);
 
 export function campusSolids(summary: MapSummary, sources: SolidSources): Solid[] {
-  const { terrain, plants, lamps, decks } = sources;
+  const { terrain, plants, lamps, decks, crafted } = sources;
   const post = (what: Post["what"], { x, z }: Readonly<{ x: number; z: number }>, radius: number): Post => {
     const ground = terrain.heightAt(x, z);
     return { kind: "post", what, x, z, radius, foot: ground - BURIED, top: ground + POST_HEIGHT };
@@ -51,9 +53,10 @@ export function campusSolids(summary: MapSummary, sources: SolidSources): Solid[
   const openings = gridOfSegments(summary.lines.filter(({ tunnel }) => !tunnel).map(({ points }) => points));
   const walkGrid = gridOfSegments(walks.map(({ points }) => points));
   return [
-    ...[...summary.trees, ...plants].map((tree) => post("tree", tree, Math.max(THINNEST_TRUNK, tree.crownRadius * TRUNK_FOOT))),
+    ...clearOfBridges([...summary.trees, ...plants], [...decks, ...crafted.decks], heightAt).map((tree) => post("tree", tree, Math.max(THINNEST_TRUNK, tree.crownRadius * TRUNK_FOOT))),
     ...lamps.map((lamp) => post("lamp", lamp, LAMP_RADIUS)),
     ...wallsAround(summary, sources).map((ring) => wallOn(ring, heightAt, isKerbAcross(ring, walkGrid) ? KERB_LIP : OVERHEAD)),
+    ...(crafted.rails ?? []).map(({ ring, level }): Wall => ({ kind: "wall", ring, foot: level - RAIL_FOOT, top: level + FENCE_HEIGHT })),
     ...retainingWallRings(summary.retainingWalls).map((ring) => wallOn(ring, heightAt, RETAINED_LIP)),
     ...[...decksUnderfoot(summary, sources), ...stairs].flatMap(slabsOf),
     ...decks.flatMap((deck) => fencesOf(deck, heightAt)).filter((fence) => !isOpening(fence, openings)),

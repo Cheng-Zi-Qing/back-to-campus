@@ -4,6 +4,7 @@ import type { Surface } from "../../assets/materials/loadSurface";
 import { requirePresent } from "../../invariant";
 import { groupIntoChunks, reachOfChunk } from "../chunks";
 import type { Piece } from "../growth";
+import { trimmedAtBricks } from "../brickPatterns";
 import type { HeightGrid } from "../heightGrid";
 import type { MapSummary } from "../mapPackage";
 import { middleOf } from "../rings";
@@ -13,7 +14,7 @@ import type { HeightAt } from "./drape";
 import { indexRamps, KERB, planKerb } from "./kerbs";
 import { jointsOf, markingsOf } from "../workAhead";
 import type { Joint } from "./planJoints";
-import { planStalls } from "./planMarkings";
+import { planStalls } from "./planStalls";
 import type { Stripe } from "./planMarkings";
 import { stationsAlong, subdivide } from "./ribbon";
 import { jointMaterial, kerbMaterial, paintMaterial } from "./streetMaterials";
@@ -21,20 +22,23 @@ import { jointMaterial, kerbMaterial, paintMaterial } from "./streetMaterials";
 const CHUNK_METERS = 400;
 const SEEN_METERS = 420;
 const PAINT_LIFT = 0.012;
+const FILL_LIFT = 0.008;
 const JOINT_LIFT = 0.006;
 const JOINT = { sealed: [0.045, 0.045, 0.05], sawn: [0.13, 0.12, 0.11] } as const;
 const PAINT_STEP = 1;
 const EDGE_TUCK = 0.06;
 const KERB_BATTER = 0.02;
-export const PAINT = { white: [0.62, 0.61, 0.57], yellow: [0.62, 0.4, 0.07] } as const;
+export const PAINT = { white: [0.62, 0.61, 0.57], yellow: [0.62, 0.4, 0.07], blue: [0.06, 0.2, 0.52] } as const;
 
 type Spot = readonly [number, number, number];
 type Sheet = { positions: number[]; normals: number[]; colors: number[] };
 type Chunk = { kerb: Sheet; verge: Sheet; paint: Sheet; joint: Sheet };
 type StreetGround = Readonly<{ terrain: HeightGrid; groundMaterial: Material; concrete: Surface }>;
 
-export function createStreets({ kerbs, ramps, lines, stalls }: MapSummary, { terrain, groundMaterial, concrete }: StreetGround): Piece[] {
+export function createStreets({ kerbs, ramps, lines, stalls, brickPatterns }: MapSummary, { terrain, groundMaterial, concrete }: StreetGround): Piece[] {
   const heightAt = drapedHeight(terrain);
+  const trimmed = trimmedAtBricks(brickPatterns);
+  const offBricks = <Line extends Readonly<{ points: Ring }>>(drawn: readonly Line[]): Line[] => drawn.flatMap((line) => trimmed(line.points).map((points) => ({ ...line, points })));
   const rampIndex = indexRamps(ramps);
   const materials = { kerb: kerbMaterial(concrete), verge: groundMaterial, paint: paintMaterial(), joint: jointMaterial() };
   const piecesOf = <Item>(items: readonly Item[], pointsOf: (item: Item) => Ring, add: (item: Item, chunkAt: ChunkAt) => void): Piece[] =>
@@ -45,8 +49,8 @@ export function createStreets({ kerbs, ramps, lines, stalls }: MapSummary, { ter
     } }));
   return [
     ...piecesOf(kerbs, (kerb) => kerb, (kerb, chunkAt) => addKerb(planKerb(kerb, rampIndex), heightAt, chunkAt)),
-    ...piecesOf([...markingsOf(lines), ...planStalls(stalls)], ({ points }) => points, (stripe, chunkAt) => addStripe(stripe, heightAt, chunkAt)),
-    ...piecesOf(jointsOf(lines), ({ points }) => points, (joint, chunkAt) => addJoint(joint, heightAt, chunkAt)),
+    ...piecesOf([...offBricks(markingsOf(lines)), ...planStalls(stalls)], ({ points }) => points, (stripe, chunkAt) => addStripe(stripe, heightAt, chunkAt)),
+    ...piecesOf(offBricks(jointsOf(lines)), ({ points }) => points, (joint, chunkAt) => addJoint(joint, heightAt, chunkAt)),
   ];
 }
 
@@ -77,7 +81,7 @@ function addKerb(stations: ReturnType<typeof planKerb>, heightAt: HeightAt, chun
 }
 
 function addStripe({ points, width, color }: Stripe, heightAt: HeightAt, chunkAt: ChunkAt): void {
-  addBand({ points, width, lift: PAINT_LIFT, color: PAINT[color] }, heightAt, (x, z) => chunkAt(x, z).paint);
+  addBand({ points, width, lift: color === "blue" ? FILL_LIFT : PAINT_LIFT, color: PAINT[color] }, heightAt, (x, z) => chunkAt(x, z).paint);
 }
 
 function addJoint({ points, width, isSealed }: Joint, heightAt: HeightAt, chunkAt: ChunkAt): void {
