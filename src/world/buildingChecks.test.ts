@@ -1,11 +1,23 @@
 import { describe, expect, it } from "vitest";
 import type { Probe } from "../architecture/openingProbe";
-import { doorFault, excuseFor, inwardAt, laneFault, lanesIntoWall, leadsIndoors, openStates, unfinishedParts, vehicleFault, walksIntoWall } from "./buildingChecks";
+import { doorFault, excuseFor, floorsAt, inwardAt, laneFault, lanesIntoWall, leadsIndoors, openStates, unfinishedParts, vehicleFault, walksIntoWall } from "./buildingChecks";
 import type { LinkLine } from "./links";
 
 const ring = [[0, 0], [20, 0], [20, 10], [0, 10]] as const;
 const line = (kind: string, points: LinkLine["points"]): LinkLine => ({ kind, points, bridge: false, tunnel: false, width: 5, surface: null });
 const probe = (changes: Partial<Probe>): Probe => ({ depth: 6, width: 6, headroom: 2.4, material: "bronze", ...changes });
+
+describe("the floors a visitor can stand on before a door", () => {
+  const deck = { points: [{ x: 0, y: 5, z: 0 }, { x: 10, y: 5, z: 0 }], width: 4, kind: "path" as const };
+
+  it("counts the ground and every deck over it", () => {
+    expect(floorsAt([deck], { x: 5, z: 1, ground: 2.9 })).toEqual([2.9, 5]);
+  });
+
+  it("knows only the ground beside a deck", () => {
+    expect(floorsAt([deck], { x: 5, z: 3, ground: 2.9 })).toEqual([2.9]);
+  });
+});
 
 describe("what the public map says ends at a wall", () => {
   it("finds the driveways, and keeps walks apart from them", () => {
