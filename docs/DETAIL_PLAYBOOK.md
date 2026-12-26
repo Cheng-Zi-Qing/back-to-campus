@@ -1283,4 +1283,6 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A glass bay whose foot and head are not parallel is a twisted surface. As one quad it folds along its diagonal and swallows half of its bars. Divide it into small panes along the straight lines between foot and head
 - Planted shrubs stand on the ground of the map. In a raised bed they sink below the rim, and only the tallest one shows. Use `addBedShrubs` with the soil height
 - The laser scan smears a wing into the ground beside it. Before drawing a bed, compare its soil with the ground on a half-meter grid in a test: too low is grass coming through the mulch, too high is a floating bed
+- An outline that steps around a recess is easy to close at the wrong corner, and then the roof has a slit no picture from the street shows. `pnpm proportions` found it, `pnpm inspect` did not; look at the plan picture for thin strips of ground color, and test one point behind the recess
+- An edge to measure in `golden/sightlines.json` must be long and nearly level or upright at that spot. The tip of a thin panel seen end on moves 24 pixels in height for 5 pixels sideways and calls a good model wrong
 - A building turned by a few degrees needs only one function from its own two axes to map meters. Every part takes a frame between two points, so nothing else has to know about the turn
