@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
-import { aerialBox, asPicture, blocksOf, pictureFrom, turnToDay } from "./fromAbove.mjs";
+import { aerialBox, asPicture, blocksOf, patchesOf, pictureFrom, turnToDay } from "./fromAbove.mjs";
 import { launch, openMap, turnTo } from "./openMap.mjs";
 import { glareShare, headingToward, hueTurn, isSunBlocked, mirroredPairs, sunsetFaults } from "./sunsetWater.mjs";
-import { openWaterSpots, patchLook, waterFaults } from "./waterFaults.mjs";
+import { bankFaults, openWaterSpots, patchLook, waterFaults } from "./waterFaults.mjs";
 
 const [schoolId] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm water <school>");
@@ -16,6 +16,12 @@ const FAR_WATER = { x: 600, y: 372, width: 240, height: 36 };
 const FROM_ABOVE = { pitch: -1.5, meters: 60, clip: MIDDLE };
 const FLAT = { pitch: -0.1, meters: 8, clip: FAR_WATER };
 const AT_THE_SKY = { pitch: 0.5, meters: 8, clip: MIDDLE };
+const ACROSS = [-Math.PI / 2, Math.PI / 2];
+const LOW_OVER_WATER_METERS = 2;
+const CROSSING_FIELD_OF_VIEW = 58;
+const SETTLING_PICTURES = 70;
+const acrossTheMiddle = (top, bottom) => ({ left: 0.2, right: 0.8, top, bottom });
+const CROSSING = { bank: acrossTheMiddle(0.42, 0.47), water: acrossTheMiddle(0.56, 0.62), sky: acrossTheMiddle(0.02, 0.14) };
 
 const SUNSET_SUN = { azimuthDegrees: 257, elevationDegrees: 3 };
 const SUNSET_SPOTS = 3;
@@ -59,6 +65,24 @@ async function judgeDay() {
     process.stdout.write(`${at}: aerial ${seen.aerial.color} (blotch ${seen.aerial.blotch.toFixed(1)}), from above ${seen.down.color} (blotch ${seen.down.blotch.toFixed(1)}), far water ${seen.far.color}, sky ${seen.sky.color}\n`);
     for (const fault of faults) process.stdout.write(`  FAULT ${fault}\n`);
     if (faults.length > 0) process.exitCode = 1;
+  }
+  await judgeBanks(page);
+}
+
+async function judgeBanks(page) {
+  for (const { x, z, heading } of spots.slice(0, SPOT_COUNT)) {
+    for (const turn of ACROSS) {
+      await page.evaluate(async ([eye, compass, fov, pictures]) => {
+        window.campusInspector.standAt({ eye, compass, pitch: 0, fov, size: [0, 0] });
+        for (let count = 0; count < pictures; count++) await new Promise(requestAnimationFrame);
+      }, [[x, waterLevel + LOW_OVER_WATER_METERS, z], (-(heading + turn) * 180) / Math.PI, CROSSING_FIELD_OF_VIEW, SETTLING_PICTURES]);
+      const [bank, water, sky] = (await patchesOf(page, asPicture(await page.screenshot()), BLOCKS, [CROSSING.bank, CROSSING.water, CROSSING.sky])).map(patchLook);
+      const at = `${Math.round(x)},${Math.round(z)} across, facing ${(heading + turn).toFixed(1)}`;
+      process.stdout.write(`${at}: bank ${bank.color}, water before it ${water.color}, sky ${sky.color}\n`);
+      const faults = bankFaults({ at, bank, water, sky });
+      for (const fault of faults) process.stdout.write(`  FAULT ${fault}\n`);
+      if (faults.length > 0) process.exitCode = 1;
+    }
   }
 }
 
