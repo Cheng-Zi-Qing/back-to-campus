@@ -9,6 +9,8 @@ const LOOK_STEP_METERS = 10;
 const FARTHEST_LOOK_METERS = 800;
 const MOST_EXTRA_BLOTCH = 2;
 const LEAST_SKY_SHARE = 0.4;
+const CLEARLY_DARKER = 25;
+const MOST_SKY_BEFORE_BANK = 0.5;
 
 const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
 
@@ -27,6 +29,13 @@ export function waterFaults({ spot, aerial, down, far, sky }) {
     ...(down.blotch > aerial.blotch + MOST_EXTRA_BLOTCH ? [`${at} from above the water has blotches the aerial does not have: lightness varies by ${down.blotch.toFixed(1)}, in the aerial by ${aerial.blotch.toFixed(1)}`] : []),
     ...(skyShare < LEAST_SKY_SHARE ? [`${at} far water seen flat does not mirror the sky: it is only ${Math.round(skyShare * 100)}% of the way from the water body (${down.color}) to the sky (${sky.color}), ours ${far.color}`] : []),
   ];
+}
+
+export function bankFaults({ at, bank, water, sky }) {
+  const contrast = sky.lightness - bank.lightness;
+  if (contrast < CLEARLY_DARKER) return [];
+  const skyShare = (water.lightness - bank.lightness) / contrast;
+  return skyShare > MOST_SKY_BEFORE_BANK ? [`${at} the far bank is missing in the water: the water before it is ${Math.round(skyShare * 100)}% of the way from the bank (${bank.color}) to the sky (${sky.color}), ours ${water.color}`] : [];
 }
 
 export function openWaterSpots({ centimeters, columns, rows, area, waterLevel }, count) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openWaterSpots, patchLook, waterFaults } from "./waterFaults.mjs";
+import { bankFaults, openWaterSpots, patchLook, waterFaults } from "./waterFaults.mjs";
 
 const even = (color) => Array.from({ length: 64 }, () => color);
 const blotched = (dark, light) => Array.from({ length: 64 }, (_, index) => (Math.floor(index / 8) % 4 < 2 ? dark : light));
@@ -54,5 +54,22 @@ describe("open water spots", () => {
 
   it("finds nothing in a ditch too narrow to judge", () => {
     expect(openWaterSpots({ centimeters: riverBetween(195, 215), columns, rows, area, waterLevel: 0 }, 3)).toEqual([]);
+  });
+});
+
+describe("the far bank in the water", () => {
+  const [TREES, BRIGHT] = [[50, 62, 40], [170, 185, 200]];
+  const before = (water, bank = TREES) => bankFaults({ at: "10,20", bank: patchLook(even(bank)), water: patchLook(even(water)), sky: patchLook(even(BRIGHT)) });
+
+  it("is seen when the water before dark trees is dark", () => {
+    expect(before([78, 84, 72])).toEqual([]);
+  });
+
+  it("is reported missing when the water before dark trees is as bright as the sky", () => {
+    expect(before([165, 178, 190]).join()).toMatch("the far bank is missing in the water");
+  });
+
+  it("is not judged when the bank is as bright as the sky", () => {
+    expect(before([165, 178, 190], [160, 165, 170])).toEqual([]);
   });
 });

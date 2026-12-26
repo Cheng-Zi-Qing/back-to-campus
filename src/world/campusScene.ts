@@ -30,6 +30,7 @@ import { createLamps } from "./lamps";
 import type { Lamps } from "./lamps";
 import type { MapPackage } from "./mapPackage";
 import { mirrorOnlyWhenSeen } from "./mirror";
+import { clipMirrorAtWater } from "./mirrorDepth";
 import { belongsTo, partOf, piecesOf } from "./parts";
 import { createPlanner } from "./planner";
 import type { Planner } from "./planner";
@@ -72,6 +73,7 @@ export async function raiseCampus(source: Source, { scene, look, settle, hasCrow
   if (crowd !== undefined) scene.add(crowd.mesh);
   await breathe();
   const growth = growing(source, { raised, landmarkPieces, grown, look, settle });
+  clipMirrorAtWater(water.mesh, plan.summary.waterLevel);
   mirrorOnlyWhenSeen(water.mesh);
   for (const [part, thing] of [["terrain", ground.group], ["grass", ground.blades.mesh], ["trees", trees], ["plain buildings", buildings.group], ["water", water.mesh]] as const) belongsTo(part, thing);
   for (const thing of [...builtOnce, lamps.group, signs.group, shopNames.group, floodlights.group]) if (partOf(thing) === undefined) belongsTo("small things", thing);
