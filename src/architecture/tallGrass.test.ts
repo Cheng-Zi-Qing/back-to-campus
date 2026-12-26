@@ -14,6 +14,15 @@ describe("clumps of tall ornamental grass", () => {
     expect(Math.max(max.x - 3, 3 - min.x, max.z - 2, 2 - min.z)).toBeLessThan(0.7);
   });
 
+  it("take fewer blades where many low clumps make a patch of lawn", () => {
+    const sizeOf = (blades?: number): number => {
+      const kit = createMeshKit<FacadeMaterial>();
+      addTallGrass(kit, [{ x: 0, y: 0, z: 0, high: 0.07, spread: 0.25, ...(blades === undefined ? {} : { blades }) }], "buffTrim");
+      return kit.build().get("buffTrim")?.getAttribute("position").count ?? 0;
+    };
+    expect(sizeOf(65)).toBe(sizeOf() / 4);
+  });
+
   it("arch over at the rim, so a clump is a mound and not a flower pot", () => {
     const kit = createMeshKit<FacadeMaterial>();
     addTallGrass(kit, [{ x: 0, y: 0, z: 0, high: 1.5, spread: 0.6 }], "buffTrim");

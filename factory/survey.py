@@ -58,6 +58,7 @@ AT_THE_WALL = 1.5
 SORTED_STANDING = (3, 4, 5, 6)
 ROOF = 6
 OPEN_WATERS = frozenset({"river", "lake", "lagoon", "harbour"})
+FELLED_REACH = 2.5
 TREE_MIN_HEIGHT = 3.5
 EVERGREEN_GROUND_SHARE = 0.16
 EVERGREEN_TAPER = 0.4
@@ -171,6 +172,10 @@ def find_trees(site, canopy, covers, evidence):
         trees.append({"x": round(x, 1), "z": round(z, 1), "height": round(height, 1), "crownRadius": round(radius, 1),
                       "species": known_species(evidence["known"], x, z) or ("evergreen" if is_evergreen else "broadleaf"), "isMapped": index < len(mapped)})
     return trees
+
+
+def without_felled(trees, felled):
+    return [tree for tree in trees if all(math.hypot(tree["x"] - gone["x"], tree["z"] - gone["z"]) > FELLED_REACH for gone in felled)]
 
 
 def known_species(known, x, z):
@@ -540,7 +545,8 @@ def main(school_id):
     walls = ndimage.binary_dilation(built, iterations=2)
     covers = {"blocked": ndimage.binary_dilation(built, iterations=4) | river, "walls": walls, "green": ndimage.binary_dilation(greenery[::MASK_PER_METER, ::MASK_PER_METER], iterations=2)}
     mapped = [site.local(e["lon"], e["lat"]) for e in osm["elements"] if e["type"] == "node" and e.get("tags", {}).get("natural") == "tree"]
-    trees = as_seen(with_crown_bases(find_trees(site, np.clip(canopy, 0, 34), covers, {"mapped": mapped, "known": school["knownTrees"], "cloud": cloud, "ground": ground, "isLeafy": school["sources"].get("isLeafy", False)}), cloud), school["knownTrees"])
+    standing = without_felled(find_trees(site, np.clip(canopy, 0, 34), covers, {"mapped": mapped, "known": school["knownTrees"], "cloud": cloud, "ground": ground, "isLeafy": school["sources"].get("isLeafy", False)}), school.get("felledTrees", []))
+    trees = as_seen(with_crown_bases(standing, cloud), school["knownTrees"])
 
     lowest, bare = lowest_standing(site, cloud[(kind == STANDING) | (kind == GROUND)], {"ground": ground, "built": built}), top.copy()
     buildings, flattened, settled = [], np.zeros(built.shape, bool), np.full(built.shape, np.nan)

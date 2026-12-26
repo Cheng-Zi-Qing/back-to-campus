@@ -9,6 +9,7 @@ import { loadSurface } from "../assets/materials/loadSurface";
 import type { Surface } from "../assets/materials/loadSurface";
 import type { Random } from "../random";
 import type { HeightGrid } from "./heightGrid";
+import { DRAWN_CELL_METERS } from "./drawnGround";
 import { DRAWN_GROUND_GLSL, FALLEN_LEAVES_GLSL } from "../look/drawnGround";
 import { splitArea } from "./chunks";
 import { LAWN_TONE_GLSL, NOISE_GLSL, PAVING_RELIEF_GLSL } from "./groundRelief";
@@ -18,7 +19,7 @@ import type { Area, MapPackage } from "./mapPackage";
 import { planPavingLay } from "./pavingLay";
 
 const CHUNK_METERS = 220;
-const DETAIL_LEVELS = [{ cell: 2, from: 0 }, { cell: 5, from: 380 }, { cell: 10, from: 900 }] as const;
+const DETAIL_LEVELS = [{ cell: DRAWN_CELL_METERS, from: 0 }, { cell: 5, from: 380 }, { cell: 10, from: 900 }] as const;
 const SKIRT_METERS = 2;
 const SURROUNDINGS_CELL = 20;
 const HORIZON_METERS = 1800;

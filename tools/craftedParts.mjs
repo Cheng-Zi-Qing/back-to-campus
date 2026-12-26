@@ -23,5 +23,7 @@ export async function loadCrafted(load, schoolId, heightAt) {
   const extra = modules.flatMap(({ module }) => (module.ENTRANCE_DOORS === undefined ? [] : [...module.ENTRANCE_DOORS.values()].flat()));
   const isRing = (ring) => Array.isArray(ring) && Array.isArray(ring[0]) && typeof ring[0][0] === "number";
   const walls = modules.flatMap(({ module }) => Object.entries(module).filter(([key]) => /walls$/i.test(key)).flatMap(([, value]) => (Array.isArray(value) ? value.filter(isRing) : [])));
-  return { built, extra, walls };
+  const isDeck = (deck) => Array.isArray(deck?.points) && typeof deck.width === "number";
+  const decks = modules.flatMap(({ module }) => Object.entries(module).filter(([key]) => /decks$/i.test(key)).flatMap(([, value]) => (Array.isArray(value) ? value.filter(isDeck) : [])));
+  return { built, extra, walls, decks };
 }
