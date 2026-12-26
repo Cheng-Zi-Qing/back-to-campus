@@ -5,10 +5,12 @@ import type { Recipe } from "./recipe";
 import { writeGate } from "./writeGate";
 import { writeShopDoor } from "./shopfront";
 import { groovesOf, splitAtLine } from "./lowerWall";
+import { outsideHoles } from "./passages";
+import type { Hole } from "./passages";
 import { fillsStorey } from "./wallPlan";
 import type { DoorFoot, WallOpening, WallRow } from "./wallPlan";
 
-export type WallShape = Readonly<{ frame: Frame & Readonly<{ length: number }>; bottom: number; top: number; rows: readonly WallRow[] }>;
+export type WallShape = Readonly<{ frame: Frame & Readonly<{ length: number }>; bottom: number; top: number; rows: readonly WallRow[]; holes?: readonly Hole[] }>;
 type Rect = Readonly<{ left: number; right: number; bottom: number; top: number }>;
 
 const GLASS: Tint = tintOf("#1b242a");
@@ -27,11 +29,12 @@ const GROOVE_OUT = 0.008;
 const SPANDREL_SHARE = 0.26;
 
 export function writeWall(writers: Writers, recipe: Recipe, shape: WallShape, isNear: boolean): void {
-  const { frame, bottom, top, rows } = shape;
+  const { frame, bottom, top, rows, holes = [] } = shape;
   const tint = tintOf(recipe.tint);
   const { lowerWall } = recipe;
   const line = bottom + (lowerWall?.meters ?? 0);
-  const face = (rect: Rect): void => {
+  const face = (rect: Rect): void => outsideHoles(rect, holes).forEach(solid);
+  const solid = (rect: Rect): void => {
     if (lowerWall === undefined) return writeRect(writers, recipe.wall, frame, rect, 0, tint);
     const lowerTint = tintOf(lowerWall.tint);
     for (const { isLower, ...part } of splitAtLine(rect, line)) {

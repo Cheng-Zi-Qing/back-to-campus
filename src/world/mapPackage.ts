@@ -66,6 +66,7 @@ const buildingSchema = z.object({
   isUniversity: z.boolean(),
   tiers: z.array(z.object({ ring: z.array(planPointSchema).min(3), base: z.number(), top: z.number(), slope: tierSlopeSchema.nullable().optional() })),
   pillars: z.array(planPointSchema).optional(),
+  passages: z.array(z.object({ ring: z.array(planPointSchema).min(3), clearance: z.number().positive(), columns: z.array(planPointSchema).optional() })).optional(),
   roofBoxes: z.array(z.object({ ring: z.array(planPointSchema).min(3), base: z.number(), top: z.number() })).optional(),
 });
 

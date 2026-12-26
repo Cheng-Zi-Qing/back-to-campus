@@ -18,6 +18,7 @@ import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { N8AOPass } from "n8ao";
 import { blocksWalkers } from "./world/buildings/raised";
+import { openGround } from "./world/buildings/passages";
 import { createWindowLights } from "./architecture/windowLights";
 import { createAtmosphere } from "./atmosphere/atmosphere";
 import { breezeAt, veerAt } from "./atmosphere/breeze";
@@ -135,7 +136,7 @@ const generated = { ...summary, lines: outsideOwned(summary.lines, crafted.owned
 const decks = readDecks(generated, terrain);
 const stairs = createStairs(planStairs(generated, terrain.heightAt));
 const signSpots = placeSigns(summary);
-const walkWorld = withWater(createWalkWorld(terrain, [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)), ...[...crafted.walls, ...signRings(signSpots), ...retainingWallRings(summary.retainingWalls)].map((ring) => ({ ring })), ...(crafted.rails ?? [])], [...decks, ...crafted.decks, ...quayDecks(summary.quays), ...retainingWallDecks(summary.retainingWalls)]), summary.waterLevel);
+const walkWorld = withWater(createWalkWorld(terrain, [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).flatMap(openGround), ...[...crafted.walls, ...signRings(signSpots), ...retainingWallRings(summary.retainingWalls)].map((ring) => ({ ring })), ...(crafted.rails ?? [])], [...decks, ...crafted.decks, ...quayDecks(summary.quays), ...retainingWallDecks(summary.retainingWalls)]), summary.waterLevel);
 const signs = createSigns(signSpots, summary.signColors, withFilledGround(terrain, summary.retainingWalls).heightAt);
 const aerial = await loadPicture(map.aerialUrl);
 aerial.colorSpace = SRGBColorSpace;
