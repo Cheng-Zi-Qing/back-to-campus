@@ -202,6 +202,9 @@ It automatically measures the length of the four sides, the ground height differ
 | Rubble wall of uneven stones | crafted buildings use material `rubbleStone`; for ordinary houses write `"wall": "rubble"` in the school config; the texture is in `src/architecture/rubble.ts` |
 | Half-timbered gables, wood-framed windows flush on the wall | `src/architecture/halfTimber.ts` `addTimberedGable`, `addSurfaceWindow`; materials `darkTimber`, `stucco` |
 | Wood shingle roof | material `woodShingle`, with `addPitchedRoof` |
+| Window of a concrete building of the 1960s: glass at the bottom of a projecting box with splayed sides, one or two side by side | `src/architecture/splayedWindow.ts` `addSplayedWindow` |
+| Concrete parapet of deep coffers with ribs, open at the corners | `src/architecture/cofferedParapet.ts` `addCofferedParapet` |
+| Low wall of precast panels with stiles and a rail, level or falling with a ramp | `src/architecture/panelledWall.ts` `addPanelledWall`, blocked with `panelledWallRing` |
 | Low garden wall along a path with turns: closed corners, end caps, coping. Never lay it segment by segment, the outer corners stay open | `src/architecture/lowWall.ts` `addLowWall` |
 | Brick or stone wall of an old hall with its windows: curved stone brow, flat lintel, or a stone fan with a keystone; several lights, transom, louver, deep reveal | `src/architecture/browedWall.ts` `addBrowedWall` |
 | Railing along any path that climbs or falls (cheeks of steps, ramps, landings), with pickets or posts only | `src/architecture/slopedRail.ts` `addSlopedRail`; let people not walk through it with `slottedWallRings({ path, thick: 0.1 })` |
