@@ -116,3 +116,7 @@ Many pictures were drawn in a row and the quickest round counted: with one pictu
 **Everything against everything** was the cause of both long pauses: every tree against every bridge (1.6 s, twice) and every railing against every bridge (1.3 s). Compare bounds first. After merging `main`, run `pnpm opening` again: the second came in that way and nobody measured. The page opens in 5.5 s on 20 Mbit/s, the longest pause 0.3 s.
 
 **Shadows in two layers** (2026-12-26): the far layer covers 900 m around the viewer and is drawn again only after 200 m of walking, at another time of day or when the campus has grown, so it costs next to nothing per picture. The two layers are two lights to three.js, the far one black, and the shader mixes their shadows before the one sunlight is added. The `SunLight` that comes with three.js draws both layers in every picture and chooses the layer by the depth in the viewer's own picture, which is wrong in a mirror.
+
+## Pictures a material may read (2026-12-26)
+
+The ground reads 15 pictures in its fragment shader, 16 is the most a graphics card has to offer: one more and it is not drawn on many computers. The browser console says "Trying to use 17 texture units"; that is a false alarm, since three.js also counts the two pictures `JoinedMesh` reads in the vertex shader, which have their own limit. Baking the ground ahead must bring the number down before anything new is added to it.

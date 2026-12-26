@@ -18,6 +18,13 @@ describe("the lanes", () => {
     expect(named.filter((path) => !existsSync(path))).toEqual([]);
   });
 
+  it("keep the viewer a place where parts are only put together", () => {
+    const { file, lines, functions } = rules.assembly;
+    const text = readFileSync(file, "utf8");
+    expect(text.split("\n").length).toBeLessThanOrEqual(lines);
+    expect(text.match(/^(async )?function /gm)?.length ?? 0).toBeLessThanOrEqual(functions);
+  });
+
   it("find nothing wrong with work in one lane that is up to date", () => {
     expect(faults({ mine: ["src/world/ground.ts", "AGENTS.md"] })).toBe("");
   });
