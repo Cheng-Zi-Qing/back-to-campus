@@ -1539,3 +1539,13 @@ The map drew one outline around the tower and the walls of its machine yard, and
 - Then run `pnpm scan:slice` over it at 1 m, from just above the ground: a line of high points one cell wide is a wall, a filled rectangle is a machine
 - Build walls, machines and floor one by one, and write a test that some points between them see the sky
 - The same goes for a roof behind a tall front wall: the middle can be meters lower than its two ends, so test the middle and both ends
+
+## One photo and the scan together give a whole front (`Iowa Memorial Union`, 2026-12-26)
+
+The entrance had been modeled from one photo taken from the street corner. A stone wall seen end-on became a tower, and the glass, the canopy and the end of the brick wing were 1.4 to 5 m off, though every part was there.
+
+- Slice the scan in thin bands (`pnpm scan:slice` at 0.5 m, a band 1 to 3 m high) around each ledge: a canopy, the sill under a bowed glass and a parapet each show up as a line of equal heights, and its outline can be read off
+- Place windows from an oblique photo with the vanishing point: along one wall the picture position is `(start + vanish * k * t) / (1 + k * t)`, with `t` in meters from the corner. One point known from the scan gives `k`, then every window center follows
+- A sloped roof is a plane when heights fall by the same amount per meter in both directions. Fit it with three points and test the middle and the corners (`Visual Arts Building`)
+- In a wall frame `x` runs from left to right as seen from outside: on an east side it starts in the south
+- After moving a front, run `pnpm health`: the deck of the platform ran into windows that had not been there before
