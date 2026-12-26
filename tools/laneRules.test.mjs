@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { judgeLanes, laneOf, MOST_COMMITS } from "./laneRules.mjs";
+import { addedLines, hasLanded, judgeLanes, laneOf, MOST_COMMITS } from "./laneRules.mjs";
 
 const rules = JSON.parse(readFileSync("lanes.json", "utf8"));
 const quiet = { rules, mine: [], onMain: [], elsewhere: [], commits: 1, behind: 0 };
@@ -18,6 +18,13 @@ describe("the lanes", () => {
     expect(named.filter((path) => !existsSync(path))).toEqual([]);
   });
 
+  it("keep the viewer a place where parts are only put together", () => {
+    const { file, lines, functions } = rules.assembly;
+    const text = readFileSync(file, "utf8");
+    expect(text.split("\n").length).toBeLessThanOrEqual(lines);
+    expect(text.match(/^(async )?function /gm)?.length ?? 0).toBeLessThanOrEqual(functions);
+  });
+
   it("find nothing wrong with work in one lane that is up to date", () => {
     expect(faults({ mine: ["src/world/ground.ts", "AGENTS.md"] })).toBe("");
   });
@@ -32,6 +39,14 @@ describe("the lanes", () => {
 
   it("report the same file in the work of another branch", () => {
     expect(faults({ mine: ["src/renderer.ts"], elsewhere: [{ branch: "feat/other", files: ["src/renderer.ts"] }] })).toContain("feat/other");
+  });
+
+  it("leave out a branch whose lines have all reached main by a squash merge", () => {
+    const branch = addedLines("--- a/x\n+++ b/x\n@@ -1 +1,2 @@\n-old\n+one\n+  two\n");
+    expect(branch).toEqual(["one", "two"]);
+    expect(hasLanded(branch, addedLines("+one\n+between\n+two\n"))).toBe(true);
+    expect(hasLanded(branch, addedLines("+one\n"))).toBe(false);
+    expect(hasLanded([], [])).toBe(false);
   });
 
   it("report files of the other lane mixed into the work, not work wholly in the other lane", () => {

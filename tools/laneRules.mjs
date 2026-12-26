@@ -6,6 +6,9 @@ export function laneOf(file, { lanes }) {
   return claims.toSorted((one, other) => other.length - one.length)[0]?.lane ?? SHARED;
 }
 
+export const addedLines = (patch) => patch.split("\n").filter((line) => line.startsWith("+") && !line.startsWith("+++")).map((line) => line.slice(1).trim()).filter(Boolean);
+export const hasLanded = (onBranch, onMain) => onBranch.length > 0 && onBranch.every((line) => onMain.includes(line));
+
 const inBoth = (some, others) => some.filter((file) => others.includes(file));
 const few = (files) => files.join(", ");
 

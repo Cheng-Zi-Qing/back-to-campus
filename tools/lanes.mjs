@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { judgeLanes } from "./laneRules.mjs";
+import { addedLines, hasLanded, judgeLanes } from "./laneRules.mjs";
 
 const MAIN = "origin/main";
 const FETCH_MILLISECONDS = 15_000;
@@ -19,16 +19,23 @@ const filesOf = (branch) => {
   const unlikeMain = git("diff", "--name-only", MAIN, branch).lines;
   return git("diff", "--name-only", `${MAIN}...${branch}`).lines.filter((file) => unlikeMain.includes(file));
 };
+const isStillOpen = (branch, file) => {
+  const [base] = git("merge-base", MAIN, branch).lines;
+  const onBranch = addedLines(git("diff", base, branch, "--", file).lines.join("\n"));
+  const onMain = addedLines(git("log", "-p", "--format=", `${base}..${MAIN}`, "--", file).lines.join("\n"));
+  return !hasLanded(onBranch, onMain);
+};
 const [here] = git("branch", "--show-current").lines;
 const branches = git("worktree", "list", "--porcelain").lines.filter((line) => line.startsWith("branch ")).map((line) => line.replace("branch refs/heads/", ""));
 const uncommitted = [...git("diff", "--name-only", "HEAD").lines, ...git("ls-files", "--others", "--exclude-standard", "--full-name", ":/").lines];
 const count = (range) => Number(git("rev-list", "--count", range).lines[0] ?? 0);
+const mine = [...new Set([...filesOf("HEAD"), ...uncommitted])];
 
 const { lane, behind, commits, faults } = judgeLanes({
   rules: JSON.parse(readFileSync("lanes.json", "utf8")),
-  mine: [...new Set([...filesOf("HEAD"), ...uncommitted])],
+  mine,
   onMain: git("diff", "--name-only", `HEAD...${MAIN}`).lines,
-  elsewhere: branches.filter((branch) => branch !== here).map((branch) => ({ branch, files: filesOf(branch) })),
+  elsewhere: branches.filter((branch) => branch !== here).map((branch) => ({ branch, files: filesOf(branch).filter((file) => mine.includes(file) && isStillOpen(branch, file)) })),
   commits: count(`${MAIN}..HEAD`),
   behind: count(`HEAD..${MAIN}`),
 });

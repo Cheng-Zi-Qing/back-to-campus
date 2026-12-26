@@ -3,6 +3,7 @@
     "buildings": ["src/architecture/", "src/world/buildings/", "src/world/signs/", "factory/", "docs/BUILDING.md", "docs/CONNECTIONS.md", "docs/PHOTOS.md"],
     "surroundings": ["src/atmosphere/", "src/look/", "src/assets/", "src/physics/", "src/walk/", "src/sound/", "src/sunset/", "src/world/", "docs/GROUND.md", "docs/SKY.md", "docs/WATER.md", "docs/PHYSICS.md", "docs/RUNTIME.md"]
   },
+  "assembly": { "file": "src/mapViewer.ts", "lines": 230, "functions": 4 },
   "agreements": {
     "walls and ways through": { "files": ["src/world/buildings/passages.ts", "src/world/campusGround.ts", "src/world/surface.ts"], "check": "pnpm physics" },
     "roofs and volumes": { "files": ["src/world/buildings/volumes.ts"], "check": "pnpm physics" },

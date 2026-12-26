@@ -10,7 +10,16 @@ The conflicts git reports are the harmless ones. In December 2026 one side opene
 2. **In the other lane only by a small change of its own.** Merge it before the work that needs it
 3. **What both sides rely on is written once.** `lanes.json` lists these agreements: walls and ways, roofs, depth, map format, what a school hands over. Take walls from `src/world/campusGround.ts` and never work them out again. When an agreement changes, its test changes with it, and the other side merges main before going on
 4. **Merge every finished item.** Run `pnpm lanes` before starting and before opening a pull request; at most eight commits wait. Work kept back for days is what makes conflicts large
-5. **`src/mapViewer.ts` only puts parts together.** New behavior goes in a file of its own lane, and one line is added here
+5. **`src/mapViewer.ts` only puts parts together.** New behavior goes in a file of its own lane, and one line is added here. `lanes.json` holds the most lines and functions it may have, and a test counts them. Where things are now:
+
+   | What | File |
+   |---|---|
+   | Terrain, decks, signs, walls and volumes, before anything is drawn | `src/world/campusPlan.ts` |
+   | Everything that stands in the scene, in the order it is made | `src/world/campusScene.ts` |
+   | What comes after the first view: far parts, merging, the body, sharp pictures | `src/world/restOfCampus.ts` |
+   | Sky, time of day, changing the look, the passes of a picture | `src/look/skies.ts`, `lighting.ts`, `wardrobe.ts`, `picture.ts` |
+   | Keys and mouse, eyes, map and names | `src/app/controls.ts`, `src/walk/viewpoint.ts`, `src/app/wayfinding.ts` |
+   | What the checks see | `src/inspect/openInspector.ts` |
 6. **One session puts the site online.** Merge main first, run the checks on the merged version, then publish. Say so in the pull request of the school. Publishing needs the user's yes
 
 ## What `pnpm lanes` sees
