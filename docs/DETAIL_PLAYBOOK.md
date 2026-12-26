@@ -1275,3 +1275,16 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A planter as one closed collision ring puts its own trees "inside a wall". Use the rim only: `slottedWallRings` around the closed outline
 - A new plaza is grass until `pavedAreas` says otherwise: the aerial sees tree crowns, not concrete. Look at the first picture of the ground before trusting the model around it
 - `pnpm shots` counts headings against the compass: a positive one turns west. Compass 110 is -1.92
+
+## A building on a turned grid with folded walls (`Lindquist Center`)
+
+- **Find the grid in the scan, not in the photo.** The tips and corners of the roof edge fell on one grid of 7.315 m (24 ft) turned 0.57 degrees, and every bay, column and window followed from it. With the grid, one table of faces described 13 walls, and the first picture from the camera of the photo already fitted within a few pixels
+- One solved camera makes a wall flat: project the photo onto the plane of the wall and read windows in meters. Write the edges into `golden/sightlines.json` before the model exists
+- A thing in the yard that the scan does not show (a sign, a lamp, a light bollard) is placed by two pictures with solved cameras. Its height near the ground comes out about 0.3 m too low when the camera was solved from the roof: take the ground from the scan
+- Street View `fov` in the address is the angle from top to bottom. Read as the angle across, a window landed 17 m behind its wall
+- A dark triangle on the wall below a pointed bay is its shadow, not a part
+- A flight, its landing and the next flight are one deck. A deck reaches half its width past its ends, so a wide flight is laid as several narrow lanes, or it lifts the ground 7 m away
+- Plants stand on the terrain. A raised bed needs its soil height in `terrainGrades` too, on a ring that stays 1 m inside the walls, or its shrubs vanish behind them
+- A graded sidewalk beside a plaza wall climbs for a meter. Let the low ring run on behind the wall and cover the dip in the plaza with a slab
+- A roof that meets a drum with cut corners also fills the triangle behind the cut. `pnpm proportions` reports it as a gap that the scan does not have
+- When `pnpm walkways` reports a wall or a drop on steps that can be walked, look at where the public map draws the line first: it can run 1 m beside the steps or through a stair shaft. Move the line with a `path` in `streetFixes`
