@@ -20,6 +20,7 @@ export type SeatingBlock = Readonly<{
   parapet?: number;
   frontParapet?: number;
   cutSouthAt?: number;
+  rows?: number;
 }>;
 export type StandOpening = Readonly<{ along: number; wide: number; depth: readonly [number, number]; floor: number }>;
 type Span = readonly [number, number];
@@ -78,11 +79,27 @@ function keptOf([from, to]: Edge, limit = Number.POSITIVE_INFINITY): Span {
 
 const heldWithin = ([left, right]: Span, [low, high]: Span): Span => [Math.min(high, Math.max(low, left)), Math.min(high, Math.max(low, right))];
 
+const rowCount = ({ front, back, rows }: SeatingBlock): number => rows ?? Math.round(lengthOf([between(...front, 0.5), between(...back, 0.5)]) / ROW_DEEP);
+
+export type SteppedSeam = Readonly<{ x: number; z: number; rows: readonly [number, number] }>;
+const SAME_SPOT = 0.05;
+const SHORTEST_SEAM = 1;
+
+export function steppedSeams(blocks: readonly SeatingBlock[]): SteppedSeam[] {
+  const sideOf = ({ front, back }: SeatingBlock, side: 0 | 1): Edge => [front[side], back[side]];
+  const isSame = (one: Edge, other: Edge): boolean => one.every((end, index) => lengthOf([end, requirePresent(other[index], "seam end")]) < SAME_SPOT);
+  return blocks.flatMap((one, index) => blocks.slice(index + 1).flatMap((other): SteppedSeam[] => {
+    const seam = ([0, 1] as const).map((side) => sideOf(one, side)).find((edge) => lengthOf(edge) > SHORTEST_SEAM && ([0, 1] as const).some((side) => isSame(edge, sideOf(other, side))));
+    const rows = [rowCount(one), rowCount(other)] as const;
+    return seam === undefined || rows[0] === rows[1] ? [] : [{ ...between(...seam, 0.5), rows }];
+  }));
+}
+
 function rowsOf(block: SeatingBlock) {
   const { front, back, profile, cutSouthAt } = block;
   const lineAt = (depth: number): Edge => edgeAt(block, depth);
   const keptAt = (depth: number): Span => keptOf(lineAt(depth), cutSouthAt);
-  const rows = Math.round(lengthOf([between(...front, 0.5), between(...back, 0.5)]) / ROW_DEEP);
+  const rows = rowCount(block);
   const stepAt = (row: number): number => rakeHeight(profile, (row + 0.5) / rows);
   const openings = (block.openings ?? []).map((opening) => onWholeRows(opening, rows));
   const gapsAt = (row: number): Span[] => openings.filter(({ depth: [from, to] }) => (row + 0.5) / rows > from && (row + 0.5) / rows < to).map(({ along, wide }) => {
