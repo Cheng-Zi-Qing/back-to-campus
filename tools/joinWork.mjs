@@ -1,6 +1,7 @@
 const CONFLICT = /^<<<<<<< .*\n([\s\S]*?)^\|\|\|\|\|\|\| .*\n([\s\S]*?)^=======\n([\s\S]*?)^>>>>>>> .*$/gm;
 const ONE_LINE_LIST = /^(.*\[)([^[\]]*)(\].*)$/;
 
+const CALL = /^\s*\.\.\..*\),?\s*$/;
 const PROSE = /^(#+ |- |\| |\s*$)/;
 const HEADING = /^#+ /;
 
@@ -19,13 +20,15 @@ export function joinText(text) {
   return { text: joined, open };
 }
 
+const isWholeCall = (line) => CALL.test(line) && line.split("(").length === line.split(")").length;
+
 function joinEntries({ ours, base, theirs }) {
   const [mine, before, other] = [ours, base, theirs].map((lines) => lines.map(bare));
   if (without(before, mine).length > 0 || without(before, other).length > 0) return null;
   const endsWithComma = [ours, theirs].map((lines) => /,\s*$/.test(lines.at(-1) ?? ""));
   if (endsWithComma[0] !== endsWithComma[1]) return null;
   const entries = [...mine, ...without(other, mine)];
-  const isList = [...ours, ...theirs].every((line) => /[}\]],?\s*$/.test(line));
+  const isList = [...ours, ...theirs].every((line) => /[}\]],?\s*$/.test(line) || isWholeCall(line));
   const isStatements = [...ours, ...theirs].every((line) => line.endsWith(";"));
   if (!isList) return isStatements && before.length === 0 ? [...ours, ...without(theirs, ours)] : null;
   return entries.map((entry, index) => (index < entries.length - 1 || endsWithComma[0] ? `${entry},` : entry));

@@ -9,6 +9,11 @@ describe("joining the work of two desks", () => {
     expect(joinText(conflict(["  { a },"], [], ["  { b },"])).text).toBe("before\n  { a },\n  { b },\nafter");
   });
 
+  it("keeps the calls that each side added to a list, but not a call that spans several lines", () => {
+    expect(joinText(conflict(["    ...pieceAt(A, () => [a()]),"], [], ["    ...pieceAt(B, () => [b()]),"]))).toEqual({ text: "before\n    ...pieceAt(A, () => [a()]),\n    ...pieceAt(B, () => [b()]),\nafter", open: 0 });
+    expect(joinText(conflict(["  ...pieceAt(A, () => {", "  }),"], [], ["  ...pieceAt(B, () => {", "  }),"])).open).toBe(1);
+  });
+
   it("keeps an entry that both sides had, once", () => {
     expect(joinText(conflict(["  { old },", "  { a }"], ["  { old }"], ["  { old },", "  { b }"])).text).toBe("before\n  { old },\n  { a },\n  { b }\nafter");
   });
