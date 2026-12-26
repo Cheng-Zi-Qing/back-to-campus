@@ -1334,3 +1334,9 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - The satellite picture and Street View can disagree on trees. Write both dates down and report it; do not remove a tree that the newest satellite picture still shows
 - `pnpm sightlines` sees jumps in depth, not colors. The side of a window whose reveal faces the camera is a gentle ramp and is not found; measure the other side, where the wall covers the glass
 - Street View can be torn along a line between the upper and the lower half of a picture. The windows over the door of this hall were cut in two; measure everything below the tear against something else below it
+## A large pavilion with wings on columns (2026-12-25, `Pomerantz Family Pavilion`)
+- When a map outline seems to stand in a street, ask the scan first: here the street was right and the outline wrong at the cut corners. Trace the roofs in the scan and let the ground floor follow the pictures; upper floors on columns then leave the walks open by themselves
+- The glass behind an arcade cannot be seen by the scan. One picture gives a line of possible depths; use the bearing of the pier and of the glass corner together, and compare with the matching wing on the other side. The first guess here was 1.6 m too shallow
+- A map walk that ends at a wall with windows only goes into `unseenDoors` with the picture that shows it, not into a drawn door
+- Windows that lie behind a yard wall in every picture are left out, not guessed: draw the wall blank and mark it in the checklist
+- `sideDoors.test.ts` counts mapped doors on template buildings, so the number falls whenever a building with doors is made by hand
