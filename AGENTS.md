@@ -82,6 +82,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm scan:slice <school> <west,north,east,south> <low,high> [step]` | Print the scan between two heights: a grid of heights, and where the roof begins and ends in each strip (1 second) |
 | `pnpm building:scan <school> <place> <folder>` | Draw the laser scan as shaded relief, heights and aerial at one scale: openings, walkways and parapets are visible at a glance (2 seconds) |
 | `pnpm photo:surface <photo> <box> <picture> <box>` | Compare one piece of wall in a photo with the same piece in ours: warmth and how patchy it is. Boxes are `left,top,right,bottom` in pixels, the same real size, with no window, leaf or sky inside |
+| `pnpm earth <school> ["<part of a name>"] [--shots <folder>]` | Go along the walls of every building on the map: a wall foot above the ground, earth piled against a wall, earth standing inside |
 | `pnpm building:check <school> [place]` | Find doors, driveways and signs that are missing or blocked. For one place it fails while its parts list still has parts to do; without a place it lists every unfinished building |
 | `pnpm inspect <school> <place or x,z,meters> <folder>` | Compare what is drawn with the laser scan and with photos: missing or misplaced parts, floating ends, things inside walls. Measures the colors of surfaces against the photo. Gives Google Street View links for sides without a photo |
 | `pnpm evidence <school>` | List every Street View position that is only backed by an old picture, with a link; replace it with the newest date, or note that nothing newer exists |
@@ -90,7 +91,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm closeup <school> [part of a name]` | Stand on each spot listed in `schools/<school>/closeups.json`, look down from standing height and measure the grain between neighbouring pixels; ground that is one stretched picture is a fault. Add a spot for every ground made by hand (a playing field, a plaza) |
 | `pnpm walls <school> [<west,north,east,south> <level>]` | List sudden drops in the ground near landmarks that no retaining wall explains; with a box and a height, print the line of the wall there, ready for `retainingWalls` in `school.json` (3 seconds) |
 | `pnpm flicker <school> [part of a file name]` | Find places where two materials of a building made by hand lie in one plane and flicker, without a browser (3 seconds for one building, half a minute for all) |
-| `pnpm walkways <school>` | Walk every mapped walk, stair, bridge and service drive from end to end in the real scene: walls across the way, walks under water, sudden drops, and anything that stands through a bridge or a corridor |
+| `pnpm walkways <school> [--shots <folder>]` | Walk every mapped walk, stair, bridge and service drive from end to end in the real scene: walls across the way, walks under water, sudden drops, and anything that stands through a bridge or a corridor |
 | `pnpm bridges <school>` | Check that both ends of every bridge meet the ground, across the whole width (1 second) |
 | `pnpm outlines <school>`, `pnpm links <school>` | Check outlines, and the paths between buildings |
 | `LOOK=both pnpm shots <folder> both` | Same views in both looks, by day and at sunset, on one sheet |

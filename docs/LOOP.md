@@ -8,9 +8,18 @@ The order set by the user (2026-12-23): **map extent → core buildings → buil
 
 For how to manage sessions and temporary files, see [SESSIONS.md](SESSIONS.md). Progress is written only in `schools/<school>/PROGRESS.md`. After a session is compacted or restarted, first run `pnpm harness <school>` and continue from the step it names; do not rely on memory.
 
+## The four gates
+
+Set by the user on 2026-12-25. A building, and the campus as a whole, passes them in this order; nothing of a later gate is worked on while an earlier one is open.
+
+1. **Place:** position, direction, height and neighbors agree with the map of the whole campus. One or two meters off is fine: people do not see it
+2. **Physics:** no wall through a wall, no earth through or under a wall, nothing floating, every door and passage reachable. This holds for every building on the map, also those from the template, and the goal is zero, not "no new ones": `pnpm earth`, `pnpm walkways`, `pnpm bridges`, `pnpm flicker`. No new building is started while this list is open
+3. **Likeness:** size, colors, rhythm of the windows and place of the doors look right from eye height, far away and close by
+4. **Detail:** only after the first three. Do not chase centimeters: an edge that is off by less than half a meter and looks right is right
+
 ## Each round
 
-1. **Pick**: a problem the user just pointed out comes first; next, the worst measured one that `pnpm harness` gives; after that, the checklist. Items that need photos automatically go last. Do only one per round
+1. **Pick**: a problem the user just pointed out comes first; next, the lowest open gate; within it the worst measured one that `pnpm harness` gives; after that, the checklist. Items that need photos automatically go last. Do only one per round
 2. **Change**: by [FEATURE.md](FEATURE.md); a single building by [BUILDING.md](BUILDING.md), ground by [GROUND.md](GROUND.md), weather by [SKY.md](SKY.md), water by [WATER.md](WATER.md). What can be written as a general rule must not be hard-coded for one school
 3. **Check**: before and after screenshots from the same position, `pnpm check` (types, web tests, build and data tests in one run), and a timing comparison. Compare with photos or measurements, not with a feeling
 4. **File what was learned**: put it away by the filing table in FEATURE.md; add newly found problems to the checklist of their stage, do not fix them on the side

@@ -1,0 +1,30 @@
+import { readFileSync } from "node:fs";
+import { readSchool, startLoader } from "./craftedParts.mjs";
+import { shotsFolder, takeFaultShots } from "./faultShots.mjs";
+
+const [schoolId, ...rest] = process.argv.slice(2);
+const { folder, others: [wanted] } = shotsFolder(rest);
+if (!schoolId) throw new Error('usage: pnpm earth <school> ["<part of a building name>"] [--shots <folder outside the project>]');
+const { map, terrain } = readSchool(schoolId);
+const { trueSlopes = [], terrainCuts = [], terrainGrades = [] } = JSON.parse(readFileSync(`schools/${schoolId}/school.json`, "utf8"));
+const server = await startLoader();
+const [{ earthFaults }, { createHeightGrid }, { wallFoot }, { isRaised }, { isInsideRing }] = await Promise.all(["/src/world/earthwork.ts", "/src/world/heightGrid.ts", "/src/world/buildings/wallFoot.ts", "/src/world/buildings/raised.ts", "/src/world/rings.ts"].map((path) => server.ssrLoadModule(path)));
+const { heightAt } = createHeightGrid(map.areaMeters, terrain);
+const nameOf = ({ name, id }) => name ?? `building ${id}`;
+const isOnMap = ({ ring }) => ring.every(([x, z]) => x > map.areaMeters.west && x < map.areaMeters.east && z > map.areaMeters.north && z < map.areaMeters.south);
+const onMap = map.buildings.filter(isOnMap);
+const faults = earthFaults(onMap.map((building) => ({ name: nameOf(building), ring: building.ring, ...(building.isLandmark || isRaised(building) ? {} : { foot: wallFoot(building, heightAt) }) })), heightAt);
+await server.close();
+
+const WORDS = { gap: "the foot of the wall hangs above the ground", heap: "earth under the building stands higher than all ground around it", bank: "earth is piled against the wall" };
+const NEAR = 6;
+const PIT_EDGE = 2;
+const dug = [...terrainCuts, ...terrainGrades].filter(({ evidence }) => evidence !== undefined).map(({ ring }) => ring);
+const isDug = ({ low }) => low !== undefined && [[0, 0], [PIT_EDGE, 0], [-PIT_EDGE, 0], [0, PIT_EDGE], [0, -PIT_EDGE]].some(([alongX, alongZ]) => dug.some((ring) => isInsideRing(ring, low.x + alongX, low.z + alongZ)));
+const isTrue = ({ x, z, kind }) => kind === "bank" && trueSlopes.some((slope) => Math.hypot(slope.x - x, slope.z - z) < NEAR);
+const pits = faults.filter(isDug);
+const open = faults.filter((fault) => !isTrue(fault) && !isDug(fault) && (wanted === undefined || fault.name.includes(wanted))).sort((a, b) => b.rise - a.rise);
+for (const { kind, name, x, z, rise } of open) process.stdout.write(`  FAULT ${name} at ${x.toFixed(1)},${z.toFixed(1)}: ${WORDS[kind]}, ${rise.toFixed(1)} m\n`);
+process.stdout.write(`${onMap.length} of ${map.buildings.length} buildings, the others reach over the edge of the ground, ${open.length} places where earth comes through or lies against a wall, ${trueSlopes.length} true slopes seen on pictures, ${pits.length} beside pits dug on purpose: ${pits.map(({ name }) => name).join(", ")}\n${open.length === 0 ? "PASSED" : "NOT PASSED"}\n`);
+if (open.length > 0) process.exitCode = 1;
+if (folder !== undefined && open.length > 0) await takeFaultShots(open.map(({ x, z, name, kind }) => ({ x, z, label: `${name}: ${kind}` })), { folder, schoolId, map, isInsideRing });

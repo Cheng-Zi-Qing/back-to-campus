@@ -35,6 +35,12 @@ NAMES = (
     ("church", re.compile(r"\bChurch\b|\bChapel\b")),
 )
 OFF_THE_WALL = 2
+
+
+def is_ramp(tags):
+    return tags.get("building") in KINDS["ramp"] or NAMES[0][1].search(tags.get("name", "")) is not None
+
+
 SLOPED_KINDS = ("house", "apartment", "campus", "block")
 STOREYED_KINDS = ("campus", "apartment")
 LOWEST_STOREY, HIGHEST_STOREY, DORMITORY_STOREY = 2.6, 5.5, 3.1

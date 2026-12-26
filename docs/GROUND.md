@@ -170,6 +170,11 @@ The map, the laser scan and the aerial come from different coordinate datums and
 
 ## Planted islands in parking lots (2026-12-23)
 
+- `pnpm earth <school>` goes along every wall of every building, also those from the template, and reports a wall foot that hangs above the ground, earth piled against a wall, and earth that stands higher under a building than anywhere around it. A true slope seen on a picture goes into `trueSlopes` in `school.json` as `{x, z, evidence}`
+- A floor inside a building that stands over the ground outside, seen by the laser through glass or on a terrace, must not heap earth against the wall: `without_wall_spill` lowers only a rise of more than 1.5 m, and only the 4 m by the wall: a rule that reached deeper took 1 m from the floors of thirty houses on real slopes
+- The laser also calls rows of seats ground: `without_seat_heaps` keeps the earth under a stand no higher than the ground around it
+- Laser points marked as water count as the river only near the level of the river (`river_points`). One pond 21 m above the Iowa River had been dug down to it, fifteen pits beside houses
+- The laser calls the top deck of a parking ramp ground. `without_deck_tops` in `factory/grading.py` takes it out and closes the hole from the ground outside; before, a hill stood inside the ramp and came out under its walls
 - The ground is drawn in cells of 2 m, while the height grid is finer. Beside a pit the whole cell slumps, up to 2 m past the edge, and a soil slab that ends sooner shows its side. `slumpedCells` in `src/world/drawnGround.ts` lists these cells; test that a slab, wall or stair covers each of them
 - `factory/islands.py`: looks for yellowish soil and grass inside parking lots, and removes fragments narrower than 2 m or smaller than 10 square meters; where there is a tree, give at least an island of radius 1.7 m. Kerbs are drawn around islands automatically
 - **Looking for grass must not rely on green alone**: aerials are mostly taken in autumn, when grass is yellow. Look at "red plus green minus twice blue": concrete is about 0.06, dry grass 0.12 or more

@@ -21,7 +21,7 @@ from aerial_colors import levels_of, streets_of, without_haze
 from doors import entrances_in
 from dry_walks import raised_walks
 from geo import LocalFrame, join_segments
-from grading import grade_terrain, with_planting
+from grading import grade_terrain, with_planting, without_deck_tops, without_seat_heaps, without_wall_spill
 from grounds import named_grounds
 from ground_kinds import reached_on_foot, slab_grounds
 from lawns import crowns_on, ground_colors, judged_where_seen, straight_edges, without_doubtful, without_slivers
@@ -203,6 +203,13 @@ ROAD_WIDTHS = {"primary": 14, "secondary": 13, "tertiary": 11, "unclassified": 9
 
 
 STEPS_REACH = 4
+
+
+HIGHEST_OVER_RIVER = 3
+
+
+def river_points(water, level):
+    return water[water[:, 1] < level + HIGHEST_OVER_RIVER]
 
 
 def is_open_water(tags, ring):
@@ -527,9 +534,11 @@ def main(school_id):
     built = site.raster([r for _, _, r in footprints])
     water_level = float(np.median(cloud[kind == WATER, 1]))
     ground = ndimage.median_filter(fill_gaps(grid_statistic(site, cloud[kind == GROUND], "median")), size=3)
+    ground = without_deck_tops(ground, [inside for inside in (site.raster([r]) for _, t, r in footprints if describe_buildings.is_ramp(t)) if inside.any()])
+    ground = without_wall_spill(ground, built)
     ground = grade_terrain(site, ndimage.gaussian_filter(ground, 0.7), school.get("terrainGrades", []))
     ground, retaining_walls = with_retaining_walls(site, ground, school.get("retainingWalls", []))
-    river = ndimage.binary_closing(~np.isnan(grid_statistic(site, cloud[kind == WATER], "median")), iterations=5)
+    river = ndimage.binary_closing(~np.isnan(grid_statistic(site, river_points(cloud[kind == WATER], water_level), "median")), iterations=5)
     for identity, tags, ring in features:
         if is_open_water(tags, ring):
             river |= site.raster([ring])
@@ -657,6 +666,7 @@ def main(school_id):
         views.append({"id": place["id"], "name": place["name"], "note": place["note"], "detail": place["detail"], **view})
     print("river cells", int(river.sum()), "bridges", [(l["kind"], l["name"], [d[1] for d in l["deck"]][:6]) for l in lines if l["bridge"]])
     ground = under_stands(cut_terrain(site, ground, school.get("terrainCuts", [])), bare, site.raster([b["ring"] for b in buildings if b["isOpenRoof"]]))
+    ground = without_seat_heaps(ground, [stand for stand in (site.raster([b["ring"]]) for b in buildings if b["isOpenRoof"]) if stand.any()])
     ground = level_approaches(ground, [*lines, *({"width": RAIL_BED, **rail} for rail in rails)], (site.west, site.north))
     ground = raised_walks(ground, lines, Canvas(site.west, site.north, site.width, site.depth), water_level)
     np.clip(np.round(ground * 100), -32000, 32000).astype("<i2").tofile(out / "terrain.i16")
