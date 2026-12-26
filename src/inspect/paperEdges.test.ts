@@ -44,4 +44,41 @@ describe("paperEdges", () => {
     const [first, second] = paperEdges([plate(6, [0, 5]), plate(6, [5, 10])], flatGround);
     expect((first?.open ?? 0) + (second?.open ?? 0)).toBeCloseTo(28, 0);
   });
+
+  it("leaves out an edge that nobody can see because walls and a roof close it in", () => {
+    const shell = { material: "brick", geometry: new BoxGeometry(12, 8, 6).translate(5, 5, 2) };
+    expect(paperEdges([plate(6), shell], flatGround)).toEqual([]);
+  });
+
+  it("still reports it behind clear glass", () => {
+    const shell = { material: "clearGlass", geometry: new BoxGeometry(12, 8, 6).translate(5, 5, 2) };
+    expect(paperEdges([plate(6), shell], flatGround)).toHaveLength(1);
+  });
+
+  it("reports an edge that can be seen from one side only", () => {
+    const behind = [upright(-0.5, 0, 12, [-5, 15]), upright(4.5, 0, 12, [-5, 15])];
+    const [fault] = paperEdges([plate(6), ...behind], flatGround);
+    expect(fault?.open).toBeGreaterThan(14);
+  });
+
+  it("leaves out an edge deep inside a large hall that has no floor", () => {
+    const hall = new BoxGeometry(80, 30, 80).translate(5, 5, 2);
+    const shell = { material: "brick", geometry: hall };
+    expect(paperEdges([plate(6), shell], flatGround)).toEqual([]);
+  });
+
+  it("does not look out through the ground", () => {
+    const walls = [upright(-3, 0, 12, [-5, 15]), upright(9, 0, 12, [-5, 15])];
+    const roof = { material: "roof", geometry: new BoxGeometry(60, 0.5, 60).translate(5, 12, 2) };
+    const ends = [-6, 16].map((x) => ({ material: "brick", geometry: new BoxGeometry(0.3, 12, 40).translate(x, 6, 2) }));
+    expect(paperEdges([plate(6), ...walls, roof, ...ends], flatGround)).toEqual([]);
+  });
+
+  it("takes an edge that meets the building next door as closed", () => {
+    const nextDoor = [{ material: "concrete", geometry: new BoxGeometry(12, 8, 6).translate(5, 5, 2) }];
+    const closing = [0, 10].map((x) => ({ material: "concrete", geometry: new BoxGeometry(0.02, 2, 6).translate(x, 6, 2) }));
+    const alone = paperEdges([plate(6)], flatGround)[0]?.open ?? 0;
+    expect(paperEdges([plate(6)], flatGround, { nextDoor: closing })[0]?.open).toBeLessThan(alone - 5);
+    expect(paperEdges([plate(6)], flatGround, { nextDoor })).toHaveLength(1);
+  });
 });

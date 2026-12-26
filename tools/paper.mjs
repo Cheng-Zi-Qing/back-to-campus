@@ -1,9 +1,12 @@
+import { Box3, Mesh } from "three";
 import { loadCrafted, readSchool, startLoader } from "./craftedParts.mjs";
 
 const [schoolId, wanted = ""] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm paper <school> [part of a file name]");
 const { map, terrain } = readSchool(schoolId);
 const server = await startLoader();
+const SEEN_FROM = 9;
+const BESIDE = 0.2;
 const say = (text) => process.stdout.write(`${text}\n`);
 
 try {
@@ -12,12 +15,19 @@ try {
   const { built } = await loadCrafted((path) => server.ssrLoadModule(path), schoolId, heightAt);
   const isWanted = (name) => name.toLowerCase().includes(wanted.toLowerCase());
   for (const { skipped } of built) if (skipped && isWanted(skipped)) say(`  not looked at: ${skipped}`);
-  const chosen = built.filter(({ name, parts }) => parts instanceof Map && isWanted(name));
+  const placed = built.filter(({ parts }) => parts instanceof Map).map(({ name, parts }) => {
+    const painted = [...parts].map(([material, geometry]) => ({ material, geometry }));
+    return { name, painted, bounds: painted.reduce((box, { geometry }) => box.expandByObject(new Mesh(geometry)), new Box3()).expandByScalar(BESIDE) };
+  });
+  const chosen = placed.filter(({ name }) => isWanted(name));
   if (chosen.length === 0) throw new Error(`no building made by hand called ${wanted}`);
-  const faults = chosen.flatMap(({ name, parts }) => paperEdges([...parts].map(([material, geometry]) => ({ material, geometry })), heightAt).map((fault) => ({ name, ...fault })));
+  const faults = chosen.flatMap((house) => {
+    const nextDoor = placed.filter((other) => other !== house && other.bounds.intersectsBox(house.bounds)).flatMap(({ painted }) => painted);
+    return paperEdges(house.painted, heightAt, { nextDoor }).map((fault) => ({ name: house.name, ...fault }));
+  });
   const total = faults.reduce((sum, { open }) => sum + open, 0);
   say(`${faults.length} sheets in ${chosen.length} buildings show a paper-thin edge, ${total.toFixed(0)} m in all`);
-  for (const { name, material, open, x, y, z } of faults.toSorted((a, b) => b.open - a.open)) say(`  FAULT ${name}: ${material}, ${open.toFixed(1)} m open, around ${x.toFixed(1)},${z.toFixed(1)} at height ${y.toFixed(1)}`);
+  for (const { name, material, open, x, y, z, view: [toX, toY, toZ] } of faults.toSorted((a, b) => b.open - a.open)) say(`  FAULT ${name}: ${material}, ${open.toFixed(1)} m open, around ${x.toFixed(1)},${z.toFixed(1)} at height ${y.toFixed(1)}, seen from ${(x + toX * SEEN_FROM).toFixed(1)},${(z + toZ * SEEN_FROM).toFixed(1)} at height ${(y + toY * SEEN_FROM).toFixed(1)}`);
   say(faults.length === 0 ? "PASSED" : "NOT PASSED");
   process.exitCode = faults.length === 0 ? 0 : 1;
 } finally {
