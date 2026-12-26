@@ -1,6 +1,6 @@
 import { Triangle, Vector3 } from "three";
 import type { BufferGeometry } from "three";
-import { isSettled, leadToStayInFront } from "../architecture/materialLayers";
+import { isSettled, LAYER_STEP, leadToStayInFront, pushedBackOf } from "../architecture/materialLayers";
 
 export type PaintedPart = Readonly<{ material: string; geometry: BufferGeometry }>;
 export type DoubleFace = Readonly<{ materials: readonly [string, string]; area: number; x: number; y: number; z: number }>;
@@ -14,6 +14,7 @@ type Axis = "x" | "y" | "z";
 const CELL = 0.25;
 const OFF_THE_ROUND_SIZES = 0.3717;
 const TOO_CLOSE = 0.012;
+const STILL_TOGETHER = 0.0004;
 const SAME_WAY = 0.995;
 const COVERED_WITHIN = 0.6;
 const UNDER_GROUND = 0.05;
@@ -113,6 +114,9 @@ function buriedIn(specks: readonly Speck[], groundAt: GroundHeight): Fight[] {
 function fightsIn(specks: readonly Speck[], groundAt: GroundHeight): Fight[] {
   if (specks.length < 2) return [];
   const isHidden = (speck: Speck): boolean => isUnderGround(speck, groundAt) || specks.some((other) => !SEE_THROUGH.test(other.material) && other.depth > speck.depth + TOO_CLOSE && other.depth < speck.depth + COVERED_WITHIN);
-  const isFight = (one: Speck, other: Speck): boolean => one.material !== other.material && !isSettled(one.material, other.material) && Math.abs(one.depth - other.depth) * one.tilt < TOO_CLOSE && one.normal.dot(other.normal) > SAME_WAY;
+  const leadOf = (one: Speck, other: Speck): number => (one.depth - other.depth) * one.tilt;
+  const meetsWhenMoved = (one: Speck, other: Speck): boolean => Math.abs(leadOf(one, other) - (pushedBackOf(one.material) - pushedBackOf(other.material)) * LAYER_STEP) < STILL_TOGETHER;
+  const isUnsettled = (one: Speck, other: Speck): boolean => !isSettled(one.material, other.material) && Math.abs(leadOf(one, other)) < TOO_CLOSE;
+  const isFight = (one: Speck, other: Speck): boolean => one.material !== other.material && (isUnsettled(one, other) || meetsWhenMoved(one, other)) && one.normal.dot(other.normal) > SAME_WAY;
   return specks.flatMap((one, index) => specks.slice(index + 1).filter((other) => isFight(one, other)).map((other) => [one, other] as const)).filter(([one, other]) => !isHidden(one) && !isHidden(other)).slice(0, 1).map(([one, other]) => (one.material < other.material ? [one, other] : [other, one]));
 }
