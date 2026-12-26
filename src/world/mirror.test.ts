@@ -10,7 +10,7 @@ function pond() {
   const mirrored: boolean[] = [];
   const water = new Mesh();
   water.onBeforeRender = () => { mirrored.push(grass.visible); };
-  mirrorOnlyWhenSeen(water, () => [grass]);
+  mirrorOnlyWhenSeen(water);
   const draw = (camera: PerspectiveCamera): void => {
     const picture = [renderer, new Scene(), camera, water.geometry, water.material, null] as unknown as Parameters<typeof water.onBeforeRender>;
     water.onBeforeRender(...picture);
@@ -94,10 +94,10 @@ describe("the mirror of the water", () => {
     expect(mirrored).toHaveLength(1);
   });
 
-  it("leaves out what nobody would find in it, only while it is drawn", () => {
+  it("shows everything that stands there, grass, streets, lamps and signs too", () => {
     const { grass, mirrored, draw } = pond();
     draw(new PerspectiveCamera());
-    expect(mirrored).toEqual([false]);
+    expect(mirrored).toEqual([true]);
     expect(grass.visible).toBe(true);
   });
 });

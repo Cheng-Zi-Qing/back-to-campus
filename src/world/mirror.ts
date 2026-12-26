@@ -1,5 +1,5 @@
 import { Matrix4, Vector3 } from "three";
-import type { Camera, Mesh, Object3D } from "three";
+import type { Camera, Mesh } from "three";
 
 type Sighting = { query: WebGLQuery | null; isWaiting: boolean; isSeen: boolean; isOutdated: boolean; from: Matrix4 };
 type Mirror = Pick<Mesh, "onBeforeRender" | "onAfterRender" | "renderOrder">;
@@ -8,7 +8,7 @@ const AFTER_ALL_THAT_HIDES_IT = 1;
 const JUMP_METERS = 5;
 const JUMP_COSINE = Math.cos(0.3);
 
-export function mirrorOnlyWhenSeen(water: Mirror, unmirrored: () => readonly Object3D[]): void {
+export function mirrorOnlyWhenSeen(water: Mirror): void {
   const drawMirror = water.onBeforeRender;
   const sightings = new WeakMap<Camera, Sighting>();
   let counting: Sighting | undefined;
@@ -24,12 +24,7 @@ export function mirrorOnlyWhenSeen(water: Mirror, unmirrored: () => readonly Obj
       sighting.isOutdated = sighting.isWaiting;
     }
     sighting.from.copy(camera.matrixWorld);
-    if (sighting.isSeen) {
-      const hidden = unmirrored().filter(({ visible }) => visible);
-      for (const thing of hidden) thing.visible = false;
-      drawMirror.apply(water, picture);
-      for (const thing of hidden) thing.visible = true;
-    }
+    if (sighting.isSeen) drawMirror.apply(water, picture);
     if (sighting.isWaiting) return;
     sighting.query ??= card.createQuery();
     if (sighting.query === null) return;

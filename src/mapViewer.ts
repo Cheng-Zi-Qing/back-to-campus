@@ -222,7 +222,7 @@ const growth = createGrowth([...piecesOf("crafted buildings", landmarkPieces), .
     part.updateMatrixWorld();
   }
 } });
-mirrorOnlyWhenSeen(water.mesh, () => [ground.blades.mesh, lamps.group, signs.group, shopNames.group, ...grown.children.filter((thing) => partOf(thing) === "streets")]);
+mirrorOnlyWhenSeen(water.mesh);
 
 for (const [part, thing] of [["terrain", ground.group], ["grass", ground.blades.mesh], ["trees", trees], ["plain buildings", buildings.group], ["water", water.mesh]] as const) belongsTo(part, thing);
 for (const thing of [...builtOnce, lamps.group, signs.group, shopNames.group, floodlights.group]) if (partOf(thing) === undefined) belongsTo("small things", thing);
