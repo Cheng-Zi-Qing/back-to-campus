@@ -1452,3 +1452,13 @@ At Campus Recreation the front has boxes that stand out and parts that are set b
 - Write the steps of the front down once, as a list of `[from, to, z]`, and derive the outline of every flat surface behind it from that list. A rectangle is right only behind a straight front
 - When an edge is open, ask first whether the surface is too long, not where a wall is missing. The laser scan answers it: in front of the set-back part it found the ledge below, not the roof
 - When a sheet has been closed, look at the place from straight above and from the gap beside it. The check had named 1.6 m of floor; the picture showed that the whole end of the hall was open
+
+## Where a ramp leaves a terrace
+
+At Iowa Memorial Union a ramp started 1.5 m inside the edge of the terrace, so there was a hole in the floor on one side and a missing corner on the other.
+
+- Read the mouth of the ramp from `pnpm scan:slice` with a step of 1 m: the two parapets show as lines about 0.4 m above the floor, and the ramp lies between them. The outer parapet carries on the line of the terrace railing
+- Build the outline of the terrace floor from the inner edge of the ramp itself, not from a second list of points, so that the two cannot drift apart
+- Let the ramp floor reach a little under the terrace, 4 mm lower. Two edges that only touch leave a slit at every bend
+- A walking deck ends in a half circle: it carries a walker half its width past its last point. A wide deck beside a ramp then holds the walker up and drops them later. End it half its width earlier and fill the corner with a narrow one
+- Walk the ramp in a test, from the terrace to the ground. The paper check sees the holes, only the walk finds the step
