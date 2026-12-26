@@ -1,4 +1,5 @@
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -14,6 +15,8 @@ EDGES = (5, 98)
 SMALLEST_SHOWN = 2.0
 CROWN_CORE = 0.8
 HIGHEST_BASE = 0.7
+SAME_TREE = 5
+SEEN_SIZES = ("height", "crownRadius", "crownBase")
 
 
 def crown_edges(heights):
@@ -39,6 +42,19 @@ def with_crown_bases(trees, cloud):
     standing = [{"x": tree["x"], "z": tree["z"]} for tree in trees]
     measured = {(tree["x"], tree["z"]): tree["scanBottom"] for tree in compare(standing, cloud, [tree["crownRadius"] * CROWN_CORE for tree in trees])}
     return [{**tree, "crownBase": round(min(measured[spot], tree["height"] * HIGHEST_BASE), 1)} if (spot := (tree["x"], tree["z"])) in measured else tree for tree in trees]
+
+
+def as_seen(trees, known):
+    seen = {}
+    for entry in known:
+        sizes = {name: entry[name] for name in SEEN_SIZES if name in entry}
+        if not sizes:
+            continue
+        gap, index = min((math.hypot(tree["x"] - entry["x"], tree["z"] - entry["z"]), index) for index, tree in enumerate(trees))
+        if gap >= SAME_TREE:
+            raise ValueError(f"knownTrees gives sizes for a tree that is not on the map: {entry['x']}, {entry['z']}")
+        seen[index] = sizes
+    return [{**tree, **seen.get(index, {})} for index, tree in enumerate(trees)]
 
 
 def main(school_id, crowns_path):
