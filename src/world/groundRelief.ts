@@ -18,7 +18,9 @@ export const NOISE_GLSL = /* glsl */ `
   }
 
   float octave(vec2 spot, float perMeter, float pixel) {
-    return (spotNoise(spot * perMeter) - 0.5) * (1.0 - smoothstep(0.3, 0.9, pixel * perMeter));
+    float seen = 1.0 - smoothstep(0.3, 0.9, pixel * perMeter);
+    if (seen <= 0.0) return 0.0;
+    return (spotNoise(spot * perMeter) - 0.5) * seen;
   }
 `;
 

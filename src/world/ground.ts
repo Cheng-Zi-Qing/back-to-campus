@@ -115,9 +115,12 @@ const RELIEF_GLSL = /* glsl */ `
   float reach = max(0.004, pixel);
   vec2 east = vec2(reach, 0.0);
   vec2 south = vec2(0.0, reach);
-  vec2 lawnSlope = vec2(lawnHeight(vSpot + east, pixel) - lawnHeight(vSpot - east, pixel), lawnHeight(vSpot + south, pixel) - lawnHeight(vSpot - south, pixel)) / (2.0 * reach);
-  vec2 slabSlope = vec2(slabHeight(vSpot + east, pixel) - slabHeight(vSpot - east, pixel), slabHeight(vSpot + south, pixel) - slabHeight(vSpot - south, pixel)) / (2.0 * reach);
-  vec2 roadSlope = vec2(asphaltHeight(vSpot + east, pixel, isBrickRoad) - asphaltHeight(vSpot - east, pixel, isBrickRoad), asphaltHeight(vSpot + south, pixel, isBrickRoad) - asphaltHeight(vSpot - south, pixel, isBrickRoad)) / (2.0 * reach);
+  vec2 lawnSlope = vec2(0.0);
+  if (lawnShare > 0.0) lawnSlope = vec2(lawnHeight(vSpot + east, pixel) - lawnHeight(vSpot - east, pixel), lawnHeight(vSpot + south, pixel) - lawnHeight(vSpot - south, pixel)) / (2.0 * reach);
+  vec2 slabSlope = vec2(0.0);
+  if (slabShare > 0.0) slabSlope = vec2(slabHeight(vSpot + east, pixel) - slabHeight(vSpot - east, pixel), slabHeight(vSpot + south, pixel) - slabHeight(vSpot - south, pixel)) / (2.0 * reach);
+  vec2 roadSlope = vec2(0.0);
+  if (tarShare > 0.0) roadSlope = vec2(asphaltHeight(vSpot + east, pixel, isBrickRoad) - asphaltHeight(vSpot - east, pixel, isBrickRoad), asphaltHeight(vSpot + south, pixel, isBrickRoad) - asphaltHeight(vSpot - south, pixel, isBrickRoad)) / (2.0 * reach);
   float fades = 1.0 - smoothstep(15.0, 60.0, distanceAway);
   vec2 cracks = (texture2D(uAsphaltNormal, vSpot / uAsphaltTile).xy * 2.0 - 1.0) * 0.8 * fades * (1.0 - isBrickRoad);
   #ifdef DRAWN

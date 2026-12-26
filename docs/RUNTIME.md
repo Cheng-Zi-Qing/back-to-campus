@@ -60,7 +60,7 @@ A line is what disappears when that part is hidden, in the picture and in the re
 | Heaviest view, before | 6123 | 17.9 |
 | Heaviest view, after both | 5251 | 11.5 |
 
-- **The mirror is drawn only when water was seen in the picture before** (`src/world/mirror.ts`). The water is one plane under the whole campus, so it was in view nearly always, hidden under the ground. The graphics card is asked whether any of it showed; the answer comes one or two pictures late. Grass, streets, lamps and signs are not mirrored
+- **The mirror is drawn only when water was seen in the picture before** (`src/world/mirror.ts`). The water is one plane under the whole campus, so it was in view nearly always, hidden under the ground. The graphics card is asked whether any of it showed; the answer comes one or two pictures late. **Nothing is ever left out of the mirror to save time**: what stands on the bank stands in the water. Leaving out grass, streets, lamps and signs was tried and refused by the user, since it breaks physics
 - **Parts too thin to be seen are left out** (`src/world/thickFirst.ts`). The parts of a crafted building are merged thickest first, so that a shorter piece of the same geometry is the building without its thinnest parts. No second model, nothing to write for a building
 - 0.7 of a pixel was too coarse as the limit: single bars vanish unseen, a row of them is a fence one does see. At 0.3 pictures with and without differ in at most 0.02% of the pixels
 - Whatever measures the campus from another place must call `showWhole` first, or thin parts are missing where nobody stands
@@ -93,3 +93,13 @@ With a sixteenth of the pixels the middle view still takes about 25 of 35 ms. Th
 Next: the mirror where water is seen (4.2 of 9.8 million triangles, half of all objects), then thousands of separate objects in trees and buildings.
 
 **Fewer triangles saved little time.** Drawn by turns, the planner's choice was only 1 to 2 ms quicker than everything whole at three ordinary places, and the numbers at Mayflower were useless. Another program was using the graphics card during these runs, so this has to be measured again on a quiet computer. What the disturbed runs point to, `guessed` until then: full-screen effects together about 15 ms, the shading of the ground about 12, the browser's own work 7. Measure these before the mirror. Check with `ps` that nothing else is busy before trusting milliseconds.
+
+## Where the time really goes (2026-12-25, measured again)
+
+Many pictures were drawn in a row and the quickest round counted: with one picture at a time the graphics card slows down in the pauses and the parts do not add up.
+
+- **Ordinary views wait for pixels**: about 28 ms, 17 to 23 less with a sixteenth of the pixels. The shading of the ground takes 6 to 17, all full-screen effects together 8
+- **Wide views over the river wait for the browser's own work**: 28 of 32 ms, 16 of them for the mirror. There the number of objects counts
+- Sun shafts took 48 samples a pixel even with the sun behind the viewer; now they are left out then
+- The ground computed the relief of lawn, slabs and tar for every pixel and threw two away; now only what is there, and no grain that has faded out. 2 to 6 ms less, no color differs by more than 1 of 255 by day (4 at two values at sunset)
+- **Ground hidden under and behind buildings costs almost nothing in shading on this Mac**: drawing the ground after everything else saved 1 ms at most, and changed some pixels, so it was not kept. Other graphics cards were not measured. It still costs download, memory and triangles

@@ -63,7 +63,9 @@ export function createSunShafts(): SunShafts {
       const uniforms = pass.uniforms as typeof SHAFT_SHADER.uniforms;
       uniforms.uSunSpot.value.set(projected.x * 0.5 + 0.5, projected.y * 0.5 + 0.5);
       uniforms.uAspect.value = camera.aspect;
-      uniforms.uStrength.value = strength * Math.min(1, Math.max(0, (toward - 0.35) * 2.5));
+      const seen = strength * Math.min(1, Math.max(0, (toward - 0.35) * 2.5));
+      uniforms.uStrength.value = seen;
+      pass.enabled = seen > 0;
     },
   };
 }
