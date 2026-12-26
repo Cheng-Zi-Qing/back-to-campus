@@ -1,0 +1,101 @@
+import { DirectionalLight, ShaderChunk } from "three";
+import type { Scene, Vector3 } from "three";
+import { requirePresent } from "../invariant";
+
+type Layer = Readonly<{ radius: number; distance: number; pixels: number; normalBias: number; biasMeters: number }>;
+export type SunShadows = Readonly<{ sun: DirectionalLight; follow: (viewer: Vector3, towardSun: Vector3) => void; drawFarAgain: () => void }>;
+
+const NEAR: Layer = { radius: 95, distance: 900, pixels: 4096, normalBias: 0.06, biasMeters: 0.28 };
+const FAR: Layer = { radius: 900, distance: 1500, pixels: 4096, normalBias: 0.7, biasMeters: 0.5 };
+const DRAW_FAR_AGAIN_METERS = 200;
+
+const SUN_SHADOW = /* glsl */ `
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+    #define SUN_LAYER( layer ) getShadow( directionalShadowMap[ layer ], directionalLightShadows[ layer ].shadowMapSize, directionalLightShadows[ layer ].shadowIntensity, directionalLightShadows[ layer ].shadowBias, directionalLightShadows[ layer ].shadowRadius, vDirectionalShadowCoord[ layer ] )
+    float sunShadow() {
+      #if NUM_DIR_LIGHT_SHADOWS > 1
+        vec3 fromMiddle = abs(vDirectionalShadowCoord[0].xyz * 2.0 - 1.0);
+        float farShare = smoothstep(0.82, 0.97, max(fromMiddle.x, max(fromMiddle.y, fromMiddle.z)));
+        if (farShare <= 0.0) return SUN_LAYER(0);
+        if (farShare >= 1.0) return SUN_LAYER(1);
+        return mix(SUN_LAYER(0), SUN_LAYER(1), farShare);
+      #else
+        return SUN_LAYER(0);
+      #endif
+    }
+  #endif
+`;
+
+const SUN_LIGHT = /* glsl */ `
+#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
+  DirectionalLight directionalLight = directionalLights[ 0 ];
+  getDirectionalLightInfo( directionalLight, directLight );
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+    directLight.color *= ( directLight.visible && receiveShadow ) ? sunShadow() : 1.0;
+  #endif
+  RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+#endif
+`;
+
+const SUN_MASK = /* glsl */ `
+  #if NUM_DIR_LIGHT_SHADOWS > 0
+    shadow *= receiveShadow ? sunShadow() : 1.0;
+  #endif
+`;
+
+export function withBlock(chunk: string, opening: string, block: string): string {
+  const start = chunk.indexOf(opening);
+  const rest = chunk.slice(start);
+  const end = [...rest.matchAll(/^[ \t]*#(if|endif).*$/gm)].reduce<Readonly<{ depth: number; end: number | undefined }>>((found, line) => {
+    if (found.end !== undefined) return found;
+    const depth = found.depth + (line[1] === "if" ? 1 : -1);
+    return { depth, end: depth === 0 ? line.index + line[0].length : undefined };
+  }, { depth: 0, end: undefined }).end;
+  if (start < 0) throw new Error(`three.js no longer has the block ${opening}`);
+  return chunk.slice(0, start) + block + rest.slice(requirePresent(end, `end of the block ${opening}`));
+}
+
+function installSunShadow(): void {
+  if (ShaderChunk.shadowmap_pars_fragment.includes(SUN_SHADOW)) return;
+  ShaderChunk.shadowmap_pars_fragment += SUN_SHADOW;
+  ShaderChunk.lights_fragment_begin = withBlock(ShaderChunk.lights_fragment_begin, "#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )", SUN_LIGHT);
+  ShaderChunk.shadowmask_pars_fragment = withBlock(ShaderChunk.shadowmask_pars_fragment, "#if NUM_DIR_LIGHT_SHADOWS > 0", SUN_MASK);
+}
+
+export function createSunShadows(scene: Scene): SunShadows {
+  installSunShadow();
+  const sun = createLayer(NEAR);
+  const farSun = createLayer(FAR);
+  farSun.intensity = 0;
+  farSun.shadow.autoUpdate = false;
+  scene.add(sun, sun.target, farSun, farSun.target);
+  let isFarOutdated = true;
+  return {
+    sun,
+    drawFarAgain: () => { isFarOutdated = true; },
+    follow: (viewer, towardSun) => {
+      aim(sun, NEAR, viewer, towardSun);
+      if (!isFarOutdated && farSun.target.position.distanceTo(viewer) < DRAW_FAR_AGAIN_METERS) return;
+      isFarOutdated = false;
+      aim(farSun, FAR, viewer, towardSun);
+      farSun.shadow.needsUpdate = true;
+    },
+  };
+}
+
+function createLayer({ radius, distance, pixels, normalBias, biasMeters }: Layer): DirectionalLight {
+  const light = new DirectionalLight();
+  light.castShadow = true;
+  light.shadow.mapSize.set(pixels, pixels);
+  light.shadow.normalBias = normalBias;
+  light.shadow.bias = -biasMeters / (distance * 2);
+  Object.assign(light.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius, near: 1, far: distance * 2 });
+  return light;
+}
+
+function aim(light: DirectionalLight, { distance }: Layer, viewer: Vector3, towardSun: Vector3): void {
+  light.target.position.copy(viewer);
+  light.position.copy(viewer).addScaledVector(towardSun, distance);
+  light.updateMatrixWorld();
+  light.target.updateMatrixWorld();
+}

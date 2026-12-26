@@ -482,6 +482,7 @@ function growRest(): void {
   growth.growFor(position, opening?.isPlaying() ? GROWTH_MS_WHILE_DREAMING : GROWTH_MS_PER_FRAME);
   if (!growth.isDone()) return;
   isGrown = true;
+  atmosphere.drawFarShadowsAgain();
   gathering = gatherAlike([...scene.children.filter((thing) => thing !== grown), ...grown.children], { site: grown, prepare: (batch) => compileAhead(renderer, batch, { scene, camera, target: composer.renderTarget1 }) });
   void picturesArrived().then(() => { document.body.dataset["grown"] = "yes"; });
   void giveWeight();

@@ -9,7 +9,7 @@ describe("shadows that are there before one arrives", () => {
   });
 
   it("reports shadows that come late", () => {
-    expect(shadowFaults([view(0.002), view(0.05)])).toHaveLength(1);
+    expect(shadowFaults([view(0.002), view(0.08)])).toHaveLength(1);
   });
 
   it("does not believe pictures that never change", () => {

@@ -114,3 +114,5 @@ Many pictures were drawn in a row and the quickest round counted: with one pictu
 - A material's `onBeforeCompile` runs again for every kind of object. Whatever is random or large must be made once (`madeOnce` in `src/world/ground.ts`)
 
 **Everything against everything** was the cause of both long pauses: every tree against every bridge (1.6 s, twice) and every railing against every bridge (1.3 s). Compare bounds first. After merging `main`, run `pnpm opening` again: the second came in that way and nobody measured. The page opens in 5.5 s on 20 Mbit/s, the longest pause 0.3 s.
+
+**Shadows in two layers** (2026-12-26): the far layer covers 900 m around the viewer and is drawn again only after 200 m of walking, at another time of day or when the campus has grown, so it costs next to nothing per picture. The two layers are two lights to three.js, the far one black, and the shader mixes their shadows before the one sunlight is added. The `SunLight` that comes with three.js draws both layers in every picture and chooses the layer by the depth in the viewer's own picture, which is wrong in a mirror.

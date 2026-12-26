@@ -11,6 +11,7 @@ There is only one sun, `visibleSun` in `src/atmosphere/weather.ts`. Everything b
 | What you see | The law | How to check |
 |---|---|---|
 | Shadows | Fall on the side away from the sun; the lower the sun, the longer the shadow. The light's direction differs from the sun in the sky by no more than 3 degrees | `pnpm sky` |
+| Shadows far away | Everything in the sun has a shadow at any distance. They never appear because one walks nearer: sharp ones within 95 m, softer ones to 900 m, one fading into the other (`src/atmosphere/sunShadows.ts`) | `pnpm shadows` |
 | Sun | Sharp shadows on the ground mean the sun is not blocked, so clouds cannot cover it. Clouds thin and scatter as they drift near the sun | `pnpm sky` |
 | Sunset cloud colors | Change continuously outward from the sun: cream yellow, orange, coral pink, purplish red, blue violet. One stretch of sky cannot have only one or two colors | `pnpm sky` (judges the drawn look only) |
 | Light and dark on clouds | The edge toward the sun is bright and warm, the side away is dark and cool; when the sun is low, the bright edge is the lower rim toward the sun | Look at pictures |

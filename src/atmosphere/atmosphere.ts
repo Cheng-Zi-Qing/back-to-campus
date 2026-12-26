@@ -1,22 +1,21 @@
-import { DirectionalLight, FogExp2, HemisphereLight, Vector3 } from "three";
-import type { Mesh, Scene, Texture, WebGLRenderer } from "three";
+import { FogExp2, HemisphereLight, Vector3 } from "three";
+import type { DirectionalLight, Mesh, Scene, Texture, WebGLRenderer } from "three";
 import type { Look } from "../look/look";
 import { sunDirection } from "../sunset/sunDirection";
 import { requirePresent } from "../invariant";
 import { passingClouds } from "./cloudDrift";
 import { bakeLighting, createPhotographedDome } from "./photographedSky";
 import { installRadialFog } from "./radialFog";
+import { createSunShadows } from "./sunShadows";
 import { WEATHER, weatherOf } from "./weather";
 import type { TimeOfDay, Weather } from "./weather";
-
-const SHADOW_RADIUS = 95;
-const SUN_DISTANCE = 300;
 
 export type Atmosphere = Readonly<{
   addTime: (time: TimeOfDay, picture: Texture) => void;
   rebakeLight: () => void;
   setTime: (time: TimeOfDay, look?: Look) => void;
   update: (target: Vector3) => void;
+  drawFarShadowsAgain: () => void;
   hideSky: () => void;
   dimBy: (share: number) => void;
   blow: (seconds: number) => void;
@@ -26,7 +25,8 @@ export type Atmosphere = Readonly<{
 }>;
 
 export function createAtmosphere(scene: Scene, renderer: WebGLRenderer): Atmosphere {
-  const sun = createShadowingSun();
+  const shadows = createSunShadows(scene);
+  const { sun } = shadows;
   const lightDirection = new Vector3(0, 1, 0);
   const visibleSun = new Vector3(0, 1, 0);
   const drift = { value: 0 };
@@ -36,7 +36,7 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer): Atmosph
   const skies = new Map<TimeOfDay, Readonly<{ dome: Mesh; bake: () => Texture; lighting: Texture }>>();
   const fillLight = new HemisphereLight();
   installRadialFog();
-  scene.add(sun, sun.target, fillLight);
+  scene.add(fillLight);
 
   const shine = ({ sun: { color, intensity, elevationDegrees }, visibleSun: seen, fill, skyIntensity, exposure, haze }: Weather): void => {
     visibleSun.copy(sunDirection(seen));
@@ -70,12 +70,8 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer): Atmosph
       before.value = passing.before;
       beforeShare.value = passing.beforeShare;
     },
-    update: (target) => {
-      sun.target.position.copy(target);
-      sun.position.copy(target).addScaledVector(lightDirection, SUN_DISTANCE);
-      sun.updateMatrixWorld();
-      sun.target.updateMatrixWorld();
-    },
+    drawFarShadowsAgain: shadows.drawFarAgain,
+    update: (target) => shadows.follow(target, lightDirection),
     addTime: (time, picture) => {
       const dome = domeOf(time, picture);
       dome.visible = false;
@@ -90,16 +86,7 @@ export function createAtmosphere(scene: Scene, renderer: WebGLRenderer): Atmosph
       scene.environment = requirePresent(skies.get(time), `sky of ${time}`).lighting;
       shine(weatherOf(look)[time]);
       showDome(time);
+      shadows.drawFarAgain();
     },
   };
-}
-
-function createShadowingSun(): DirectionalLight {
-  const sun = new DirectionalLight();
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096);
-  sun.shadow.normalBias = 0.06;
-  sun.shadow.bias = -0.0004;
-  Object.assign(sun.shadow.camera, { left: -SHADOW_RADIUS, right: SHADOW_RADIUS, top: SHADOW_RADIUS, bottom: -SHADOW_RADIUS, near: 1, far: 700 });
-  return sun;
 }

@@ -23,8 +23,8 @@ export function lateShadows(renderer: WebGLRenderer, { draw, camera, shadeAround
     return picture;
   };
   const ahead = camera.getWorldDirection(new Vector3()).setY(0).normalize();
-  const here = pictureShadedAround(camera.position.clone());
-  const there = pictureShadedAround(camera.position.clone().addScaledVector(ahead, metersAhead));
+  const withoutSharp = pictureShadedAround(camera.position.clone().addScaledVector(ahead, -metersAhead));
+  const withSharp = pictureShadedAround(camera.position.clone().addScaledVector(ahead, metersAhead));
   shadeAround(camera.position.clone());
-  return shareDarker(here, there);
+  return shareDarker(withoutSharp, withSharp);
 }

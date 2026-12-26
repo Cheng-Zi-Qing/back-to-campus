@@ -7,7 +7,7 @@ const [schoolId, placeName] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm shadows <school> [place]");
 const APART = 160;
 const HEADINGS = [0, 1.57, 3.14, 4.71];
-const METERS_AHEAD = [150, 300];
+const METERS_AHEAD = [120, 190];
 const SETTLE_MS = 250;
 const SHOWN = 8;
 const everyPlace = JSON.parse(readFileSync(`public/schools/${schoolId}/map.json`, "utf8")).places;

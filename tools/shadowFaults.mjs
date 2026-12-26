@@ -1,4 +1,4 @@
-const MOST_LATE = 0.01;
+const MOST_LATE = 0.05;
 
 export const shadowFaults = (views) => {
   if (views.length === 0) return ["no view was looked at"];

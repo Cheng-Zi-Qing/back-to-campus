@@ -54,7 +54,7 @@ export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
       } },
     visibleSun: SUN_ANGLES,
     sun: { color: 0xff9a6a, intensity: 1.1, elevationDegrees: 5 },
-    fill: { fromSky: 0x7c86a4, fromGround: 0xd0bdac, intensity: 1.95 },
+    fill: { fromSky: 0x7c86a4, fromGround: 0xd0bdac, intensity: 2.05 },
     skyIntensity: 0.38,
     exposure: 1,
     haze: { color: 0x4d5680, density: 0.0007 },
