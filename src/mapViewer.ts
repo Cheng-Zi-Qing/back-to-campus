@@ -200,7 +200,8 @@ await breathe();
 const trees = await plantTrees(look);
 await breathe();
 const water = createWaterSurface(summary, { terrain, surfaces: ground.surfaces }, streamOf("river"));
-const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource), createBridges(decks, { terrain, waterLevel: summary.waterLevel, concrete: ground.concrete }), stairs, createQuays(summary.quays, { waterLevel: summary.waterLevel, paving: ground.material, concrete: ground.concrete }), createRetainingWalls(summary.retainingWalls, { ground: ground.material, concrete: ground.concrete, stone: createRubbleTextures(streamOf("retaining wall stone")), brick: tiledMaterial(await loadSurface("mallBrick")) }), createShoreRocks(summary.rocks, { groundAt: terrain.heightAt, waterLevel: summary.waterLevel }, streamOf("shore rocks"))];
+const planner = createPlanner();
+const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource), createBridges(decks, { terrain, waterLevel: summary.waterLevel, concrete: ground.concrete }), stairs, createQuays(summary.quays, { waterLevel: summary.waterLevel, paving: ground.material, concrete: ground.concrete }), createRetainingWalls(summary.retainingWalls, { ground: ground.material, concrete: ground.concrete, stone: createRubbleTextures(streamOf("retaining wall stone")), brick: tiledMaterial(await loadSurface("mallBrick")) }), createShoreRocks(summary.rocks, { groundAt: terrain.heightAt, waterLevel: summary.waterLevel, planner }, streamOf("shore rocks"))];
 scene.add(...builtOnce, ground.blades.mesh, trees, lamps.group, signs.group, shopNames.group);
 const grown = new Group();
 scene.add(grown, water.mesh);
@@ -211,7 +212,6 @@ const crowd = (opening === undefined && !isFilming) || crafted.crowd === undefin
 if (crowd !== undefined) scene.add(crowd.mesh);
 await breathe();
 const streetPieces = createStreets(summary, { terrain, groundMaterial: ground.material, concrete: ground.concrete });
-const planner = createPlanner();
 const growth = createGrowth([...piecesOf("crafted buildings", landmarkPieces), ...buildings.pieces, ...piecesOf("streets", streetPieces)], { now: () => performance.now(), place: (built) => {
   for (const part of built) {
     windowLights.addToBuildings(part);
