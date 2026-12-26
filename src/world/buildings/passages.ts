@@ -86,8 +86,8 @@ export function writePassage(writers: Writers, { ring, top, columns, columnShape
     const [nextX, nextZ] = requirePresent(ring[(index + 1) % ring.length], "next corner of a passage");
     writeLining(writers, { edge: facingIn({ from: { x, z }, to: { x: nextX, z: nextZ } }, ring), top, foot, ring: building.ring }, { surface: recipe.wall, tint });
   });
-  for (const corners of undersideTriangles(ring.map(([x, z]) => ({ x, z })), top)) writers.concrete.quad(corners, COLUMN_TINT);
-  for (const spot of columns) writeColumn(writers, cornersOf(spot, { radius: COLUMN_RADIUS, shape: columnShape }), { bottom: foot, top });
+  for (const corners of undersideTriangles(ring.map(([x, z]) => ({ x, z })), top)) writers.paint.quad(corners, COLUMN_TINT);
+  for (const spot of columns) writeColumn(writers, cornersOf(spot, { radius: COLUMN_RADIUS, shape: columnShape, turned: directionOf(ring) }), { bottom: foot, top });
 }
 
 function facingIn(edge: Edge, ring: Ring): Edge {
@@ -107,10 +107,15 @@ function writeLining(writers: Writers, { edge, top, foot, ring }: Lining, { surf
   }
 }
 
-function cornersOf([x, z]: readonly [number, number], { radius, shape }: Readonly<{ radius: number; shape: ColumnShape }>): [number, number][] {
+function directionOf([first, second]: Ring): number {
+  const [[fromX, fromZ], [toX, toZ]] = [requirePresent(first, "first corner of a passage"), requirePresent(second, "second corner of a passage")];
+  return Math.atan2(toZ - fromZ, toX - fromX);
+}
+
+function cornersOf([x, z]: readonly [number, number], { radius, shape, turned }: Readonly<{ radius: number; shape: ColumnShape; turned: number }>): [number, number][] {
   const sides = COLUMN_SIDES[shape];
   const reach = shape === "square" ? radius * Math.SQRT2 : radius;
-  return Array.from({ length: sides }, (_, side) => { const turn = ((side + 0.5) * 2 * Math.PI) / sides; return [x + Math.cos(turn) * reach, z + Math.sin(turn) * reach]; });
+  return Array.from({ length: sides }, (_, side) => { const turn = turned + ((side + 0.5) * 2 * Math.PI) / sides; return [x + Math.cos(turn) * reach, z + Math.sin(turn) * reach]; });
 }
 
 function writeColumn(writers: Writers, around: Ring, { bottom, top }: Readonly<{ bottom: number; top: number }>): void {
@@ -122,5 +127,5 @@ function writeColumn(writers: Writers, around: Ring, { bottom, top }: Readonly<{
 
 export const openGround = ({ ring, passages = [] }: Pick<Building, "ring" | "passages">): Obstacle[] => [
   { ring, ...(passages.length === 0 ? {} : { open: passages.map((passage) => passage.ring) }) },
-  ...passages.flatMap(({ columns = [], columnShape = "round" }) => columns.map((spot) => ({ ring: cornersOf(spot, { radius: COLUMN_BODY, shape: columnShape }) }))),
+  ...passages.flatMap(({ ring: way, columns = [], columnShape = "round" }) => columns.map((spot) => ({ ring: cornersOf(spot, { radius: COLUMN_BODY, shape: columnShape, turned: directionOf(way) }) }))),
 ];

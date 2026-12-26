@@ -53,6 +53,13 @@ describe("ways that lead through a building", () => {
     expect(new Set(atPier.map(([x = 0]) => x.toFixed(2))).size).toBe(2);
   });
 
+  it("turn square piers with the first side of the way", () => {
+    const turned: [number, number][] = [[20, 5], [30, 15], [20, 25], [10, 15]];
+    const spots = trianglesOf({ ...hall, passages: [{ ring: turned, clearance: 3.5, columns: [[20, 15]], columnShape: "square" }] }).flat();
+    const atPier = spots.filter(([x = 0, y = 0, z = 0]) => Math.hypot(x - 20, z - 15) < 0.8 && Math.abs(y - 3.5) < 0.01);
+    expect(new Set(atPier.map(([x = 0]) => (x - 20 + 0.001).toFixed(1).replace("-0.0", "0.0"))).size).toBe(3);
+  });
+
   it("take the ground they lead over, so that a sloping way keeps its head room", () => {
     const [passage] = planPassages(hall, (x, z) => z / 30);
     expect(passage?.top).toBeCloseTo(4.5, 5);
