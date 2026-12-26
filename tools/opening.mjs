@@ -55,7 +55,7 @@ try {
   for (const { name, start, end, bytes } of seen[0].files.filter((file) => file.bytes > SHOWN && file.end <= seen[0].opening.visibleSeconds * 1000)) say(`  ${(start / 1000).toFixed(1)} to ${(end / 1000).toFixed(1)} s  ${(bytes / 1e6).toFixed(2)} MB  ${name}`);
   say(`  ${seen[0].steps.map(({ step, at }) => `${step} ${(at / 1000).toFixed(1)} s`).join(", ")}, seen ${seen[0].opening.visibleSeconds.toFixed(1)} s`);
   say(`  freezes: ${seen[0].blocks.filter(({ duration }) => duration > LONG_MS).map(({ start, duration }) => `${Math.round(duration)} ms at ${(start / 1000).toFixed(1)} s`).join(", ")}`);
-  say(`at 20 Mbit/s: campus seen after ${best.visibleSeconds.toFixed(1)} s, ${best.megabytes.toFixed(1)} MB, last file asked for ${best.queuedSeconds.toFixed(1)} s late, longest freeze ${Math.round(best.blockMs)} ms`);
+  say(`at 20 Mbit/s: campus seen after ${best.visibleSeconds.toFixed(1)} s, ${best.megabytes.toFixed(1)} MB, line idle for ${best.queuedSeconds.toFixed(1)} s before the last request, longest freeze ${Math.round(best.blockMs)} ms`);
   const faults = openingFaults(best);
   for (const fault of faults) say(`  FAULT ${fault}`);
   say(faults.length > 0 ? "NOT PASSED" : "PASSED");

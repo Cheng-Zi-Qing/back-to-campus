@@ -15,6 +15,16 @@ describe("the opening of the page", () => {
     expect(faults[0]).toContain("sky/noon.jpg");
   });
 
+  it("is not misled by another script that arrives later", () => {
+    const files = [...quick.files, file("sky/noon.jpg", 2900, 3000), file("assets/painter.js", 3100, 3200)];
+    expect(openingFaults(readOpening({ ...quick, files }))[0]).toContain("sky/noon.jpg");
+  });
+
+  it("does not mind a file that lets more urgent ones go first while the line is busy", () => {
+    const files = [...quick.files, file("schools/ui/terrain.gz", 600, 2600), file("sky/noon.jpg", 2650, 3000)];
+    expect(openingFaults(readOpening({ ...quick, files }))).toEqual([]);
+  });
+
   it("does not mind a late file that is not part of the view", () => {
     expect(openingFaults(readOpening({ ...quick, files: [...quick.files, file("api/visits", 4000, 4100, 100)] }))).toEqual([]);
   });
