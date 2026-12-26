@@ -104,6 +104,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm outlines <school>`, `pnpm links <school>` | Check outlines, and the paths between buildings |
 | `LOOK=both pnpm shots <folder> both` | Same views in both looks, by day and at sunset, on one sheet |
 | `pnpm film <school> <name> <file.mp4> [draft\|full]` | Film a flight frame by frame from `schools/<school>/films/<name>.json`, with wind and cheers; needs ffmpeg and the dev server; see `docs/DEV.md` |
+| `pnpm sights <school> <folder> "name=x,y,z,compass,pitch,width of view" …` | Photograph from any point in the air (meters; compass 0 is north and 90 east; degrees). Give the same spots before and after a change, in two folders, and compare |
 | `CLEAN=1 pnpm shots <folder> day "name=x,z,heading,pitch=2500" …` | Photograph the spots you name without the buttons; the last number, if given, is how many milliseconds to fly up first |
 | `pnpm patrol <school> <seed> <folder>` | Photograph ten random buildings to look for faults |
 | `map.html?school=<school>&opening` | Play the opening again: eyes open from a dream on the start spot. It plays by itself on a visitor's first visit without a spot in the address; a school chooses the spot with `start` in its `landmarks` |

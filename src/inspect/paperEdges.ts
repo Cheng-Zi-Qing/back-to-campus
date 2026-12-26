@@ -10,7 +10,7 @@ type Face = Readonly<{ material: string; triangle: Triangle; corners: readonly [
 type Side = Readonly<{ from: Vector3; to: Vector3 }>;
 type Sheet = Readonly<{ faces: ReadonlySet<Face>; sides: readonly Side[] }>;
 
-const SEE_THROUGH = /glass/i;
+const TRULY_ONE_SHEET = /glass|^awning$/i;
 const FLAT_ENOUGH = 0.7;
 const WELD = 100;
 const CELL = 1.5;
@@ -31,7 +31,7 @@ export function paperEdges(parts: readonly PaintedPart[], groundAt: GroundHeight
   const faces = parts.flatMap(facesOf);
   const around = { near: neighbourhood(faces), groundAt };
   const touching = nextDoor.length === 0 ? around.near : neighbourhood([...faces, ...nextDoor.flatMap(facesOf)]);
-  const flat = faces.filter(({ isFlat, material }) => isFlat && !SEE_THROUGH.test(material));
+  const flat = faces.filter(({ isFlat, material }) => isFlat && !TRULY_ONE_SHEET.test(material));
   return sheetsOf(flat).filter((sheet) => widthOf(sheet) > NARROWEST).flatMap(({ faces: own, sides }): PaperEdge[] => {
     const open = sides.flatMap(samplesOn).filter(({ at }) => at.y - groundAt(at.x, at.z) > ON_THE_GROUND && !touching(at).some((face) => !own.has(face) && touches(face, at))).filter(({ at }) => viewsFrom(at, around).length >= FEWEST_VIEWS);
     const length = open.reduce((sum, sample) => sum + sample.length, 0);
