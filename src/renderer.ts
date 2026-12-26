@@ -13,7 +13,7 @@ const BLOOM = { strength: 0.34, radius: 0.72, threshold: 1.9 } as const;
 export type Pipeline = Readonly<{ bloom: UnrealBloomPass; render: () => void }>;
 
 export function createRenderer(container: HTMLElement): WebGLRenderer {
-  const renderer = new WebGLRenderer({ powerPreference: "high-performance" });
+  const renderer = new WebGLRenderer({ powerPreference: "high-performance", reversedDepthBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = EXPOSURE;

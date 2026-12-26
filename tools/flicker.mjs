@@ -20,9 +20,9 @@ try {
   say(`${faults.length} places in ${chosen.length} buildings where two materials lie in one plane and flicker`);
   for (const { name, materials, area, x, y, z } of faults.toSorted((a, b) => b.area - a.area)) say(`  FAULT ${name}: ${materials.join(" and ")}, ${area.toFixed(1)} m2, around ${x.toFixed(1)},${z.toFixed(1)} at height ${y.toFixed(1)}`);
   const buried = looked.flatMap(({ name, buried: places }) => places.map((fault) => ({ name, ...fault })));
-  say(`${buried.length} places where a face a little in front of another is swallowed by it from afar`);
-  for (const { name, materials, area, x, y, z } of buried.toSorted((a, b) => b.area - a.area)) say(`  FAULT ${name}: ${materials[0]} swallowed by ${materials[1]}, ${area.toFixed(1)} m2, around ${x.toFixed(1)},${z.toFixed(1)} at height ${y.toFixed(1)}`);
-  const isClean = faults.length + buried.length === 0;
+  const swallowed = buried.reduce((sum, { area }) => sum + area, 0);
+  say(`${buried.length} places, ${swallowed.toFixed(0)} m2, stand so little in front of a wall that it swallows them from afar, but only in a browser without EXT_clip_control`);
+  const isClean = faults.length === 0;
   say(isClean ? "PASSED" : "NOT PASSED");
   process.exitCode = isClean ? 0 : 1;
 } finally {

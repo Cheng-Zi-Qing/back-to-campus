@@ -1,4 +1,4 @@
-import { Color, Group, HalfFloatType, MathUtils, NeutralToneMapping, PerspectiveCamera, Scene, NoColorSpace, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from "three";
+import { Color, FloatType, Group, HalfFloatType, MathUtils, NeutralToneMapping, PerspectiveCamera, Scene, NoColorSpace, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from "three";
 import type { Object3D } from "three";
 import type { Sight } from "./inspect/sightlines";
 import { createDrawnGrade } from "./look/drawnGrade";
@@ -29,6 +29,7 @@ import { createSunShafts } from "./atmosphere/sunShafts";
 import { requirePresent } from "./invariant";
 import { createRandomStreams } from "./random";
 import { createRenderer } from "./renderer";
+import { settleByDistance, teachLayerDepth } from "./architecture/layerDepth";
 import { isKeyOf, KEYS } from "./app/keys";
 import { clampPitch, stepFlyer } from "./walk/flyer";
 import { stepWalker } from "./walk/walker";
@@ -149,6 +150,7 @@ function drawingNow(): CampusDrawing {
   return known;
 }
 
+teachLayerDepth();
 const renderer = createRenderer(requirePresent(document.querySelector<HTMLElement>("#stage"), "#stage element"));
 const scene = new Scene();
 const camera = new PerspectiveCamera(58, 1, DEPTH.near, 4000);
@@ -184,6 +186,8 @@ const [landmarkPieces, ground, buildings, trees] = await Promise.all([
 ]);
 const water = createWaterSurface(summary, { terrain, surfaces: ground.surfaces }, streamOf("river"));
 const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource), createBridges(decks, { terrain, waterLevel: summary.waterLevel, concrete: ground.concrete }), stairs, createQuays(summary.quays, { waterLevel: summary.waterLevel, paving: ground.material, concrete: ground.concrete }), createRetainingWalls(summary.retainingWalls, { ground: ground.material, concrete: ground.concrete, stone: createRubbleTextures(streamOf("retaining wall stone")), brick: tiledMaterial(await loadSurface("mallBrick")) }), createShoreRocks(summary.rocks, { groundAt: terrain.heightAt, waterLevel: summary.waterLevel }, streamOf("shore rocks"))];
+const settleLayers = renderer.capabilities.reversedDepthBuffer ? settleByDistance : (): void => undefined;
+builtOnce.forEach(settleLayers);
 scene.add(...builtOnce, ground.blades.mesh, trees, lamps.group, signs.group, shopNames.group);
 const grown = new Group();
 scene.add(grown, water.mesh);
@@ -194,6 +198,7 @@ const crowd = (opening === undefined && !isFilming) || crafted.crowd === undefin
 if (crowd !== undefined) scene.add(crowd.mesh);
 const growth = createGrowth([...landmarkPieces, ...buildings.pieces, ...createStreets(summary, { terrain, groundMaterial: ground.material, concrete: ground.concrete })], { now: () => performance.now(), place: (built) => {
   for (const part of built) {
+    settleLayers(part);
     windowLights.addToBuildings(part);
     floodlights.addLamps(part);
     dressIn(look, part);
@@ -206,6 +211,7 @@ await loading.show("drawingFirstView");
 const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType }));
 const occlusion = new N8AOPass(scene, camera, 1, 1);
 Object.assign(occlusion.configuration, { aoRadius: 2.2, distanceFalloff: 0.6, intensity: 2.4, gammaCorrection: false, halfRes: true, transparencyAware: false });
+if (renderer.capabilities.reversedDepthBuffer) occlusion.beautyRenderTarget.depthTexture.type = FloatType;
 composer.addPass(occlusion);
 const shafts = createSunShafts();
 const bloom = new UnrealBloomPass(new Vector2(1, 1), WEATHER.sunset.glow.bloom, 0.75, 1.6);
