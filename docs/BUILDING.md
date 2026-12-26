@@ -192,6 +192,7 @@ It automatically measures the length of the four sides, the ground height differ
 | Patinated copper panels, slanted glass facing the ground | material names `patinaPanel`, `groundFacingGlass` |
 | A whole tilted roof, with glass reaching right up under it | `src/architecture/tiltedRoof.ts`: `planeThrough` fixes the slope from three laser points, `addTiltedSlab` makes the roof slab, `addGlassUnderRoof` the glass |
 | Scoop windows and boxes projecting from a wall, any side profile | `src/architecture/projectingBox.ts` `addProjectingBox`, just give the side profile |
+| Brick walls between concrete beams, with points that stand out at 45 degrees, round columns and deep windows beside them | `src/architecture/diagonalBays.ts` `addDiagonalBays`; example `schools/<school>/landmarks/bowenPlan.ts` |
 | Enclosed bridge: solid panels top and bottom, glass in the middle, mullions may slant | `src/architecture/enclosedBridge.ts` `addEnclosedBridge` |
 | Dormitory wing of brick piers and metal panels: ribbed bands, sliding windows, window coolers, brick foot, glazed ends | `src/architecture/panelWing.ts` `addPanelWing`; just the band is `addRibbedBand`; material `greyMetal` |
 | Door porch of a tall stone slab with a curved metal vault leaning on it | `src/architecture/vaultedPorch.ts` `addVaultedPorch` |

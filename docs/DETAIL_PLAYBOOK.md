@@ -1587,3 +1587,15 @@ The directory photo showed one corner. The engineers' project page, an award lis
 - After a fix to a height, run `pnpm levels` on that spot before reporting it. The two sunk roofs of `Pappajohn Biomedical Discovery Building` were reported as done while a cover of the shared wall part still lay across them; `addRibbonTower` now takes `parapet`
 - A roof window that looks like a pyramid from far away may be half of one: a slice in cells of 0.5 m shows whether all sides slope. At `Hardin Library for the Health Sciences` two plates rise from a corner and the third side stands upright, eight times in eight directions, so one part with a corner, two arms and a peak draws them all
 - When the checklist limit refuses a new building, do not raise it and do not rename the row: close an old open row for which the scan or a photo is already on the computer
+
+## A building on a grid of points (`Bowen Science Building`, 2026-12-26)
+
+Forty corners, three roof heights and points sticking out at 45 degrees looked like weeks of measuring. Every corner lies on one square grid of 6 m, turned nowhere, so the outline is a list of whole numbers.
+
+- Before measuring corner by corner, list the scan's wall lines in both directions and look at the gaps between them. When they share a divisor, write the plan in grid steps (`node([east, south])`) and check a few far corners. Architects of the 1960s and 1970s often drew like this
+- Meeting papers of a university board hold floor plans and photos of every renovation, free to open. Search "<board> property and facilities <building> renovation"; a small plan of one floor gave what no photo shows: where the brick ends, how deep the windows lie, where the stairs stand
+- `src/architecture/diagonalBays.ts` draws such a wall from its outline: brick panels, beams at each floor, a round column at a tip and at an outer corner, a pier in an inner corner, deep windows at both ends of a slanted side. The corner kinds follow from the turn of the outline; give only heights, storeys with a strip window and the entrance storey
+- Blocks of different height share sides: name each side by its two grid points, and the side of the higher block starts at the roof of the lower one. No wall is drawn twice
+- Compare the public outline with the scan first: this one lay 3.5 m too far east on one side
+- An aerial leans: the oval planter beside `Pappajohn Biomedical Discovery Building` lies 3 m farther northwest in the scan than in the aerial. Take its shape from the aerial and its place from the scan
+- A round, ragged mound of heights beside a building is a tree, not a missing part: look at the aerial before writing it into the list of faults

@@ -11,7 +11,7 @@ The University of Iowa is online at <https://ui.back-to-campus.workers.dev>. A s
 ## Changing an existing building
 
 1. Open `schools/<school>/references/<place>.md`: it has the photo addresses used for this building and the list of parts for each side
-2. Look at the photos again at those addresses; if an address is dead, search by building name on the websites of the architect and the engineers, school design awards, the school's facilities pages, the campus newspaper and Wikimedia Commons
+2. Look at the photos again at those addresses; if an address is dead, search by building name on the websites of the architect and the engineers, school design awards, the school's facilities pages, meeting papers of the board that runs the school (they show floor plans and photos of renovations), the campus newspaper and Wikimedia Commons
 3. Numbers such as `0203.jpg` in a checklist are local file names of directory photos in `data/raw/facades/<school>/`; the repository does not have them
 
 ## Making a new building or a new school
