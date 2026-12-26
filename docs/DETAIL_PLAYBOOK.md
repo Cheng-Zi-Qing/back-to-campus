@@ -1474,3 +1474,11 @@ Six buildings had a sheet with an open edge, and none of them needed a new wall.
 - **It has a top and an underside but no edge.** Use `addThickRoof` in `src/architecture/thickRoof.ts`: any outline, any slope, closed all around
 
 Before giving a new part a file name, list `src/architecture/`: a script that writes a file replaces an older part of the same name without a word.
+
+## Closing the last paper edges
+
+- `pnpm paper` names one place for each sheet, the middle of all its open edges. When the longest edge is closed the next one appears: run it again before calling a building done
+- A test of one seam needs the neighbor too (`beside` in `closedSeams.test.ts`). Without it the edge at the neighbor also counts as open and moves the named place away, and the test passes on the unfixed version
+- A roof that seems to hang over nothing may be right. At the Presidents Residence `pnpm scan:slice` showed the eave carrying straight on over a link that is set back 1.5 m; what was missing was the underside
+- Where two walls meet with a step of 25 cm, the step needs a wall of its own: look along the joint from the side
+- A round hub with few sides is narrower between its corners: start a fold at the middle of a side at `radius * cos(half the step)`

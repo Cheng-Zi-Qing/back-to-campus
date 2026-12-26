@@ -68,8 +68,9 @@ function addFoldedRoof(kit: Kit, pavilion: FoldedPavilion): void {
     const { x, z } = pointAt(pavilion, angle, distance);
     return [x, height, z];
   };
+  const hubSide = pavilion.bend === undefined ? hub.radius : hub.radius * Math.cos(half);
   const folds = facetsOf(pavilion).flatMap((angle) => [-half, half].map((side): Quad => [
-    at(angle, hub.radius, ridge.inner), at(angle, reach.ridge, ridge.outer), at(angle + side, reach.valley, valley), at(angle + side, hub.radius, valley),
+    at(angle, hubSide, ridge.inner), at(angle, reach.ridge, ridge.outer), at(angle + side, reach.valley, valley), at(angle + side, hub.radius, valley),
   ]));
   const lowered = ([x, y, z]: Corner): Corner => [x, y - SLAB, z];
   kit.add("lightMetal", quadsGeometry(folds));
