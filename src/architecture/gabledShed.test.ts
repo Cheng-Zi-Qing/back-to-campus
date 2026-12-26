@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { paperEdges } from "../inspect/paperEdges";
 import { requirePresent } from "../invariant";
 import type { FacadeMaterial } from "./facade";
 import { frameOf } from "./facade";
@@ -40,6 +41,13 @@ describe("addGabledShed", () => {
 
   it("gives the corners in map coordinates", () => {
     expect(shedCorners(SHED)).toEqual([{ x: 10, z: 20 }, { x: 70, z: 20 }, { x: 70, z: 50 }, { x: 10, z: 50 }]);
+  });
+
+  it("has a roof with a thickness, so that no edge looks like paper", () => {
+    const kit = createMeshKit<FacadeMaterial>();
+    addGabledShed(kit, SHED);
+    const painted = [...kit.build()].map(([material, geometry]) => ({ material, geometry }));
+    expect(paperEdges(painted, () => SHED.heights.foot)).toEqual([]);
   });
 });
 

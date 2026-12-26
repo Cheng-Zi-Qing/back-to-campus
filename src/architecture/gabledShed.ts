@@ -23,6 +23,7 @@ type Corner = readonly [number, number, number];
 const PLAIN_SKIN = { base: "brownBrick", middle: "lightMetal", band: "panel" } as const;
 const USUAL_COLUMN_SPACING = 6.2;
 const EAVE_OUT = 0.3;
+const ROOF_THICK = 0.25;
 const COLUMN = { wide: 0.3, front: 0.12 } as const;
 const SEAM = { wide: 0.03, front: 0.012 } as const;
 const VENT = { length: 9, width: 6, rise: 0.9, depth: 3 } as const;
@@ -72,10 +73,18 @@ function addRoof(kit: Kit, shed: GabledShed): void {
   const drop = eaves - ((ridge - eaves) * EAVE_OUT) / (width / 2);
   const [start, end] = [-EAVE_OUT, length + EAVE_OUT];
   const middle = width / 2;
-  kit.add("paleMetal", quadsGeometry([
+  const slopes = [
     [at(start, -EAVE_OUT, drop), at(start, middle, ridge), at(end, middle, ridge), at(end, -EAVE_OUT, drop)],
-    [at(start, middle, ridge), at(start, width + EAVE_OUT, drop), at(end, width + EAVE_OUT, drop), at(end, middle, ridge)],
-  ]));
+    [at(end, width + EAVE_OUT, drop), at(end, middle, ridge), at(start, middle, ridge), at(start, width + EAVE_OUT, drop)],
+  ] as const;
+  kit.add("paleMetal", quadsGeometry(slopes.flatMap(thickSlope)));
+}
+
+const lowered = ([x, y, z]: Corner): Corner => [x, y - ROOF_THICK, z];
+
+function thickSlope([a, b, c, d]: readonly [Corner, Corner, Corner, Corner]): readonly (readonly [Corner, Corner, Corner, Corner])[] {
+  const edges = [[a, b], [c, d], [d, a]] as const;
+  return [[a, b, c, d], [lowered(d), lowered(c), lowered(b), lowered(a)], ...edges.map(([from, to]) => [lowered(from), lowered(to), to, from] as const)];
 }
 
 function addGableEnds(kit: Kit, { width, heights: { eaves, ridge } }: GabledShed, corners: readonly PlanPoint[]): void {
