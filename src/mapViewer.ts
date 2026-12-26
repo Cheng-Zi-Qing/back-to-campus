@@ -467,7 +467,7 @@ if (new URLSearchParams(window.location.search).has("inspect")) {
     walls: [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).map(({ ring }) => ring), ...crafted.walls],
     trees: planted, lamps: lampSpots, signs: signSpots, waterLevel: summary.waterLevel, walks: generated.lines.filter(({ kind, tunnel }) => TRIED_WAYS.has(kind) && !tunnel),
     standAt: (sight) => { photoSight = sight; },
-    draw: () => composer.render(), showWhole: planner.showWhole, effects: createEffects({ renderer, composer, occlusion, withoutOcclusion, passes: { "sun shafts": shafts.pass, bloom, "smooth edges": smoothEdges, "drawn grade": drawnGrade } }), thingsOf: (part) => [...scene.children, ...grown.children].filter((thing) => partOf(thing) === part),
+    draw: () => composer.render(), showWhole: () => { planner.showWhole(); ground.blades.showWhole(); }, effects: createEffects({ renderer, composer, occlusion, withoutOcclusion, passes: { "sun shafts": shafts.pass, bloom, "smooth edges": smoothEdges, "drawn grade": drawnGrade } }), thingsOf: (part) => [...scene.children, ...grown.children].filter((thing) => partOf(thing) === part),
     camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); },
   }) });
 }
@@ -531,7 +531,7 @@ function moveWorld(seconds: number, shaded: WalkerPosition): void {
   if (look === "drawn") drawnSky?.seeFrom(camera.position.y - terrain.heightAt(camera.position.x, camera.position.z));
   atmosphere.update(new Vector3(shaded.x, shaded.y, shaded.z));
   shafts.aim(camera, atmosphere.visibleSun, weatherOf(look)[time].glow.shafts);
-  ground.blades.follow(camera.position, { seconds: elapsedSeconds, breeze, veer: veerAt(elapsedSeconds, visitSeed) });
+  ground.blades.follow(camera, { seconds: elapsedSeconds, breeze, veer: veerAt(elapsedSeconds, visitSeed) });
   planner.follow(camera.position, camera.fov / FIELD_OF_VIEW);
   buildings.follow(camera.position);
   signs.follow(camera.position);
