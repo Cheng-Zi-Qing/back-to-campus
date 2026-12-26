@@ -21,7 +21,7 @@ try {
   const broken = brokenAmong(built).filter(({ name }) => isWanted(name));
   for (const { name } of broken) say(`  BROKEN ${name}: it cannot be built, so nothing about it was checked`);
   const placedHouse = (name, painted) => ({ name, painted, bounds: painted.reduce((box, { geometry }) => box.expandByObject(new Mesh(geometry)), new Box3()).expandByScalar(BESIDE) });
-  const placed = built.filter(({ parts }) => parts instanceof Map).map(({ name, parts }) => placedHouse(name, [...parts].map(([material, geometry]) => ({ material, geometry }))));
+  const placed = built.filter(({ parts }) => parts !== undefined).map(({ name, parts }) => placedHouse(name, [...parts].map(([material, geometry]) => ({ material, geometry }))));
   const fromTemplate = map.buildings.filter(({ isLandmark, isOpenRoof, type }) => !isLandmark && !isOpenRoof && !WITHOUT_WALLS.includes(type)).map((house) => placedHouse(house.name ?? `${house.id}`, bodyOfTemplate(house)));
   const chosen = placed.filter(({ name }) => isWanted(name));
   if (chosen.length === 0) throw new Error(`no building made by hand called ${wanted}`);

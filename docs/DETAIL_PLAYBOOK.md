@@ -1498,3 +1498,12 @@ Metal and glass looked right as panels on the sample page. On Art Building West 
 - `createMaterialTrial` (`src/architecture/materialTrial.ts`) puts the old and the new materials on the same building and switches between them from one camera. A school opens it with `trial=materials` in the address; without it nothing changes
 - Tune against a photo of that building, then show the switch to the user
 - Where the switch shows nothing, do not move the building onto the new material
+
+## Count what a check looked at
+
+`pnpm paper` said zero sheets, and 26 sets of parts had never been looked at: buildings that return several sets were dropped without a word, and the four Pentacrest halls need the outlines of the map. With them in, the count went from 0 to 39 sheets.
+
+- `loadCrafted` now takes a list of sets apart, hands every builder the ground and the buildings of the map, and calls anything else broken
+- When a check says zero, compare the number of buildings it names with the number there are before reporting it
+- A roof that is only its slopes has no eaves. `addPitchedRoof`, `addHippedRoof`, `addHippedQuad` and `addPointedRoof` take an `eave` (height, depth, material) that puts a board under the edge
+- Before noting that a height is wrong, compare the model with the scan on the same grid, not one point: a point taken for the main roof of the courthouse was on the gable roof of its gate

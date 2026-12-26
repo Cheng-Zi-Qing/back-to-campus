@@ -11,7 +11,7 @@ try {
   const { heightAt } = createHeightGrid(map.areaMeters, terrain);
   const { built, walls } = await loadCrafted((path) => server.ssrLoadModule(path), schoolId, heightAt);
   const isIndoors = (x, z) => walls.some((ring) => isInsideRing(ring, x, z));
-  const chosen = built.filter(({ name, parts }) => parts instanceof Map && name.toLowerCase().includes(wanted.toLowerCase()));
+  const chosen = built.filter(({ name, parts }) => parts !== undefined && name.toLowerCase().includes(wanted.toLowerCase()));
   const unseen = built.filter(({ skipped }) => skipped?.toLowerCase().includes(wanted.toLowerCase()));
   for (const { skipped } of unseen) say(`  not looked at: ${skipped}`);
   const broken = brokenAmong(unseen);
