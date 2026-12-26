@@ -1275,3 +1275,15 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A planter as one closed collision ring puts its own trees "inside a wall". Use the rim only: `slottedWallRings` around the closed outline
 - A new plaza is grass until `pavedAreas` says otherwise: the aerial sees tree crowns, not concrete. Look at the first picture of the ground before trusting the model around it
 - `pnpm shots` counts headings against the compass: a positive one turns west. Compass 110 is -1.92
+
+## A passage under a building, and ends that look the same (`Eckstein Medical Research Building`)
+
+- **Split the storey that is open from the storey above it.** One outline from the ground to the roof cannot have a passage. Two outlines can: the rooms at the ground, and the wing above with its underside as the ceiling. Collision takes only the ground outline and the columns
+- **An old test can hold the fault in place.** "Blocks a walker inside the west wing" had been written from the solid model, not from a photo, at a spot in the middle of the passage. Before trusting a green test about a wall, ask which picture shows that wall
+- **Mirrored on the plan is not mirrored in the street.** The laser scan of the upper storeys fits a mirror line within 0.3 m, so both ends had been built alike. Street View shows open brick frames, a passage and no doors on the west, a cafe, a canopy and doors on the east. Look at each end before using one part twice
+- **The place Google gives can be 5 m off, and a stitched picture can lean 3 degrees.** Solve the camera from round columns: they are plumb, have a known width and stand at several depths, so they give the lean that roof corners alone hide
+- **Lay a new wall over an old photo before moving on to furniture.** From one solved camera the first picture showed at once that grass grew under the ceiling and that the neighbor's windows looked into the passage. Neither had been on the parts list
+- Tile laid in straight columns reads as tile only with a joint of a centimeter and a joint color well apart from the tile. The thin joint of the panel texture vanished at 10 m
+- **Lowest and highest scan points in the same cell tell a pit from a grating.** Where the lowest was 2.9 and the highest 6.4 the pit is covered at the ground; a list of lowest points alone would have dug a hole into the walk
+- **"Too small to measure" was not true.** Tables and paving bands could be read from the satellite picture once it was fitted to six roof corners of the scan (rotation 0.02 degrees, 0.112 m per pixel). When the fit gives more than a degree of rotation, two corners are paired wrongly
+- **Any glass counts as a door in `pnpm building:check`.** A mapped entrance on the east side passed for as long as cafe glazing stood there, and failed only when a grating came in front of it. It was the end of a skywalk one floor up. Two mapped entrances at the two ends of a bridge are the bridge, not doors at the ground

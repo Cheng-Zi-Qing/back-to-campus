@@ -116,6 +116,7 @@ It automatically measures the length of the four sides, the ground height differ
 | Dormitory wall in bands of different brick, with tall windows that cross the bands, windows that wrap a corner, fine shadow lines between courses | `bandedWall.ts`: `addBandedWall`, `addGridWindow`, `addCornerPost`, `courseSpans` |
 | Terrace railing with panels of clear glass (or another material) between posts | `panelGuardrail.ts`: `addPanelGuardrail` |
 | Things in the yard: benches, litter bins, raised beds, picnic tables, bicycle hoops, wave racks, street lamp with one or two heads (`isDouble`) | `yardFurniture.ts`: `addBench`, `addLitterBin`, `addRaisedBed`, `addPicnicTable`, `addBikeHoop`, `addWaveRack`, `addPoleLamp` |
+| A parked bicycle | `bicycle.ts` `addBicycle`: spot, turn and the material of its frame; leave the rack out when no picture shows its kind |
 | Bed with a kerb that follows sloping ground: hedge beds, round tree wells, mulch along a wall | `kerbedBed.ts` `addKerbedBed`, with the ground height as a function of the spot; example `phillipsYard.ts` |
 | Pipe railing along a ramp, up and round its corners | `pipeRail.ts` `addPipeRail`, given the path at foot height; the ramp itself is `addWedge` in `slopingPlanter.ts`; example `phillipsSteps.ts` |
 | Stacked curved cantilevered slabs, downlights under the eaves, curved glass ribbons, round columns | `curvedBands.ts`: `smoothOutline`, `addBand`, `addDownlights`, `addGlassRibbon`, `addRoundColumns` |
@@ -172,6 +173,7 @@ It automatically measures the length of the four sides, the ground height differ
 | Long beige panels, long dark gray panels (both with shade variation and relief) | material names `sandPanel`, `slatePanel`; for another color or course height, add a `MetalPanel` in `stoneTextures.ts` |
 | Horizontal sunshade louvers over windows, flat or flared out at the bottom | `src/architecture/sunScreens.ts` `addSunScreen` (`flare` is how many meters it flares), `mirrored` (converts windows measured from the other end) |
 | Dark gray terracotta tile, light gray fair-faced concrete, light brown brick | material names `charcoalTile`, `formedConcrete`, `buffBrick` |
+| Square wall tiles laid in straight columns, any color and size | `src/architecture/stackedTile.ts` `createStackedTileTextures`, `stackedTileMeters`: give hue, lightness, joint color and tile size, and use it in place of a material of the building; example `schools/<school>/landmarks/ecksteinMaterials.ts` |
 | Two buildings inside one outline, and the sign must show the other name | add `title` and `address` in `signs` in `school.json` |
 | Building at an angle to north-south | `src/architecture/turnedSite.ts` `createTurnedSite`: build it square to the axes, then `place` turns the whole building; use `ringAt` for collision, `matrix` for lettering |
 | Tower of alternating solid-wall and glass bands, with sunshades | `src/architecture/ribbonTower.ts` `addRibbonTower` |
