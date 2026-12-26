@@ -1444,3 +1444,11 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 
 - **Blocks that share an edge need the same number of rows.** Each block counted its rows from its own depth, 37, 36 and 35, so at the bends the steps had different heights and red brick showed through the slits. Give them one `rows`; `steppedSeams(blocks)` in `src/architecture/grandstand.ts` names every seam where the counts differ. It also found two seams that `pnpm paper` had not reported
 - A sheet reported on top of a wall can be the lid of a hole: look down beside it. Between the side wall of the stand and the brick wall outside one could see the ground
+
+## Roofs over a front with steps
+
+At Campus Recreation the front has boxes that stand out and parts that are set back, but the roof, the ceiling and the floors behind it were plain rectangles up to the outermost line. Over every set-back part a sheet 0.85 m deep stuck out, 46 m long in all.
+
+- Write the steps of the front down once, as a list of `[from, to, z]`, and derive the outline of every flat surface behind it from that list. A rectangle is right only behind a straight front
+- When an edge is open, ask first whether the surface is too long, not where a wall is missing. The laser scan answers it: in front of the set-back part it found the ledge below, not the roof
+- When a sheet has been closed, look at the place from straight above and from the gap beside it. The check had named 1.6 m of floor; the picture showed that the whole end of the hall was open
