@@ -1,0 +1,13 @@
+{
+  "lanes": {
+    "buildings": ["src/architecture/", "src/world/buildings/", "src/world/signs/", "factory/", "docs/BUILDING.md", "docs/CONNECTIONS.md", "docs/PHOTOS.md"],
+    "surroundings": ["src/atmosphere/", "src/look/", "src/assets/", "src/physics/", "src/walk/", "src/sound/", "src/sunset/", "src/world/", "docs/GROUND.md", "docs/SKY.md", "docs/WATER.md", "docs/PHYSICS.md", "docs/RUNTIME.md"]
+  },
+  "agreements": {
+    "walls and ways through": { "files": ["src/world/buildings/passages.ts", "src/world/campusGround.ts", "src/world/surface.ts"], "check": "pnpm physics" },
+    "roofs and volumes": { "files": ["src/world/buildings/volumes.ts"], "check": "pnpm physics" },
+    "depth and layers": { "files": ["src/architecture/layerDepth.ts", "src/architecture/materialLayers.ts", "src/renderer.ts"], "check": "pnpm flicker, pnpm facades and pnpm shadows" },
+    "map format": { "files": ["src/world/mapPackage.ts"], "check": "pnpm check" },
+    "what a school hands over": { "files": ["src/app/schoolLandmarks.ts"], "check": "pnpm check" }
+  }
+}

@@ -14,6 +14,8 @@ One round is one finished improvement. After a round, start the next without ask
 3. `pnpm score <school> --keep` when the school has no `score.json` yet
 4. Ask everything you need in one message, then do not ask again: which `pnpm` commands to allow for the session, and may you commit each round to a branch named `loop/<school>`? Without a yes, leave the changes uncommitted
 
+When another session works on the campus too, follow `docs/LANES.md`: `pnpm lanes` must have no open fault before a round begins.
+
 ## Every round
 
 1. **Choose:** `pnpm harness <school>`. Do what it says is due, then the task it names: the worst fault the checks measured, then buildings to make, then the written list. Something the user just pointed out comes before all of these, and the four gates in `docs/LOOP.md` come before a new building. Check a measured fault against the aerial before touching the model: when the scan is out of date or saw through glass, write a `scanExceptions` entry with the reason instead of a fix

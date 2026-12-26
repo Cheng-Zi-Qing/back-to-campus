@@ -44,4 +44,6 @@ if (score?.plain !== undefined) process.stdout.write(`    ${"Still from the temp
 for (const { name, todo } of dueAfter(rounds.length)) process.stdout.write(`\nDue since the last round, skip if done, ${name}: ${todo}\n`);
 if (isStalled(rounds)) process.stdout.write(`\nNo progress in the last ${STALLED_AFTER} rounds: write down what was tried, mark that item (stuck), take a different place\n`);
 if (waitingItems.length > 0) process.stdout.write(`\nPhotos the user could take: pnpm photos ${schoolId}\n`);
+const lanes = spawnSync("node", ["tools/lanes.mjs"], { encoding: "utf8" });
+if (lanes.status !== 0) process.stdout.write(`\nBefore anything else, see docs/LANES.md:\n${lanes.stdout}${lanes.stderr}`);
 process.stdout.write(`\nNext task:    ${next.todo}\nInstructions: .claude/skills/${next.skill}/SKILL.md\n`);

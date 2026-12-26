@@ -8,7 +8,7 @@ A session that runs for many rounds grows mainly through pictures: screenshots a
 2. **Start a new session about every 10 rounds.** Open it in the project folder and say "run `pnpm harness <school>` and continue"
 3. **Look at contact sheets only.** `pnpm shots` and `pnpm patrol` write a compressed `sheet.jpg`. Open a single original only when a detail matters, and never several large PNG files in a row
 4. **Send long command output to a file and read its end.** Do not print a whole log into the session
-5. **Only one session changes the project at a time.** Close the old window before you open a new session, otherwise both may edit the same files
+5. **One session per lane, each in its own worktree.** Buildings and surroundings may go on at the same time by the rules in [LANES.md](LANES.md). Within a lane, close the old window before you open a new session
 
 ## Cleaning up
 
