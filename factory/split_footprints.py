@@ -16,7 +16,7 @@ def tags_of_part(tags, part):
 
 def parts_of(way, split):
     _, tags, ring = way
-    pieces = cut_ring(ring[:-1], split["between"])
+    pieces = cut_ring(ring[:-1], split["between"], [tuple(spot) for spot in split.get("along", [])])
     return [(part["id"], tags_of_part(tags, part), piece_around(part, pieces)) for part in split["parts"]]
 
 
@@ -27,10 +27,12 @@ def piece_around(part, pieces):
     return around[0]
 
 
-def cut_ring(corners, between):
-    first, second = sorted(min(range(len(corners)), key=lambda index: math.dist(corners[index], spot)) for spot in between)
-    keeping_start = corners[: first + 1] + corners[second:]
-    beyond = corners[first : second + 1]
+def cut_ring(corners, between, along):
+    start, end = (min(range(len(corners)), key=lambda index: math.dist(corners[index], spot)) for spot in between)
+    first, second = sorted((start, end))
+    bends = along if start == first else along[::-1]
+    keeping_start = corners[: first + 1] + bends + corners[second:]
+    beyond = corners[first : second + 1] + bends[::-1]
     return [ring + ring[:1] for ring in (keeping_start, beyond)]
 
 
