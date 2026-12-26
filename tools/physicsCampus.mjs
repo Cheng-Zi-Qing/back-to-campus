@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { readSchool, startLoader } from "./craftedParts.mjs";
 import { stretchesTo, walksFrom } from "./walkRoutes.mjs";
 
@@ -15,15 +16,23 @@ export async function openCampus(schoolId) {
   const { openCampusWalk } = await load("walk/openCampusWalk");
   const { isInsideRing } = await load("world/rings");
   const { distanceToRing, distanceToPath } = await load("world/segments");
+  const { createTravel } = await load("walk/travel");
+  const { createVolumes } = await load("world/buildings/volumes");
+  const { createHeightGrid } = await load("world/heightGrid");
   const { map, terrain: heights } = readSchool(schoolId);
   const crafted = await loadLandmarks(schoolId);
   const walk = await openCampusWalk(map, { heights, crafted });
   const { walls, decks, terrain } = walk;
+  const scan = readFileSync(`public/schools/${schoolId}/roofs.i16`);
+  const roofs = createHeightGrid(map.areaMeters, new Int16Array(scan.buffer, scan.byteOffset, scan.length / 2));
+  const flyer = createTravel({ surfaceAt: terrain.heightAt, isBlocked: () => false }, createVolumes(map.buildings, { ...crafted, roofAt: roofs.heightAt }).topAt);
   const { west, east, north, south } = map.areaMeters;
   const isInside = ({ x, z }) => x > west + EDGE_OF_MAP && x < east - EDGE_OF_MAP && z > north + EDGE_OF_MAP && z < south - EDGE_OF_MAP;
   const isWalled = (x, z) => walls.some((ring) => isInsideRing(ring, x, z));
   const rooms = walls.filter((ring) => Math.min(...ring.map(([x, z], index) => Math.hypot(x - ring[(index + 1) % ring.length][0], z - ring[(index + 1) % ring.length][1]))) > THINNEST_ROOM);
   const isIndoors = ([x, z]) => rooms.some((ring) => isInsideRing(ring, x, z)) || (isWalled(x, z) && map.buildings.some(({ ring }) => isInsideRing(ring, x, z)));
+
+  const isWithin = ({ ring }, { x, z }) => isInsideRing(ring, x, z) && isIndoors([x, z]);
 
   function routes() {
     const start = crafted.start ?? map.places[0] ?? { x: 0, z: 0 };
@@ -48,5 +57,5 @@ export async function openCampus(schoolId) {
     return [`ground ${terrain.heightAt(x, z).toFixed(1)}`, `${beside.length} walls`, `${under.length} decks`, ...(building?.name ? [building.name] : [])].join(", ");
   }
 
-  return { map, isInside, isWalled, routes, describe, buildingAcross, ...walk, close: () => server.close() };
+  return { map, isInside, isWalled, routes, describe, buildingAcross, isWithin, flyer, ...walk, close: () => server.close() };
 }

@@ -1,12 +1,14 @@
 import { fork } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { openCampus } from "./physicsCampus.mjs";
-import { measureFall, measureJump, measurePace, physicsFaults, pushAgainst, TICK, walkInto } from "./physicsFaults.mjs";
+import { fliesInto, measureFall, measureJump, measurePace, physicsFaults, pushAgainst, TICK, walkInto } from "./physicsFaults.mjs";
 
 const [schoolId] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm physics <school>");
 const TREES = 240;
 const SLOPES = 120;
+const BUILDINGS = 300;
+const LOWEST_FLOWN_AT = 3;
 const TOO_STEEP = Math.tan((55 * Math.PI) / 180);
 const LOW_EDGE = 0.5;
 const HIGH_EDGE = 1.4;
@@ -17,7 +19,7 @@ const BESIDE_DECK = 1.2;
 const BARE = 0.25;
 
 const walkers = Promise.all(Array.from({ length: WALKERS }, (_, part) => sendWalker(part)));
-const { map, body, terrain, decks, posts, isInside, isWalled, routes, close } = await openCampus(schoolId);
+const { map, body, terrain, decks, posts, isInside, isWalled, isWithin, flyer, routes, close } = await openCampus(schoolId);
 const area = map.areaMeters;
 const evenly = (all, count) => all.filter((_, index) => index % Math.max(1, Math.floor(all.length / count)) === 0).slice(0, count);
 const isDry = ({ x, z }) => terrain.heightAt(x, z) > map.waterLevel + 0.3;
@@ -83,6 +85,10 @@ const pushes = [
   push("trees", evenly(posts.filter(({ what }) => what === "tree"), TREES)),
   push("lamps", posts.filter(({ what }) => what === "lamp")),
 ];
+const flownAt = evenly(map.buildings.filter(({ type, eaves, ring }) => type === "campus" || (type !== "skywalk" && type !== "canopy" && type !== "shelter" && eaves - terrain.heightAt(...ring[0]) > LOWEST_FLOWN_AT)), BUILDINGS);
+const flownInto = flownAt.filter((building) => fliesInto(flyer, { building, isWithin, isWalled, groundAt: terrain.heightAt }));
+say(`buildings: flown against ${flownAt.length} from four sides and from above, came into ${flownInto.length}`);
+for (const { name, id } of flownInto.slice(0, SHOWN)) say(`  flown into ${name ?? id}`);
 for (const { what, tried, through } of pushes) say(`${what}: pushed against ${tried}, went through ${through}`);
 const [pace, jump, fall] = [measurePace(body, flat), measureJump(body, flat), measureFall(body, flat)];
 say(`walks ${pace.speed.toFixed(2)} m/s, stops after ${pace.stop.toFixed(2)} m, jumps ${jump.rise.toFixed(2)} m, falls 3 m in ${fall.toFixed(2)} s`);
@@ -105,7 +111,7 @@ for (const { x, z, to, beside } of stuck.slice(0, SHOWN)) say(`  stuck at ${x.to
 for (const { x, z, through } of halted.filter(({ through }) => through !== undefined)) say(`the map draws a walk through ${through}, so one stops at ${x.toFixed(1)},${z.toFixed(1)}`);
 if (cutOff.length > 0) say(`no walk on the map leads to ${cutOff.join(", ")}`);
 
-const faults = physicsFaults({ pushes, pace, jump, fall, ledges: { tried: ledgeWalks.length, jumped: lifted.length }, hills: { tried: hillWalks.length, climbed: climbed.length }, stuck, stepMs });
+const faults = physicsFaults({ pushes: [...pushes, { what: "buildings, flying", tried: flownAt.length, through: flownInto.length }], pace, jump, fall, ledges: { tried: ledgeWalks.length, jumped: lifted.length }, hills: { tried: hillWalks.length, climbed: climbed.length }, stuck, stepMs });
 for (const fault of faults) say(`  FAULT ${fault}`);
 say(faults.length > 0 ? "NOT PASSED" : "PASSED");
 if (faults.length > 0) process.exitCode = 1;

@@ -12,6 +12,7 @@ What you see must also be what you feel: a trunk stops you, a kerb is a step, a 
 | Down | 9.81 m/s2, 3 m in 0.78 s | The same |
 | Jump | 0.25 to 0.7 m | A short press of the space bar; holding it still flies |
 | Things | Trunks, lamp posts, walls, railings of bridges | A solid for each, made from the map package and the landmark files, never placed by hand a second time |
+| Buildings, in flight | One cannot fly through a wall or a roof | Walls stop the flight and one slides along them; coming down over a building one stays above its roof. `src/world/buildings/volumes.ts` gives footprint and measured roof |
 | Water | Wading gets slower with depth, then one floats | The same; no wall at the waterline |
 
 - **Shapes come from the data.** One list of solids for every school; if something can be walked through, its shape is missing in that list
@@ -27,7 +28,8 @@ What you see must also be what you feel: a trunk stops you, a kerb is a step, a 
 2. Measures pace, stopping, a jump and a fall
 3. Walks against the edges of decks 0.5 to 1.4 m high, and up slopes over 55 degrees
 4. Runs all the walks that lead to the named places, going around what is in the way, and reports where it gets stuck
-5. Measures the time of one tick
+5. Flies against 300 buildings from four sides and from above, at half their height; without solid buildings it came into 300 of 300
+6. Measures the time of one tick
 
 The first run, on a point that slid over the ground, failed in ten ways: 235 of 235 trees and 27 of 27 lamps walked through, 57 of 120 edges climbed at once, 104 of 120 slopes walked up, 15 places to get stuck.
 

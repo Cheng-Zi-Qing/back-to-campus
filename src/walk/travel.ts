@@ -1,5 +1,5 @@
 import type { CampusBody, Footing, Spot } from "../physics/campusBody";
-import { stepFlyer } from "./flyer";
+import { stepFlyerOutside } from "./flyer";
 import { stepWalker } from "./walker";
 import type { WalkWorld } from "./walker";
 
@@ -15,7 +15,9 @@ export type Travel = Readonly<{
 export const HOLD_TO_FLY_SECONDS = 0.35;
 const FROM_ABOVE = 0.5;
 
-export function createTravel(world: WalkWorld): Travel {
+const NO_BUILDINGS = (): number => Number.NEGATIVE_INFINITY;
+
+export function createTravel(world: WalkWorld, topAt: (x: number, z: number) => number = NO_BUILDINGS): Travel {
   let spot: Spot = { x: 0, y: 0, z: 0 };
   let body: CampusBody | undefined;
   let isFlying = false;
@@ -24,7 +26,7 @@ export function createTravel(world: WalkWorld): Travel {
   const standAt = (place: Spot): Spot => (body === undefined ? place : body.place({ ...place, y: body.surfaceBelow(place) }));
 
   function fly(input: TravelInput): Spot {
-    const flight = stepFlyer(spot, input, world.surfaceAt);
+    const flight = stepFlyerOutside(spot, input, { groundAt: world.surfaceAt, topAt });
     const hasLanded = !flight.isFlying && body !== undefined;
     isFlying = flight.isFlying;
     return hasLanded ? standAt({ ...flight.position, y: flight.position.y + FROM_ABOVE }) : flight.position;

@@ -30,6 +30,31 @@ export function pushAgainst(body, { x, z, radius, turn = 0 }) {
   return nearest < radius;
 }
 
+const FLY_TICKS = 100;
+const FLY_TICK = 1 / 20;
+const OUTSIDE = 12;
+const HIGH_ABOVE = 25;
+const UNDER_EAVES = 1;
+const OFF_THE_GROUND = 2;
+
+export function fliesInto(flyer, { building, isWithin, isWalled, groundAt }) {
+  const [xs, zs] = [building.ring.map(([x]) => x), building.ring.map(([, z]) => z)];
+  const [west, east, north, south] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  const [x, z] = [(west + east) / 2, (north + south) / 2];
+  const still = { forward: 0, right: 0, up: 0, heading: 0, pitch: 0, isRunning: false, seconds: FLY_TICK };
+  const isIn = (spot) => spot.y < building.eaves - UNDER_EAVES && isWithin(building, spot);
+  const enters = (from, height, held) => {
+    flyer.goTo(from);
+    const lifted = Math.max(height, flyer.spot().y + OFF_THE_GROUND);
+    for (let tick = 0; tick < FLY_TICKS * 4 && flyer.spot().y < lifted; tick++) flyer.step({ ...still, up: 1 });
+    if (isIn(flyer.spot())) return false;
+    return Array.from({ length: FLY_TICKS }).some(() => isIn(flyer.step({ ...still, ...held })));
+  };
+  const half = (groundAt(x, z) + building.eaves) / 2;
+  const sides = [[x, south + OUTSIDE, 0], [east + OUTSIDE, z, Math.PI / 2], [x, north - OUTSIDE, Math.PI], [west - OUTSIDE, z, -Math.PI / 2]];
+  return sides.filter(([fromX, fromZ]) => !isWalled(fromX, fromZ)).some(([fromX, fromZ, heading]) => enters({ x: fromX, z: fromZ }, half, { forward: 1, heading })) || enters({ x, z }, building.eaves + HIGH_ABOVE, { up: -1 });
+}
+
 export function measurePace(body, spot) {
   const from = body.place(spot);
   const first = body.step({ ...STILL, forward: 1 });
