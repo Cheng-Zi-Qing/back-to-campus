@@ -1420,3 +1420,12 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - When a camera misses scanned corners by up to 6 pixels with every choice of corners and zoom, leave that view out of `golden/sightlines.json` and use a closer picture from the same spot
 - A strip of grass 0.3 m wide along a wall means that the paved ring ends before the wall. Let the ring of a `pavedAreas` entry run 1 m under the building
 - When `node_modules` in a worktree is a link to the main checkout and the two `package.json` files differ, every `pnpm` command in the worktree removes the packages it does not list from the main checkout. Set `pnpm_config_verify_deps_before_run=false` in that shell before the first command
+
+## Where two stands of a stadium meet (`Kinnick Stadium`, 2026-12-26)
+- The user saw gray plates hanging between the stands. They were patches: each deck had been cut off as a whole, which left a triangle open, and flat sheets were laid over the triangles. **A patch over a gap hides the fault, it does not close it.** Find out why the gap is there
+- Two causes lay under it. The rows were not cut one by one along the line where the stands meet (now `cutSouthAt` in `grandstand.ts`), and the whole wing stood 1.5 m out of place
+- To place a stand, take scan heights by distance from the back wall, in three strips along each side. Strips of one side must agree with each other (if not, the direction is wrong); sides of one stand must show the same profile, shifted (the shift is the error)
+- Sample points in the middle of a stand say nothing about its corners. Put test points on both sides of every seam
+- `pnpm paper` finds sheets with an open edge. Close them with what is really there: a wall, a fascia, a kerb. Benches and other narrow sheets are left out
+- The team's own website had a photo tour of the rebuilt stand, taken from exactly these corners. Search for the opening day or the media tour of a renovation before marking a corner as guessed
+- Do not estimate a test height from a printed grid: take the median of the scan points within half a meter of the spot
