@@ -1,5 +1,6 @@
 import { Box3, Mesh } from "three";
 import { loadCrafted, readSchool, startLoader } from "./craftedParts.mjs";
+import { scanAround } from "./scanAround.mjs";
 
 const [schoolId, wanted = ""] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm paper <school> [part of a file name]");
@@ -28,6 +29,7 @@ try {
   const total = faults.reduce((sum, { open }) => sum + open, 0);
   say(`${faults.length} sheets in ${chosen.length} buildings show a paper-thin edge, ${total.toFixed(0)} m in all`);
   for (const { name, material, open, x, y, z, view: [toX, toY, toZ] } of faults.toSorted((a, b) => b.open - a.open)) say(`  FAULT ${name}: ${material}, ${open.toFixed(1)} m open, around ${x.toFixed(1)},${z.toFixed(1)} at height ${y.toFixed(1)}, seen from ${(x + toX * SEEN_FROM).toFixed(1)},${(z + toZ * SEEN_FROM).toFixed(1)} at height ${(y + toY * SEEN_FROM).toFixed(1)}`);
+  if (faults.length > 0) say(`before closing an edge with a wall, see how high the roof is there, such as: ${scanAround(schoolId, faults[0])}`);
   say(faults.length === 0 ? "PASSED" : "NOT PASSED");
   process.exitCode = faults.length === 0 ? 0 : 1;
 } finally {
