@@ -64,11 +64,17 @@ def building_ids(places: list[dict], wanted: str) -> list[int]:
     return [int(wanted)] if place is None else [place["osm"]["id"], *place.get("madeOf", [])]
 
 
-def aerial_picture(package: Path, area: dict[str, float], window: Window) -> Image.Image:
-    aerial = Image.open(package / "aerial.jpg")
+def aerial_part(file: Path, area: dict[str, float], corners: tuple[float, float, float, float], size: tuple[int, int]) -> Image.Image:
+    aerial = Image.open(file)
     across, down = aerial.width / (area["east"] - area["west"]), aerial.height / (area["south"] - area["north"])
-    box = (int((window.west - area["west"]) * across), int((window.north - area["north"]) * down), int((window.east - area["west"]) * across), int((window.south - area["north"]) * down))
-    return aerial.crop(box).resize(((window.east - window.west) * PIXELS_PER_METER, (window.south - window.north) * PIXELS_PER_METER))
+    west, north, east, south = corners
+    box = tuple(round(edge) for edge in ((west - area["west"]) * across, (north - area["north"]) * down, (east - area["west"]) * across, (south - area["north"]) * down))
+    return aerial.crop(box).resize(size)
+
+
+def aerial_picture(package: Path, area: dict[str, float], window: Window) -> Image.Image:
+    size = ((window.east - window.west) * PIXELS_PER_METER, (window.south - window.north) * PIXELS_PER_METER)
+    return aerial_part(package / "aerial.jpg", area, (window.west, window.north, window.east, window.south), size)
 
 
 def draw_guides(picture: Image.Image, rings: list[list[list[float]]], window: Window) -> None:
