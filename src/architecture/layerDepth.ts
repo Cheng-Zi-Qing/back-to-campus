@@ -10,8 +10,13 @@ const DIGITS = 6;
 
 const SHIFT_GLSL = /* glsl */ `
 #if defined( ${TOWARD} ) && defined( USE_REVERSED_DEPTH_BUFFER )
-  float nearerView = mvPosition.z + ${TOWARD};
-  if (nearerView < 0.0) gl_Position.z = (projectionMatrix[2][2] * nearerView + projectionMatrix[3][2]) * (mvPosition.z / nearerView);
+  vec3 layerNormal = normal;
+  #ifdef USE_INSTANCING
+    layerNormal = mat3( instanceMatrix ) * layerNormal;
+  #endif
+  layerNormal = normalize( normalMatrix * layerNormal );
+  mvPosition.xyz -= layerNormal * sign( dot( layerNormal, mvPosition.xyz ) ) * ${TOWARD};
+  gl_Position = projectionMatrix * mvPosition;
 #endif
 `;
 

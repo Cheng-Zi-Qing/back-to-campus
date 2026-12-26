@@ -40,6 +40,7 @@ from road_lanes import BIKE_LANE_WIDTH, backward_lanes, bike_lanes, crossing_mar
 from road_surfaces import lightness, with_seen_surfaces
 from roof_boxes import boxes_on_tiers, find_roof_boxes, without_next_door
 from sloped_wings import roofed_parts
+from foreign_heights import capped_roof, without_crane_arms
 from quays import CLOSE_TO_BRIDGE, quay_lines
 from retaining import with_retaining_walls
 from shores import rock_mask, rounded_banks, rubble_mask, sand_mask, scatter_rocks, sloping_beach
@@ -589,6 +590,8 @@ def main(school_id):
         if measured is not None and not is_stepped:
             eaves = eaves_under_ridge(measured, inside, rim=eaves)
         if is_stepped and identity not in crafted and inside.sum() > SMALLEST_STEPPED:
+            caps = [(site.raster([cap["ring"]])[window], cap["height"]) for cap in school.get("roofCaps", []) if cap["building"] == identity]
+            measured = without_crane_arms(capped_roof(measured, caps), inside)
             measured = without_next_door(measured, inside, np.where(built[window], roof_here, np.nan), eaves)
             standing = inside & (measured - ground_here > LEAST_STOREY)
             eaves = lowest_level(measured, standing, eaves) if standing.any() else eaves

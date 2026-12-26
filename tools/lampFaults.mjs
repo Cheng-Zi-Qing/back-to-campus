@@ -1,4 +1,7 @@
 const SAME_SPOT_METERS = 1.5;
+const DROP_METERS = 0.5;
+const SAME_LEVEL_METERS = 0.3;
+const AROUND = Array.from({ length: 8 }, (_, index) => (index * Math.PI) / 4).map((turn) => [Math.cos(turn) * SAME_SPOT_METERS, Math.sin(turn) * SAME_SPOT_METERS]);
 
 function distanceToSegment([x, z], [[fromX, fromZ], [toX, toZ]]) {
   const [alongX, alongZ] = [toX - fromX, toZ - fromZ];
@@ -24,12 +27,23 @@ function pairUp(drawn, seen) {
   return taken;
 }
 
-export function lampFaults({ drawn, cases, walks }) {
-  const seen = cases.flatMap(({ name, lamps }) => lamps.map(([x, z]) => ({ name, x, z })));
+function levelFaults(drawn, seen, footAt) {
+  return drawn.flatMap((lamp) => {
+    const answer = seen.filter(({ x, z }) => Math.hypot(x - lamp.x, z - lamp.z) <= SAME_SPOT_METERS)[0];
+    const foot = footAt(lamp.x, lamp.z);
+    if (answer?.level !== undefined) return Math.abs(foot - answer.level) > SAME_LEVEL_METERS ? [`the lamp at ${nameOf(lamp)} has its foot at ${Number(foot.toFixed(2))} and was seen at ${answer.level}`] : [];
+    const isBesideDrop = AROUND.some(([east, south]) => Math.abs(footAt(lamp.x + east, lamp.z + south) - foot) > DROP_METERS);
+    return isBesideDrop ? [`the lamp at ${nameOf(lamp)} stands beside a drop: look which side it is on and give the case a level`] : [];
+  });
+}
+
+export function lampFaults({ drawn, cases, walks, footAt = () => 0 }) {
+  const seen = cases.flatMap(({ name, lamps, level }) => lamps.map(([x, z]) => ({ name, x, z, level })));
   const paired = pairUp(drawn, seen);
   return [
     ...drawn.filter((lamp) => !paired.has(lamp)).map((lamp) => `the lamp at ${nameOf(lamp)} has no photo behind it`),
     ...seen.filter((answer) => !paired.has(answer)).map((answer) => `${answer.name}: a lamp was seen at ${nameOf(answer)} and none is drawn there`),
     ...drawn.filter((lamp) => isInTheWay(lamp, walks)).map((lamp) => `the lamp at ${nameOf(lamp)} stands on a walk, in the way`),
+    ...levelFaults(drawn, seen, footAt),
   ];
 }
