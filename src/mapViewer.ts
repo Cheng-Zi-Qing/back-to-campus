@@ -25,7 +25,7 @@ import { breezeAt, veerAt } from "./atmosphere/breeze";
 import { WEATHER, weatherOf } from "./atmosphere/weather";
 import type { TimeOfDay } from "./atmosphere/weather";
 import { breathe } from "./app/breathe";
-import { warmUp } from "./look/warmUp";
+import { compileAhead, warmUp } from "./look/warmUp";
 import { createCampusSound } from "./sound/campusSound";
 import { createSunShafts } from "./atmosphere/sunShafts";
 import { requirePresent } from "./invariant";
@@ -78,6 +78,8 @@ import { tiledMaterial } from "./assets/materials/tiledMaterial";
 import { createRubbleTextures } from "./architecture/rubble";
 import { loadMemories, withMemories } from "./world/memories";
 import { createShoreRocks } from "./world/shoreRocks";
+import { gatherAlike } from "./world/gathered";
+import type { Gathering } from "./world/gathered";
 import { mirrorOnlyWhenSeen } from "./world/mirror";
 import { belongsTo, partOf, piecesOf } from "./world/parts";
 import { createPlanner } from "./world/planner";
@@ -467,18 +469,20 @@ if (new URLSearchParams(window.location.search).has("inspect")) {
     walls: [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).map(({ ring }) => ring), ...crafted.walls],
     trees: planted, lamps: lampSpots, signs: signSpots, waterLevel: summary.waterLevel, walks: generated.lines.filter(({ kind, tunnel }) => TRIED_WAYS.has(kind) && !tunnel),
     standAt: (sight) => { photoSight = sight; },
-    draw: () => composer.render(), showWhole: () => { planner.showWhole(); ground.blades.showWhole(); }, effects: createEffects({ renderer, composer, occlusion, withoutOcclusion, passes: { "sun shafts": shafts.pass, bloom, "smooth edges": smoothEdges, "drawn grade": drawnGrade } }), thingsOf: (part) => [...scene.children, ...grown.children].filter((thing) => partOf(thing) === part),
+    draw: () => composer.render(), showWhole: () => { planner.showWhole(); ground.blades.showWhole(); gathering?.showApart(); }, effects: createEffects({ renderer, composer, occlusion, withoutOcclusion, passes: { "sun shafts": shafts.pass, bloom, "smooth edges": smoothEdges, "drawn grade": drawnGrade } }), thingsOf: (part) => [...scene.children, ...grown.children].filter((thing) => partOf(thing) === part),
     camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); },
   }) });
 }
 const still = new Set<Object3D>([ground.group, buildings.group, trees, grown]);
 const moving = scene.children.filter((child) => !still.has(child));
 let isGrown = false;
+let gathering: Gathering | undefined;
 function growRest(): void {
   if (isGrown) return;
   growth.growFor(position, opening?.isPlaying() ? GROWTH_MS_WHILE_DREAMING : GROWTH_MS_PER_FRAME);
   if (!growth.isDone()) return;
   isGrown = true;
+  gathering = gatherAlike([...scene.children.filter((thing) => thing !== grown), ...grown.children], { site: grown, prepare: (batch) => compileAhead(renderer, batch, { scene, camera, target: composer.renderTarget1 }) });
   void picturesArrived().then(() => { document.body.dataset["grown"] = "yes"; });
   void giveWeight();
   void sharpenPictures();
@@ -534,6 +538,7 @@ function moveWorld(seconds: number, shaded: WalkerPosition): void {
   ground.blades.follow(camera, { seconds: elapsedSeconds, breeze, veer: veerAt(elapsedSeconds, visitSeed) });
   planner.follow(camera.position, camera.fov / FIELD_OF_VIEW);
   buildings.follow(camera.position);
+  gathering?.follow();
   signs.follow(camera.position);
   shopNames.follow(camera.position);
   dressIn(look, signs.group);

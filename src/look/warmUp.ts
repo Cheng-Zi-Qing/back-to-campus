@@ -1,5 +1,5 @@
 import { Frustum, Material, Matrix4, Mesh, Texture } from "three";
-import type { Camera, Scene, WebGLRenderer, WebGLRenderTarget } from "three";
+import type { Camera, Object3D, Scene, WebGLProgram, WebGLRenderer, WebGLRenderTarget } from "three";
 import { breathe } from "../app/breathe";
 
 type FirstFrame = Readonly<{ scene: Scene; camera: Camera; target: WebGLRenderTarget; pictures: readonly Texture[] }>;
@@ -15,6 +15,19 @@ export async function warmUp(renderer: WebGLRenderer, { scene, camera, target, p
     renderer.initTexture(picture);
     await cardIsDone(renderer);
   }
+}
+
+type Newcomer = Readonly<{ scene: Scene; camera: Camera; target: WebGLRenderTarget }>;
+type Compiler = Pick<WebGLRenderer, "getRenderTarget" | "setRenderTarget" | "compile"> & Readonly<{ info: Readonly<{ programs: readonly WebGLProgram[] | null }> }>;
+
+export async function compileAhead(renderer: Compiler, thing: Object3D, { scene, camera, target }: Newcomer): Promise<void> {
+  const known = new Set(renderer.info.programs);
+  const before = renderer.getRenderTarget();
+  renderer.setRenderTarget(target);
+  renderer.compile(thing, camera, scene);
+  renderer.setRenderTarget(before);
+  const fresh = (renderer.info.programs ?? []).filter((program) => !known.has(program)).map((program) => program as unknown as Readonly<{ isReady: () => boolean }>);
+  while (!fresh.every((program) => program.isReady())) await breathe();
 }
 
 export function picturesInView(scene: Scene, camera: Camera): ReadonlySet<Texture> {
