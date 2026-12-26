@@ -138,7 +138,7 @@ Baking the ground into pictures ahead was the next step planned. Measured first,
 - About 200 single pixels of 920000 differ, along slab joints and lawn edges, where rounding puts a pixel on the other side of the joint
 - The versions were drawn by turns in one browser, pages that wait held still. A run of `pnpm frames` beside another program using the card gave 23 ms where this gave 13: compare by turns, never with a number from another day
 
-## Shadows rest when nothing moves (2026-12-26)
+## Shadows stay on the ground and are drawn seldom (2026-12-26)
 
 The sharp shadows around the viewer were drawn again in every picture, about 200 objects by day and 340 at sunset, although nothing that casts a shadow moves in the wind: leaves sway, their shadows never did.
 
@@ -151,9 +151,9 @@ The sharp shadows around the viewer were drawn again in every picture, about 200
 | `Mayflower Residence Hall` | 13.4 | 12.9 | 14.3 | 13.3 |
 | `Old Capitol Museum` | 11.0 | 10.0 | 14.1 | 11.3 |
 
-- They are drawn in every picture while the viewer or the camera moves and for 60 pictures after, because buildings nearby still change to their fine form one by one. Then they rest, and are drawn once in 60 pictures, so that a forgotten cause stays wrong for a second at most (`src/atmosphere/sunShadows.ts`)
-- A standing body trembles by a fifth of a millimeter and slides downhill by a tenth of one a second, so only 5 mm count as moving. The first version compared exactly and never rested outside of `pnpm same`, which holds time still: **count the redraws with time running too**
-- **Walking costs what it did before.** Turning the head on the spot is free, since the camera does not move
+- They are drawn again after 4 m of walking, for 60 pictures after a jump or a change of time or look, and otherwise once in 60 pictures, so that a forgotten cause stays wrong for a second at most (`src/atmosphere/sunShadows.ts`). Walking 240 pictures draws them 4 times
+- **The map of shadows lies on a grid fixed to the ground**: its frame is shifted by less than a pixel, so that a shadow falls on the same pixels wherever the viewer stands. Before, it slid along with every step and all edges crawled: with camera and wind held still and only the viewer moving, 2000 to 4800 of 920000 pixels changed in every picture by day, now none between two drawings and at most 400 in the picture that draws anew
+- First, drawing them only when nothing moves was tried with an exact comparison. It never rested outside of `pnpm same`, which holds time still, because a standing body trembles by a fifth of a millimeter: **count the redraws with time running too**
 - Anything new that moves and casts a shadow must call `drawShadowsAgain`, or it will jerk once a second. This includes shadows of leaves in the wind, if they are ever made to sway
-- Inspectors hide things and measure, so shadows are drawn afresh for every picture they take (`src/inspect/freshShadows.ts`). `pnpm frames` therefore still shows the cost while walking
+- Inspectors hide things and measure, so shadows are drawn afresh for every picture they take (`src/inspect/freshShadows.ts`). `pnpm frames` therefore still counts them in every picture
 - The far layer moves its middle only after 200 m; drawing it again at another place changes single pixels far away. When comparing pictures, do not have it drawn again in between
