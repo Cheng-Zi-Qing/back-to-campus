@@ -8,6 +8,11 @@ describe("which material wins where two lie in one plane", () => {
     expect(isSettled(front, back)).toBe(true);
   });
 
+  it("puts blocks cut from one stone over the laid courses beside them", () => {
+    expect(isInFront("wholeStone", "smoothStone")).toBe(true);
+    expect(isSettled("wholeStone", "smoothStone")).toBe(true);
+  });
+
   it("keeps glass behind every frame, whatever the frame is made of", () => {
     for (const frame of ["redBrick", "castStone", "concrete", "sash", "bronze"]) expect(isInFront(frame, "curtainGlass")).toBe(true);
   });
