@@ -120,3 +120,20 @@ Many pictures were drawn in a row and the quickest round counted: with one pictu
 ## Pictures a material may read (2026-12-26)
 
 The ground reads 15 pictures in its fragment shader, 16 is the most a graphics card has to offer: one more and it is not drawn on many computers. The browser console says "Trying to use 17 texture units"; that is a false alarm, since three.js also counts the two pictures `JoinedMesh` reads in the vertex shader, which have their own limit. Baking the ground ahead must bring the number down before anything new is added to it.
+
+## Why the ground is not baked (2026-12-26)
+
+Baking the ground into pictures ahead was the next step planned. Measured first, it is not worth doing:
+
+| Milliseconds of one picture, 1.5 pixels per point | Before | Only what is there | One flat color |
+|---|---|---|---|
+| Lawn at one's feet | 11.3 | 10.8 | 8.8 |
+| `The Pentacrest`, standing | 8.9 | 8.5 | 7.5 |
+| Street | 14.5 | 13.8 | 11.9 |
+| From 60 m up | 16.1 | 15.4 | 12.3 |
+| `Mayflower Residence Hall` | 13.7 | 13.2 | 10.9 |
+
+- All shading of the ground is worth 1.4 to 3.8 ms, a flat color being the least it can cost. At 5 cm a pixel the campus is 3168 million pixels; anything coarser is blurred at one's feet
+- The shader worked out lawn, slabs, tar, brick and yards for every pixel and mixed them by shares that were mostly zero. Now it works out only what is there. Pictures are still read outside the branches: inside, the card chooses another sharpness
+- About 200 single pixels of 920000 differ, along slab joints and lawn edges, where rounding puts a pixel on the other side of the joint
+- The versions were drawn by turns in one browser, pages that wait held still. A run of `pnpm frames` beside another program using the card gave 23 ms where this gave 13: compare by turns, never with a number from another day

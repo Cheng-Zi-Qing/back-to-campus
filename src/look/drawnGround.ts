@@ -1,14 +1,19 @@
 import { HAS_FALLEN_LEAVES, SEASON } from "../assets/materials/season";
 
-export const DRAWN_GROUND_GLSL = /* glsl */ `
+export const DRAWN_LAWN_GLSL = /* glsl */ `
   #ifdef DRAWN
     float wash = spotNoise(vSpot / 6.0) * 0.55 + spotNoise(vSpot / 1.7 + 9.0) * 0.3 + spotNoise(vSpot * 1.9) * 0.15;
     vec3 meadow = mix(vec3(0.17, 0.34, 0.1), vec3(0.3, 0.46, 0.12), smoothstep(0.4, 0.62, wash));
     float strokes = spotNoise(vec2(vSpot.x * 16.0, vSpot.y * 4.0)) * spotNoise(vSpot * 5.0 + 4.0);
     lawn = mix(meadow, vec3(0.42, 0.56, 0.18), smoothstep(0.42, 0.5, strokes) * 0.55 * isNearby);
     lawn = mix(lawn, meadow * 0.72, smoothstep(0.1, 0.04, strokes) * 0.35 * isNearby);
+  #endif
+`;
+
+export const DRAWN_PAVING_GLSL = /* glsl */ `
+  #ifdef DRAWN
     float slabWash = 0.93 + 0.12 * spotHash(slabOf(vSpot)) + 0.08 * (spotNoise(vSpot / 1.4) - 0.5);
-    concrete = vec3(0.58, 0.55, 0.47) * slabWash * mix(0.72, 1.0, mix(1.0, smoothstep(0.008, 0.03, joint), isNearby));
+    concrete = vec3(0.58, 0.55, 0.47) * slabWash * mix(0.72, 1.0, mix(1.0, smoothstep(0.008, 0.03, slabEdge(vSpot)), isNearby));
     float roadWash = 0.93 + 0.14 * spotNoise(vSpot / 2.6) + 0.05 * spotNoise(vSpot * 1.7);
     vec3 drawnPour = vec3(0.43, 0.42, 0.39);
     vec3 drawnBrick = vec3(0.4, 0.24, 0.19) * mix(0.85, 1.12, mix(0.5, spotHash(floor(brickSpot(vSpot))), isNearby));
