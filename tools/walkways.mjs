@@ -1,9 +1,11 @@
 import { launch, openMap } from "./openMap.mjs";
-import { readSchool } from "./craftedParts.mjs";
+import { readSchool, startLoader } from "./craftedParts.mjs";
+import { shotsFolder, takeFaultShots } from "./faultShots.mjs";
 import { entrancesOf, knownWays, openWays } from "./openWays.mjs";
 
-const [schoolId] = process.argv.slice(2);
-if (!schoolId) throw new Error("usage: pnpm walkways <school>");
+const [schoolId, ...rest] = process.argv.slice(2);
+const { folder } = shotsFolder(rest);
+if (!schoolId) throw new Error("usage: pnpm walkways <school> [--shots <folder outside the project>]");
 const NEAR_BUILDING = 25;
 const { map } = readSchool(schoolId);
 const browser = await launch();
@@ -21,3 +23,9 @@ for (const kind of [...new Set(once.map((fault) => fault.kind))]) {
 }
 say(once.length === 0 ? "PASSED" : "NOT PASSED");
 process.exitCode = once.length === 0 ? 0 : 1;
+if (folder !== undefined && once.length > 0) {
+  const server = await startLoader();
+  const { isInsideRing } = await server.ssrLoadModule("/src/world/rings.ts");
+  await server.close();
+  await takeFaultShots(once.map((fault) => ({ ...fault, label: `${fault.kind} ${besides(fault)}` })), { folder, schoolId, map, isInsideRing });
+}

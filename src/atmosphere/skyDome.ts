@@ -9,7 +9,11 @@ const DOME_VERTEX = /* glsl */ `
     vRay = position;
     vec4 turned = viewMatrix * vec4(position, 0.0);
     gl_Position = projectionMatrix * vec4(turned.xyz, 1.0);
-    gl_Position.z = gl_Position.w * 0.999999;
+    #ifdef USE_REVERSED_DEPTH_BUFFER
+      gl_Position.z = gl_Position.w * 0.000001;
+    #else
+      gl_Position.z = gl_Position.w * 0.999999;
+    #endif
   }
 `;
 

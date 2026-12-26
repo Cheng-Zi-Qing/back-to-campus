@@ -35,6 +35,12 @@ NAMES = (
     ("church", re.compile(r"\bChurch\b|\bChapel\b")),
 )
 OFF_THE_WALL = 2
+
+
+def is_ramp(tags):
+    return tags.get("building") in KINDS["ramp"] or NAMES[0][1].search(tags.get("name", "")) is not None
+
+
 SLOPED_KINDS = ("house", "apartment", "campus", "block")
 STOREYED_KINDS = ("campus", "apartment")
 LOWEST_STOREY, HIGHEST_STOREY, DORMITORY_STOREY = 2.6, 5.5, 3.1
@@ -271,6 +277,7 @@ def describe(summary, tags, school, layers):
             "type": kind,
             **(flat_roof(building) if kind == "canopy" else {}),
             "pillars": pillars_of(building["ring"], lines, kind),
+            **passages_of(name, school),
             "gates": find_gates({**building, "type": kind, "knownGates": school.get("knownGates", {}).get(name, {}).get("spots", [])}, lines),
             "doors": doors_of({**building, "type": kind}, name, school, lambda known: find_doors(known, lines, summary.get("entrances", []), street)),
             "street": street,
@@ -284,6 +291,14 @@ def describe(summary, tags, school, layers):
             "isUniversity": is_university(building, own_tags, school),
         })
     return {**summary, "lines": lines, "buildings": described, "signs": [{key: sign[key] for key in ("building", "x", "z", "facing", "title", "address", "scale") if key in sign} for sign in school.get("signs", [])]}
+
+
+def passages_of(name, school):
+    known = [passage for passage in school.get("passages", []) if passage["building"] == name]
+    unproven = next((passage for passage in known if not passage.get("evidence")), None)
+    if unproven is not None:
+        raise ValueError(f"the passage through {name} has no evidence")
+    return {"passages": [{key: passage[key] for key in ("ring", "clearance", "columns", "columnShape") if key in passage} for passage in known]} if known else {}
 
 
 def flat_roof(building):

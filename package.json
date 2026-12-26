@@ -36,6 +36,7 @@
     "photo:surface": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/surface_match.py",
     "photo:measure": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/photo_points.py",
     "building:check": "node tools/buildingCheck.mjs",
+    "earth": "node tools/earth.mjs",
     "inspect": "node tools/inspect.mjs",
     "score": "node tools/score.mjs",
     "evidence": "node tools/evidence.mjs",

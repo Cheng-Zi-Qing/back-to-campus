@@ -17,6 +17,7 @@ import { writePorch } from "./porch";
 import type { Recipe } from "./recipe";
 import { awningSpans, planFascia } from "./shopfront";
 import { isRaised, writeBelow } from "./raised";
+import { outsideHoles, writePassage } from "./passages";
 import { writeUnderRoof } from "./underRoof";
 import { writeUnderside } from "./underside";
 import { floorLevels } from "./wallPlan";
@@ -48,8 +49,9 @@ export function writeBuilding(writers: Writers, { masses }: BuildingPlan, scene:
     const { recipe } = mass;
     if (mass.building.isOpenRoof) writeStand(writers, recipe, mass, scene.roofAt);
     else if (mass.building.type === "shelter") writePosts(writers, recipe, mass);
-    else for (const side of mass.sides) writeSide(writers, { mass, side, detail: scene.detail, foundation: isAloft(mass, masses) ? 0 : FOUNDATION_METERS });
+    else for (const side of mass.sides) writeSide(writers, { mass, side, detail: scene.detail, foot: isAloft(mass, masses) ? mass.building.ground : mass.foot });
     if (isAloft(mass, masses)) writeUnderside(writers, mass);
+    for (const passage of mass.passages ?? []) writePassage(writers, passage, mass);
     if (isRaised(mass.building)) writeBelow(writers, mass.building);
     const roofTint = tintOf(mass.building.roofColor ?? ROOF_FALLBACK);
     const shapes = roofShapes(mass);
@@ -62,21 +64,21 @@ export function writeBuilding(writers: Writers, { masses }: BuildingPlan, scene:
 
 const isAloft = (mass: Mass, masses: readonly Mass[]): boolean => mass !== masses[0] || isRaised(mass.building);
 
-type SideInput = Readonly<{ mass: Mass; side: WallSide; detail: Detail; foundation: number }>;
+type SideInput = Readonly<{ mass: Mass; side: WallSide; detail: Detail; foot: number }>;
 
-function writeSide(writers: Writers, { mass, side, detail, foundation }: SideInput): void {
+function writeSide(writers: Writers, { mass, side, detail, foot }: SideInput): void {
   const { recipe } = side;
   const frame = wallFrame(side.from, side.to);
   const isFlat = mass.roof.length === 0;
   const top = isFlat ? mass.top + PARAPET_METERS : mass.top;
-  const low = isRaised(mass.building) ? mass.bottom : Math.min(mass.bottom, mass.building.ground - foundation);
+  const low = isRaised(mass.building) ? mass.bottom : Math.min(mass.bottom, foot);
   const footing: SurfaceKey = recipe.wall === "siding" ? "concrete" : recipe.wall;
-  writers[footing].quad(
-    [frame.at(0, low, 0), frame.at(frame.length, low, 0), frame.at(frame.length, mass.bottom, 0), frame.at(0, mass.bottom, 0)],
-    footing === recipe.wall ? tintOf(recipe.lowerWall?.tint ?? recipe.tint) : FOUNDATION_TINT,
-    [0, low, frame.length, mass.bottom],
-  );
-  writeWall(writers, recipe, { frame, bottom: mass.bottom, top: side.covered.length === 0 ? top : mass.top, rows: side.rows }, detail === "near");
+  const holes = side.holes ?? [];
+  const footTint = footing === recipe.wall ? tintOf(recipe.lowerWall?.tint ?? recipe.tint) : FOUNDATION_TINT;
+  for (const { left, right, bottom, top: high } of outsideHoles({ left: 0, right: frame.length, bottom: low, top: mass.bottom }, holes)) {
+    writers[footing].quad([frame.at(left, bottom, 0), frame.at(right, bottom, 0), frame.at(right, high, 0), frame.at(left, high, 0)], footTint, [left, bottom, right, high]);
+  }
+  writeWall(writers, recipe, { frame, bottom: mass.bottom, top: side.covered.length === 0 ? top : mass.top, rows: side.rows, holes }, detail === "near");
   if (recipe.floorLines !== undefined) writeFloorLines(writers, recipe, { frame, bottom: mass.bottom, top: mass.top, tint: tintOf(recipe.floorLines) });
   if (recipe.panelJoints !== undefined && detail === "near") writePanelJoints(writers, recipe, { frame, mass, side, tint: tintOf(recipe.panelJoints) });
   for (const entrance of doorsOf(side)) writeEntrance(writers, recipe, { frame, entrance, isNear: detail === "near" });

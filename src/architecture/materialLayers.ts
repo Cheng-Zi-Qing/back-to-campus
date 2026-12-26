@@ -1,4 +1,5 @@
 import type { Material } from "three";
+import { DEPTH } from "./stackedDepth";
 
 type Layer = Readonly<{ kind: RegExp; pushedBack: number }>;
 
@@ -19,7 +20,19 @@ const SLOPE_SHARE = 0.1;
 const layerOf = (material: string): Layer => LAYERS.find(({ kind }) => kind.test(material)) ?? TRIM;
 const isWindowInWall = (one: Layer, other: Layer): boolean => one === GLASS && WALLS.includes(other);
 
+export const pushedBackOf = (material: string): number => layerOf(material).pushedBack;
+export const LAYER_NAME = "layerName";
+
 export const isInFront = (one: string, other: string): boolean => layerOf(one).pushedBack < layerOf(other).pushedBack;
+
+const FAR_LOOK = { distance: 300, slant: Math.SQRT1_2, pixelsPerRadian: 665 } as const;
+
+export function leadToStayInFront(front: string, back: string): number {
+  const against = Math.max(0, layerOf(front).pushedBack - layerOf(back).pushedBack);
+  const { distance, slant, pixelsPerRadian } = FAR_LOOK;
+  const [steps, slope] = [(slant * distance ** 2) / (DEPTH.near * 2 ** DEPTH.bits), (SLOPE_SHARE * distance * slant) / pixelsPerRadian];
+  return against * (steps + slope);
+}
 
 export function isSettled(one: string, other: string): boolean {
   const [first, second] = [layerOf(one), layerOf(other)];
@@ -29,5 +42,6 @@ export function isSettled(one: string, other: string): boolean {
 export function inFirmLayer<Painted extends Material>(name: string, material: Painted): Painted {
   const { pushedBack } = layerOf(name);
   material.setValues({ polygonOffset: true, polygonOffsetFactor: pushedBack * SLOPE_SHARE, polygonOffsetUnits: pushedBack });
+  material.userData[LAYER_NAME] = name;
   return material;
 }

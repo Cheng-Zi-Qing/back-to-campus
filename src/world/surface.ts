@@ -11,12 +11,13 @@ const STEP_UP_METERS = 1.4;
 const RAIL_BODY = 0.25;
 const RAIL_REACH = { below: 0.7, above: 1.2 } as const;
 
-type Obstacle = Readonly<{ ring: Ring; level?: number }>;
+export type Obstacle = Readonly<{ ring: Ring; level?: number; open?: readonly Ring[] }>;
 
 export function createWalkWorld(terrain: HeightGrid, obstacles: readonly Obstacle[], decks: readonly Deck[]): WalkWorld {
-  const bounded = obstacles.map(({ ring, level }) => ({
+  const bounded = obstacles.map(({ ring, level, open = [] }) => ({
     ring,
     level,
+    open,
     west: Math.min(...ring.map(([x]) => x)) - BODY_RADIUS,
     east: Math.max(...ring.map(([x]) => x)) + BODY_RADIUS,
     north: Math.min(...ring.map(([, z]) => z)) - BODY_RADIUS,
@@ -27,7 +28,7 @@ export function createWalkWorld(terrain: HeightGrid, obstacles: readonly Obstacl
   return {
     isBlocked: (x, z, fromY) => {
       const near = bounded.filter(({ west, east, north, south }) => x > west && x < east && z > north && z < south);
-      return near.some(({ ring, level }) => (level === undefined ? around.some(([dx, dz]) => isInsideRing(ring, x + dx, z + dz)) : isAtRail(fromY, level) && distanceToRing(ring, [x, z]) < RAIL_BODY));
+      return near.some(({ ring, level, open }) => (level === undefined ? around.some(([dx, dz]) => isInsideRing(ring, x + dx, z + dz) && !open.some((way) => isInsideRing(way, x + dx, z + dz))) : isAtRail(fromY, level) && distanceToRing(ring, [x, z]) < RAIL_BODY));
     },
     surfaceAt: (x, z, fromY) => {
       const ground = terrain.heightAt(x, z);

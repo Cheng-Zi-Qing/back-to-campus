@@ -1,7 +1,7 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import type { Collider, World } from "@dimforge/rapier3d-compat";
 import type { HeightGrid } from "../world/heightGrid";
-import { isInsideRing } from "../world/rings";
+import { isWalledIn, standingSides } from "../world/buildings/passages";
 import { boundsOf, FENCE_HEIGHT } from "./solids";
 import type { Fence, Post, Slab, Solid, Wall } from "./solids";
 
@@ -74,7 +74,7 @@ export function createNearbySolids(world: World, terrain: HeightGrid, solids: re
       }
       world.step();
     },
-    wallsAround: (x, z) => [...standing].filter(([solid]) => solid.kind === "wall" && isInsideRing(solid.ring, x, z)).map(([, collider]) => collider),
+    wallsAround: (x, z) => [...standing].filter(([solid]) => solid.kind === "wall" && isWalledIn(solid, x, z)).map(([, collider]) => collider),
     clearOf: (spot, body) => {
       const beside = [...standing.keys()].filter((solid): solid is Wall | Post => (solid.kind === "wall" || solid.kind === "post") && solid.top > body.foot && solid.foot < body.head);
       return Array.from({ length: NUDGES }).reduce<Plan>((at) => beside.reduce<Plan>((moved, solid) => pushedFrom(solid, moved, body.radius), at), spot);
@@ -83,15 +83,15 @@ export function createNearbySolids(world: World, terrain: HeightGrid, solids: re
     isWithin: ({ handle }, spot, margin) => {
       const wall = wallOf.get(handle);
       if (wall === undefined) return false;
-      const [x, z] = nearestOnRing(wall.ring, spot);
-      return isInsideRing(wall.ring, spot.x, spot.z) || Math.hypot(x - spot.x, z - spot.z) < margin;
+      const [x, z] = nearestOnWall(wall, spot);
+      return isWalledIn(wall, spot.x, spot.z) || Math.hypot(x - spot.x, z - spot.z) < margin;
     },
   };
 }
 
 function pushedFrom(solid: Wall | Post, spot: Plan, radius: number): Plan {
-  if (solid.kind === "wall" && isInsideRing(solid.ring, spot.x, spot.z)) return spot;
-  const [nearX, nearZ] = solid.kind === "post" ? [solid.x, solid.z] : nearestOnRing(solid.ring, spot);
+  if (solid.kind === "wall" && isWalledIn(solid, spot.x, spot.z)) return spot;
+  const [nearX, nearZ] = solid.kind === "post" ? [solid.x, solid.z] : nearestOnWall(solid, spot);
   const reach = radius + (solid.kind === "post" ? solid.radius : 0);
   const gap = Math.hypot(spot.x - nearX, spot.z - nearZ);
   if (gap >= reach) return spot;
@@ -99,9 +99,8 @@ function pushedFrom(solid: Wall | Post, spot: Plan, radius: number): Plan {
   return { x: nearX + outX * reach, z: nearZ + outZ * reach };
 }
 
-function nearestOnRing(ring: Wall["ring"], { x, z }: Plan): readonly [number, number] {
-  const points = ring.map((from, index): readonly [number, number] => {
-    const to = ring[(index + 1) % ring.length] ?? from;
+function nearestOnWall(wall: Wall, { x, z }: Plan): readonly [number, number] {
+  const points = standingSides(wall).map(([from, to]): readonly [number, number] => {
     const [east, south] = [to[0] - from[0], to[1] - from[1]];
     const share = Math.min(1, Math.max(0, ((x - from[0]) * east + (z - from[1]) * south) / (east * east + south * south || 1)));
     return [from[0] + east * share, from[1] + south * share];
@@ -131,12 +130,11 @@ function shapeOf(solid: Solid): RAPIER.ColliderDesc | null {
   return solid.kind === "slab" ? prism(solid, { half: solid.width / 2, below: SLAB_THICKNESS, above: 0 }) : prism(solid, { half: FENCE_HALF, below: SLAB_THICKNESS, above: FENCE_HEIGHT });
 }
 
-function standingWall({ ring, foot, top }: Wall): RAPIER.ColliderDesc {
-  const corners = ring.flatMap(([x, z]) => [x, foot, z, x, top, z]);
-  const faces = ring.flatMap((_, index) => {
-    const [here, next] = [index * 2, ((index + 1) % ring.length) * 2];
-    return [here, next, here + 1, next, next + 1, here + 1];
-  });
+function standingWall(wall: Wall): RAPIER.ColliderDesc {
+  const { foot, top } = wall;
+  const sides = standingSides(wall);
+  const corners = sides.flatMap(([[fromX, fromZ], [toX, toZ]]) => [fromX, foot, fromZ, fromX, top, fromZ, toX, foot, toZ, toX, top, toZ]);
+  const faces = sides.flatMap((_, index) => [0, 2, 1, 2, 3, 1].map((corner) => index * 4 + corner));
   return RAPIER.ColliderDesc.trimesh(Float32Array.from(corners), Uint32Array.from(faces));
 }
 

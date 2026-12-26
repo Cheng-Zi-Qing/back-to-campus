@@ -21,7 +21,7 @@ from aerial_colors import levels_of, streets_of, without_haze
 from doors import entrances_in
 from dry_walks import raised_walks
 from geo import LocalFrame, join_segments
-from grading import grade_terrain, with_planting
+from grading import grade_terrain, with_planting, without_deck_tops, without_seat_heaps, without_wall_spill
 from grounds import named_grounds
 from ground_kinds import reached_on_foot, slab_grounds
 from lawns import crowns_on, ground_colors, judged_where_seen, straight_edges, without_doubtful, without_slivers
@@ -40,6 +40,7 @@ from road_lanes import BIKE_LANE_WIDTH, backward_lanes, bike_lanes, crossing_mar
 from road_surfaces import lightness, with_seen_surfaces
 from roof_boxes import boxes_on_tiers, find_roof_boxes, without_next_door
 from sloped_wings import roofed_parts
+from foreign_heights import capped_roof, without_crane_arms
 from quays import CLOSE_TO_BRIDGE, quay_lines
 from retaining import with_retaining_walls
 from shores import rock_mask, rounded_banks, rubble_mask, sand_mask, scatter_rocks, sloping_beach
@@ -203,6 +204,13 @@ ROAD_WIDTHS = {"primary": 14, "secondary": 13, "tertiary": 11, "unclassified": 9
 
 
 STEPS_REACH = 4
+
+
+HIGHEST_OVER_RIVER = 3
+
+
+def river_points(water, level):
+    return water[water[:, 1] < level + HIGHEST_OVER_RIVER]
 
 
 def is_open_water(tags, ring):
@@ -527,9 +535,11 @@ def main(school_id):
     built = site.raster([r for _, _, r in footprints])
     water_level = float(np.median(cloud[kind == WATER, 1]))
     ground = ndimage.median_filter(fill_gaps(grid_statistic(site, cloud[kind == GROUND], "median")), size=3)
+    ground = without_deck_tops(ground, [inside for inside in (site.raster([r]) for _, t, r in footprints if describe_buildings.is_ramp(t)) if inside.any()])
+    ground = without_wall_spill(ground, built)
     ground = grade_terrain(site, ndimage.gaussian_filter(ground, 0.7), school.get("terrainGrades", []))
     ground, retaining_walls = with_retaining_walls(site, ground, school.get("retainingWalls", []))
-    river = ndimage.binary_closing(~np.isnan(grid_statistic(site, cloud[kind == WATER], "median")), iterations=5)
+    river = ndimage.binary_closing(~np.isnan(grid_statistic(site, river_points(cloud[kind == WATER], water_level), "median")), iterations=5)
     for identity, tags, ring in features:
         if is_open_water(tags, ring):
             river |= site.raster([ring])
@@ -580,6 +590,8 @@ def main(school_id):
         if measured is not None and not is_stepped:
             eaves = eaves_under_ridge(measured, inside, rim=eaves)
         if is_stepped and identity not in crafted and inside.sum() > SMALLEST_STEPPED:
+            caps = [(site.raster([cap["ring"]])[window], cap["height"]) for cap in school.get("roofCaps", []) if cap["building"] == identity]
+            measured = without_crane_arms(capped_roof(measured, caps), inside)
             measured = without_next_door(measured, inside, np.where(built[window], roof_here, np.nan), eaves)
             standing = inside & (measured - ground_here > LEAST_STOREY)
             eaves = lowest_level(measured, standing, eaves) if standing.any() else eaves
@@ -657,6 +669,7 @@ def main(school_id):
         views.append({"id": place["id"], "name": place["name"], "note": place["note"], "detail": place["detail"], **view})
     print("river cells", int(river.sum()), "bridges", [(l["kind"], l["name"], [d[1] for d in l["deck"]][:6]) for l in lines if l["bridge"]])
     ground = under_stands(cut_terrain(site, ground, school.get("terrainCuts", [])), bare, site.raster([b["ring"] for b in buildings if b["isOpenRoof"]]))
+    ground = without_seat_heaps(ground, [stand for stand in (site.raster([b["ring"]]) for b in buildings if b["isOpenRoof"]) if stand.any()])
     ground = level_approaches(ground, [*lines, *({"width": RAIL_BED, **rail} for rail in rails)], (site.west, site.north))
     ground = raised_walks(ground, lines, Canvas(site.west, site.north, site.width, site.depth), water_level)
     np.clip(np.round(ground * 100), -32000, 32000).astype("<i2").tofile(out / "terrain.i16")

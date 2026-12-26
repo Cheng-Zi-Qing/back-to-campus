@@ -1,10 +1,14 @@
 import { Triangle, Vector3 } from "three";
 import type { BufferGeometry } from "three";
-import { isSettled } from "../architecture/materialLayers";
+import { isSettled, leadToStayInFront } from "../architecture/materialLayers";
 
 export type PaintedPart = Readonly<{ material: string; geometry: BufferGeometry }>;
 export type DoubleFace = Readonly<{ materials: readonly [string, string]; area: number; x: number; y: number; z: number }>;
 type Speck = Readonly<{ material: string; depth: number; tilt: number; normal: Vector3; at: Vector3 }>;
+type Fight = readonly [Speck, Speck];
+type FightFinder = (specks: readonly Speck[], groundAt: GroundHeight) => readonly Fight[];
+type GroundHeight = (x: number, z: number) => number;
+type Indoors = (x: number, z: number) => boolean;
 type Axis = "x" | "y" | "z";
 
 const CELL = 0.25;
@@ -17,14 +21,33 @@ const SMALLEST = 0.3;
 const SEE_THROUGH = /glass/i;
 const ACROSS: Readonly<Record<Axis, readonly [Axis, Axis]>> = { x: ["y", "z"], y: ["x", "z"], z: ["x", "y"] };
 
-export function doubleFaces(parts: readonly PaintedPart[], groundAt: (x: number, z: number) => number, isIndoors: (x: number, z: number) => boolean = () => false): DoubleFace[] {
+type Cells = ReadonlyMap<string, readonly Speck[]>;
+type Surroundings = Readonly<{ groundAt: GroundHeight; isIndoors: Indoors }>;
+
+export const doubleFaces = (parts: readonly PaintedPart[], groundAt: GroundHeight, isIndoors: Indoors = () => false): DoubleFace[] => placesWhere(fightsIn, cellsOf(parts), { groundAt, isIndoors });
+export const buriedFaces = (parts: readonly PaintedPart[], groundAt: GroundHeight): DoubleFace[] => placesWhere(buriedIn, cellsOf(parts), { groundAt, isIndoors: () => false });
+
+export function faultyFaces(parts: readonly PaintedPart[], groundAt: GroundHeight, isIndoors: Indoors): Readonly<{ double: DoubleFace[]; buried: DoubleFace[] }> {
+  const cells = cellsOf(parts);
+  return { double: placesWhere(fightsIn, cells, { groundAt, isIndoors }), buried: placesWhere(buriedIn, cells, { groundAt, isIndoors: () => false }) };
+}
+
+function cellsOf(parts: readonly PaintedPart[]): Cells {
   const cells = new Map<string, Speck[]>();
-  for (const { material, geometry } of parts) for (const triangle of trianglesOf(geometry)) for (const [key, speck] of specksOn(triangle, material)) cells.set(key, [...(cells.get(key) ?? []), speck]);
+  for (const { material, geometry } of parts) for (const triangle of trianglesOf(geometry)) for (const [key, speck] of specksOn(triangle, material)) {
+    const known = cells.get(key);
+    if (known === undefined) cells.set(key, [speck]);
+    else known.push(speck);
+  }
+  return cells;
+}
+
+function placesWhere(find: FightFinder, cells: Cells, { groundAt, isIndoors }: Surroundings): DoubleFace[] {
   const fights = new Map<string, Map<string, Vector3>>();
   const isCeiling = ({ normal, at }: Speck): boolean => normal.y < -SAME_WAY && isIndoors(at.x, at.z);
-  for (const [key, specks] of cells) for (const [one, other] of fightsIn(specks, groundAt)) {
+  for (const [key, specks] of cells) for (const [one, other] of find(specks, groundAt)) {
     if (isCeiling(one)) continue;
-    const pair = [...[one.material, other.material].toSorted(), key.slice(0, 2), Math.round(one.depth)].join(" ");
+    const pair = [one.material, other.material, key.slice(0, 2), Math.round(one.depth)].join(" ");
     fights.set(pair, (fights.get(pair) ?? new Map<string, Vector3>()).set(key.slice(2), one.at));
   }
   return [...fights].flatMap(([pair, cellsOfPair]) => {
@@ -75,9 +98,21 @@ function* specksOn(triangle: Triangle, material: string): Generator<readonly [st
   }
 }
 
-function fightsIn(specks: readonly Speck[], groundAt: (x: number, z: number) => number): (readonly [Speck, Speck])[] {
+const isUnderGround = ({ at }: Speck, groundAt: GroundHeight): boolean => at.y < groundAt(at.x, at.z) - UNDER_GROUND;
+
+function buriedIn(specks: readonly Speck[], groundAt: GroundHeight): Fight[] {
+  const [front, ...others] = specks.toSorted((one, other) => other.depth - one.depth);
+  if (front === undefined || isUnderGround(front, groundAt)) return [];
+  const swallows = (back: Speck): boolean => {
+    const lead = (front.depth - back.depth) * front.tilt;
+    return back.material !== front.material && lead >= TOO_CLOSE && lead < COVERED_WITHIN && front.normal.dot(back.normal) > SAME_WAY && lead < leadToStayInFront(front.material, back.material);
+  };
+  return others.filter(swallows).slice(0, 1).map((back) => [front, back] as const);
+}
+
+function fightsIn(specks: readonly Speck[], groundAt: GroundHeight): Fight[] {
   if (specks.length < 2) return [];
-  const isHidden = ({ depth, at }: Speck): boolean => at.y < groundAt(at.x, at.z) - UNDER_GROUND || specks.some((other) => !SEE_THROUGH.test(other.material) && other.depth > depth + TOO_CLOSE && other.depth < depth + COVERED_WITHIN);
+  const isHidden = (speck: Speck): boolean => isUnderGround(speck, groundAt) || specks.some((other) => !SEE_THROUGH.test(other.material) && other.depth > speck.depth + TOO_CLOSE && other.depth < speck.depth + COVERED_WITHIN);
   const isFight = (one: Speck, other: Speck): boolean => one.material !== other.material && !isSettled(one.material, other.material) && Math.abs(one.depth - other.depth) * one.tilt < TOO_CLOSE && one.normal.dot(other.normal) > SAME_WAY;
-  return specks.flatMap((one, index) => specks.slice(index + 1).filter((other) => isFight(one, other)).map((other) => [one, other] as const)).filter(([one, other]) => !isHidden(one) && !isHidden(other)).slice(0, 1);
+  return specks.flatMap((one, index) => specks.slice(index + 1).filter((other) => isFight(one, other)).map((other) => [one, other] as const)).filter(([one, other]) => !isHidden(one) && !isHidden(other)).slice(0, 1).map(([one, other]) => (one.material < other.material ? [one, other] : [other, one]));
 }

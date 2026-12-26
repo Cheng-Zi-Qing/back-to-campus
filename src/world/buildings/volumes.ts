@@ -1,25 +1,29 @@
 import type { Area, Building } from "../mapPackage";
 import { isInsideRing, reachOf, touches } from "../rings";
 import type { Reach, Ring } from "../rings";
+import { planPassages } from "./passages";
+import type { Passage } from "./passages";
 import { blocksWalkers } from "./raised";
 
-type Standing = Pick<Building, "id" | "type" | "eaves" | "roof" | "isRoofMeasured"> & Readonly<{ ring: Ring }>;
+type Standing = Pick<Building, "id" | "type" | "eaves" | "roof" | "isRoofMeasured" | "passages"> & Readonly<{ ring: Ring }>;
 type Crafted = Readonly<{ withOwnWalls: ReadonlySet<number>; walls: readonly Ring[] }>;
-type Footprint = Readonly<{ building: Standing; ring: Ring; reach: Reach }>;
-export type Volumes = Readonly<{ topAt: (x: number, z: number) => number; footprints: readonly Footprint[] }>;
+type Footprint = Readonly<{ building: Standing; ring: Ring; reach: Reach; passages: readonly Passage[] }>;
+export type Volumes = Readonly<{ topAt: (x: number, z: number, feet?: number) => number; footprints: readonly Footprint[] }>;
 export type IndoorCells = Readonly<{ columns: number; rows: number; bytes: Uint8Array<ArrayBuffer> }>;
 
 const INDOORS = 255;
+const BODY_HEIGHT = 1.75;
+const LEVEL_GROUND = (): number => 0;
 const CELL_METERS = 32;
 const cellAt = (x: number, z: number): string => `${Math.floor(x / CELL_METERS)},${Math.floor(z / CELL_METERS)}`;
 const isUnder = ({ west, east, north, south }: Reach, x: number, z: number): boolean => x >= west && x <= east && z >= north && z <= south;
 
-export function createVolumes(buildings: readonly Standing[], { withOwnWalls, walls, roofAt }: Crafted & Readonly<{ roofAt: (x: number, z: number) => number }>): Volumes {
+export function createVolumes(buildings: readonly Standing[], { withOwnWalls, walls, roofAt, groundAt = LEVEL_GROUND }: Crafted & Readonly<{ roofAt: (x: number, z: number) => number; groundAt?: (x: number, z: number) => number }>): Volumes {
   const ownWalls = walls.map((ring) => ({ ring, reach: reachOf(ring) }));
   const footprints = buildings.filter(blocksWalkers).flatMap((building): Footprint[] => {
     const reach = reachOf(building.ring);
-    if (!withOwnWalls.has(building.id)) return [{ building, ring: building.ring, reach }];
-    return ownWalls.filter((wall) => touches(wall.reach, reach)).map((wall) => ({ building, ...wall }));
+    if (!withOwnWalls.has(building.id)) return [{ building, ring: building.ring, reach, passages: planPassages(building, groundAt) }];
+    return ownWalls.filter((wall) => touches(wall.reach, reach)).map((wall) => ({ building, passages: [], ...wall }));
   });
   const byCell = new Map<string, Footprint[]>();
   for (const footprint of footprints) {
@@ -27,8 +31,9 @@ export function createVolumes(buildings: readonly Standing[], { withOwnWalls, wa
   }
   return {
     footprints,
-    topAt: (x, z) => (byCell.get(cellAt(x, z)) ?? []).reduce((top, { building, ring, reach }) => {
+    topAt: (x, z, feet = Number.POSITIVE_INFINITY) => (byCell.get(cellAt(x, z)) ?? []).reduce((top, { building, ring, reach, passages }) => {
       if (!isUnder(reach, x, z) || !isInsideRing(ring, x, z) || !isInsideRing(building.ring, x, z)) return top;
+      if (passages.some((passage) => feet + BODY_HEIGHT <= passage.top && isInsideRing(passage.ring, x, z))) return top;
       return Math.max(top, building.isRoofMeasured ? Math.max(building.eaves, roofAt(x, z)) : building.roof);
     }, Number.NEGATIVE_INFINITY),
   };

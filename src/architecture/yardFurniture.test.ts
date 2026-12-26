@@ -2,7 +2,7 @@ import { Box3 } from "three";
 import { describe, expect, it } from "vitest";
 import type { FacadeMaterial, Kit } from "./facade";
 import { createMeshKit } from "./meshKit";
-import { addBench, addBikeHoop, addLitterBin, addPicnicTable, addPoleLamp, addRaisedBed, addWaveRack, bedRims } from "./yardFurniture";
+import { addBench, addBikeHoop, addLitterBin, addPicnicTable, addPoleLamp, addRaisedBed, addRoundBin, addWaveRack, bedRims } from "./yardFurniture";
 import { isInsideRing } from "../world/rings";
 
 const extentOf = (add: (kit: Kit) => void): readonly number[][] => {
@@ -22,6 +22,19 @@ describe("yard furniture", () => {
       expect(((low[0] ?? 0) + (high[0] ?? 0)) / 2).toBeCloseTo(10, 0);
       expect(((low[2] ?? 0) + (high[2] ?? 0)) / 2).toBeCloseTo(20, 0);
     }
+  });
+
+  it("puts wooden slats on a metal bench when asked", () => {
+    const kit = createMeshKit<FacadeMaterial>();
+    addBench(kit, { ...SPOT, slats: "wood" });
+    expect([...kit.build().keys()].toSorted()).toEqual(["bronze", "wood"]);
+  });
+
+  it("makes a round litter bin with slats and a lid, centered on its spot", () => {
+    const [low = [], high = []] = extentOf((kit) => addRoundBin(kit, SPOT));
+    expect([low[1], high[1]]).toEqual([2.8, 4]);
+    expect(((low[0] ?? 0) + (high[0] ?? 0)) / 2).toBeCloseTo(10);
+    expect((high[0] ?? 0) - (low[0] ?? 0)).toBeCloseTo((high[2] ?? 0) - (low[2] ?? 0));
   });
 
   it("turns a bench a quarter so that it runs north to south", () => {

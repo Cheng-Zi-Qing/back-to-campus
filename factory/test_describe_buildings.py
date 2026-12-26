@@ -14,6 +14,19 @@ def building(**values):
 SCHOOL = {"types": {"venue": ["Big Arena"]}}
 
 
+class PassagesOfABuilding(unittest.TestCase):
+    KNOWN = {"building": "Zion", "ring": [[0, 0], [4, 0], [4, 9], [0, 9]], "clearance": 3.2, "evidence": "Street View 2024-06"}
+
+    def test_only_the_building_with_the_name_gets_the_way_through_it(self):
+        school = {"passages": [self.KNOWN]}
+        self.assertEqual(describe_buildings.passages_of("Zion", school), {"passages": [{"ring": self.KNOWN["ring"], "clearance": 3.2}]})
+        self.assertEqual(describe_buildings.passages_of("Hall", school), {})
+
+    def test_a_way_nobody_has_seen_is_refused(self):
+        with self.assertRaises(ValueError):
+            describe_buildings.passages_of("Zion", {"passages": [{**self.KNOWN, "evidence": ""}]})
+
+
 class TypeTest(unittest.TestCase):
     def test_known_uses_decide_the_type(self):
         cases = [
@@ -40,6 +53,14 @@ class TypeTest(unittest.TestCase):
 
     def test_a_shop_tag_makes_a_small_unlabelled_building_a_shop(self):
         self.assertEqual(type_of(building(), {"amenity": "restaurant"}, SCHOOL), "shop")
+
+
+class RampTest(unittest.TestCase):
+    def test_knows_a_parking_ramp_by_its_kind_or_its_name(self):
+        self.assertTrue(describe_buildings.is_ramp({"building": "parking"}))
+        self.assertTrue(describe_buildings.is_ramp({"building": "yes", "name": "Hospital Parking Ramp 3"}))
+        self.assertFalse(describe_buildings.is_ramp({"building": "yes", "name": "Parking Booth"}))
+        self.assertFalse(describe_buildings.is_ramp({"building": "university", "name": "Trowbridge Hall"}))
 
 
 class NeighbourTest(unittest.TestCase):

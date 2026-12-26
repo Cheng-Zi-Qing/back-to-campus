@@ -234,4 +234,4 @@ export const createPatinaTextures = (random: Random): SurfaceTextures =>
   stoneSoon({ blocks: [], seed: seedFrom(random), mortar: "#9c9d9c", jointRelief: "#808080", mortarPixels: 0, grain: 0, blotches: 700 });
 
 const SEEDS = 2 ** 32;
-const seedFrom = (random: Random): number => Math.floor(random() * SEEDS);
+export const seedFrom = (random: Random): number => Math.floor(random() * SEEDS);

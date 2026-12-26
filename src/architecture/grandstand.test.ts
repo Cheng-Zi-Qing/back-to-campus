@@ -66,6 +66,11 @@ describe("an opening in a grandstand", () => {
     for (const z of [10.12, 12, 13.88]) expect(depths.filter((x) => hit("lightMetal", x, z) !== undefined)).toEqual([]);
     expect(depths.filter((x) => (hit("concrete", x, 12) ?? 0) > 3.25)).toEqual([]);
   });
+  it("draws no step in the plane of the wall that closes the back of the hole", () => {
+    const behind = requirePresent(open.get("concrete"), "concrete");
+    const across = [18.2, 19, 20, 21, 21.8].flatMap((z) => [3.3, 4.2, 4.6, 4.8, 4.95].flatMap((y) => new Raycaster(new Vector3(9, y, z), new Vector3(1, 0, 0), 0, 0.7).intersectObject(behind)));
+    expect(across).toEqual([]);
+  });
   it("puts the aisles where they are asked for", () => {
     expect(openHeight("lightMetal", 2.95, 20)).toBeUndefined();
     expect([28, 30, 34].every((z) => Array.from({ length: 8 }, (_, step) => openHeight("lightMetal", 2 + step * 0.1, z)).some((height) => height !== undefined))).toBe(true);

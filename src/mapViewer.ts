@@ -1,4 +1,4 @@
-import { Color, Group, HalfFloatType, MathUtils, NeutralToneMapping, PerspectiveCamera, Scene, NoColorSpace, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from "three";
+import { Color, FloatType, Group, HalfFloatType, MathUtils, NeutralToneMapping, PerspectiveCamera, Scene, NoColorSpace, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from "three";
 import type { Object3D } from "three";
 import type { Sight } from "./inspect/sightlines";
 import { createCornerShading } from "./look/cornerShading";
@@ -32,6 +32,7 @@ import { createSunShafts } from "./atmosphere/sunShafts";
 import { requirePresent } from "./invariant";
 import { createRandomStreams } from "./random";
 import { createRenderer } from "./renderer";
+import { settleByDistance, teachLayerDepth } from "./architecture/layerDepth";
 import { isKeyOf, KEYS } from "./app/keys";
 import { clampPitch } from "./walk/flyer";
 import { createTravel } from "./walk/travel";
@@ -138,6 +139,7 @@ const mapPackage = loadMapPackage(schoolId, (summary) => void workAhead(summary)
 const arriving = Promise.all([mapPackage.catch(explainMissingMap), loadLandmarks(schoolId), loadMemories(schoolId)]);
 loadLeafPhotos().catch(() => undefined);
 void mapPackage.then(() => askForFirstPictures(picturesOf(schoolId)), () => undefined);
+teachLayerDepth();
 const renderer = createRenderer(requirePresent(document.querySelector<HTMLElement>("#stage"), "#stage element"));
 const scene = new Scene();
 const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, DEPTH.near, 4000);
@@ -163,7 +165,7 @@ const decks = readDecks(generated, terrain);
 const stairs = createStairs(planStairs(generated, terrain.heightAt));
 const signSpots = placeSigns(summary);
 const walkWorld = campusWalkWorld(summary, { terrain, decks, crafted, signs: signSpots });
-const volumes = createVolumes(summary.buildings, { ...crafted, roofAt: roofs.heightAt });
+const volumes = createVolumes(summary.buildings, { ...crafted, roofAt: roofs.heightAt, groundAt: terrain.heightAt });
 const signs = createSigns(signSpots, summary.signColors, withFilledGround(terrain, summary.retainingWalls).heightAt);
 const aerial = pictureSoon(map.aerialUrl);
 aerial.colorSpace = SRGBColorSpace;
@@ -206,6 +208,8 @@ await breathe();
 const water = createWaterSurface(summary, { terrain, surfaces: ground.surfaces }, streamOf("river"));
 const planner = createPlanner();
 const builtOnce = [ground.group, buildings.group, createRoofs(halls, roofSource), createBridges(decks, { terrain, waterLevel: summary.waterLevel, concrete: ground.concrete }), stairs, createQuays(summary.quays, { waterLevel: summary.waterLevel, paving: ground.material, concrete: ground.concrete }), createRetainingWalls(summary.retainingWalls, { ground: ground.material, concrete: ground.concrete, stone: createRubbleTextures(streamOf("retaining wall stone")), brick: tiledMaterial(await loadSurface("mallBrick")) }), createShoreRocks(summary.rocks, { groundAt: terrain.heightAt, waterLevel: summary.waterLevel, planner }, streamOf("shore rocks"))];
+const settleLayers = renderer.capabilities.reversedDepthBuffer ? settleByDistance : (): void => undefined;
+builtOnce.forEach(settleLayers);
 scene.add(...builtOnce, ground.blades.mesh, trees, lamps.group, signs.group, shopNames.group);
 const grown = new Group();
 scene.add(grown, water.mesh);
@@ -218,6 +222,7 @@ await breathe();
 const streetPieces = createStreets(summary, { terrain, groundMaterial: ground.material, concrete: ground.concrete });
 const growth = createGrowth([...piecesOf("crafted buildings", landmarkPieces), ...buildings.pieces, ...piecesOf("streets", streetPieces)], { now: () => performance.now(), place: (built) => {
   for (const part of built) {
+    settleLayers(part);
     windowLights.addToBuildings(part);
     floodlights.addLamps(part);
     dressIn(look, part);
@@ -236,6 +241,7 @@ const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type
 const occlusion = createCornerShading(scene, camera);
 const withoutOcclusion = new RenderPass(scene, camera);
 withoutOcclusion.enabled = false;
+if (renderer.capabilities.reversedDepthBuffer) occlusion.beautyRenderTarget.depthTexture.type = FloatType;
 composer.addPass(occlusion);
 composer.addPass(withoutOcclusion);
 const shafts = createSunShafts();

@@ -53,6 +53,9 @@ class Doors(unittest.TestCase):
         marks = [{"x": 10, "z": 0, "kind": "main"}]
         self.assertEqual(find_doors({**HALL, "knownDoors": [[60, 10], [30, 20]]}, [], marks), [[60, 10], [30, 20], [10, 0]])
 
+    def test_keeps_two_doors_seen_on_either_side_of_a_narrow_link(self):
+        self.assertEqual(find_doors({**HALL, "ring": [[0, 0], [6, 0], [6, 30], [0, 30]], "knownDoors": [[0, 15], [6, 15]]}, [], []), [[0, 15], [6, 15]])
+
     def test_only_public_entrances_are_read_from_the_map(self):
         node = {"type": "node", "lon": 3, "lat": 4}
         elements = [{**node, "tags": {"entrance": kind}} for kind in ("main", "yes", "staircase", "emergency")] + [{**node, "tags": {"natural": "tree"}}]

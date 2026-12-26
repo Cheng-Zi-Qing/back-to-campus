@@ -17,7 +17,7 @@ const FROM_ABOVE = 0.5;
 
 const NO_BUILDINGS = (): number => Number.NEGATIVE_INFINITY;
 
-export function createTravel(world: WalkWorld, topAt: (x: number, z: number) => number = NO_BUILDINGS): Travel {
+export function createTravel(world: WalkWorld, topAt: (x: number, z: number, feet: number) => number = NO_BUILDINGS): Travel {
   let spot: Spot = { x: 0, y: 0, z: 0 };
   let body: CampusBody | undefined;
   let isFlying = false;

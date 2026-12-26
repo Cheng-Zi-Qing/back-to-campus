@@ -14,7 +14,7 @@ import type { Segment, SegmentGrid } from "./segmentGrid";
 
 type Bounds = Readonly<{ west: number; east: number; north: number; south: number }>;
 export type Post = Readonly<{ kind: "post"; what: "tree" | "lamp"; x: number; z: number; radius: number; foot: number; top: number }>;
-export type Wall = Readonly<{ kind: "wall"; ring: Ring; foot: number; top: number }>;
+export type Wall = Readonly<{ kind: "wall"; ring: Ring; open?: readonly Ring[]; foot: number; top: number }>;
 export type Slab = Readonly<{ kind: "slab"; from: DeckPoint; to: DeckPoint; width: number }>;
 export type Fence = Readonly<{ kind: "fence"; from: DeckPoint; to: DeckPoint }>;
 export type Solid = Post | Wall | Slab | Fence;
@@ -55,7 +55,7 @@ export function campusSolids(summary: MapSummary, sources: SolidSources): Solid[
   return [
     ...clearOfBridges([...summary.trees, ...plants], [...decks, ...crafted.decks], heightAt).map((tree) => post("tree", tree, Math.max(THINNEST_TRUNK, tree.crownRadius * TRUNK_FOOT))),
     ...lamps.map((lamp) => post("lamp", lamp, LAMP_RADIUS)),
-    ...wallsAround(summary, sources).map((ring) => wallOn(ring, heightAt, isKerbAcross(ring, walkGrid) ? KERB_LIP : OVERHEAD)),
+    ...wallsAround(summary, sources).map(({ ring, open }): Wall => ({ ...wallOn(ring, heightAt, isKerbAcross(ring, walkGrid) ? KERB_LIP : OVERHEAD), ...(open === undefined ? {} : { open }) })),
     ...(crafted.rails ?? []).map(({ ring, level }): Wall => ({ kind: "wall", ring, foot: level - RAIL_FOOT, top: level + FENCE_HEIGHT })),
     ...retainingWallRings(summary.retainingWalls).map((ring) => wallOn(ring, heightAt, RETAINED_LIP)),
     ...[...decksUnderfoot(summary, sources), ...stairs].flatMap(slabsOf),
