@@ -18,6 +18,7 @@ Read `docs/BUILDING.md` first and follow its order. Do not start the model befor
 8. For the path to the next building, read `docs/CONNECTIONS.md` and run `pnpm links <school> "<A>" "<B>"`. On a slope, run `pnpm walls <school>`: a sudden drop beside the building is often a retaining wall that the ground grid smeared into grass; confirm it on Street View and register it as `docs/GROUND.md` says
 
    Then `pnpm flicker <school> <file name>`: two materials in one plane flicker on screen; move the trim 2 cm out or cut the wall behind it
+   Then `pnpm paper <school> <file name>`: a floor or ledge whose edge ends in the air looks like hanging paper; close it with the wall, fascia or kerb that is really there, never with another sheet
    Then `pnpm walkways <school>`: nothing it reports may lie beside this building. Go over what is easy to forget: ways into parking under the ground, loading docks, outside stairs, covered corridors, and the walks, lawns and roads that touch the building
 
 9. Set its `detail` to `crafted` in `places.json` and run `pnpm harness <school>` for the next task

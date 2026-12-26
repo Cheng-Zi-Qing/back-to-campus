@@ -1,0 +1,103 @@
+import { Triangle, Vector3 } from "three";
+import { requirePresent } from "../invariant";
+import type { PaintedPart } from "./doubleFaces";
+
+export type PaperEdge = Readonly<{ material: string; open: number; x: number; y: number; z: number }>;
+type GroundHeight = (x: number, z: number) => number;
+type Face = Readonly<{ material: string; triangle: Triangle; corners: readonly [string, string, string]; isFlat: boolean }>;
+type Side = Readonly<{ from: Vector3; to: Vector3 }>;
+type Sheet = Readonly<{ faces: ReadonlySet<Face>; sides: readonly Side[] }>;
+
+const SEE_THROUGH = /glass/i;
+const FLAT_ENOUGH = 0.7;
+const WELD = 100;
+const CELL = 1.5;
+const STEP = 0.4;
+const TOUCHING = 0.12;
+const ON_THE_GROUND = 0.3;
+const SHORTEST = 1.5;
+const NARROWEST = 0.7;
+const TINY = 1e-6;
+
+export function paperEdges(parts: readonly PaintedPart[], groundAt: GroundHeight): PaperEdge[] {
+  const faces = parts.flatMap(facesOf);
+  const near = neighbourhood(faces);
+  const flat = faces.filter(({ isFlat, material }) => isFlat && !SEE_THROUGH.test(material));
+  return sheetsOf(flat).filter((sheet) => widthOf(sheet) > NARROWEST).flatMap(({ faces: own, sides }): PaperEdge[] => {
+    const open = sides.flatMap(samplesOn).filter(({ at }) => at.y - groundAt(at.x, at.z) > ON_THE_GROUND && !near(at).some((face) => !own.has(face) && touches(face, at)));
+    const length = open.reduce((sum, sample) => sum + sample.length, 0);
+    if (length < SHORTEST) return [];
+    const middle = open.reduce((sum, { at }) => sum.add(at), new Vector3()).divideScalar(open.length);
+    const { at } = open.reduce((best, sample) => (sample.at.distanceTo(middle) < best.at.distanceTo(middle) ? sample : best));
+    return [{ material: requirePresent([...own][0], "face of the sheet").material, open: length, x: at.x, y: at.y, z: at.z }];
+  }).toSorted((a, b) => b.open - a.open);
+}
+
+function widthOf({ faces, sides }: Sheet): number {
+  const area = [...faces].reduce((sum, { triangle }) => sum + triangle.getArea(), 0);
+  return (2 * area) / sides.reduce((sum, { from, to }) => sum + from.distanceTo(to), 0);
+}
+
+function facesOf({ material, geometry }: PaintedPart): Face[] {
+  const position = geometry.getAttribute("position");
+  const index = geometry.getIndex();
+  const count = (index?.count ?? position.count) / 3;
+  const cornerAt = (order: number): Vector3 => new Vector3().fromBufferAttribute(position, index?.getX(order) ?? order);
+  return Array.from({ length: count }, (_, number) => new Triangle(cornerAt(number * 3), cornerAt(number * 3 + 1), cornerAt(number * 3 + 2)))
+    .filter((triangle) => triangle.getArea() > TINY)
+    .map((triangle) => ({ material, triangle, corners: [nameOf(triangle.a), nameOf(triangle.b), nameOf(triangle.c)], isFlat: Math.abs(triangle.getNormal(new Vector3()).y) > FLAT_ENOUGH }));
+}
+
+const nameOf = ({ x, y, z }: Vector3): string => `${Math.round(x * WELD)},${Math.round(y * WELD)},${Math.round(z * WELD)}`;
+
+function sidesOf({ triangle: { a, b, c }, corners: [first, second, third] }: Face): readonly Readonly<{ name: string; side: Side }>[] {
+  const named = (from: Vector3, to: Vector3, ends: readonly [string, string]) => ({ name: [...ends].sort().join(" "), side: { from, to } });
+  return [named(a, b, [first, second]), named(b, c, [second, third]), named(c, a, [third, first])];
+}
+
+function sheetsOf(faces: readonly Face[]): Sheet[] {
+  const sharing = new Map<string, Face[]>();
+  for (const face of faces) for (const { name } of sidesOf(face)) {
+    const key = `${face.material} ${name}`;
+    sharing.set(key, [...(sharing.get(key) ?? []), face]);
+  }
+  const seen = new Set<Face>();
+  return faces.flatMap((start): Sheet[] => {
+    if (seen.has(start)) return [];
+    seen.add(start);
+    const own = [start];
+    for (const face of own) for (const { name } of sidesOf(face)) for (const next of sharing.get(`${face.material} ${name}`) ?? []) {
+      if (seen.has(next)) continue;
+      seen.add(next);
+      own.push(next);
+    }
+    const sides = own.flatMap((face) => sidesOf(face).filter(({ name }) => sharing.get(`${face.material} ${name}`)?.length === 1).map(({ side }) => side));
+    return [{ faces: new Set(own), sides }];
+  });
+}
+
+function samplesOn({ from, to }: Side): Readonly<{ at: Vector3; length: number }>[] {
+  const length = from.distanceTo(to);
+  const count = Math.max(1, Math.round(length / STEP));
+  return Array.from({ length: count }, (_, index) => ({ at: from.clone().lerp(to, (index + 0.5) / count), length: length / count }));
+}
+
+function touches({ triangle }: Face, at: Vector3): boolean {
+  return triangle.closestPointToPoint(at, new Vector3()).distanceTo(at) < TOUCHING;
+}
+
+function neighbourhood(faces: readonly Face[]): (at: Vector3) => readonly Face[] {
+  const cells = new Map<string, Face[]>();
+  const cellOf = (value: number): number => Math.floor(value / CELL);
+  for (const face of faces) {
+    const { a, b, c } = face.triangle;
+    const [low, high] = [a.clone().min(b).min(c).subScalar(TOUCHING), a.clone().max(b).max(c).addScalar(TOUCHING)];
+    for (let x = cellOf(low.x); x <= cellOf(high.x); x++) for (let y = cellOf(low.y); y <= cellOf(high.y); y++) for (let z = cellOf(low.z); z <= cellOf(high.z); z++) {
+      const key = `${x},${y},${z}`;
+      const known = cells.get(key);
+      if (known === undefined) cells.set(key, [face]);
+      else known.push(face);
+    }
+  }
+  return ({ x, y, z }) => cells.get(`${cellOf(x)},${cellOf(y)},${cellOf(z)}`) ?? [];
+}
