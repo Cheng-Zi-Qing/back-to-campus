@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { launch } from "./openMap.mjs";
+import { linesOf } from "./healthReport.mjs";
 import { nextTask, stepsOf, unchecked, waiting } from "./nextTask.mjs";
 import { startClock } from "./roundClock.mjs";
 import { dueAfter } from "./rounds.mjs";
@@ -42,6 +43,8 @@ for (const { name, label, isDone, state } of steps) process.stdout.write(`${isDo
 process.stdout.write(`    ${"Waiting for you, or stuck".padEnd(28)}${waitingItems.length}\n    ${"Loop rounds done".padEnd(28)}${rounds.length}\n`);
 if (score?.plain !== undefined) process.stdout.write(`    ${"Still from the template".padEnd(28)}${score.plain.length} of the school's buildings\n`);
 if (score?.sheets > 0) process.stdout.write(`    ${"Paper-thin edges".padEnd(28)}${score.sheets}, see pnpm paper ${schoolId}\n`);
+const health = JSON.parse(readText(`${folder}/health.json`) || "[]");
+process.stdout.write(health.length === 0 ? `\nAll checks in one table: pnpm health ${schoolId}\n` : `\nChecks at the last pnpm health ${schoolId}:\n${linesOf(health).map((line) => `    ${line}\n`).join("")}`);
 for (const { name, todo } of dueAfter(rounds.length)) process.stdout.write(`\nDue since the last round, skip if done, ${name}: ${todo}\n`);
 if (isStalled(rounds)) process.stdout.write(`\nNo progress in the last ${STALLED_AFTER} rounds: write down what was tried, mark that item (stuck), take a different place\n`);
 if (waitingItems.length > 0) process.stdout.write(`\nPhotos the user could take: pnpm photos ${schoolId}\n`);

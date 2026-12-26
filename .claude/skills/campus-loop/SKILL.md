@@ -20,7 +20,7 @@ When another session works on the campus too, follow `docs/LANES.md`: `pnpm lane
 
 1. **Choose:** `pnpm harness <school>`. Do what it says is due, then the task it names: the worst fault the checks measured, then buildings to make, then the written list. Something the user just pointed out comes before all of these, and the four gates in `docs/LOOP.md` come before a new building. Check a measured fault against the aerial before touching the model: when the scan is out of date or saw through glass, write a `scanExceptions` entry with the reason instead of a fix
 2. **Do:** a building by the `make-building` skill, anything else by steps 2 to 6 of `polish-campus`. For a fault, first a check that reports it, then the fix; after changing a check, `pnpm score <school> --keep` before the fix, so that the two scores can be compared
-3. **Prove:** the same pictures before and after, side by side, `pnpm inspect` on the changed spot, and `pnpm check` with exit code 0. A side that waits for a Street View screenshot from the user is noted, not a reason to stop. No proof, not finished
+3. **Prove:** the same pictures before and after, side by side, `pnpm inspect` on the changed spot, `pnpm health <school>` with no new fault, and `pnpm check` with exit code 0. A side that waits for a Street View screenshot from the user is noted, not a reason to stop. No proof, not finished
 4. **Learn:** ask what would have prevented this fault, or made this round shorter, and write it where it will be used:
 
    | What you learned | Where it goes |
