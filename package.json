@@ -46,6 +46,7 @@
     "desk": "node tools/desk.mjs",
     "join": "node tools/join.mjs",
     "lanes": "node tools/lanes.mjs",
+    "same": "node tools/same.mjs",
     "recover": "node tools/recover.mjs",
     "trees": "node tools/trees.mjs",
     "shadows": "node tools/shadows.mjs",
