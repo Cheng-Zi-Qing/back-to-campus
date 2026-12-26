@@ -1324,3 +1324,13 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - **Count window bays in a second picture before drawing them.** Seen at a slant, the bays of a long glass front shrink with distance, and reflections and trees hide some bars. At `Blank Honors Center` the first count from one picture gave bays of 2.19 m; a picture taken straight on and a photo from the other end both gave 1.67 m, 26 bays instead of 20. Take the length of the front from the laser scan, count the bays in two pictures, and draw only when both counts agree
 - Before a solved camera goes into `golden/sightlines.json`, test it on a spacing that is known from a picture taken far away. A camera close to the wall gave piers 5.8 m apart, a picture from 75 m gave 6.58 m: the close camera was wrong, not the piers
 - A walk that is only a paved area is not kept clear of trees, so a trunk can stand in the middle of it. Give the walk an entry in `addedWalks`, then the map build moves the trunk beside it
+
+## A small stone hall behind other buildings (`Sciences Library`)
+
+- **Lay every picture on the plane of its wall and solve the cameras together.** Six pictures that share window edges held each other: a camera that saw few corners was 1.3 m too low, and only the shared sills showed it. Use such a camera for widths, never for heights
+- Mirror the front about its middle before measuring twice. The two halves of the south front agreed within 5 cm, and trees that hide one half do not matter
+- The splayed stones over a window are part of the course pattern: keystone, two wedges on each side and the shoulder of the next course. Draw fans and courses from one list of openings (`addRustication`), or their joints never meet
+- Look behind the building for what the scan calls a wall. Three low boxes at the back were electrical cabinets, and the public map led a walk through them
+- The satellite picture and Street View can disagree on trees. Write both dates down and report it; do not remove a tree that the newest satellite picture still shows
+- `pnpm sightlines` sees jumps in depth, not colors. The side of a window whose reveal faces the camera is a gentle ramp and is not found; measure the other side, where the wall covers the glass
+- Street View can be torn along a line between the upper and the lower half of a picture. The windows over the door of this hall were cut in two; measure everything below the tear against something else below it
