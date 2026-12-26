@@ -1321,3 +1321,10 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - `pnpm sightlines` sees depth only: a name sign, a door flush with the wall or a step seen flat gives a fault although it is in place. Compare those by eye in the `pnpm beside` pair
 - `pnpm building:check` looks for a door from the ground and from every deck over it, so a door at the end of a bridge walk counts. It reads the decks from the exports whose name ends in `Decks`. Prove the way over the deck with a walk test
 - Things solved along rays from one camera can all be at the wrong distance and still fit the picture. Fix the distance with the point where one of them touches the ground, then scale the rest about the camera; a printed number (here a clearance of 10'-5") tells whether it is right
+
+## A large pavilion with wings on columns (2026-12-25, `Pomerantz Family Pavilion`)
+- When a map outline seems to stand in a street, ask the scan first: here the street was right and the outline wrong at the cut corners. Trace the roofs in the scan and let the ground floor follow the pictures; upper floors on columns then leave the walks open by themselves
+- The glass behind an arcade cannot be seen by the scan. One picture gives a line of possible depths; use the bearing of the pier and of the glass corner together, and compare with the matching wing on the other side. The first guess here was 1.6 m too shallow
+- A map walk that ends at a wall with windows only goes into `unseenDoors` with the picture that shows it, not into a drawn door
+- Windows that lie behind a yard wall in every picture are left out, not guessed: draw the wall blank and mark it in the checklist
+- `sideDoors.test.ts` counts mapped doors on template buildings, so the number falls whenever a building with doors is made by hand
