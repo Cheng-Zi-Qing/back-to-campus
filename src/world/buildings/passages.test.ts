@@ -47,6 +47,12 @@ describe("ways that lead through a building", () => {
     expect(lies((x, y, z) => Math.hypot(x - 18, z - 15) < 0.6 && Math.abs(y - 3.5) < 0.01)).toBe(true);
   });
 
+  it("stand on square piers where square ones were seen", () => {
+    const atPier = trianglesOf({ ...hall, passages: [{ ...through, columnShape: "square" }] }).flat().filter(([x = 0, y = 0, z = 0]) => Math.hypot(x - 18, z - 15) < 0.8 && Math.abs(y - 3.5) < 0.01);
+    expect(new Set(atPier.map(([x = 0, , z = 0]) => `${x.toFixed(2)},${z.toFixed(2)}`)).size).toBe(4);
+    expect(new Set(atPier.map(([x = 0]) => x.toFixed(2))).size).toBe(2);
+  });
+
   it("take the ground they lead over, so that a sloping way keeps its head room", () => {
     const [passage] = planPassages(hall, (x, z) => z / 30);
     expect(passage?.top).toBeCloseTo(4.5, 5);

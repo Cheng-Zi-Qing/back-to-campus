@@ -298,7 +298,7 @@ def passages_of(name, school):
     unproven = next((passage for passage in known if not passage.get("evidence")), None)
     if unproven is not None:
         raise ValueError(f"the passage through {name} has no evidence")
-    return {"passages": [{key: passage[key] for key in ("ring", "clearance", "columns") if key in passage} for passage in known]} if known else {}
+    return {"passages": [{key: passage[key] for key in ("ring", "clearance", "columns", "columnShape") if key in passage} for passage in known]} if known else {}
 
 
 def flat_roof(building):
