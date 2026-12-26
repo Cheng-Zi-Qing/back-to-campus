@@ -49,7 +49,8 @@ from shores import rock_mask, rounded_banks, rubble_mask, sand_mask, scatter_roc
 from scanned_buildings import missing_buildings
 from split_footprints import split_ways
 from tier_roofs import tier_slope
-from tiers import find_tiers, follow_ring, lowest_level, snap_to_ring, without_spikes
+from standing_parts import set_on_each_other
+from tiers import find_tiers, lowest_level
 
 STANDING, GROUND, WATER, BRIDGE = 1, 2, 9, 17
 UNMARKED_REACH = 1.1
@@ -608,7 +609,8 @@ def main(school_id):
             boxes, calm = find_roof_boxes(np.where(deck, measured, eaves), deck, eaves, direction=direction)
             boxes += boxes_on_tiers(measured, [tier for tier in tiers if tier["slope"] is None], direction=direction)
             settled[window] = np.where(deck, calm, settled[window])
-        buildings.append({"tiers": [{"ring": [[round(float(x), 2), round(float(z), 2)] for x, z in without_spikes(follow_ring(kept_inside(snap_to_ring([(c + shift_x, r + shift_z) for c, r in tier["ring"]], ring), ring), ring))], "base": round(tier["base"], 2), "top": round(tier["top"], 2), "slope": tier["slope"]} for tier in tiers],
+        standing_rings = set_on_each_other([{**tier, "ring": [(c + shift_x, r + shift_z) for c, r in tier["ring"]]} for tier in tiers], ring)
+        buildings.append({"tiers": [{"ring": [[round(float(x), 2), round(float(z), 2)] for x, z in outline], "base": round(tier["base"], 2), "top": round(tier["top"], 2), "slope": tier["slope"]} for tier, outline in zip(tiers, standing_rings)],
                           "roofBoxes": [{"ring": [[round(float(x + shift_x), 2), round(float(z + shift_z), 2)] for x, z in box["ring"]], "base": round(box["base"], 2), "top": round(box["top"], 2)} for box in boxes],
                           "id": identity, "name": tags.get("name"), "levels": tags.get("building:levels"), "kind": tags["building"],
                           "ring": [[round(x, 2), round(z, 2)] for x, z in ring],
