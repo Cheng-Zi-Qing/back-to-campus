@@ -4,6 +4,7 @@ import numpy as np
 from scipy import ndimage
 
 from rasters import fill_gaps
+from ring_fit import is_within, kept_inside
 from tiers import closed, outline, simplify
 
 LEAST_RISE = 1.0
@@ -21,6 +22,8 @@ INSET = 0.05
 EDGE_STEP = 0.05
 SAME_LEVEL = 3.0
 SHARED_EDGE = 0.25
+SHRINK_STEP = 0.02
+LEAST_SHARE = 0.5
 
 
 def find_roof_boxes(heights, inside, base, *, direction):
@@ -90,6 +93,19 @@ def traced(region):
     largest = parts == int(np.bincount(parts.ravel())[1:].argmax()) + 1
     ring = simplify(closed(outline(ndimage.binary_fill_holes(largest))), OUTLINE_TOLERANCE)[:-1]
     return ring if len(ring) >= 3 else None
+
+
+def within_walls(ring, outer):
+    middle = tuple(sum(axis) / len(ring) for axis in zip(*ring))
+    for size in np.arange(1, LEAST_SHARE, -SHRINK_STEP):
+        smaller = ring if size == 1 else [tuple(center + (value - center) * float(size) for value, center in zip(point, middle)) for point in ring]
+        if all(is_within(point, outer) for point in points_along(smaller)):
+            return smaller
+    return kept_inside(ring, outer)
+
+
+def points_along(ring):
+    return [(ax + (bx - ax) * share, az + (bz - az) * share) for (ax, az), (bx, bz) in zip(ring, [*ring[1:], ring[0]]) for share in np.arange(0, 1, EDGE_STEP)]
 
 
 def is_on_roof(inside, spot):

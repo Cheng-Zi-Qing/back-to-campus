@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FEWEST_POINTS = 5
 EDGE_PERCENTILES = (1, 99)
 DEFAULT_STEP = 2.0
-USAGE = "usage: pnpm scan:slice <school> <west,north,east,south> <low,high> [step]"
+USAGE = "usage: pnpm scan:slice <school> <west,north,east,south> <low,high> [step] [--wall x1,z1,x2,z2]"
 
 
 @dataclass(frozen=True)
@@ -35,6 +35,14 @@ def points_in(cloud: np.ndarray, area: Slice) -> np.ndarray:
     return cloud[(x >= area.west) & (x < area.east) & (z >= area.north) & (z < area.south) & (y > area.low) & (y < area.high)]
 
 
+def along_wall(cloud: np.ndarray, wall: tuple[float, float, float, float]) -> np.ndarray:
+    corner, end = np.array(wall[:2]), np.array(wall[2:])
+    across = (end - corner) / np.linalg.norm(end - corner)
+    down = np.array([-across[1], across[0]])
+    places = cloud[:, [0, 2]] - corner
+    return np.column_stack([places @ across, cloud[:, 1], places @ down])
+
+
 def edges_by_row(cloud: np.ndarray, area: Slice, step: float) -> list[tuple[float, float, float, int]]:
     points = points_in(cloud, area)
     strips = [(north + step / 2, points[(points[:, 2] >= north) & (points[:, 2] < north + step), 0]) for north in np.arange(area.north, area.south, step)]
@@ -58,13 +66,16 @@ def show_edges(title: str, rows: list[tuple[float, float, float, int]]) -> None:
         print(f"  {middle:8.1f}  {first:8.1f} .. {last:8.1f}  {count} points" if count else f"  {middle:8.1f}  -")
 
 
-def main(school_id: str, corners: str, band: str, step: float) -> None:
+def main(school_id: str, corners: str, band: str, step: float, wall: str | None) -> None:
     import survey
 
     place = ROOT / "schools" / school_id
     school, scope = (json.loads((place / name).read_text()) for name in ("school.json", "scope.json"))
     cloud = survey.read_cloud(survey.Site(school, scope), scope, ROOT / "data/raw" / school_id / "lidar.npy", survey.source_offset(school, "lidar"))
     area = parse_slice(corners, band)
+    if wall:
+        cloud = along_wall(cloud, tuple(map(float, wall.split(","))))
+        print("x and z count from the first point of the wall: x along it, z to the right of it")
     near = points_in(cloud, area)
     print("heights between the two levels, west to east, one row per z")
     print("z \\ x   " + "".join(f"{west:7.1f}" for west in np.arange(area.west, area.east, step)))
@@ -75,6 +86,8 @@ def main(school_id: str, corners: str, band: str, step: float) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (4, 5):
+    has_wall = len(sys.argv) > 2 and sys.argv[-2] == "--wall"
+    plain = sys.argv[1:-2] if has_wall else sys.argv[1:]
+    if len(plain) not in (3, 4):
         raise SystemExit(USAGE)
-    main(sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]) if len(sys.argv) == 5 else DEFAULT_STEP)
+    main(*plain[:3], float(plain[3]) if len(plain) == 4 else DEFAULT_STEP, sys.argv[-1] if has_wall else None)
