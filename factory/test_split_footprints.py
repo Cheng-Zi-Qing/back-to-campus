@@ -7,6 +7,10 @@ RING = [(0, 0), (10, 0), (10, 5), (6, 5), (6, 8), (10, 8), (10, 20), (0, 20), (0
 SCHOOL = {"splitFootprints": [{"of": 7, "between": [[6.1, 8], [4, 8.1]], "parts": [{"id": 7, "name": "North", "inside": [2, 2]}, {"id": 70, "name": "South", "inside": [5, 15]}]}]}
 
 
+def area_of(ring):
+    return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:]))) / 2
+
+
 class SplitFootprints(unittest.TestCase):
     def test_cuts_one_building_into_two_closed_rings(self):
         parts = list(split_ways([(7, HOSPITAL, RING)], SCHOOL))
@@ -15,6 +19,16 @@ class SplitFootprints(unittest.TestCase):
             self.assertEqual(ring[0], ring[-1])
         self.assertIn((0, 0), parts[0][2])
         self.assertIn((10, 20), parts[1][2])
+
+    def test_cuts_along_a_bent_line_whichever_end_comes_first(self):
+        there = {"of": 7, "between": [[10, 8], [0, 20]], "along": [[8, 12], [2, 14]], "parts": [{"id": 7, "inside": [2, 10]}, {"id": 70, "inside": [9, 19]}]}
+        back = {**there, "between": there["between"][::-1], "along": there["along"][::-1]}
+        for split in (there, back):
+            north, south = [ring for _, _, ring in split_ways([(7, HOSPITAL, RING)], {"splitFootprints": [split]})]
+            for ring in (north, south):
+                self.assertEqual(ring[0], ring[-1])
+                self.assertTrue({(8, 12), (2, 14)} <= set(ring))
+            self.assertAlmostEqual(area_of(RING), area_of(north) + area_of(south))
 
     def test_loses_no_corner(self):
         parts = list(split_ways([(7, HOSPITAL, RING)], SCHOOL))

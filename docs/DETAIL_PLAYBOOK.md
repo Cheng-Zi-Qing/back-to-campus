@@ -692,7 +692,7 @@ Symptom: rows of neat bright squares in a building's shadow, or broken bright li
 
 ## Several buildings in one outline (round 86)
 
-- The map often draws a whole hospital complex as one outline. In `splitFootprints` in `school.json`, write the two points of each cut, and for each piece the ID, the name and a point `inside` the building; after cutting, give each its own `looks`. A building without a name is cut the same way: leave `name` out of its pieces
+- The map often draws a whole hospital complex as one outline. In `splitFootprints` in `school.json`, write the two points of each cut (`between`, corners of the outline), the bends of the cut when it is not straight (`along`, in order from the first point to the second), and for each piece the ID, the name and a point `inside` the building; after cutting, give each its own `looks`. A building without a name is cut the same way: leave `name` out of its pieces
 - `inside` must not fall in a courtyard; a wrong placement raises an error directly
 - For a tower rising above the roof, make only the exposed part, and leave the building itself to ordinary buildings
 - Shoot distant towers with `ZOOM=3 pnpm shots …`; work out the positions where the tower can be seen from the roof height, do not guess
@@ -1549,3 +1549,11 @@ The entrance had been modeled from one photo taken from the street corner. A sto
 - A sloped roof is a plane when heights fall by the same amount per meter in both directions. Fit it with three points and test the middle and the corners (`Visual Arts Building`)
 - In a wall frame `x` runs from left to right as seen from outside: on an east side it starts in the south
 - After moving a front, run `pnpm health`: the deck of the platform ran into windows that had not been there before
+
+## A Street View note plus a slice at half a meter is enough to build a yard (`Burge Residence Hall`, 2026-12-26)
+
+Street View could not be opened, but an earlier look had been written down as one sentence: a walk between two walls with square holes, north of the sign. `pnpm scan:slice` at 0.5 m, from just under to just over the ground, showed the walls as lines of equal height one cell wide, the walk as a smooth slope between them, and the beds as raised ground. It also showed that three walls placed by eye stood 1 to 3 m off.
+
+- Write down what was seen in Street View with the place, the heading and the month, even when there is no time to build it
+- Low walls, kerbs and beds belong to a slice from 0.3 m under to 1 m over the ground; check the ones already built in the same slice
+- Test that the walk is free of walls and shrubs: a hedge had been planted straight across it
