@@ -4,10 +4,16 @@ from ring_fit import is_within
 
 
 def split_ways(ways, school):
-    pieces = list(ways)
+    outlines = school.get("outlines", {})
+    pieces = [(identity, tags, closed(outlines[str(identity)])) if str(identity) in outlines else (identity, tags, ring) for identity, tags, ring in ways]
     for split in school.get("splitFootprints", []):
         pieces = [part for way in pieces for part in (parts_of(way, split) if way[0] == split["of"] else [way])]
     return pieces
+
+
+def closed(corners):
+    ring = [tuple(corner) for corner in corners]
+    return ring + ring[:1]
 
 
 def tags_of_part(tags, part):
