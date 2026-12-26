@@ -1,6 +1,7 @@
 import { Color, Group, HalfFloatType, MathUtils, NeutralToneMapping, PerspectiveCamera, Scene, NoColorSpace, SRGBColorSpace, Vector2, Vector3, WebGLRenderTarget } from "three";
 import type { Object3D } from "three";
 import type { Sight } from "./inspect/sightlines";
+import { createCornerShading } from "./look/cornerShading";
 import { createDrawnGrade } from "./look/drawnGrade";
 import { dressIn } from "./look/dressing";
 import { allowDrawnShading } from "./look/drawnShading";
@@ -16,7 +17,6 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { N8AOPass } from "n8ao";
 import { blocksWalkers } from "./world/buildings/raised";
 import { createWindowLights } from "./architecture/windowLights";
 import { createAtmosphere } from "./atmosphere/atmosphere";
@@ -228,8 +228,7 @@ for (const thing of [...builtOnce, lamps.group, signs.group, shopNames.group, fl
 
 await loading.show("drawingFirstView");
 const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType }));
-const occlusion = new N8AOPass(scene, camera, 1, 1);
-Object.assign(occlusion.configuration, { aoRadius: 2.2, distanceFalloff: 0.6, intensity: 2.4, gammaCorrection: false, halfRes: true, transparencyAware: false });
+const occlusion = createCornerShading(scene, camera);
 composer.addPass(occlusion);
 const shafts = createSunShafts();
 const bloom = new UnrealBloomPass(new Vector2(1, 1), WEATHER.sunset.glow.bloom, 0.75, 1.6);

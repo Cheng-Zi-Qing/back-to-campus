@@ -4,5 +4,7 @@ declare module "n8ao" {
   export class N8AOPass extends Pass {
     constructor(scene: Scene, camera: Camera, width: number, height: number);
     readonly configuration: Record<string, unknown>;
+    autoDetectTransparency: boolean;
+    detectTransparency(): void;
   }
 }
