@@ -49,12 +49,14 @@ export function isNext(folder, { pid, isAlive }) {
   return waiting[0] === pid;
 }
 
+export const mayGo = (lock, queue, { pid, isAlive }) => holderOf(lock) === pid || (isNext(queue, { pid, isAlive }) && tryTurn(lock, { pid, isAlive }));
+
 export async function takeTurn(work = HEAVY_WORK.browser) {
   const lock = lockOf(work);
   const queue = `${lock}.queue`;
   const leave = joinQueue(queue, { pid: process.pid, arrived: Date.now() });
   process.once("exit", leave);
-  while (!isNext(queue, { pid: process.pid, isAlive: isRunning }) || !tryTurn(lock, { pid: process.pid, isAlive: isRunning })) await pause(LOOK_AGAIN_MS);
+  while (!mayGo(lock, queue, { pid: process.pid, isAlive: isRunning })) await pause(LOOK_AGAIN_MS);
   leave();
   process.once("exit", () => giveBack(lock, process.pid));
 }

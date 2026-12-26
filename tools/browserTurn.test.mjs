@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { giveBack, isNext, joinQueue, tryTurn } from "./browserTurn.mjs";
+import { giveBack, isNext, joinQueue, mayGo, tryTurn } from "./browserTurn.mjs";
 
 const lockFile = () => join(mkdtempSync(join(tmpdir(), "turn-")), "lock");
 
@@ -19,6 +19,23 @@ describe("one browser at a time", () => {
     const file = lockFile();
     tryTurn(file, { pid: 11, isAlive: () => true });
     expect(tryTurn(file, { pid: 11, isAlive: () => true })).toBe(true);
+  });
+
+  it("does not send the one whose turn it is to the back of the queue", () => {
+    const [file, folder] = [lockFile(), mkdtempSync(join(tmpdir(), "queue-"))];
+    tryTurn(file, { pid: 11, isAlive: () => true });
+    joinQueue(folder, { pid: 12, arrived: 1000 });
+    joinQueue(folder, { pid: 11, arrived: 2000 });
+    expect(mayGo(file, folder, { pid: 11, isAlive: () => true })).toBe(true);
+    expect(mayGo(file, folder, { pid: 12, isAlive: () => true })).toBe(false);
+  });
+
+  it("keeps the one who came later waiting while the turn is free", () => {
+    const [file, folder] = [lockFile(), mkdtempSync(join(tmpdir(), "queue-"))];
+    joinQueue(folder, { pid: 12, arrived: 1000 });
+    joinQueue(folder, { pid: 11, arrived: 2000 });
+    expect(mayGo(file, folder, { pid: 11, isAlive: () => true })).toBe(false);
+    expect(mayGo(file, folder, { pid: 12, isAlive: () => true })).toBe(true);
   });
 
   it("does not wait for a process that is gone", () => {
