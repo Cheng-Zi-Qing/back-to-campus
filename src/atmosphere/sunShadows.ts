@@ -7,8 +7,10 @@ export type SunShadows = Readonly<{ sun: DirectionalLight; follow: (viewer: Vect
 
 const NEAR: Layer = { radius: 95, distance: 900, pixels: 4096, normalBias: 0.06, biasMeters: 0.28 };
 const FAR: Layer = { radius: 900, distance: 1500, pixels: 4096, normalBias: 0.7, biasMeters: 0.5 };
+const UPWARD = new Vector3(0, 1, 0);
 const DRAW_FAR_AGAIN_METERS = 200;
-const TREMBLING_METERS = 0.005;
+export const STEP_METERS = 4;
+const JUMP_METERS = 8;
 export const SETTLING_PICTURES = 60;
 export const RESTING_PICTURES = 60;
 
@@ -76,12 +78,14 @@ export function createSunShadows(scene: Scene): SunShadows {
   let isFarOutdated = true;
   let stillPictures = 0;
   const isNearOutdated = (viewer: Vector3, eye: Vector3): boolean => {
-    const hasMoved = stoodAt.distanceTo(viewer) > TREMBLING_METERS || sawFrom.distanceTo(eye) > TREMBLING_METERS;
-    if (hasMoved) {
+    const walked = Math.max(stoodAt.distanceTo(viewer), sawFrom.distanceTo(eye));
+    if (walked > STEP_METERS) {
       stoodAt.copy(viewer);
       sawFrom.copy(eye);
+      stillPictures = walked > JUMP_METERS ? 1 : SETTLING_PICTURES;
+      return true;
     }
-    stillPictures = hasMoved ? 1 : stillPictures + 1;
+    stillPictures += 1;
     return stillPictures <= SETTLING_PICTURES || (stillPictures - SETTLING_PICTURES) % RESTING_PICTURES === 0;
   };
   return {
@@ -98,7 +102,8 @@ export function createSunShadows(scene: Scene): SunShadows {
     },
     follow: (viewer, towardSun, eye = viewer) => {
       if (isNearOutdated(viewer, eye)) sun.shadow.needsUpdate = true;
-      aim(sun, NEAR, viewer, towardSun);
+      aim(sun, NEAR, stoodAt, towardSun);
+      alignToPixels(sun, NEAR, towardSun);
       if (!isFarOutdated && farSun.target.position.distanceTo(viewer) < DRAW_FAR_AGAIN_METERS) return;
       isFarOutdated = false;
       aim(farSun, FAR, viewer, towardSun);
@@ -122,4 +127,14 @@ function aim(light: DirectionalLight, { distance }: Layer, viewer: Vector3, towa
   light.position.copy(viewer).addScaledVector(towardSun, distance);
   light.updateMatrixWorld();
   light.target.updateMatrixWorld();
+}
+
+function alignToPixels({ position, shadow: { camera } }: DirectionalLight, { radius, pixels }: Layer, towardSun: Vector3): void {
+  const across = UPWARD.clone().cross(towardSun).normalize();
+  const along = towardSun.clone().cross(across);
+  const pixel = (radius * 2) / pixels;
+  const shiftOn = (axis: Vector3): number => Math.round(position.dot(axis) / pixel) * pixel - position.dot(axis);
+  const [right, up] = [shiftOn(across), shiftOn(along)];
+  Object.assign(camera, { left: right - radius, right: right + radius, top: up + radius, bottom: up - radius });
+  camera.updateProjectionMatrix();
 }

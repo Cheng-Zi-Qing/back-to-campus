@@ -1,6 +1,6 @@
 import { DirectionalLight, Scene, ShaderChunk, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { createSunShadows, RESTING_PICTURES, SETTLING_PICTURES, withBlock } from "./sunShadows";
+import { createSunShadows, RESTING_PICTURES, SETTLING_PICTURES, STEP_METERS, withBlock } from "./sunShadows";
 
 const UP = new Vector3(0, 1, 0);
 const layersOf = (scene: Scene) => scene.children.filter((child): child is DirectionalLight => child instanceof DirectionalLight);
@@ -78,20 +78,48 @@ describe("sharp shadows around the viewer", () => {
     expect(drawnIn(RESTING_PICTURES * 3)).toBe(3);
   });
 
-  it("are drawn at once when the viewer or only the camera moves, and settle anew", () => {
-    const { isDrawnAt, drawnIn } = standing();
+  it("stay on the ground while the viewer or only the camera takes a step, and are drawn once after some meters", () => {
+    const { near, isDrawnAt, drawnIn } = standing();
+    drawnIn(SETTLING_PICTURES);
+    const close = new Vector3(STEP_METERS - 0.1, 0, 0);
+    expect(isDrawnAt(close)).toBe(false);
+    expect(near.target.position.x).toBe(0);
+    const beyond = new Vector3(STEP_METERS + 0.1, 0, 0);
+    expect(isDrawnAt(beyond)).toBe(true);
+    expect(near.target.position.x).toBe(beyond.x);
+    expect(isDrawnAt(beyond)).toBe(false);
+    expect(isDrawnAt(beyond, new Vector3(beyond.x, STEP_METERS + 0.1, 0))).toBe(true);
+  });
+
+  it("settle anew after a jump to another place", () => {
+    const { drawnIn, isDrawnAt } = standing();
     drawnIn(SETTLING_PICTURES + 5);
-    expect(isDrawnAt(new Vector3(0.01, 0, 0))).toBe(true);
-    drawnIn(SETTLING_PICTURES + 5);
-    expect(isDrawnAt(HERE, new Vector3(0, 0.5, 0))).toBe(true);
+    expect(isDrawnAt(new Vector3(500, 0, 0))).toBe(true);
     expect(drawnIn(SETTLING_PICTURES)).toBe(SETTLING_PICTURES);
   });
 
   it("rest although a standing body trembles, but notice the slowest walk", () => {
-    const { isDrawnAt } = standing();
-    const drawnAlong = (metersAPicture: number): number => Array.from({ length: SETTLING_PICTURES * 3 }, (_, picture) => isDrawnAt(new Vector3(picture * metersAPicture, 0.0001 * (picture % 2), 0))).filter(Boolean).length;
-    expect(drawnAlong(0.000002)).toBeLessThan(SETTLING_PICTURES + 5);
-    expect(drawnAlong(0.001)).toBeGreaterThan(SETTLING_PICTURES * 3 - 10);
+    const { isDrawnAt, drawnIn } = standing();
+    drawnIn(SETTLING_PICTURES);
+    const walked = Array.from({ length: 50 }, (_, picture) => isDrawnAt(new Vector3(picture * 0.0001, 0, 0)));
+    expect(walked).not.toContain(true);
+    const places = Array.from({ length: 5000 }, (_, picture) => new Vector3(picture * 0.001, 0, 0));
+    expect(places.map((place) => isDrawnAt(place)).filter(Boolean).length).toBeGreaterThan(5000 / RESTING_PICTURES);
+  });
+
+  it("fall on the same pixels of the shadow map wherever the viewer stands", () => {
+    const { shadows, near } = campus();
+    const towardSun = new Vector3(0.4, 0.7, -0.3).normalize();
+    const { mapSize, camera } = near.shadow;
+    const shareOfPixel = (viewer: Vector3): readonly number[] => {
+      shadows.follow(viewer, towardSun);
+      near.shadow.updateMatrices(near);
+      const seen = new Vector3(0, 0, 0).project(camera);
+      return [(seen.x * mapSize.x) / 2, (seen.y * mapSize.y) / 2].map((at) => Math.abs(at - Math.round(at)));
+    };
+    for (const viewer of [new Vector3(0, 0, 0), new Vector3(7.123, 1.7, 3.41), new Vector3(-31.77, 4.2, 18.09)]) {
+      for (const share of shareOfPixel(viewer)) expect(share).toBeLessThan(0.02);
+    }
   });
 
   it("are drawn at once when the sun or the campus changed", () => {
