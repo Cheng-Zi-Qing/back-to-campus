@@ -1,4 +1,5 @@
 import type { Material } from "three";
+import { DEPTH } from "./stackedDepth";
 
 type Layer = Readonly<{ kind: RegExp; pushedBack: number }>;
 
@@ -20,6 +21,15 @@ const layerOf = (material: string): Layer => LAYERS.find(({ kind }) => kind.test
 const isWindowInWall = (one: Layer, other: Layer): boolean => one === GLASS && WALLS.includes(other);
 
 export const isInFront = (one: string, other: string): boolean => layerOf(one).pushedBack < layerOf(other).pushedBack;
+
+const FAR_LOOK = { distance: 300, slant: Math.SQRT1_2, pixelsPerRadian: 665 } as const;
+
+export function leadToStayInFront(front: string, back: string): number {
+  const against = Math.max(0, layerOf(front).pushedBack - layerOf(back).pushedBack);
+  const { distance, slant, pixelsPerRadian } = FAR_LOOK;
+  const [steps, slope] = [(slant * distance ** 2) / (DEPTH.near * 2 ** DEPTH.bits), (SLOPE_SHARE * distance * slant) / pixelsPerRadian];
+  return against * (steps + slope);
+}
 
 export function isSettled(one: string, other: string): boolean {
   const [first, second] = [layerOf(one), layerOf(other)];

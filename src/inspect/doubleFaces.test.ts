@@ -1,7 +1,7 @@
 import { BoxGeometry, PlaneGeometry } from "three";
 import type { BufferGeometry } from "three";
 import { describe, expect, it } from "vitest";
-import { doubleFaces } from "./doubleFaces";
+import { buriedFaces, doubleFaces } from "./doubleFaces";
 
 const wallAt = (x: number, y: number, z: number, size: readonly [number, number, number] = [4, 3, 0.3]): BufferGeometry => new BoxGeometry(...size).translate(x, y, z);
 const flat = (): number => 0;
@@ -54,5 +54,25 @@ describe("two faces in one place", () => {
   it("finds it on slanting and on level faces too", () => {
     const slab = (): BufferGeometry => new PlaneGeometry(3, 3).rotateX(-Math.PI / 2 + 0.4).rotateY(0.7).translate(0, 5, 0);
     expect(doubleFaces([{ material: "darkRoof", geometry: slab() }, { material: "slateRoof", geometry: slab() }], flat).length).toBeGreaterThan(0);
+  });
+});
+
+describe("a face in front that a wall behind it swallows from afar", () => {
+  const wall = { material: "paleMetal", geometry: wallAt(0, 1.5, 0) };
+
+  it("reports a pane a few centimeters in front of a wall that is drawn nearer than glass", () => {
+    const [fault] = buriedFaces([wall, { material: "curtainGlass", geometry: wallAt(0, 1.5, 0.08, [3, 2, 0.3]) }], flat);
+    expect(fault?.materials).toEqual(["curtainGlass", "paleMetal"]);
+    expect(fault?.area).toBeGreaterThan(3);
+  });
+
+  it("is quiet when the pane stands far enough out, or the wall behind it is drawn farther away", () => {
+    expect(buriedFaces([wall, { material: "curtainGlass", geometry: wallAt(0, 1.5, 0.5, [3, 2, 0.3]) }], flat)).toEqual([]);
+    expect(buriedFaces([wall, { material: "steel", geometry: wallAt(0, 1.5, 0.08, [3, 2, 0.3]) }], flat)).toEqual([]);
+  });
+
+  it("does not mind a pane that another wall hides anyway", () => {
+    const cover = { material: "steel", geometry: wallAt(0, 1.5, 0.3, [8, 6, 0.3]) };
+    expect(buriedFaces([wall, cover, { material: "curtainGlass", geometry: wallAt(0, 1.5, 0.08, [3, 2, 0.3]) }], flat)).toEqual([]);
   });
 });
