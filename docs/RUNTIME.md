@@ -157,3 +157,12 @@ The sharp shadows around the viewer were drawn again in every picture, about 200
 - Anything new that moves and casts a shadow must call `drawShadowsAgain`, or it will jerk once a second. This includes shadows of leaves in the wind, if they are ever made to sway
 - Inspectors hide things and measure, so shadows are drawn afresh for every picture they take (`src/inspect/freshShadows.ts`). `pnpm frames` therefore still counts them in every picture
 - The far layer moves its middle only after 200 m; drawing it again at another place changes single pixels far away. When comparing pictures, do not have it drawn again in between
+
+## The mirror was empty (2026-12-26)
+
+From the day the depth buffer was reversed, the river mirrored the sky and nothing else, on the live site too. The `Water` of three.js clips its mirror at the surface with a formula for the ordinary depth buffer; in a reversed one it cuts away all that stands above the water. `src/world/mirrorDepth.ts` clips by the right formula.
+
+- **No check saw it**: `pnpm water` compared the water with the sky only, and 71 objects in the mirror looked like a saving. When a part suddenly costs much less, look at its picture before being glad. `pnpm water` now looks for the far bank
+- Milliseconds of views over the river measured between the reversing and this day leave out the mirror and are too low, those in the shadow table for `Mayflower Residence Hall` included
+- Anything from three.js that builds its own projection (mirrors, portals, clipping) has to be tried again when the kind of depth buffer changes
+- **Drawing only the strip of the mirror where water shows is not worth it.** Tried at `Mayflower Residence Hall`, where the water fills a tenth of the height: 2654 instead of 2655 objects, no time saved, because all that is far away lies in that very strip. The whole mirror costs about 5 ms there (21.8 against 16.5) and half a millisecond on the bank
