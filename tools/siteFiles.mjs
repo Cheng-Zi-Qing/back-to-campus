@@ -36,3 +36,10 @@ export function withAnalytics(page, token) {
   if (!SITE_TOKEN.test(token)) throw new Error("analyticsToken in school.json is not a Cloudflare Web Analytics site token");
   return page.replace("</body>", `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token })}'></script></body>`);
 }
+
+const NEEDED_FIRST = ["map.json", "terrain.i16.gz", "roofs.i16.gz"];
+export function withEarlyDownloads(page, { schoolId, version, landmarks }) {
+  const links = NEEDED_FIRST.map((file) => `<link rel="preload" as="fetch" crossorigin href="/schools/${schoolId}/${file}?v=${version}">`);
+  const code = landmarks === undefined ? [] : [`<link rel="modulepreload" crossorigin href="/${landmarks}">`];
+  return page.replace("</head>", `${[...links, ...code].join("")}</head>`);
+}
