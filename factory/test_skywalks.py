@@ -1,7 +1,7 @@
 import unittest
 
 from ring_fit import is_within
-from skywalks import is_on_road, is_skywalk, pillars_of, without_hidden_walks
+from skywalks import is_on_road, is_skywalk, passes_by, pillars_of, without_hidden_walks
 
 RING = [[0, 0], [60, 0], [60, 4], [0, 4]]
 
@@ -47,6 +47,11 @@ class PillarTest(unittest.TestCase):
 
     def test_a_short_link_needs_no_pillars(self):
         self.assertEqual(pillars_of([[0, 0], [12, 0], [12, 4], [0, 4]], []), [])
+
+    def test_a_road_that_only_brushes_the_wall_still_counts(self):
+        beside, away = ({"width": 9, "points": [[-20, z], [80, z]]} for z in (-5, -50))
+        self.assertTrue(passes_by(beside, RING))
+        self.assertFalse(passes_by(away, RING))
 
 
 if __name__ == "__main__":

@@ -24,12 +24,16 @@ def crown_edges(heights):
     return tuple(np.percentile(leaves, EDGES)) if len(leaves) >= FEWEST else None
 
 
+def quick_tree(points):
+    return cKDTree(points[:, [0, 2]], balanced_tree=False, compact_nodes=False)
+
+
 def compare(crowns, cloud, radii):
     leaves = cloud[~np.isin(cloud[:, 3], (GROUND, BUILDING, BRIDGE, 7, HIGH_NOISE))]
     ground = cloud[cloud[:, 3] == GROUND]
     spots = np.array([(crown["x"], crown["z"]) for crown in crowns])
-    beneath = cKDTree(ground[:, [0, 2]]).query(spots)[1]
-    near = cKDTree(leaves[:, [0, 2]]).query_ball_point(spots, radii, workers=-1)
+    beneath = quick_tree(ground).query(spots)[1]
+    near = quick_tree(leaves).query_ball_point(spots, radii, workers=-1)
     found = []
     for crown, floor, points in zip(crowns, beneath, near):
         edges = crown_edges(leaves[points, 1] - ground[floor, 1])

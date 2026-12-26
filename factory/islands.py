@@ -1,7 +1,7 @@
 import numpy as np
 from scipy import ndimage
 
-from ground_plan import PER_METER, REACH, Canvas, Field
+from ground_plan import PER_METER, REACH, Canvas, Field, edge_distances
 
 SOIL_YELLOW = 0.115
 LEAST_GREEN = 0.004
@@ -25,7 +25,7 @@ def island_field(canvas: Canvas, parking: Field, colors: Field, trees: list[dict
     sizes = np.bincount(patches.ravel(), minlength=count + 1)
     soil &= sizes[patches] >= SMALLEST_ISLAND * PER_METER**2
     if soil.any():
-        inside, outside = (ndimage.distance_transform_edt(side).astype("f4") for side in (soil, ~soil))
+        inside, outside = edge_distances(soil)
         field = np.clip(ndimage.gaussian_filter((inside - outside) / PER_METER, EDGE_BLUR), -REACH, REACH)
     else:
         field = np.full(canvas.shape, -REACH, "f4")

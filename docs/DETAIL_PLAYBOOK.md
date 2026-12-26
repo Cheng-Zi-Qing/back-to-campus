@@ -1170,7 +1170,7 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - One yard is one pour. Judge its material once for the whole piece, since shadows and trees make spots if every cell is judged alone
 - Two facts packed into one channel of a picture blend at their border and show a third one: a line of slabs appeared between tar and road. Put the values so that a blend passes quickly through the wrong one, and let one side reach under its neighbor
 - A default surface for "nobody mapped it" hides how much is guessed: 1079 of 1119 drives had it
-- Save the inputs of one slow step and try the rule on them; a full rebuild takes 3 minutes, the ground alone about 1
+- Save the inputs of one slow step and try the rule on them; a full rebuild takes 2 minutes
 
 ## Opening the page faster (2026-12-25)
 
@@ -1607,3 +1607,10 @@ Forty corners, three roof heights and points sticking out at 45 degrees looked l
 - **A step in a sawtooth roof is one barrel vault.** From the front they look like one eave, from the side like a row of arches; both come from the same quarter cylinder with closed ends
 - **A window facet in a curved wall is a chord.** A roof plane that follows the true circle sticks out in front of it: pull the plane in under the coping
 - **Dig the whole sunken court, tiers included, and lay a slab over the ground around it**, or grass grows through the tiers and the plaza sinks at the parapet
+
+## Making the checks and the map build faster (2026-12-26)
+
+- **Record first, then change the two or three heaviest functions.** `pnpm walkways` asked every wall and deck of the campus at every step and tried every triangle for every ray: 52 seconds of walking became 6. The map build searched the whole laser scan once for every point of 40 bridges: a build of three to four minutes became two
+- **The cure was the same each time: throw out what is far away first, by its extent, and keep the exact test for the rest.** `createCellIndex` (`src/world/cellIndex.ts`) does it for things on the ground, `trianglesBeside` for meshes, `beside_line` for the scan
+- **Prove that a faster version is the same version.** The map build gives the same files byte for byte when run twice, so compare their checksums before and after; for a check, save its list of faults and compare the two files
+- `pnpm school <school> --rebuild` already ends with `pnpm lawns`: do not run it again

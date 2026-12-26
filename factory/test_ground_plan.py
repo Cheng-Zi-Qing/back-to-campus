@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from ground_plan import Canvas, contours, encode_distance, even_verge, kerb_lines, line_field, ramp_points, ring_field, round_corners, see_through_canopy, without_grass_scraps, without_potholes
+from ground_plan import Canvas, contours, edge_distances, encode_distance, even_verge, kerb_lines, line_field, ramp_points, ring_field, round_corners, see_through_canopy, without_grass_scraps, without_potholes
 
 CANVAS = Canvas(west=-20.0, north=-20.0, width=40, depth=40)
 
@@ -122,6 +122,13 @@ class GrassScraps(unittest.TestCase):
         np.testing.assert_array_equal(self.cleaned(paved), paved)
         pit = self.paved_around((slice(20, 23), slice(20, 23)))
         np.testing.assert_array_equal(self.cleaned(pit, [{"x": 10.6, "z": 10.6}]), pit)
+
+
+class EdgeDistances(unittest.TestCase):
+    def test_both_sides_are_measured_to_the_edge(self):
+        inside, outside = edge_distances(np.array([[True, True, False, False, False]]))
+        np.testing.assert_array_equal(inside, [[2, 1, 0, 0, 0]])
+        np.testing.assert_array_equal(outside, [[0, 0, 1, 2, 3]])
 
 
 if __name__ == "__main__":

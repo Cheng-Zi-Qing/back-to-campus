@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from survey import brick_patterns, bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, painted_stalls, paved_rings, placed_by_hand, plain_kinds, poured_lots, river_points, tarred_part, under_stands, unmarked_deck_heights, with_measured_paths, with_measured_streets, with_shared_ends, with_usual_surface
+from survey import beside_line, brick_patterns, bridge_looks, crafted_buildings, is_open_water, looks_evergreen, measured_width, open_walkways, painted_stalls, paved_rings, placed_by_hand, plain_kinds, poured_lots, river_points, tarred_part, under_stands, unmarked_deck_heights, with_measured_paths, with_measured_streets, with_shared_ends, with_usual_surface
 
 
 class PavedAreaTest(unittest.TestCase):
@@ -190,3 +190,13 @@ class PlacedByHandTest(unittest.TestCase):
     def test_an_outline_redrawn_by_name_or_by_number_is_not_moved_again(self):
         houses = [{"type": "way", "id": identity, "tags": tags} for identity, tags in ((1, {"name": "Hall"}), (2, {}), (3, {}))]
         self.assertEqual(placed_by_hand({"outlines": {"Hall": [], "2": []}}, set(), houses), {1, 2})
+
+
+class BesideLine(unittest.TestCase):
+    def test_every_point_within_reach_of_a_slanted_line_is_kept(self):
+        cloud = np.random.default_rng(3).uniform(-20, 20, (5000, 4))
+        kept = beside_line([[-5, 8], [6, -3]], cloud, 1.1)
+        spots = np.array([-5, 8]) + np.linspace(0, 1, 200)[:, None] * np.array([11, -11])
+        is_close = np.hypot(cloud[:, None, 0] - spots[:, 0], cloud[:, None, 2] - spots[:, 1]).min(axis=1) < 1.1
+        self.assertLess(len(kept), len(cloud) / 5)
+        self.assertEqual({tuple(row) for row in cloud[is_close]} - {tuple(row) for row in kept}, set())

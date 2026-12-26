@@ -1,5 +1,6 @@
 import math
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
@@ -100,8 +101,14 @@ def ring_field(canvas: Canvas, rings: list[Points]) -> Field:
     return field
 
 
+def edge_distances(mask: Field) -> tuple[Field, Field]:
+    with ThreadPoolExecutor(2) as pool:
+        inside, outside = pool.map(lambda side: ndimage.distance_transform_edt(side).astype("f4"), (mask, ~mask))
+    return inside, outside
+
+
 def mask_field(mask: Field) -> Field:
-    inside, outside = (ndimage.distance_transform_edt(side).astype("f4") for side in (mask, ~mask))
+    inside, outside = edge_distances(mask)
     return ndimage.gaussian_filter((inside - outside) / PER_METER, 1.2)
 
 
