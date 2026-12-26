@@ -82,3 +82,12 @@ Next, as seen then: the mirror where water is seen (it needs its own, coarser ch
 | Middle view (`Pappajohn Biomedical Discovery Building`) | 1324 | 4.7 | 33 to 49 |
 
 With a sixteenth of the pixels the middle view still takes about 25 of 35 ms. The rest is triangles and objects: grass 1.7 million and small things 1.35 million of 4.7 come next, then the mirror where water is seen (5.1 of 12.5).
+
+## Grass and shore rocks (2026-12-25)
+
+- **"Small things" were not lamps and signs but rocks**: 17047 along the river, 80 faces each, 1.2 of 1.36 million triangles. They now have 80, 20 or 8 faces by how large they look (`src/world/shoreRocks.ts`). When a share is large, list what is in it before planning the work
+- **Grass is cut into tiles, and a tile out of sight is not drawn** (`src/assets/grass/grassTiles.ts`). The picture is the same to the last pixel
+- Middle one of all views: 1005 objects, 3.4 million triangles (4.7 before). Heaviest: 5823 objects, 9.8 million (12.5 before)
+- Run at most two browsers beside the tests: with three, tests ran into their 5 second limit without a fault in the code
+
+Next: the mirror where water is seen (4.2 of 9.8 million triangles, half of all objects), then thousands of separate objects in trees and buildings.
