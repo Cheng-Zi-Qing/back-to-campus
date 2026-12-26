@@ -16,13 +16,12 @@ export function drawFrames(renderer: WebGLRenderer, { draw, thingsOf }: Stage, {
   info.autoReset = false;
   info.reset();
   const waitForCard = (): void => card.readPixels(0, 0, 1, 1, card.RGBA, card.UNSIGNED_BYTE, new Uint8Array(4));
-  const spent = Array.from({ length: frames }, () => {
-    const start = performance.now();
-    draw();
-    waitForCard();
-    return performance.now() - start;
-  }).toSorted((one, other) => one - other);
-  const work = { calls: Math.round(info.render.calls / frames), triangles: Math.round(info.render.triangles / frames), milliseconds: spent[Math.floor(frames / 2)] ?? 0 };
+  waitForCard();
+  const start = performance.now();
+  for (let frame = 0; frame < frames; frame++) draw();
+  waitForCard();
+  const milliseconds = (performance.now() - start) / frames;
+  const work = { calls: Math.round(info.render.calls / frames), triangles: Math.round(info.render.triangles / frames), milliseconds };
   for (const thing of hidden) thing.visible = true;
   renderer.shadowMap.autoUpdate = true;
   info.autoReset = resets;

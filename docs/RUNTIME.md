@@ -103,3 +103,14 @@ Many pictures were drawn in a row and the quickest round counted: with one pictu
 - Sun shafts took 48 samples a pixel even with the sun behind the viewer; now they are left out then
 - The ground computed the relief of lawn, slabs and tar for every pixel and threw two away; now only what is there, and no grain that has faded out. 2 to 6 ms less, no color differs by more than 1 of 255 by day (4 at two values at sunset)
 - **Ground hidden under and behind buildings costs almost nothing in shading on this Mac**: drawing the ground after everything else saved 1 ms at most, and changed some pixels, so it was not kept. Other graphics cards were not measured. It still costs download, memory and triangles
+
+## Alike things drawn in one go (2026-12-25)
+
+- Once the campus has grown, unmoved meshes of one material are joined into one object (`src/world/gathered.ts`, `src/world/joinedMesh.ts`): 2070 became 94. Parts of the campus are written as before; a joined piece follows the visibility and length planned for the mesh it came from
+- `BatchedMesh` of three.js was not enough alone: it sends a texture to the card at every draw and still draws piece by piece. `JoinedMesh` lists the pieces in sight itself and draws neighbours as one stretch
+- The browser's own work at Mayflower: 20 to 13 ms, elsewhere about a quarter less. The whole picture takes as long as before on this Mac (22 ms), where the card is now the slower side. Trees are not joined yet: 1500 of the 2600 objects left
+- On a quiet computer ordinary views take 10 to 13 ms and pass; earlier numbers of 30 and more were mostly another program using the card. `pnpm frames` now draws 12 pictures in a row and takes the quickest of 5 rounds
+- Compile for the picture's own render target, and wait for the new programs themselves: a material still in use elsewhere looks ready before it is (`compileAhead`)
+- A material's `onBeforeCompile` runs again for every kind of object. Whatever is random or large must be made once (`madeOnce` in `src/world/ground.ts`)
+
+**Everything against everything** was the cause of both long pauses: every tree against every bridge (1.6 s, twice) and every railing against every bridge (1.3 s). Compare bounds first. After merging `main`, run `pnpm opening` again: the second came in that way and nobody measured. The page opens in 5.5 s on 20 Mbit/s, the longest pause 0.3 s.
