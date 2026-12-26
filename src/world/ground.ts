@@ -160,28 +160,29 @@ export async function createGround(map: MapPackage, { terrain, aerial }: GroundS
   for (const texture of [coverMap, roadsMap]) texture.anisotropy = 16;
   const area = asRectangle(map.summary.areaMeters);
   const material = new MeshStandardMaterial({ roughness: 0.93, side: DoubleSide });
+  const uniforms = madeOnce(() => ({
+    uAerialMap: { value: aerial },
+    uCoverMap: { value: coverMap },
+    uRoadsMap: { value: roadsMap },
+    uLayMap: { value: layTexture(map.summary) },
+    uBrickMap: { value: brickTexture(map.summary) },
+    ...patternUniforms(map.summary),
+    uLawnFar: { value: linearColor(LAWN_COLORS.body) },
+    uLawnMap: { value: createLawnTexture(random) },
+    uLawnTile: { value: LAWN_TILE_METERS },
+    uSidewalkMap: { value: sidewalk.color },
+    uSidewalkGain: { value: sidewalk.gain },
+    uSidewalkTile: { value: sidewalk.tileMeters },
+    uAsphaltMap: { value: asphalt.color },
+    uAsphaltNormal: { value: asphalt.normal },
+    uAsphaltGain: { value: asphalt.gain },
+    uAsphaltTile: { value: asphalt.tileMeters },
+    uWaterLevel: { value: map.summary.waterLevel },
+    uArea: { value: area },
+    uAerial: { value: asRectangle(map.summary.aerialMeters) },
+  }));
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, {
-      uAerialMap: { value: aerial },
-      uCoverMap: { value: coverMap },
-      uRoadsMap: { value: roadsMap },
-      uLayMap: { value: layTexture(map.summary) },
-      uBrickMap: { value: brickTexture(map.summary) },
-      ...patternUniforms(map.summary),
-      uLawnFar: { value: linearColor(LAWN_COLORS.body) },
-      uLawnMap: { value: createLawnTexture(random) },
-      uLawnTile: { value: LAWN_TILE_METERS },
-      uSidewalkMap: { value: sidewalk.color },
-      uSidewalkGain: { value: sidewalk.gain },
-      uSidewalkTile: { value: sidewalk.tileMeters },
-      uAsphaltMap: { value: asphalt.color },
-      uAsphaltNormal: { value: asphalt.normal },
-      uAsphaltGain: { value: asphalt.gain },
-      uAsphaltTile: { value: asphalt.tileMeters },
-      uWaterLevel: { value: map.summary.waterLevel },
-      uArea: { value: area },
-      uAerial: { value: asRectangle(map.summary.aerialMeters) },
-    });
+    Object.assign(shader.uniforms, uniforms());
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vSpot;\nvarying float vHeight;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvec4 grounded = modelMatrix * vec4(position, 1.0);\nvSpot = grounded.xz;\nvHeight = grounded.y;");
@@ -192,6 +193,11 @@ export async function createGround(map: MapPackage, { terrain, aerial }: GroundS
   };
   const blades = createGrassBlades({ area, coverMap, heightsCentimeters: map.terrain, aerial, aerialArea: asRectangle(map.summary.aerialMeters) }, random);
   return { group: (await createTerrain(terrain, material)).add(createSurroundings(terrain, material)), blades, material, concrete: sidewalk, surfaces: roadsMap, cover: coverMap };
+}
+
+export function madeOnce<Thing>(make: () => Thing): () => Thing {
+  let made: Readonly<{ thing: Thing }> | undefined;
+  return () => (made ??= { thing: make() }).thing;
 }
 
 function layTexture({ lines, areaMeters }: MapPackage["summary"]): DataTexture {
