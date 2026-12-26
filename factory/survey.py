@@ -285,7 +285,7 @@ def with_usual_surface(elements, usual):
 def placed_by_hand(school, crafted, elements):
     named = school.get("outlines", {}).keys()
     split = {part["of"] for part in school.get("splitFootprints", [])}
-    return crafted | split | {element["id"] for element in elements if element["type"] == "way" and element.get("tags", {}).get("name") in named}
+    return crafted | split | {element["id"] for element in elements if element["type"] == "way" and (element.get("tags", {}).get("name") in named or str(element["id"]) in named)}
 
 
 def painted_stalls(rows):

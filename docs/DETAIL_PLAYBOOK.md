@@ -1568,3 +1568,11 @@ The building stands at 18 degrees. On a north-south grid every edge of it was a 
 - Eleven corners known from the scan also give the camera of an ordinary photo (least squares, with the focal length free): the eye came out 1.7 m above the ground, and a sign that is not in the scan could be put where its foot meets the ground
 - A paved terrace may be the roof of a floor below. The sign is a path on the public map that ends under it: there is a door down there
 - A roof box is found on cells of one meter, so a corner of it could stand beyond a slanting wall (13 of 537 boxes, up to 0.8 m). `within_walls` in `factory/roof_boxes.py` shrinks such a box until all of it stands on the roof
+
+## A roof that is too low may have a wrong outline (houses beside `Voxman Music Building` and `Visual Arts Building`, 2026-12-26)
+
+- The score blamed the crafted building, but the faults were the template houses next to it. Look at what stands on the spot before opening the model
+- A house with decks or terraces drawn into its outline gets its eaves from them, here 2 m too low. Slice the scan along the house, and write the outline of the roof alone in `outlines` in `school.json`, under the number of the building when it has no name; it is then measured inside the new outline and not moved again
+- A house that steps up a slope is one outline with three roofs: cut it with `splitFootprints`, then give all the pieces the same entry in `looks`, by number, or each gets a wall of its own color
+- Try a rule for the whole campus on the saved scan (`roof_scan.i16`) before rebuilding: a rule that looked for decks by itself improved 37 houses and spoiled 115, and six gentler versions still spoiled more than they improved, so it was dropped. Count how many get worse, not only the one you looked at
+- A row of higher points along the edge of a flat roof is a parapet: keep the wall and sink the roof inside it (`Pappajohn Biomedical Discovery Building`, 0.85 m)

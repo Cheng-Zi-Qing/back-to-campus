@@ -12,6 +12,12 @@ def area_of(ring):
 
 
 class SplitFootprints(unittest.TestCase):
+    def test_an_outline_redrawn_by_number_is_the_one_that_gets_measured(self):
+        redrawn = {"outlines": {"9": [[1, 1], [5, 1], [5, 4]], "Hospital": [[0, 0]]}}
+        ways = split_ways([(9, {}, RING), (7, HOSPITAL, RING)], redrawn)
+        self.assertEqual(ways[0], (9, {}, [(1, 1), (5, 1), (5, 4), (1, 1)]))
+        self.assertEqual(ways[1][2], RING)
+
     def test_cuts_one_building_into_two_closed_rings(self):
         parts = list(split_ways([(7, HOSPITAL, RING)], SCHOOL))
         self.assertEqual([(7, "North"), (70, "South")], [(identity, tags["name"]) for identity, tags, _ in parts])
