@@ -105,9 +105,8 @@ export function addSeating(kit: Kit, block: SeatingBlock): void {
   const steps = Array.from({ length: rows }, (_, row): Quad[] => {
     const [near, far, level] = [lineAt(row / rows), lineAt((row + 1) / rows), stepAt(row)];
     return without([[0, 1]], gapsAt(row)).flatMap((span) => [
-      ...(row === 0 ? [] : [strip(cut(near, span), cut(near, span), [stepAt(row - 1), level])]),
       strip(cut(near, span), cut(far, span), [level, level]),
-    ]);
+    ]).concat(row === 0 ? [] : without([[0, 1]], [...gapsAt(row), ...gapsAt(row - 1)]).map((span) => strip(cut(near, span), cut(near, span), [stepAt(row - 1), level])));
   });
   const benches = benchRows.flatMap(({ near, far, level, spans }) => spans.flatMap(({ span }): Quad[] => [
     strip(cut(near, span), cut(near, span), [level - BENCH.thick, level]), strip(cut(near, span), cut(far, span), [level, level]),

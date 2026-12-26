@@ -34,6 +34,24 @@ describe("lamps where they really stand", () => {
     expect(lampFaults({ drawn: [at(10.5, 3)], cases: [close], walks: [] })).toHaveLength(1);
   });
 
+  describe("beside a drop", () => {
+    const footAt = (x) => (x < 0 ? -3 : -0.8);
+    const terrace = (lamp, level) => [{ name: "Terrace", lamps: [lamp], ...(level === undefined ? {} : { level }) }];
+
+    it("reports a lamp that landed on the wrong side of the wall", () => {
+      expect(lampFaults({ drawn: [at(-0.7, 5)], cases: terrace([-0.7, 5], -0.8), walks: [], footAt })).toEqual([expect.stringMatching(/-0\.7,5.*foot at -3.*seen at -0\.8/)]);
+    });
+
+    it("asks for the level when the drop is nearer than a photo can measure", () => {
+      expect(lampFaults({ drawn: [at(0.8, 5)], cases: terrace([0.8, 5]), walks: [], footAt })).toEqual([expect.stringMatching(/0\.8,5.*drop.*level/)]);
+    });
+
+    it("passes a lamp on the level where it was seen, and one far from the drop", () => {
+      expect(lampFaults({ drawn: [at(0.8, 5)], cases: terrace([0.8, 5], -0.8), walks: [], footAt })).toEqual([]);
+      expect(lampFaults({ drawn: [at(9, 5)], cases: terrace([9, 5]), walks: [], footAt })).toEqual([]);
+    });
+  });
+
   it("passes a school with no lamps", () => {
     expect(lampFaults({ drawn: [], cases: [], walks: [WALK] })).toEqual([]);
   });

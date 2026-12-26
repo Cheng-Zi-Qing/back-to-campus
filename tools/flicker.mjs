@@ -7,7 +7,7 @@ const server = await startLoader();
 const say = (text) => process.stdout.write(`${text}\n`);
 
 try {
-  const [{ createHeightGrid }, { doubleFaces }, { isInsideRing }] = await Promise.all(["/src/world/heightGrid.ts", "/src/inspect/doubleFaces.ts", "/src/world/rings.ts"].map((path) => server.ssrLoadModule(path)));
+  const [{ createHeightGrid }, { faultyFaces }, { isInsideRing }] = await Promise.all(["/src/world/heightGrid.ts", "/src/inspect/doubleFaces.ts", "/src/world/rings.ts"].map((path) => server.ssrLoadModule(path)));
   const { heightAt } = createHeightGrid(map.areaMeters, terrain);
   const { built, walls } = await loadCrafted((path) => server.ssrLoadModule(path), schoolId, heightAt);
   const isIndoors = (x, z) => walls.some((ring) => isInsideRing(ring, x, z));
@@ -15,9 +15,13 @@ try {
   const broken = built.filter(({ skipped }) => skipped?.toLowerCase().includes(wanted.toLowerCase()));
   for (const { skipped } of broken) say(`  not looked at: ${skipped}`);
   if (chosen.length === 0) throw new Error(`no building made by hand called ${wanted}`);
-  const faults = chosen.flatMap(({ name, parts }) => doubleFaces([...parts].map(([material, geometry]) => ({ material, geometry })), heightAt, isIndoors).map((fault) => ({ name, ...fault })));
+  const looked = chosen.map(({ name, parts }) => ({ name, ...faultyFaces([...parts].map(([material, geometry]) => ({ material, geometry })), heightAt, isIndoors) }));
+  const faults = looked.flatMap(({ name, double }) => double.map((fault) => ({ name, ...fault })));
   say(`${faults.length} places in ${chosen.length} buildings where two materials lie in one plane and flicker`);
   for (const { name, materials, area, x, y, z } of faults.toSorted((a, b) => b.area - a.area)) say(`  FAULT ${name}: ${materials.join(" and ")}, ${area.toFixed(1)} m2, around ${x.toFixed(1)},${z.toFixed(1)} at height ${y.toFixed(1)}`);
+  const buried = looked.flatMap(({ name, buried: places }) => places.map((fault) => ({ name, ...fault })));
+  const swallowed = buried.reduce((sum, { area }) => sum + area, 0);
+  say(`${buried.length} places, ${swallowed.toFixed(0)} m2, stand so little in front of a wall that it swallows them from afar, but only in a browser without EXT_clip_control`);
   const isClean = faults.length === 0;
   say(isClean ? "PASSED" : "NOT PASSED");
   process.exitCode = isClean ? 0 : 1;

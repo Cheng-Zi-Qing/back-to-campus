@@ -20,10 +20,12 @@ import { clearBehind, planEntrance } from "./entrance";
 import type { Entrance } from "./entrance";
 import { wallFrame } from "./meshWriter";
 import { wallFoot } from "./wallFoot";
+import { planPassages, withPassages } from "./passages";
+import type { Hole, Passage } from "./passages";
 
 export type Stretch = Readonly<{ left: number; right: number }>;
-export type WallSide = Readonly<{ recipe: Recipe; from: PlanPoint; to: PlanPoint; rows: readonly WallRow[]; isStreet: boolean; isFront: boolean; entrance: Entrance | null; sideDoors: readonly Entrance[]; covered: readonly Stretch[] }>;
-export type Mass = Readonly<{ recipe: Recipe; building: Building; foot: number; bottom: number; top: number; sides: readonly WallSide[]; roof: readonly PlannedRoof[] }>;
+export type WallSide = Readonly<{ recipe: Recipe; from: PlanPoint; to: PlanPoint; rows: readonly WallRow[]; isStreet: boolean; isFront: boolean; entrance: Entrance | null; sideDoors: readonly Entrance[]; covered: readonly Stretch[]; holes?: readonly Hole[] }>;
+export type Mass = Readonly<{ recipe: Recipe; building: Building; foot: number; bottom: number; top: number; sides: readonly WallSide[]; roof: readonly PlannedRoof[]; passages?: readonly Passage[] }>;
 export type PlannedRoof = Readonly<{ rect: RoofRect; rise: number; isGable?: boolean }>;
 export type BuildingPlan = Readonly<{ recipe: Recipe; masses: readonly Mass[] }>;
 export type GroundHeight = (x: number, z: number) => number;
@@ -45,7 +47,8 @@ export const hasPitchedRoof = (building: Building): boolean => recipeFor(buildin
 export function planBuilding(building: Building, groundAt: GroundHeight): BuildingPlan {
   const recipe = recipeFor(building);
   const masses = withEntrances(building, recipe, groundAt);
-  return { recipe, masses: withGates(masses, building, (side) => outsideOf(side, groundAt)).map((mass) => withCoveredEdges(mass, masses)) };
+  const gated = withGates(masses, building, (side) => outsideOf(side, groundAt)).map((mass) => withCoveredEdges(mass, masses));
+  return { recipe, masses: withPassages(gated, planPassages(building, groundAt)) };
 }
 
 function withEntrances(building: Building, recipe: Recipe, groundAt: GroundHeight): readonly Mass[] {

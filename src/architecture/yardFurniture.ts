@@ -1,4 +1,4 @@
-import { CylinderGeometry, TorusGeometry } from "three";
+import { CylinderGeometry, Matrix4, TorusGeometry } from "three";
 import { addPlane } from "./curvedBands";
 import { addBox } from "./facade";
 import type { FacadeMaterial, Kit } from "./facade";
@@ -23,13 +23,13 @@ function frameAt({ x, z, turn = 0 }: YardSpot, { wide, deep }: Readonly<{ wide: 
   return facadeFrame(end(0.5), end(-0.5));
 }
 
-export function addBench(kit: Kit, spot: YardSpot & Readonly<{ wide?: number }>): void {
+export function addBench(kit: Kit, spot: YardSpot & Readonly<{ wide?: number; slats?: FacadeMaterial }>): void {
   const { deep, seat, back } = BENCH;
-  const { wide = BENCH.wide } = spot;
+  const { wide = BENCH.wide, slats = METAL } = spot;
   const frame = frameAt(spot, { wide, deep });
   const { ground } = spot;
-  for (const slat of [0, 1, 2, 3]) addBox(kit, frame, METAL, { x: wide / 2, bottom: ground + seat - 0.04, top: ground + seat, width: wide, back: -deep + slat * 0.125 + 0.02, front: -deep + slat * 0.125 + 0.115 });
-  for (const level of [0.55, 0.67, 0.79]) addBox(kit, frame, METAL, { x: wide / 2, bottom: ground + level - 0.04, top: ground + level + 0.05, width: wide, back: -deep - 0.03, front: -deep });
+  for (const slat of [0, 1, 2, 3]) addBox(kit, frame, slats, { x: wide / 2, bottom: ground + seat - 0.04, top: ground + seat, width: wide, back: -deep + slat * 0.125 + 0.02, front: -deep + slat * 0.125 + 0.115 });
+  for (const level of [0.55, 0.67, 0.79]) addBox(kit, frame, slats, { x: wide / 2, bottom: ground + level - 0.04, top: ground + level + 0.05, width: wide, back: -deep - 0.03, front: -deep });
   for (const x of [0.12, wide - 0.12]) {
     addBox(kit, frame, METAL, { x, bottom: ground - SUNK, top: ground + back, width: 0.05, back: -deep - 0.03, front: -deep + 0.03 });
     addBox(kit, frame, METAL, { x, bottom: ground - SUNK, top: ground + 0.65, width: 0.05, back: -0.05, front: 0 });
@@ -41,6 +41,21 @@ export function addLitterBin(kit: Kit, spot: YardSpot): void {
   const frame = frameAt(spot, { wide, deep: wide });
   addBox(kit, frame, METAL, { x: wide / 2, bottom: spot.ground - SUNK, top: spot.ground + high, width: wide, back: -wide, front: 0 });
   addBox(kit, frame, METAL, { x: wide / 2, bottom: spot.ground + high, top: spot.ground + high + lid, width: wide - 0.16, back: -wide + 0.08, front: -0.08 });
+}
+
+const ROUND_BIN = { radius: 0.31, high: 0.9, lid: 0.07, slats: 22, slat: 0.045 } as const;
+
+export function addRoundBin(kit: Kit, { x, z, ground }: YardSpot): void {
+  const { radius, high, lid, slats, slat } = ROUND_BIN;
+  const upright = (size: number, [bottom, top]: readonly [number, number]): void => kit.add(METAL, new CylinderGeometry(size, size, top - bottom, 24), new Matrix4().makeTranslation(x, ground + (bottom + top) / 2, z));
+  upright(radius - 0.05, [-SUNK, high]);
+  upright(radius, [high, high + lid]);
+  upright(radius - 0.12, [high + lid, high + lid + 0.03]);
+  for (const level of [0.05, 0.5, high - 0.12]) upright(radius - 0.005, [level, level + 0.05]);
+  for (let index = 0; index < slats; index++) {
+    const turn = (index / slats) * 2 * Math.PI;
+    kit.add(METAL, new CylinderGeometry(slat / 2, slat / 2, high, 4), new Matrix4().makeTranslation(x + Math.cos(turn) * (radius - slat / 2), ground + high / 2, z + Math.sin(turn) * (radius - slat / 2)));
+  }
 }
 
 export function addPicnicTable(kit: Kit, spot: YardSpot): void {

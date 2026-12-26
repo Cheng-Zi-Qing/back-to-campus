@@ -1,7 +1,7 @@
 import type { WalkWorld } from "../walk/walker";
 import type { HeightGrid } from "./heightGrid";
 
-const HIGHEST_TERRACE_METERS = 1.5;
+const HIGHEST_TERRACE_METERS = 3;
 type Ground = Pick<HeightGrid, "heightAt">;
 
 export const lampFooting = (terrain: Ground, surfaceAt: WalkWorld["surfaceAt"]): Ground => ({
