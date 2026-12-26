@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, LOD, Mesh, MeshStandardMaterial, RedFormat, Vector4 } from "three";
 import type { Texture } from "three";
-import { createGrassBlades, GRASS_REACH_METERS } from "../assets/grass/grassBlades";
+import type { IndoorCells } from "./buildings/volumes";
+import { createGrassBlades, GRASS_DISTANCE_GLSL, GRASS_REACH_METERS } from "../assets/grass/grassBlades";
 import type { GrassBlades } from "../assets/grass/grassBlades";
 import { createLawnTexture, LAWN_TILE_METERS } from "../assets/grass/lawnTexture";
 import { LAWN_COLORS, linearColor } from "../assets/materials/catalog";
@@ -52,7 +53,7 @@ const GROUND_GLSL = /* glsl */ `
   float distanceAway = length(vViewPosition);
   float pixel = length(fwidth(vSpot));
   float drift = texture2D(uSidewalkMap, vSpot / 41.0).g + texture2D(uSidewalkMap, vSpot.yx / 13.0).g;
-  float isCovered = 1.0 - smoothstep(GRASS_REACH * 0.16, GRASS_REACH * 0.5, length(vSpot - cameraPosition.xz));
+  float isCovered = 1.0 - smoothstep(GRASS_REACH * 0.16, GRASS_REACH * 0.5, grassDistance(length(vSpot - cameraPosition.xz), cameraPosition.y - vHeight));
   float isNearby = 1.0 - smoothstep(14.0, 45.0, distanceAway);
   float hollows = lawnHeight(vSpot, pixel) / 0.1;
   vec3 fibres = texture2D(uLawnMap, vSpot / uLawnTile).rgb;
@@ -143,6 +144,7 @@ const FRAGMENT_HEADER = /* glsl */ `
   uniform vec4 uArea, uAerial;
   uniform vec3 uSidewalkGain, uAsphaltGain, uLawnFar;
   uniform float uSidewalkTile, uAsphaltTile, uLawnTile;
+  ${GRASS_DISTANCE_GLSL}
   const float GRASS_REACH = ${GRASS_REACH_METERS.toFixed(1)};
   ${NOISE_GLSL}
   ${LAWN_TONE_GLSL}
@@ -152,9 +154,9 @@ const FRAGMENT_HEADER = /* glsl */ `
 
 export type Ground = Readonly<{ group: Group; blades: GrassBlades; material: MeshStandardMaterial; concrete: Surface; surfaces: Texture; cover: Texture }>;
 
-type GroundSource = Readonly<{ terrain: HeightGrid; aerial: Texture }>;
+type GroundSource = Readonly<{ terrain: HeightGrid; aerial: Texture; indoors: IndoorCells }>;
 
-export async function createGround(map: MapPackage, { terrain, aerial }: GroundSource, random: Random): Promise<Ground> {
+export async function createGround(map: MapPackage, { terrain, aerial, indoors }: GroundSource, random: Random): Promise<Ground> {
   const [coverMap, roadsMap] = [pictureSoon(map.groundUrl), pictureSoon(map.roadsUrl)];
   const [sidewalk, asphalt] = await Promise.all([loadSurface("sidewalk"), loadSurface("asphalt")]);
   for (const texture of [coverMap, roadsMap]) texture.anisotropy = 16;
@@ -191,7 +193,7 @@ export async function createGround(map: MapPackage, { terrain, aerial }: GroundS
       .replace("#include <map_fragment>", GROUND_GLSL)
       .replace("#include <normal_fragment_begin>", RELIEF_GLSL);
   };
-  const blades = createGrassBlades({ area, coverMap, heightsCentimeters: map.terrain, aerial, aerialArea: asRectangle(map.summary.aerialMeters) }, random);
+  const blades = createGrassBlades({ area, coverMap, indoors: maskTexture(indoors.bytes, indoors), heightsCentimeters: map.terrain, aerial, aerialArea: asRectangle(map.summary.aerialMeters) }, random);
   return { group: (await createTerrain(terrain, material)).add(createSurroundings(terrain, material)), blades, material, concrete: sidewalk, surfaces: roadsMap, cover: coverMap };
 }
 

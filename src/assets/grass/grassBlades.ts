@@ -26,6 +26,12 @@ const LEAN_TOWARD = WIND_TOWARD;
 const WAVES_TOWARD = { wide: WIND_TOWARD, fine: WIND_TOWARD + 0.25 } as const;
 export const GRASS_MOVES: readonly WindMove[] = [{ what: "grass leaning", toward: LEAN_TOWARD }, { what: "wide gusts over the grass", toward: WAVES_TOWARD.wide }, { what: "fine gusts over the grass", toward: WAVES_TOWARD.fine }];
 
+export const GRASS_DISTANCE_GLSL = /* glsl */ `
+  float grassDistance(float across, float eyeAbove) {
+    return length(vec2(across, max(0.0, eyeAbove - 2.2) * 2.6));
+  }
+`;
+
 const BLADE_GLSL = /* glsl */ `
   vec2 span = vec2(uReach * 2.0);
   vec2 away = mod(aSpot * span - uEye.xz, span) - span * 0.5;
@@ -33,11 +39,11 @@ const BLADE_GLSL = /* glsl */ `
   vec2 areaUv = (root - uArea.xy) / uArea.zw;
   vec3 cover = textureLod(uCoverMap, vec2(areaUv.x, 1.0 - areaUv.y), 0.0).rgb;
   float isLawn = step(max(cover.r, max(cover.g, cover.b)), 0.498) * step(0.0, areaUv.x) * step(areaUv.x, 1.0) * step(0.0, areaUv.y) * step(areaUv.y, 1.0);
-  float clump = 0.62 + 0.75 * spotNoise(root * 4.1);
-  float grown = isLawn * smoothstep(uReach, uReach * 0.55, length(away)) * aGrowth.x * clump;
-  float distanceAway = length(away);
-  float spread = 1.0 + distanceAway / 7.0;
   vec3 ground = terrainAt(root);
+  float distanceAway = grassDistance(length(away), uEye.y - ground.x);
+  float clump = 0.62 + 0.75 * spotNoise(root * 4.1);
+  float grown = isLawn * step(textureLod(uIndoors, areaUv, 0.0).r, 0.7) * smoothstep(uReach, uReach * 0.55, distanceAway) * aGrowth.x * clump;
+  float spread = 1.0 + distanceAway / 7.0;
   grown *= step(length(ground.yz), ${STEEPEST_LAWN});
   float turn = aGrowth.y * 6.2831853;
   vec3 blade = vec3(position.x * cos(turn) - position.z * sin(turn), position.y, position.x * sin(turn) + position.z * cos(turn)) * vec3(spread, 1.0, spread);
@@ -74,6 +80,7 @@ const HEADER_GLSL = /* glsl */ `
   uniform float uVeer;
   uniform float uReach;
   uniform sampler2D uCoverMap;
+  uniform sampler2D uIndoors;
   uniform sampler2D uTerrain;
   varying float vRise;
   varying float vTint;
@@ -82,6 +89,7 @@ const HEADER_GLSL = /* glsl */ `
   varying float vWash;
   ${NOISE_GLSL}
   ${LAWN_TONE_GLSL}
+  ${GRASS_DISTANCE_GLSL}
   vec3 terrainAt(vec2 spot) {
     vec2 cell = spot - uArea.xy - 0.5;
     ivec2 low = ivec2(floor(cell));
@@ -95,13 +103,13 @@ const HEADER_GLSL = /* glsl */ `
   }
 `;
 
-export type GrassGround = Readonly<{ area: Vector4; coverMap: Texture; heightsCentimeters: Int16Array; aerial: Texture; aerialArea: Vector4 }>;
+export type GrassGround = Readonly<{ area: Vector4; coverMap: Texture; indoors: Texture; heightsCentimeters: Int16Array; aerial: Texture; aerialArea: Vector4 }>;
 export type GrassBlades = Readonly<{ mesh: Group; showWhole: () => void; follow: (camera: Camera, wind: Readonly<{ seconds: number; breeze: number; veer: number }>) => void }>;
 
-export function createGrassBlades({ area, coverMap, heightsCentimeters, aerial, aerialArea }: GrassGround, random: Random): GrassBlades {
+export function createGrassBlades({ area, coverMap, indoors, heightsCentimeters, aerial, aerialArea }: GrassGround, random: Random): GrassBlades {
   const terrain = new DataTexture(new Float32Array(heightsCentimeters).map((height) => height / 100), area.z, area.w, RedFormat, FloatType);
   terrain.needsUpdate = true;
-  const uniforms = { uEye: { value: new Vector3() }, uWind: { value: 0 }, uBreeze: { value: 0 }, uVeer: { value: 0 }, uArea: { value: area }, uCoverMap: { value: coverMap }, uTerrain: { value: terrain }, uAerialMap: { value: aerial }, uAerial: { value: aerialArea } };
+  const uniforms = { uEye: { value: new Vector3() }, uWind: { value: 0 }, uBreeze: { value: 0 }, uVeer: { value: 0 }, uArea: { value: area }, uCoverMap: { value: coverMap }, uIndoors: { value: indoors }, uTerrain: { value: terrain }, uAerialMap: { value: aerial }, uAerial: { value: aerialArea } };
   const tiles = LAYERS.flatMap((layer) => createLayer(layer, uniforms, random));
   const mesh = new Group().add(...tiles.map(({ mesh: blades }) => blades));
   return {

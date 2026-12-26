@@ -19,7 +19,7 @@ import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { blocksWalkers } from "./world/buildings/raised";
-import { createVolumes } from "./world/buildings/volumes";
+import { createVolumes, indoorCells } from "./world/buildings/volumes";
 import { createWindowLights } from "./architecture/windowLights";
 import { createAtmosphere } from "./atmosphere/atmosphere";
 import { breezeAt, veerAt } from "./atmosphere/breeze";
@@ -197,7 +197,7 @@ const planted = clearOfBridges([...summary.trees, ...crafted.plants], [...decks,
 const plantTrees = (wanted: Look): Promise<Group> => createTrees(planted, { look: wanted, terrain: withFilledGround(terrain, summary.retainingWalls), streamOf, leafLight });
 const landmarkPieces = await crafted.create(summary.buildings, terrain, streamOf);
 await breathe();
-const ground = await createGround(map, { terrain, aerial }, streamOf("ground"));
+const ground = await createGround(map, { terrain, aerial, indoors: indoorCells(volumes, summary.areaMeters) }, streamOf("ground"));
 await breathe();
 const buildings = await createBuildings(ordinary, { ...roofSource, terrain, windowLights }, streamOf("building surfaces"));
 await breathe();
