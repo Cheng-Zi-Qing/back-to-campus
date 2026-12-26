@@ -43,11 +43,12 @@ function addVault(kit: Kit, frame: FacadeFrame, vault: Vault): void {
   });
   const lids = spans.map(({ x0, x1, y0, y1 }) => [[x0, y0, front], [x1, y1, front], [x1, y1, back], [x0, y0, back]] as const);
   const faces = spans.map(({ x0, x1, y0, y1 }) => [[x0, y0 - THICK, front], [x1, y1 - THICK, front], [x1, y1, front], [x0, y0, front]] as const);
+  const backs = spans.map(({ x0, x1, y0, y1 }) => [[x1, y1 - THICK, back], [x0, y0 - THICK, back], [x0, y0, back], [x1, y1, back]] as const);
   const edges = [from, to].map((x) => {
     const top = vaultHeightAt(vault, x);
     return [[x, top - THICK, back], [x, top - THICK, front], [x, top, front], [x, top, back]] as const;
   });
-  kit.add("lightMetal", quadsGeometry([...lids, ...faces, ...edges]), frame.matrix);
+  kit.add("lightMetal", quadsGeometry([...lids, ...faces, ...backs, ...edges]), frame.matrix);
   kit.add("bronzePanel", quadsGeometry(spans.map(({ x0, x1, y0, y1 }) => [[x0, y0 - THICK, back], [x1, y1 - THICK, back], [x1, y1 - THICK, front], [x0, y0 - THICK, front]] as const)), frame.matrix);
   for (const share of LIGHT.shares) {
     const x = from + (to - from) * share;
