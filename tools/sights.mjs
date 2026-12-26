@@ -9,7 +9,7 @@ const FIRST_LOAD_MS = 20000;
 const SETTLE_MS = 1300;
 const ONLY_THE_CAMPUS = "body>*:not(#stage){display:none!important}";
 const [schoolId, folder, ...spots] = process.argv.slice(2);
-if (!schoolId || !folder || spots.length === 0) throw new Error("usage: pnpm sights <school> <folder> name=x,y,z,compass[,pitch[,width of view]] ...");
+if (!schoolId || !folder || spots.length === 0) throw new Error("usage: pnpm sights <school> <folder> name=x,y,z,compass[,pitch[,width of view]] or name=x,y,z@x,y,z[,width of view] ...");
 
 const sights = spots.map(sightOf);
 const { map, terrain } = readSchool(schoolId);
