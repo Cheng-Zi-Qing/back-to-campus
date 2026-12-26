@@ -31,3 +31,16 @@ describe("a camera that would see nothing useful", () => {
     expect(at([30, 6.6, 5])).toBeUndefined();
   });
 });
+
+describe("a sight that looks at a spot", () => {
+  it("finds the compass and the pitch by itself, east of north positive", () => {
+    expect(sightOf("a=0,10,0@10,0,0")).toEqual({ name: "a", eye: [0, 10, 0], compass: 90, pitch: -45, fov: 55 });
+    expect(sightOf("a=0,0,0@0,0,-5,30")).toEqual({ name: "a", eye: [0, 0, 0], compass: 0, pitch: 0, fov: 30 });
+    expect(sightOf("a=0,0,0@-5,0,0").compass).toBe(270);
+  });
+
+  it("refuses a spot without three numbers", () => {
+    expect(() => sightOf("a=0,0,0@5,1")).toThrow("cannot read");
+    expect(() => sightOf("a=0,0@5,1,2")).toThrow("cannot read");
+  });
+});
