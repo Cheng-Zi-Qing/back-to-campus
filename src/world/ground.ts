@@ -11,7 +11,7 @@ import type { Surface } from "../assets/materials/loadSurface";
 import type { Random } from "../random";
 import type { HeightGrid } from "./heightGrid";
 import { createTerrain } from "./terrainMesh";
-import { DRAWN_GROUND_GLSL, FALLEN_LEAVES_GLSL } from "../look/drawnGround";
+import { DRAWN_LAWN_GLSL, DRAWN_PAVING_GLSL, FALLEN_LEAVES_GLSL } from "../look/drawnGround";
 import { splitArea } from "./chunks";
 import { LAWN_TONE_GLSL, NOISE_GLSL, PAVING_RELIEF_GLSL } from "./groundRelief";
 import { BRICK_PATTERN_GLSL, planBrickPatterns } from "./brickPatterns";
@@ -55,42 +55,69 @@ const GROUND_GLSL = /* glsl */ `
   float drift = texture2D(uSidewalkMap, vSpot / 41.0).g + texture2D(uSidewalkMap, vSpot.yx / 13.0).g;
   float isCovered = 1.0 - smoothstep(GRASS_REACH * 0.16, GRASS_REACH * 0.5, grassDistance(length(vSpot - cameraPosition.xz), cameraPosition.y - vHeight));
   float isNearby = 1.0 - smoothstep(14.0, 45.0, distanceAway);
-  float hollows = lawnHeight(vSpot, pixel) / 0.1;
   vec3 fibres = texture2D(uLawnMap, vSpot / uLawnTile).rgb;
-  vec3 thatch = fibres * (THATCH_UNDER_BLADES + hollows * 0.5) * mix(vec3(1.0), vec3(1.08, 1.0, 0.93), spotNoise(vSpot * 7.0));
-  vec3 turf = mix(uLawnFar, fibres, isNearby * 0.6) * (0.9 + hollows * 0.75 + octave(vSpot, 38.0, pixel) * 0.7);
-  vec3 lawn = mix(turf, thatch, isCovered) * lawnTone(vSpot) * mowing(vSpot, vec3(vSpot.x, vHeight, vSpot.y) - cameraPosition);
-  float joint = slabEdge(vSpot);
-  float seam = mix(1.0, smoothstep(0.003, 0.02, joint), isNearby);
-  float slabTone = 0.9 + 0.2 * spotHash(slabOf(vSpot));
   vec3 pour = texture2D(uSidewalkMap, vSpot / uSidewalkTile).rgb;
   vec3 pourMean = texture2D(uSidewalkMap, vSpot / uSidewalkTile, 12.0).rgb;
-  float sandGrain = octave(vSpot, 95.0, pixel) * 0.3 + octave(vSpot, 210.0, pixel) * 0.4 + octave(vSpot * vec2(1.0, 0.05), 130.0, pixel) * 0.16;
-  float stain = spotNoise(vSpot / 1.1) * 0.5 + spotNoise(vSpot / 0.37 + 8.0) * 0.5;
-  vec3 concrete = mix(pourMean, pour, 0.45) * uSidewalkGain * slabTone * (1.0 + sandGrain) * mix(0.86, 1.06, stain) * mix(0.34, 1.0, seam);
-  concrete *= mix(0.86, 1.0, mix(1.0, smoothstep(0.0, 0.09, joint), isNearby));
-  float litter = edges.r + (spotNoise(vSpot * 9.0) - 0.5) * 0.12;
-  concrete *= mix(vec3(1.0), mix(vec3(0.42, 0.37, 0.28), vec3(1.0), smoothstep(-0.02, 0.13, litter)), isNearby * (1.0 - cover.g));
   vec3 tar = texture2D(uAsphaltMap, vSpot / uAsphaltTile).rgb;
   vec3 tarMean = texture2D(uAsphaltMap, vSpot / uAsphaltTile, 12.0).rgb;
-  float chips = spotNoise(vSpot * 105.0);
-  float chipShare = 1.0 - smoothstep(0.3, 0.9, pixel * 105.0);
-  float gravel = (smoothstep(0.62, 0.9, chips) * 0.6 - smoothstep(0.45, 0.1, chips) * 0.32) * chipShare + octave(vSpot, 150.0, pixel) * 0.5;
-  float mended = repairPatch(vSpot);
-  float mend = 1.0 - smoothstep(-0.02, 0.02, mended);
-  float mendRim = (1.0 - smoothstep(0.015, 0.045, abs(mended))) * isNearby;
-  vec3 asphalt = mix(tarMean, tar, 0.7) * uAsphaltGain * SUN_BLEACHED_TAR * mix(0.9, 1.1, smoothstep(0.2, 0.45, drift)) * (1.0 + gravel) * mix(1.0, 0.76, mend) * mix(1.0, 0.5, mendRim);
-  vec3 poured = POURED_CONCRETE * mix(vec3(1.0), tar / max(tarMean, vec3(0.02)), 0.4) * mix(0.84, 1.08, smoothstep(0.2, 0.45, drift)) * (1.0 + gravel * 0.35);
-  float gutter = 1.0 - 0.34 * (1.0 - smoothstep(0.02, 0.55, edges.g + (drift - 0.35) * 0.3));
-  asphalt = mix(mix(asphalt, poured, isConcreteRoad), brickRoad(vSpot, pixel), isBrickRoad) * gutter;
-  vec3 patterned = mix(patternedBricks(pattern.rgb, vSpot, pixel), pattern.rgb * concrete / max(pourMean * uSidewalkGain, vec3(0.02)), isSlabPattern);
-  asphalt = mix(asphalt, patterned * gutter, pattern.a);
-  asphalt *= mix(vec3(1.0), mix(vec3(0.66, 0.62, 0.55), vec3(1.0), smoothstep(-0.02, 0.12, edges.g + (spotNoise(vSpot * 9.0) - 0.5) * 0.2)), isNearby);
-  vec3 yardPour = YARD_CONCRETE * mix(vec3(1.0), pour / max(pourMean, vec3(0.02)), 0.5) * (1.0 + sandGrain) * mix(0.8, 1.06, stain) * mix(0.86, 1.08, smoothstep(0.2, 0.45, drift));
-  vec3 yardTar = mix(tarMean, tar, 0.7) * uAsphaltGain * YARD_TAR * SUN_BLEACHED_TAR * mix(0.84, 1.1, smoothstep(0.2, 0.45, drift)) * (1.0 + gravel);
-  ${DRAWN_GROUND_GLSL}
+  float dryLand = inside * (1.0 - shores.x) * (1.0 - shores.y) * (1.0 - cover.b);
+  float roadHere = dryLand * cover.g;
+  float walkHere = dryLand * cover.r * (1.0 - cover.g);
+  float lawnHere = dryLand * (1.0 - cover.r) * (1.0 - cover.g);
+  vec3 lawn = vec3(0.0);
+  vec3 concrete = vec3(0.0);
+  vec3 asphalt = vec3(0.0);
+  vec3 patterned = vec3(0.0);
+  vec3 yardPour = vec3(0.0);
+  vec3 yardTar = vec3(0.0);
+  vec3 ballast = vec3(0.0);
+  #ifndef DRAWN
+    if (lawnHere > 0.0) {
+      float hollows = lawnHeight(vSpot, pixel) / 0.1;
+      vec3 thatch = fibres * (THATCH_UNDER_BLADES + hollows * 0.5) * mix(vec3(1.0), vec3(1.08, 1.0, 0.93), spotNoise(vSpot * 7.0));
+      vec3 turf = mix(uLawnFar, fibres, isNearby * 0.6) * (0.9 + hollows * 0.75 + octave(vSpot, 38.0, pixel) * 0.7);
+      lawn = mix(turf, thatch, isCovered) * lawnTone(vSpot) * mowing(vSpot, vec3(vSpot.x, vHeight, vSpot.y) - cameraPosition);
+    }
+    float hasSlabs = max(walkHere * (1.0 - isTarYard), isSlabPattern);
+    if (hasSlabs > 0.0) {
+      float sandGrain = octave(vSpot, 95.0, pixel) * 0.3 + octave(vSpot, 210.0, pixel) * 0.4 + octave(vSpot * vec2(1.0, 0.05), 130.0, pixel) * 0.16;
+      float stain = spotNoise(vSpot / 1.1) * 0.5 + spotNoise(vSpot / 0.37 + 8.0) * 0.5;
+      float joint = slabEdge(vSpot);
+      float seam = mix(1.0, smoothstep(0.003, 0.02, joint), isNearby);
+      float slabTone = 0.9 + 0.2 * spotHash(slabOf(vSpot));
+      concrete = mix(pourMean, pour, 0.45) * uSidewalkGain * slabTone * (1.0 + sandGrain) * mix(0.86, 1.06, stain) * mix(0.34, 1.0, seam);
+      concrete *= mix(0.86, 1.0, mix(1.0, smoothstep(0.0, 0.09, joint), isNearby));
+      float litter = edges.r + (spotNoise(vSpot * 9.0) - 0.5) * 0.12;
+      concrete *= mix(vec3(1.0), mix(vec3(0.42, 0.37, 0.28), vec3(1.0), smoothstep(-0.02, 0.13, litter)), isNearby * (1.0 - cover.g));
+      yardPour = YARD_CONCRETE * mix(vec3(1.0), pour / max(pourMean, vec3(0.02)), 0.5) * (1.0 + sandGrain) * mix(0.8, 1.06, stain) * mix(0.86, 1.08, smoothstep(0.2, 0.45, drift));
+    }
+    if (pattern.a > 0.0) patterned = mix(patternedBricks(pattern.rgb, vSpot, pixel), pattern.rgb * concrete / max(pourMean * uSidewalkGain, vec3(0.02)), isSlabPattern);
+    if (max(roadHere, walkHere * isTarYard) > 0.0) {
+      float chips = spotNoise(vSpot * 105.0);
+      float chipShare = 1.0 - smoothstep(0.3, 0.9, pixel * 105.0);
+      float gravel = (smoothstep(0.62, 0.9, chips) * 0.6 - smoothstep(0.45, 0.1, chips) * 0.32) * chipShare + octave(vSpot, 150.0, pixel) * 0.5;
+      yardTar = mix(tarMean, tar, 0.7) * uAsphaltGain * YARD_TAR * SUN_BLEACHED_TAR * mix(0.84, 1.1, smoothstep(0.2, 0.45, drift)) * (1.0 + gravel);
+      float mended = repairPatch(vSpot);
+      float mend = 1.0 - smoothstep(-0.02, 0.02, mended);
+      float mendRim = (1.0 - smoothstep(0.015, 0.045, abs(mended))) * isNearby;
+      asphalt = mix(tarMean, tar, 0.7) * uAsphaltGain * SUN_BLEACHED_TAR * mix(0.9, 1.1, smoothstep(0.2, 0.45, drift)) * (1.0 + gravel) * mix(1.0, 0.76, mend) * mix(1.0, 0.5, mendRim);
+      vec3 poured = POURED_CONCRETE * mix(vec3(1.0), tar / max(tarMean, vec3(0.02)), 0.4) * mix(0.84, 1.08, smoothstep(0.2, 0.45, drift)) * (1.0 + gravel * 0.35);
+      float gutter = 1.0 - 0.34 * (1.0 - smoothstep(0.02, 0.55, edges.g + (drift - 0.35) * 0.3));
+      asphalt = mix(asphalt, poured, isConcreteRoad);
+      if (isBrickRoad > 0.0) asphalt = mix(asphalt, brickRoad(vSpot, pixel), isBrickRoad);
+      asphalt = mix(asphalt * gutter, patterned * gutter, pattern.a);
+      asphalt *= mix(vec3(1.0), mix(vec3(0.66, 0.62, 0.55), vec3(1.0), smoothstep(-0.02, 0.12, edges.g + (spotNoise(vSpot * 9.0) - 0.5) * 0.2)), isNearby);
+    }
+  #else
+    if (lawnHere > 0.0) {
+      ${DRAWN_LAWN_GLSL}
+    }
+    if (max(roadHere, walkHere) > 0.0) {
+      ${DRAWN_PAVING_GLSL}
+    }
+  #endif
   concrete = mix(mix(mix(concrete, yardPour, isPaleYard), yardTar, isTarYard), patterned, pattern.a);
-  vec3 ballast = vec3(0.3, 0.26, 0.23) * (0.62 + spotNoise(vSpot * 22.0) * 0.5 + spotNoise(vSpot * 9.0) * 0.3);
+  if (cover.b > 0.0) ballast = vec3(0.3, 0.26, 0.23) * (0.62 + spotNoise(vSpot * 22.0) * 0.5 + spotNoise(vSpot * 9.0) * 0.3);
   vec3 near = mix(mix(mix(lawn, concrete, cover.r), asphalt, cover.g), ballast, cover.b);
   float grains = texture2D(uAsphaltMap, vSpot / 0.7).g / max(0.02, texture2D(uAsphaltMap, vSpot / 0.7, 12.0).g);
   float dunes = texture2D(uSidewalkMap, vSpot / 7.3).g + texture2D(uSidewalkMap, vSpot.yx / 3.1).g;
