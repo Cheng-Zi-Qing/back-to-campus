@@ -1,6 +1,9 @@
 const CONFLICT = /^<<<<<<< .*\n([\s\S]*?)^\|\|\|\|\|\|\| .*\n([\s\S]*?)^=======\n([\s\S]*?)^>>>>>>> .*$/gm;
 const ONE_LINE_LIST = /^(.*\[)([^[\]]*)(\].*)$/;
 
+const PROSE = /^(#+ |- |\| |\s*$)/;
+const HEADING = /^#+ /;
+
 const linesOf = (part) => (part === "" ? [] : part.replace(/\n$/, "").split("\n"));
 const bare = (line) => line.replace(/,\s*$/, "");
 const without = (items, others) => items.filter((item) => !others.includes(item));
@@ -9,7 +12,7 @@ export function joinText(text) {
   let open = 0;
   const joined = text.replace(CONFLICT, (whole, ours, base, theirs) => {
     const sides = { ours: linesOf(ours), base: linesOf(base), theirs: linesOf(theirs) };
-    const lines = joinEntries(sides) ?? joinOneLineLists(sides);
+    const lines = joinEntries(sides) ?? joinProse(sides) ?? joinOneLineLists(sides);
     if (lines === null) open += 1;
     return lines === null ? whole : lines.join("\n");
   });
@@ -26,6 +29,12 @@ function joinEntries({ ours, base, theirs }) {
   const isStatements = [...ours, ...theirs].every((line) => line.endsWith(";"));
   if (!isList) return isStatements && before.length === 0 ? [...ours, ...without(theirs, ours)] : null;
   return entries.map((entry, index) => (index < entries.length - 1 || endsWithComma[0] ? `${entry},` : entry));
+}
+
+function joinProse({ ours, base, theirs }) {
+  if (base.length > 0 || ![...ours, ...theirs].every((line) => PROSE.test(line))) return null;
+  if (!HEADING.test(theirs[0] ?? "")) return [...ours, ...without(theirs, ours)];
+  return ours.at(-1) === "" ? [...ours, ...theirs] : [...ours, "", ...theirs];
 }
 
 function joinOneLineLists({ ours, base, theirs }) {

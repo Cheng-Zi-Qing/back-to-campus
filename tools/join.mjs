@@ -14,10 +14,22 @@ const isHalfway = spawnSync("git", ["-C", school, "rev-parse", "-q", "--verify",
 if (!isHalfway) spawnSync("git", ["-C", school, "merge", "--no-ff", "--no-commit", `building/${placeId}`], { stdio: "inherit" });
 
 const say = (line) => process.stdout.write(`${line}\n`);
+settleDocuments();
 const files = git("diff", "--name-only", "--diff-filter=U").split("\n").filter(Boolean);
 const left = files.filter((file) => !settle(file));
 say(left.length === 0 ? "JOINED: read `git diff --cached` in the school, rebuild the map, test, then commit" : `NOT JOINED, both sides changed the same thing: ${left.join(", ")}`);
 process.exitCode = left.length === 0 ? 0 : 1;
+
+function settleDocuments() {
+  const here = (...words) => execFileSync("git", words, { encoding: "utf8", maxBuffer: 1 << 28 });
+  for (const file of here("diff", "--name-only", "--diff-filter=U", "--", "*.md").split("\n").filter(Boolean)) {
+    const [base, ours, theirs] = [1, 2, 3].map((stage) => here("show", `:${stage}:${file}`));
+    const { text, open } = joined(file, { base, ours, theirs });
+    writeFileSync(file, text);
+    if (open === 0) here("add", file);
+    say(open === 0 ? `joined ${file}` : `NOT JOINED in the framework: ${file}`);
+  }
+}
 
 function settle(file) {
   const [base, ours, theirs] = [1, 2, 3].map((stage) => git("show", `:${stage}:${file}`));

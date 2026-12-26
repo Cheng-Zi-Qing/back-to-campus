@@ -157,6 +157,7 @@ It automatically measures the length of the four sides, the ground height differ
 | A row of arches: open, sealed or glazed | `src/architecture/arcade.ts` `addArcade` |
 | Terracotta or metal screen | `src/architecture/piercedScreen.ts` `addPiercedScreen` |
 | Flat-roofed block with parapet and coping stones | `src/architecture/parapetBlock.ts` `addParapetBlock` |
+| Wall with bays that fold out at 45 degrees, pointed or flat in front, from the ground, hanging, or below the roof; windows that fill the slanting sides | `foldedBays.ts` `addBayFace`; `topEdge` and `roofOutline` give the outline for `addFlatTop` and for the collision walls; example `lindquistPlan.ts` |
 | Wall of alternating wide and narrow bays: windows, pilasters, string courses | `src/architecture/bayWall.ts` `baysAlong`, `addBayWall` |
 | Tower top of two stacked stone slabs | `src/architecture/slabCrown.ts` `addSlabCrown` |
 | Portico with a pediment, column positions configurable | `src/architecture/templeFront.ts` `addTempleFront` |
