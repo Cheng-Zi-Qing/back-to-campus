@@ -1,6 +1,7 @@
 import type { WalkWorld } from "../walk/walker";
 import type { Deck } from "./bridges";
-import { deckSurface } from "./deckSurface";
+import { createCellIndex } from "./cellIndex";
+import { deckSurface, reachOfDeck } from "./deckSurface";
 import type { HeightGrid } from "./heightGrid";
 import { isInsideRing } from "./rings";
 import type { Ring } from "./rings";
@@ -23,16 +24,17 @@ export function createWalkWorld(terrain: HeightGrid, obstacles: readonly Obstacl
     north: Math.min(...ring.map(([, z]) => z)) - BODY_RADIUS,
     south: Math.max(...ring.map(([, z]) => z)) + BODY_RADIUS,
   }));
-  const surfaces = decks.map(deckSurface);
+  const obstaclesNear = createCellIndex(bounded, (obstacle) => obstacle);
+  const surfacesNear = createCellIndex(decks.map((deck) => ({ heightAt: deckSurface(deck), reach: reachOfDeck(deck) })), ({ reach }) => reach);
   const around = [[BODY_RADIUS, 0], [-BODY_RADIUS, 0], [0, BODY_RADIUS], [0, -BODY_RADIUS]] as const;
   return {
     isBlocked: (x, z, fromY) => {
-      const near = bounded.filter(({ west, east, north, south }) => x > west && x < east && z > north && z < south);
+      const near = obstaclesNear(x, z).filter(({ west, east, north, south }) => x > west && x < east && z > north && z < south);
       return near.some(({ ring, level, open }) => (level === undefined ? around.some(([dx, dz]) => isInsideRing(ring, x + dx, z + dz) && !open.some((way) => isInsideRing(way, x + dx, z + dz))) : isAtRail(fromY, level) && distanceToRing(ring, [x, z]) < RAIL_BODY));
     },
     surfaceAt: (x, z, fromY) => {
       const ground = terrain.heightAt(x, z);
-      const reachable = surfaces.map((heightAt) => heightAt(x, z)).filter((y) => y !== null && y > ground && y < fromY + STEP_UP_METERS);
+      const reachable = surfacesNear(x, z).map(({ heightAt }) => heightAt(x, z)).filter((y) => y !== null && y > ground && y < fromY + STEP_UP_METERS);
       return Math.max(ground, ...reachable.map((y) => y ?? ground));
     },
   };
