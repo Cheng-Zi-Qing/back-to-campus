@@ -79,6 +79,8 @@ import { loadMemories, withMemories } from "./world/memories";
 import { createShoreRocks } from "./world/shoreRocks";
 import { mirrorOnlyWhenSeen } from "./world/mirror";
 import { belongsTo, partOf, piecesOf } from "./world/parts";
+import { createPlanner } from "./world/planner";
+import { planThinParts } from "./world/thickFirst";
 import { createStairs, planStairs } from "./world/stairs";
 import { createStreets } from "./world/streets/createStreets";
 import { campusWalkWorld } from "./world/campusGround";
@@ -208,12 +210,14 @@ const crowd = (opening === undefined && !isFilming) || crafted.crowd === undefin
 if (crowd !== undefined) scene.add(crowd.mesh);
 await breathe();
 const streetPieces = createStreets(summary, { terrain, groundMaterial: ground.material, concrete: ground.concrete });
+const planner = createPlanner();
 const growth = createGrowth([...piecesOf("crafted buildings", landmarkPieces), ...buildings.pieces, ...piecesOf("streets", streetPieces)], { now: () => performance.now(), place: (built) => {
   for (const part of built) {
     windowLights.addToBuildings(part);
     floodlights.addLamps(part);
     dressIn(look, part);
     grown.add(part);
+    planThinParts(part, planner);
     part.updateMatrixWorld();
   }
 } });
@@ -458,7 +462,7 @@ if (new URLSearchParams(window.location.search).has("inspect")) {
     walls: [...summary.buildings.filter((building) => blocksWalkers(building) && !crafted.withOwnWalls.has(building.id)).map(({ ring }) => ring), ...crafted.walls],
     trees: planted, lamps: lampSpots, signs: signSpots, waterLevel: summary.waterLevel, walks: generated.lines.filter(({ kind, tunnel }) => TRIED_WAYS.has(kind) && !tunnel),
     standAt: (sight) => { photoSight = sight; },
-    draw: () => composer.render(), thingsOf: (part) => [...scene.children, ...grown.children].filter((thing) => partOf(thing) === part),
+    draw: () => composer.render(), showWhole: planner.showWhole, thingsOf: (part) => [...scene.children, ...grown.children].filter((thing) => partOf(thing) === part),
     camera, sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: (seconds) => { atmosphere.blow(seconds); drawnSky?.blow(seconds); },
   }) });
 }
@@ -523,6 +527,7 @@ function moveWorld(seconds: number, shaded: WalkerPosition): void {
   atmosphere.update(new Vector3(shaded.x, shaded.y, shaded.z));
   shafts.aim(camera, atmosphere.visibleSun, weatherOf(look)[time].glow.shafts);
   ground.blades.follow(camera.position, { seconds: elapsedSeconds, breeze, veer: veerAt(elapsedSeconds, visitSeed) });
+  planner.follow(camera.position, camera.fov / FIELD_OF_VIEW);
   buildings.follow(camera.position);
   signs.follow(camera.position);
   shopNames.follow(camera.position);

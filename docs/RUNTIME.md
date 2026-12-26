@@ -50,3 +50,20 @@ A line is what disappears when that part is hidden, in the picture and in the re
 
 - Judge a change by objects and triangles: they are the same on every run. Milliseconds were taken while other programs kept the computer busy and moved by a third
 - The six tile sizes were not the largest cost; the reflection was. Without the account the work would have started in the wrong place
+
+## After the first two rules of the planner (2026-12-25)
+
+| | Objects | Million triangles |
+|---|---|---|
+| Middle one of all views, before | 2552 | 9.3 |
+| Middle one of all views, after the mirror (and a looser rule for thin parts, since tightened) | 1395 | 5.1 |
+| Heaviest view, before | 6123 | 17.9 |
+| Heaviest view, after both | 5251 | 11.5 |
+
+- **The mirror is drawn only when water was seen in the picture before** (`src/world/mirror.ts`). The water is one plane under the whole campus, so it was in view nearly always, hidden under the ground. The graphics card is asked whether any of it showed; the answer comes one or two pictures late. Grass, streets, lamps and signs are not mirrored
+- **Parts too thin to be seen are left out** (`src/world/thickFirst.ts`). The parts of a crafted building are merged thickest first, so that a shorter piece of the same geometry is the building without its thinnest parts. No second model, nothing to write for a building
+- 0.7 of a pixel was too coarse as the limit: single bars vanish unseen, a row of them is a fence one does see. At 0.3 pictures with and without differ in at most 0.02% of the pixels
+- Whatever measures the campus from another place must call `showWhole` first, or thin parts are missing where nobody stands
+- Do not change source files while a check has the page open: the dev server reloads it and the check breaks off
+
+Still the largest: the mirror where water is seen (it needs its own, coarser choice), lamps, signs, rocks and walls that look the same at any distance, and thousands of separate objects. Views with few triangles are slow too (`MacLean Hall`, 50 ms), so part of the time goes into pixels, which this account does not show yet.

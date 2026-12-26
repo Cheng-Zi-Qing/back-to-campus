@@ -2,6 +2,7 @@ import { Float32BufferAttribute, Vector3 } from "three";
 import type { BufferGeometry, Matrix4 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { requirePresent } from "../invariant";
+import { rememberOrder, thickestFirst } from "../world/thickFirst";
 import { GRIME, withGrime } from "./grime";
 import { LAID_UV } from "./parts";
 
@@ -24,10 +25,10 @@ export function createMeshKit<MaterialName extends string>(planar: ReadonlySet<M
     },
     build: () =>
       new Map(
-        [...parts].map(([material, geometries]) => [
-          material,
-          requirePresent(mergeGeometries(evenlyGrimed(geometries)), `merged ${material} geometry`),
-        ]),
+        [...parts].map(([material, geometries]) => {
+          const { sorted, order } = thickestFirst(geometries);
+          return [material, rememberOrder(requirePresent(mergeGeometries(evenlyGrimed(sorted)), `merged ${material} geometry`), order)];
+        }),
       ),
   };
 }
