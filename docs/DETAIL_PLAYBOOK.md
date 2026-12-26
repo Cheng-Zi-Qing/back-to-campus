@@ -1275,3 +1275,15 @@ The method and the reasoning from this time are in `docs/CONNECTIONS.md`. Parts 
 - A planter as one closed collision ring puts its own trees "inside a wall". Use the rim only: `slottedWallRings` around the closed outline
 - A new plaza is grass until `pavedAreas` says otherwise: the aerial sees tree crowns, not concrete. Look at the first picture of the ground before trusting the model around it
 - `pnpm shots` counts headings against the compass: a positive one turns west. Compass 110 is -1.92
+
+## Two buildings joined by a skywalk (2026-12-25, Becker and Adler)
+
+- Write down `heading`, `pitch` and `fov` with every Street View picture. The angle is the one from top to bottom, and 90 taken for 100 moved a whole wall by a window
+- Solve all pictures from one place as one camera. A round tower is the best test of it: both edges of its outline must touch the circle found in the laser scan, and no corner can be mistaken there
+- A satellite picture at 18 pixels per metre, laid on wall corners from the laser scan, gives the paving of a plaza in minutes. Cold gray stripes were stone setts, warm ones concrete; Street View named the material once and the colors gave every edge
+- Compare the light and dark of paving with a photo before anything else. Setts tinted from red brick stayed dark brown whatever the tint: a tint can only take light away, so a paler stone needs its own texture
+- Count steps in the photo and check them against the doors above them: seven steps left doors 1.6 m high under the canopy, five gave 2.1 m. A pair of numbers that share an edge finds the wrong one
+- Follow a recess with the paving down to the doors. The ground of a recessed entrance belongs to no walk on the public map and grows grass right up to the glass
+- Standing name signs go into `signs` in `school.json`, where `pnpm signs` can check them. Do not build one by hand
+- Test the eye height of a solved camera: it stands 2.3 to 2.5 m over the scanned ground. A camera solved from far roof corners alone came out half a metre too high, and then the roof, the foot of the glass and everything between them moved by the same amount. Put the eye right with one scanned height near the part that is being measured
+- Measured edges find what two pictures side by side hide. The slits and the stone ring of the tower sat 0.4 m too high, and the concrete band under the brick 0.26 m too low, after both had been looked at and called right
