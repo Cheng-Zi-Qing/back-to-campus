@@ -36,6 +36,10 @@ describe("paperEdges", () => {
     expect(paperEdges([plate(0.1)], flatGround)).toEqual([]);
   });
 
+  it("lets the cloth of an awning be one sheet, as it really is", () => {
+    expect(paperEdges([{ ...plate(6), material: "awning" }], flatGround)).toEqual([]);
+  });
+
   it("does not mind glass or small trim", () => {
     expect(paperEdges([{ ...plate(6), material: "clearGlass" }, plate(6, [20, 20.4], [0, 0.5])], flatGround)).toEqual([]);
   });
