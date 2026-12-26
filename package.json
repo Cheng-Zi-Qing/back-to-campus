@@ -18,6 +18,7 @@
     "floodlights": "node tools/floodlights.mjs",
     "film": "node tools/film.mjs",
     "shots": "node tools/shots.mjs",
+    "sights": "node tools/sights.mjs",
     "load": "node tools/loadTime.mjs",
     "opening": "node tools/opening.mjs",
     "patrol": "node tools/patrol.mjs",
