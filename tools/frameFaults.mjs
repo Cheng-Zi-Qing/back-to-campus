@@ -1,5 +1,8 @@
 export const LIMITS = { milliseconds: 1000 / 60 };
 
+export const spreadOut = (places, meters) =>
+  places.reduce((chosen, place) => (chosen.some(({ x, z }) => Math.hypot(place.x - x, place.z - z) < meters) ? chosen : [...chosen, place]), []);
+
 export function heaviest(views, count) {
   const byTriangles = views.toSorted((one, other) => other.triangles - one.triangles);
   const byCalls = views.toSorted((one, other) => other.calls - one.calls);

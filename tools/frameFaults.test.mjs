@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { frameFaults, heaviest } from "./frameFaults.mjs";
+import { frameFaults, heaviest, spreadOut } from "./frameFaults.mjs";
 
 const view = (place, triangles, calls = 100) => ({ place, triangles, calls });
 
@@ -13,6 +13,11 @@ describe("the time of one picture", () => {
     expect(fault).toContain("Arena");
     expect(fault).toContain("sunset");
     expect(fault).toContain("21.4");
+  });
+
+  it("stands only once where several named places lie close together", () => {
+    const places = [{ name: "a", x: 0, z: 0 }, { name: "b", x: 50, z: 0 }, { name: "c", x: 300, z: 0 }];
+    expect(spreadOut(places, 100).map(({ name }) => name)).toEqual(["a", "c"]);
   });
 
   it("measures the views with the most triangles and those with the most objects, one of each place", () => {

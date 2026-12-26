@@ -77,6 +77,7 @@ import { tiledMaterial } from "./assets/materials/tiledMaterial";
 import { createRubbleTextures } from "./architecture/rubble";
 import { loadMemories, withMemories } from "./world/memories";
 import { createShoreRocks } from "./world/shoreRocks";
+import { mirrorOnlyWhenSeen } from "./world/mirror";
 import { belongsTo, partOf, piecesOf } from "./world/parts";
 import { createStairs, planStairs } from "./world/stairs";
 import { createStreets } from "./world/streets/createStreets";
@@ -92,6 +93,7 @@ const FIRST_VIEW_METERS = 120;
 const GROWTH_MS_PER_FRAME = 30;
 const GROWTH_MS_WHILE_DREAMING = 4;
 const EYE_HEIGHT = 1.7;
+const FIELD_OF_VIEW = 58;
 const LOOK_SPEED = 0.0032;
 const MAX_FRAME_SECONDS = 0.05;
 const MAX_DREAM_FRAME_SECONDS = 0.25;
@@ -132,7 +134,7 @@ loadLeafPhotos().catch(() => undefined);
 void mapPackage.then(() => askForFirstPictures(picturesOf(schoolId)), () => undefined);
 const renderer = createRenderer(requirePresent(document.querySelector<HTMLElement>("#stage"), "#stage element"));
 const scene = new Scene();
-const camera = new PerspectiveCamera(58, 1, DEPTH.near, 4000);
+const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, DEPTH.near, 4000);
 camera.rotation.order = "YXZ";
 const day = await loadSkyPicture(WEATHER.day.sky.url, SRGBColorSpace);
 allowDrawnShading();
@@ -215,6 +217,7 @@ const growth = createGrowth([...piecesOf("crafted buildings", landmarkPieces), .
     part.updateMatrixWorld();
   }
 } });
+mirrorOnlyWhenSeen(water.mesh, () => [ground.blades.mesh, lamps.group, signs.group, shopNames.group, ...grown.children.filter((thing) => partOf(thing) === "streets")]);
 
 for (const [part, thing] of [["terrain", ground.group], ["grass", ground.blades.mesh], ["trees", trees], ["plain buildings", buildings.group], ["water", water.mesh]] as const) belongsTo(part, thing);
 for (const thing of [...builtOnce, lamps.group, signs.group, shopNames.group, floodlights.group]) if (partOf(thing) === undefined) belongsTo("small things", thing);
