@@ -1690,3 +1690,18 @@ Round 87 had to close old gaps before a new building could come in. What found t
 - An old picture from before the street trees shows the ground floor that a new one hides; the new one settles colors and what was rebuilt
 
 Parts made for this: `addBrickArch` (upright bricks round an arch), `addSteppedRake` (stepped brick under a gable), `addScrollBracket` (cornice bracket), `isCrossed` in `lowArch.ts` (two curved bars that cross in a round window).
+
+## Floor plans and sections close the sides nobody photographed
+
+Round 88 made `Stuit Hall` and corrected `Voxman Music Building`, whose west side had been a guessed even row of windows.
+
+- ArchDaily shows more than other sites: 72 pictures of one building, with a plan of every floor and the sections, where the page used before had six. Fetch the small pictures first, look at one sheet (`pnpm photo:sheet`), then only the useful ones large
+- Read a plan by counting dark pixels along the wall: where the wall is thin there is a window. Take the scale from two ends of the building already known from the laser scan, and prove it on windows that a photo shows: the big south window came out where it had been measured
+- The section gives the heights. Take its scale from the roof and the street, both in the scan. It showed that the windows of one floor are a narrow band under the ceiling
+- Plans also correct what was called done. Nine square windows on the street were in guessed places, a stair door was missing, and the "roller door" was an open platform
+- A height that comes only from the matching floor on another side stays `guessed`
+- An architect's photo is straightened: `"straightened": true` in `pnpm photo:stand`. Two pictures then agree within 0.1 m
+- An old archive picture may close a gap when there is no newer one; write the year into the evidence. Where two pictures disagree the newer one wins: the red bark and tall grasses of 2010 are dark bark and seven young trees today
+- See a new test fail before believing it. The test for a cornice that ran through a wall passed on the faulty version as well
+
+Parts made for this: `addBlockCornice` (cornice with a row of blocks, level or along a gable), `addArchedDormer`, `addSashWindow` and `addTripleWindow`.

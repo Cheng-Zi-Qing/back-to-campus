@@ -14,9 +14,9 @@ import { addWindowedWall } from "./windowedBlock";
 export type PitchedRoof = Readonly<{ plot: Plot; ridge: "x" | "z"; eaves: number; peak: number; overhang: number; material: FacadeMaterial; eave?: Eave }>;
 export type PointedRoof = Readonly<{ corners: readonly PlanPoint[]; eaves: number; peak: number; material: FacadeMaterial; eave?: Eave }>;
 export type Dormer = Readonly<{ plot: Plot; side: Side; foot: number; top: number; peak: number; roof: FacadeMaterial; front?: FacadeMaterial }>;
-type Slope = readonly [eaveStart: Vector3, eaveEnd: Vector3, topEnd: Vector3, topStart: Vector3];
+export type Slope = readonly [eaveStart: Vector3, eaveEnd: Vector3, topEnd: Vector3, topStart: Vector3];
 
-function slopeGeometry(slope: Slope): BufferGeometry {
+export function slopeGeometry(slope: Slope): BufferGeometry {
   const [start, end, topEnd] = slope;
   const isFacingUp = end.clone().sub(start).cross(topEnd.clone().sub(start)).y > 0;
   const corner = ({ x, y, z }: Vector3) => [x, y, z] as const;
