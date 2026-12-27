@@ -362,7 +362,9 @@ Do this only for a building whose outside is finished. Worked example: `Main Lib
 - Take the ways over a stand from the seating block that draws it (`aisleWalk`, `openingWalk` in `grandstandWalk.ts`), never from numbers of your own. Rows are rounded to whole rows, so the floor of an entrance can lie below the row before it: then steps are missing, and `openingWalk` climbs them
 - A stand that narrows toward its top has slanting aisles. The top of an aisle is not above its foot; put the steps there where the aisle ends
 - Rooms under a stand need a `terrainCuts` ring that goes past their back wall: the ground is a coarse grid, and grass comes through behind the last row of lockers
-- After opening a building run `pnpm footing <school>`: beds and platforms that lay inside its outline were never looked at before
+- After opening a building run `pnpm footing <school>`: beds and platforms that lay inside its outline were never looked at before. Read every line it prints: the largest place comes first
+- A turf, a bed or a platform that is drawn needs a floor of its own (`floorDecks`, `bedFloors` in `kerbedBed.ts`). A bed on uneven ground is `isDraped`: a sheet held only at its corners sinks into the slope, and grass shows in the middle
+- Glass under a terrace must block up to the ceiling, not only at the height of a walker: the hawk flies over a low rail
 
 **When no plan is published**, the rooms follow from what is known: rows of windows, roof blocks, doors and docks outside, and photos of the rooms. Look at the edges of the photos for doors. First check the building's own checklist: the plan of `University Capitol Center` was already listed there as the source of a door.
 

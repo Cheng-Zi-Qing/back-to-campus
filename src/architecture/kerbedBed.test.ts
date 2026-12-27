@@ -1,7 +1,7 @@
 import { Box3 } from "three";
 import { describe, expect, it } from "vitest";
 import type { FacadeMaterial } from "./facade";
-import { addKerbedBed } from "./kerbedBed";
+import { addKerbedBed, bedFloors } from "./kerbedBed";
 import { createMeshKit } from "./meshKit";
 
 const outline = [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 10 }, { x: 0, z: 10 }];
@@ -27,5 +27,50 @@ describe("bed with a kerb on sloping ground", () => {
     expect(soil.max.x).toBeCloseTo(3.8);
     expect(soil.max.y).toBeLessThan(kerb.max.y);
     expect(kerb.min.y).toBeLessThan(1);
+  });
+});
+
+describe("soil draped over uneven ground", () => {
+  const hill = ({ x, z }: Readonly<{ x: number; z: number }>): number => Math.max(0, 1 - Math.hypot(x - 2, z - 5) / 2);
+  const soilOf = (isDraped: boolean) => {
+    const kit = createMeshKit<FacadeMaterial>();
+    addKerbedBed(kit, { outline, groundAt: hill, high: 0.1, thick: 0.05, isDraped });
+    const built = kit.build().get("darkTimber");
+    return { spots: Array.from(built?.getAttribute("position").array ?? []), ups: Array.from(built?.getAttribute("normal").array ?? []).filter((_, index) => index % 3 === 1) };
+  };
+
+  it("lies on a hill in the middle of the bed that corners alone do not see", () => {
+    const highest = (isDraped: boolean): number => Math.max(...soilOf(isDraped).spots.filter((_, index) => index % 3 === 1));
+    expect(highest(true)).toBeGreaterThan(0.9);
+    expect(highest(false)).toBeLessThan(0.1);
+  });
+
+  it("shows its upper side", () => {
+    for (const up of soilOf(true).ups) expect(up).toBeGreaterThan(0);
+  });
+});
+
+describe("floors on the soil of a bed", () => {
+  const across = (corners: readonly (readonly [x: number, z: number])[]) => bedFloors(corners.map(([x, z]) => ({ x, z })), slope);
+
+  it("covers the whole bed at the height of its soil", () => {
+    const floors = across([[0, 0], [4, 0], [4, 10], [0, 10]]);
+    expect(floors.reduce((sum, { width }) => sum + width, 0)).toBeCloseTo(4);
+    for (const { points } of floors) expect(points.map(({ y, z }) => [z, y])).toEqual([[0, 2], [10, 1]]);
+  });
+
+  it("stays inside a bed with a slanting side", () => {
+    const longest = across([[0, 0], [6, 0], [0, 6]]).map(({ points }) => (points[1]?.z ?? 0) - (points[0]?.z ?? 0));
+    expect(longest).toEqual(longest.toSorted((a, b) => b - a));
+    expect(Math.max(...longest)).toBeLessThan(6);
+  });
+
+  it("leaves the notch of an L-shaped bed open", () => {
+    const floors = across([[0, 0], [6, 0], [6, 2], [2, 2], [2, 8], [0, 8]]);
+    for (const { points } of floors.filter(({ points: [from] }) => (from?.x ?? 0) > 2)) expect(points[1]?.z).toBeCloseTo(2);
+  });
+
+  it("has no fence around it", () => {
+    for (const { isFloor, edges } of across([[0, 0], [4, 0], [4, 10], [0, 10]])) expect([isFloor, edges]).toEqual([true, { left: "none", right: "none" }]);
   });
 });
