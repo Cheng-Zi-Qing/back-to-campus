@@ -290,6 +290,8 @@ It automatically measures the length of the four sides, the ground height differ
 | Gothic tower: stepped buttresses with gablets, blind tracery, crocketed turrets | `src/architecture/gothicTower.ts` |
 | Turning parts into meshes and deciding shadows | `createParts` in `src/architecture/partMeshes.ts` |
 | All the matching materials | `facadeMaterials` |
+| Open parking decks, level or sloping, closed on every side | `rampSlab.ts` `addRampSlab` |
+| Wall of glass panes in rows on posts and bars, with a gap left open | `paneScreen.ts` `addScreenRows` |
 | Stone columns, cornices, balustrades | `parts.ts`, `balustrade.ts` |
 
 Look here first for parts a new building needs, and write one only if there is none; move anything a second building can also use into the shared part. A single building's file keeps only the sizes and what is unique to that building.
@@ -326,6 +328,13 @@ All three tiers of building go through the same six layers; only the amount of f
 7. **Compare from the same angle**: stand at the photo's position, take a screenshot, put it side by side with the photo, and update the checklist line by line
 8. **Walk it once**: walk to the door along the route the user remembers, with no sticking, no passing through and no grass poking through the ground
 9. **Record the lessons**: write what was tried into DETAIL_PLAYBOOK, and only then report to the user. In the report, say first which items in the checklist are guesses
+
+## Parking garages in a slope
+
+- An open garage shows the earth inside. Cut the ground down to the lowest floor with `terrainCuts` and put a wall in front of the slope that is left; `pnpm heights` shows where it lies
+- A sloping deck crosses a wall with a flat top, and the two flicker. Make the wall in stretches, one for each stretch of the deck, with seams 5 cm beside the ends of the slabs
+- Outside steps vanish in the ground when the terrain rises as they do. Cut the ground in front of them to the height of the lowest step
+- A public map may draw cooling towers as small houses. Put their ids into `madeOf` of the building they belong to
 
 ## Definition of done
 
