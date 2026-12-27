@@ -1,6 +1,6 @@
 import { Box3 } from "three";
 import { describe, expect, it } from "vitest";
-import { addArcSlab, arcPath, chordFrames } from "./arcWall";
+import { addArcSlab, addRakedArcWall, arcPath, arcStairs, chordFrames } from "./arcWall";
 import type { FacadeMaterial, Kit } from "./facade";
 import { createMeshKit } from "./meshKit";
 
@@ -34,5 +34,27 @@ describe("arc wall", () => {
       const [, , , , , , , , outX = 0, , outZ = 0] = matrix.elements;
       expect(outX + outZ).toBeGreaterThan(0.9);
     }
+  });
+
+  it("stands a wall along the arc whose top follows a slope", () => {
+    const { min, max } = boxOf((kit) => addRakedArcWall(kit, "concrete", { center: CENTER, from: 0, to: 90, inner: 4, outer: 5, foot: -1, topAt: (degrees) => 1 + degrees / 45 }));
+    expect([min.y, max.y]).toEqual([-1, 3]);
+    expect(max.x).toBeCloseTo(15, 1);
+  });
+
+  it("lays stairs along the arc: flights with landings between, equal risers, no gap", () => {
+    const { steps, flights } = arcStairs({ radius: 10, from: 80, to: 0, high: -4, low: -8, flights: [7, 7, 6], tread: 0.36 });
+    expect(steps).toHaveLength(20);
+    expect(steps[0]?.top).toBeCloseTo(-4.2);
+    expect(steps.at(-1)?.top).toBeCloseTo(-8);
+    for (const [index, { from }] of steps.slice(1).entries()) expect(from).toBeCloseTo(steps[index]?.to ?? NaN);
+    expect(flights).toHaveLength(3);
+    expect(flights[0]?.high.y).toBeCloseTo(-4);
+    expect(flights[2]?.low).toEqual({ degrees: expect.closeTo(0), y: expect.closeTo(-8) });
+    for (const [index, { high }] of flights.slice(1).entries()) expect(high.y).toBeCloseTo(flights[index]?.low.y ?? NaN);
+  });
+
+  it("refuses stairs that do not fit on their arc", () => {
+    expect(() => arcStairs({ radius: 10, from: 20, to: 0, high: -4, low: -8, flights: [20], tread: 0.36 })).toThrow("do not fit");
   });
 });

@@ -1648,3 +1648,15 @@ College of Nursing Building at `ui`, checked with `pnpm walkways`, `pnpm buildin
 - Parts: `addWaveWall` (a low wall whose top rises and falls; with `clear` it is the seat of a curved bench), `addCurvedSteps`, `addDrapedBed` and `spotsInBed` (bark that lies on uneven ground exactly, because it is cut along the triangles of the drawn terrain). Builders in `landmarks/` take `heightAt`, never the whole terrain: the checks can call only those
 - The drawn ground has a point every 2 m. Ground lowered under a flight must start 1.2 m behind the head, and the landing must reach 4 m back, or the slope between two points shows through the steps. A test compares both
 - Make beds of bark `pavedAreas`, or blades of lawn grow through them
+
+## A round tower with glass, from an architect's project sheet
+
+- The project sheet of the architects (a PDF beside the photos) can hold floor plans. A plan gives what no photo shows: where walls turn, how many bays there are, where corridors end in a door
+- A round tower solves a camera too: its two outlines, the joints of the glass and the rings of the sunshades are points on a known circle
+- An aerial leans. Here roofs lay 3.5 m west of their feet: take positions from the laser scan and only the pattern from the aerial
+- Roofs that turn against the building need not end at a right angle. Read the wall under the edge in thin slices of the scan: three turned halls were all cut off along one straight line
+- **Glass with a pattern is a `room surface`, not `window glass`.** The lights behind windows replace the coordinates in meters by rooms, and the pattern grows to several times its size. `windowLights.ts` now refuses it
+- A stair is one deck from top to bottom, landings included. Cut into flights, every landing seems to end in the air
+- A terrace drawn over lowered ground needs decks over its whole area, or one sinks in at the edge
+- Lower the ground under a flight only as far as the public map's own line of steps reaches, or shorten that line: where the line leaves the lowered ground, a second flight with black rails is drawn on top of yours
+- Low walls that meet at a corner run on by half their thickness, `pnpm signs` finds the open corners

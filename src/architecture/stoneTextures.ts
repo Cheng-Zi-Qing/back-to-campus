@@ -62,10 +62,13 @@ export function createShingleTextures(random: Random): SurfaceTextures {
 
 export const GLASS_BLOCK_TILE_METERS = 2;
 
-export function createGlassBlockTextures(random: Random): SurfaceTextures {
+type GlassBlockLook = Readonly<{ hue: readonly [number, number]; saturation: number; light: readonly [number, number]; joint: string }>;
+const SEA_GREEN_BLOCKS: GlassBlockLook = { hue: [150, 164], saturation: 11, light: [57, 63], joint: "#c9d0c6" };
+
+export function createGlassBlockTextures(random: Random, { hue, saturation, light, joint }: GlassBlockLook = SEA_GREEN_BLOCKS): SurfaceTextures {
   const side = { minHeight: 0.2, maxHeight: 0.2, minWidth: 0.2, maxWidth: 0.2, tileMeters: GLASS_BLOCK_TILE_METERS };
-  const blocks = layBlocks(() => 0, side).map((block) => ({ ...block, hue: randomBetween(random, 150, 164), saturation: 11, light: randomBetween(random, 57, 63), relief: randomBetween(random, 140, 170) }));
-  return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#c9d0c6", mortarPixels: 3, bedPixels: 3, grain: 0, blotches: 40 });
+  const blocks = layBlocks(() => 0, side).map((block) => ({ ...block, hue: randomBetween(random, hue[0], hue[1]), saturation, light: randomBetween(random, light[0], light[1]), relief: randomBetween(random, 140, 170) }));
+  return stoneSoon({ blocks, seed: seedFrom(random), mortar: joint, mortarPixels: 3, bedPixels: 3, grain: 0, blotches: 40 });
 }
 
 export function createPlankTextures(random: Random): SurfaceTextures {
@@ -107,7 +110,7 @@ export function createIronspotTextures(random: Random, { isStudded }: Readonly<{
 
 export const METAL_PANEL_TILE_METERS = 8;
 type Tone = Readonly<{ hue: number; saturation: number; light: number }>;
-type MetalPanel = Readonly<{ hue: number; saturation: number; light: readonly [number, number]; joint: string; perforated: boolean; rowMeters?: number; lengths?: readonly [number, number]; relief?: readonly [number, number]; palette?: readonly Tone[] }>;
+type MetalPanel = Readonly<{ hue: number; saturation: number; light: readonly [number, number]; joint: string; perforated: boolean; rowMeters?: number; lengths?: readonly [number, number]; relief?: readonly [number, number]; palette?: readonly Tone[]; isStacked?: boolean }>;
 export const PERFORATED_STEEL: MetalPanel = { hue: 215, saturation: 5, light: [59, 62], joint: "#b9bdc1", perforated: true };
 export const ZINC_PANEL: MetalPanel = { hue: 190, saturation: 5, light: [50, 54], joint: "#53585a", perforated: false };
 
@@ -161,8 +164,8 @@ export const PATINA_PANEL: MetalPanel = {
   palette: [{ hue: 158, saturation: 10, light: 60 }, { hue: 160, saturation: 11, light: 57 }, { hue: 156, saturation: 9, light: 55 }, { hue: 164, saturation: 13, light: 55 }, { hue: 145, saturation: 7, light: 51 }],
 };
 
-export function createMetalPanelTextures(random: Random, { hue, saturation, light, joint, perforated, rowMeters = 1, lengths = rowMeters < 1 ? [1.2, 3] : [2.4, 5], relief = [150, 150], palette = [] }: MetalPanel): SurfaceTextures {
-  const sheets = layBlocks(random, { minHeight: rowMeters, maxHeight: rowMeters, minWidth: lengths[0], maxWidth: lengths[1], tileMeters: METAL_PANEL_TILE_METERS })
+export function createMetalPanelTextures(random: Random, { hue, saturation, light, joint, perforated, rowMeters = 1, lengths = rowMeters < 1 ? [1.2, 3] : [2.4, 5], relief = [150, 150], palette = [], isStacked = false }: MetalPanel): SurfaceTextures {
+  const sheets = layBlocks(random, { minHeight: rowMeters, maxHeight: rowMeters, minWidth: lengths[0], maxWidth: lengths[1], tileMeters: METAL_PANEL_TILE_METERS, isStacked })
     .map((block) => ({ ...block, hue, saturation, light: randomBetween(random, light[0], light[1]), ...palette[Math.floor(random() * palette.length)], relief: randomBetween(random, relief[0], relief[1]) }));
   const patches = perforated ? sheets.filter(() => random() < 0.3).map((sheet) => ({ ...sheet, y: sheet.y + sheet.height * 0.5, height: sheet.height * 0.46, light: sheet.light - randomBetween(random, 1.5, 4) })) : [];
   return stoneSoon({ blocks: [...sheets, ...patches], seed: seedFrom(random), mortar: joint, mortarPixels: perforated ? 0.6 : 1.2, bedPixels: perforated ? 5 : 2.4, grain: perforated ? 60000 : 0, blotches: 0 });
@@ -216,13 +219,13 @@ export function createPebbleTextures(random: Random, { hue, saturation, light }:
   return stoneSoon({ blocks: [cement, ...pebbles], seed: seedFrom(random), mortar: `hsl(${hue} ${saturation}% ${light}%)`, mortarPixels: 0, grain: 9000, blotches: 40, size });
 }
 
-type Coursing = Readonly<{ minHeight: number; maxHeight: number; minWidth: number; maxWidth: number; tileMeters: number }>;
+type Coursing = Readonly<{ minHeight: number; maxHeight: number; minWidth: number; maxWidth: number; tileMeters: number; isStacked?: boolean }>;
 
-function layBlocks(random: Random, { minHeight, maxHeight, minWidth, maxWidth, tileMeters }: Coursing): Block[] {
+function layBlocks(random: Random, { minHeight, maxHeight, minWidth, maxWidth, tileMeters, isStacked = false }: Coursing): Block[] {
   const scale = SIZE / tileMeters;
   const rows = splitLength(random, SIZE, minHeight * scale, maxHeight * scale);
   return rows.flatMap(({ start: y, size: height }) => {
-    const shift = random() * SIZE;
+    const shift = isStacked ? 0 : random() * SIZE;
     return splitLength(random, SIZE, minWidth * scale, maxWidth * scale).map(({ start, size }) => ({
       x: (start + shift) % SIZE, y, width: size, height, ...blockTone(random, y / SIZE), relief: randomBetween(random, 120, 190),
     }));

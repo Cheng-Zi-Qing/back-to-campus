@@ -125,7 +125,8 @@ It automatically measures the length of the four sides, the ground height differ
 | Large gabled shed (practice hall, warehouse) with a ridge skylight | `gabledShed.ts`: `addGabledShed`, `shedCorners` |
 | Grouped windows wrapped in a stone frame | `framedWindow.ts`: `addFramedWindow` |
 | Exposed space frame (square-grid top chords with slanted legs) | `spaceFrame.ts`: `addSpaceFrame`, `turnedGrid`; material `rustSteel` |
-| Glass block, channel glass | materials `glassBlock`, `channelGlass` |
+| Glass block, channel glass | materials `glassBlock`, `channelGlass`; `createGlassBlockTextures` takes a color of its own |
+| Metal or stone panels whose joints run through in both directions | `isStacked: true` in `createMetalPanelTextures` |
 | Slate-blue, smoke-gray and silver glass | materials `blueGlass`, `smokeGlass`, `silverGlass` |
 | Measure a building: laser shadow map, height map and aerial, same scale with coordinates | `pnpm building:scan <school> <place> <folder>`, about 2 seconds |
 | Any box of the campus: aerial beside the heights in numbers, a line every 10 m | `pnpm scan:map <school> <west,north,east,south> <picture>`, about 2 seconds |
@@ -136,6 +137,7 @@ It automatically measures the length of the four sides, the ground height differ
 | Pipe rail with two or three bars along any path, level or on a slope; `postsApart` for pickets | `addPipeRail` in `src/architecture/pipeRail.ts` |
 | What a walker bumps into at a raised bed with plants in it | `bedRims` in `src/architecture/yardFurniture.ts` |
 | Round tower or any curved wall: slabs, piers, rings and slits on one arc, flat frames along its chords for glass, sunshades and braces | `arcWall.ts`: `addArcSlab`, `chordFrames`, `onArc`, `arcPath`; angles in degrees, 90 is south; example `schools/<school>/landmarks/adlerTower.ts` |
+| Curved stair round a tower with its sloping wall | `arcWall.ts`: `arcStairs` counts steps and landings, `addArcSlab` draws them, `addRakedArcWall` is the wall; example `schools/<school>/landmarks/levittRotunda.ts` |
 | Walk lamp that is one upright tube, dark metal below and glowing above | `tubeLamp.ts` `addTubeLamp` |
 | Handrail going down along steps | `addStepRail` in `src/architecture/stepRail.ts` |
 | Brick wall framed by concrete columns and beams, one window band per bay | `addFramedWall` in `src/architecture/framedWall.ts`; `isBlank` is an end wall without windows |
