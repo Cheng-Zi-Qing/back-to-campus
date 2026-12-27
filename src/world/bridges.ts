@@ -12,6 +12,7 @@ export type Deck = Readonly<{
   points: readonly DeckPoint[];
   width: number;
   kind: "road" | "path" | "rail";
+  isFloor?: true;
   edges?: Readonly<{ left: DeckEdge; right: DeckEdge }>;
   look?: BridgeLook;
   street?: MapSummary["lines"][number];
@@ -70,10 +71,16 @@ function smoothed(deck: DeckRow): DeckRow {
   });
 }
 
-export function heightOnDeck({ points, width }: Deck, x: number, z: number): number | null {
+const isBetweenEnds = (from: DeckPoint, to: DeckPoint, { x, z }: Readonly<{ x: number; z: number }>): boolean => {
+  const [runX, runZ] = [to.x - from.x, to.z - from.z];
+  const along = (x - from.x) * runX + (z - from.z) * runZ;
+  return along >= 0 && along <= runX * runX + runZ * runZ;
+};
+
+export function heightOnDeck({ points, width, isFloor }: Deck, x: number, z: number): number | null {
   const underfoot = points.slice(1).flatMap((to, index) => {
     const from = points[index];
-    if (from === undefined) return [];
+    if (from === undefined || (isFloor === true && !isBetweenEnds(from, to, { x, z }))) return [];
     const { share, distance } = nearestOnSegment([from.x, from.z], [to.x, to.z], [x, z]);
     return distance < width / 2 ? [{ y: from.y + (to.y - from.y) * share, distance }] : [];
   });
