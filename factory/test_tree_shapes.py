@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from tree_shapes import as_seen, compare, crown_edges, with_crown_bases
+from tree_shapes import as_seen, all_known_trees, planted_spots, compare, crown_edges, with_crown_bases
 
 
 class TreeShapes(unittest.TestCase):
@@ -35,6 +35,18 @@ class TreeShapes(unittest.TestCase):
     def test_sizes_for_a_tree_that_is_not_on_the_map_are_refused(self):
         with self.assertRaisesRegex(ValueError, "80, 0"):
             as_seen([{"x": 0, "z": 0, "height": 5, "crownRadius": 2, "species": "oak"}], [{"x": 80, "z": 0, "species": "oak", "height": 9}])
+
+    def test_a_tree_planted_after_the_scan_stands_where_the_photo_shows_it(self):
+        young = {"x": 12, "z": -3, "species": "broadleaf", "height": 5.6, "crownRadius": 2.6, "crownBase": 1.4, "evidence": "photo"}
+        self.assertEqual(planted_spots([(0, 0)], {"addedTrees": [young]}), [(0, 0), (12, -3)])
+        self.assertEqual(all_known_trees({"knownTrees": [], "addedTrees": [young]}), [young])
+
+    def test_a_planted_tree_next_to_one_on_the_map_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "2, 0"):
+            planted_spots([(0, 0)], {"addedTrees": [{"x": 2, "z": 0}]})
+
+    def test_a_school_without_planted_trees_keeps_its_map(self):
+        self.assertEqual(planted_spots([(0, 0)], {"knownTrees": []}), [(0, 0)])
 
     def test_heights_are_counted_from_the_ground_under_the_tree(self):
         leaves = np.c_[np.zeros(100), np.linspace(-7, -3, 100), np.zeros(100), np.ones(100)]
