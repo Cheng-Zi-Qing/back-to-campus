@@ -54,15 +54,16 @@ function addLouveredFace(kit: Kit, frame: FacadeFrame, { shoulder, cornice, body
 }
 
 export type OpenShutters = Readonly<{ x: number; sill: number; springing: number; rise: number; halfOpening: number; width: number; material: FacadeMaterial }>;
-const SHUTTER = { thick: 0.05, back: 0.03, slat: 0.12, border: 0.05 } as const;
+const SHUTTER = { thick: 0.05, back: 0.03, slat: 0.1, border: 0.05, board: 0.55, shade: "greyMetal" } as const;
 
 export function addOpenShutters(kit: Kit, frame: FacadeFrame, { x, sill, springing, rise, halfOpening, width, material }: OpenShutters): void {
   for (const side of [-1, 1]) {
     const inner = x + side * halfOpening;
     const outline = new Shape().moveTo(0, sill).lineTo(side * width, sill).lineTo(side * width, springing + rise).quadraticCurveTo(0, springing + rise, 0, springing).lineTo(0, sill);
     kit.add(material, new ExtrudeGeometry(outline, { depth: SHUTTER.thick, bevelEnabled: false }), placedIn(frame, inner, 0, SHUTTER.back));
+    addBox(kit, frame, SHUTTER.shade, { x: inner + (side * width) / 2, bottom: sill + 0.1, top: springing - 0.05, width: width - 2 * SHUTTER.border, back: SHUTTER.back + SHUTTER.thick, front: SHUTTER.back + SHUTTER.thick + 0.004 });
     for (let level = sill + 0.1; level < springing - 0.05; level += SHUTTER.slat) {
-      addBox(kit, frame, material, { x: inner + (side * width) / 2, bottom: level, top: level + SHUTTER.slat * 0.4, width: width - 2 * SHUTTER.border, back: SHUTTER.back + SHUTTER.thick, front: SHUTTER.back + SHUTTER.thick + 0.025 });
+      addBox(kit, frame, material, { x: inner + (side * width) / 2, bottom: level, top: level + SHUTTER.slat * SHUTTER.board, width: width - 2 * SHUTTER.border, back: SHUTTER.back + SHUTTER.thick, front: SHUTTER.back + SHUTTER.thick + 0.025 });
     }
   }
 }

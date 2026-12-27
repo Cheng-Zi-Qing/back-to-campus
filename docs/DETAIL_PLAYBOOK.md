@@ -1676,3 +1676,17 @@ College of Nursing Building at `ui`, checked with `pnpm walkways`, `pnpm buildin
 - Young trees are lower than the scan sees, or newer. `addedTrees` plants them from a photo. Draw the three lines of their places into the photo first: each must run through a trunk or a crown
 - Search the free picture archives again for sides marked `guessed`. The west entrance of `Carver-Hawkeye Arena` had waited for Street View for days, and a free photo of it was on Wikimedia Commons
 - An open parking floor needs three things: a wall set back behind the piers, walls for walking that leave the bays open, and asphalt in `pavedAreas`, or lawn grows under the building
+
+## Sides that no camera on the street has seen
+
+Round 87 had to close old gaps before a new building could come in. What found the missing sides:
+
+- Look inside. Pictures of a chapel for weddings showed the windows of both long walls and beside the altar, though no picture shows these walls from outside
+- Ask the owner's paperwork. A county report on wheelchair access held the only picture of the new back entrance: smooth white panels, where the model had guessed stone
+- Read the architect's floor plans. They give the place and width of doors, glass and garage mouths to 0.2 m, measured against a wall length already known. Heights are not in them
+- Browse the whole category on Wikimedia Commons, not one search. Search by building name, one request at a time with a pause: when it answers 429, stop and do other work for some minutes
+- **Two sides that look alike in the scan are not alike.** `Johnson County Courthouse` had been given its south door on the north gable as well; a photo shows four windows there. Mirror a wall only with a picture, or mark it `guessed`
+- An aerial of the whole town is no help for windows: a building of eight floors is 60 pixels high in it
+- An old picture from before the street trees shows the ground floor that a new one hides; the new one settles colors and what was rebuilt
+
+Parts made for this: `addBrickArch` (upright bricks round an arch), `addSteppedRake` (stepped brick under a gable), `addScrollBracket` (cornice bracket), `isCrossed` in `lowArch.ts` (two curved bars that cross in a round window).
