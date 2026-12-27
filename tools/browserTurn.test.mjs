@@ -52,6 +52,14 @@ describe("one browser at a time", () => {
     expect(isNext(folder, { pid: 4, isAlive: (pid) => pid === 4 })).toBe(true);
   });
 
+  it("forgets a process that is gone, even when its number is given out again later", () => {
+    const folder = mkdtempSync(join(tmpdir(), "queue-"));
+    joinQueue(folder, { pid: 30, arrived: 1000 });
+    joinQueue(folder, { pid: 4, arrived: 2000 });
+    isNext(folder, { pid: 4, isAlive: (pid) => pid === 4 });
+    expect(isNext(folder, { pid: 4, isAlive: () => true })).toBe(true);
+  });
+
   it("lets the next one go when the first leaves the queue", () => {
     const folder = mkdtempSync(join(tmpdir(), "queue-"));
     const leave = joinQueue(folder, { pid: 30, arrived: 1000 });

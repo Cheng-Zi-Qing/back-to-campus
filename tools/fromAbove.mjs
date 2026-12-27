@@ -1,5 +1,7 @@
 import { moveTo, turnTo } from "./openMap.mjs";
 
+const TURNS_INTO_HAWK = "KeyE";
+const SET_DOWN_BELOW_METERS = 4;
 const RISE_MS = 30_000;
 const SETTLE_MS = 1200;
 const WHOLE = { left: 0, top: 0, right: 1, bottom: 1 };
@@ -20,9 +22,17 @@ export function patchesOf(page, picture, count, boxes) {
 
 export const blocksOf = async (page, picture, count, box = WHOLE) => (await patchesOf(page, picture, count, [box]))[0];
 
+const isStillAt = (page, pose) => page.evaluate((hash) => window.location.hash === `#${hash}`, pose);
+
+async function setDownAsHawk(page, pose) {
+  await moveTo(page, pose);
+  await page.waitForFunction((height) => window.campusInspector.haze().height < height, SET_DOWN_BELOW_METERS, { timeout: RISE_MS });
+  await page.keyboard.press(TURNS_INTO_HAWK);
+}
+
 export async function pictureFrom(page, { x, z, heading = 0 }, { pitch, meters, clip }) {
-  await moveTo(page, [x, z, heading, pitch].join(","));
-  await page.waitForFunction((height) => window.campusInspector.haze().height < height, meters, { timeout: RISE_MS });
+  const pose = [x, z, heading, pitch].join(",");
+  if (!(await isStillAt(page, pose))) await setDownAsHawk(page, pose);
   await page.keyboard.down("Space");
   await page.waitForFunction((height) => window.campusInspector.haze().height > height, meters, { timeout: RISE_MS });
   await page.keyboard.up("Space");

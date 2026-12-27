@@ -45,8 +45,10 @@ export function joinQueue(folder, { pid, arrived }) {
 }
 
 export function isNext(folder, { pid, isAlive }) {
-  const waiting = readdirSync(folder).toSorted().map((ticket) => Number(ticket.split("-")[1])).filter(isAlive);
-  return waiting[0] === pid;
+  const tickets = readdirSync(folder).toSorted().map((name) => ({ name, holder: Number(name.split("-")[1]) }));
+  const [waiting, gone] = [tickets.filter(({ holder }) => isAlive(holder)), tickets.filter(({ holder }) => !isAlive(holder))];
+  for (const { name } of gone) rmSync(join(folder, name), { force: true });
+  return waiting[0]?.holder === pid;
 }
 
 export const mayGo = (lock, queue, { pid, isAlive }) => holderOf(lock) === pid || (isNext(queue, { pid, isAlive }) && tryTurn(lock, { pid, isAlive }));
