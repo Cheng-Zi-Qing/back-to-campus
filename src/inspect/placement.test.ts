@@ -16,6 +16,14 @@ describe("placement faults", () => {
     expect(kindsOf([ramp(0.1, 1.8)], { ...flatGround, isBlocked: (x) => x > 10.4 && x < 10.8 })).toEqual([]);
   });
 
+  it("looks right behind the end of a floor, which ends square", () => {
+    const hall: Deck = { ...ramp(3, 3), width: 20 };
+    const nextRoom = { ...flatGround, surfaceAt: (x: number) => (x > -2 && x < 12 ? 3 : 0) };
+    expect(kindsOf([hall], nextRoom)).toEqual(["ends in the air", "ends in the air"]);
+    expect(kindsOf([{ ...hall, isFloor: true }], nextRoom)).toEqual([]);
+    expect(kindsOf([{ ...hall, isFloor: true }])).toEqual(["ends in the air", "ends in the air"]);
+  });
+
   it("finds ground that rises through a floor", () => {
     expect(kindsOf([ramp(0.1, 0.1)], { ...flatGround, groundAt: (x) => (x > 5 ? 0.6 : 0) })).toEqual(["ground pokes through"]);
   });

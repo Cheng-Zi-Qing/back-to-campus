@@ -24,4 +24,12 @@ describe("globe lamp", () => {
     expect(max.x - min.x).toBeGreaterThan(1.2);
     expect(max.y - min.y).toBeGreaterThan(0.6);
   });
+
+  it("carries its globes in one row when it has three", () => {
+    const kit = createMeshKit<FacadeMaterial>();
+    addGlobeLamp(kit, { spot: { x: 5, z: 7 }, foot: 2, high: 4.5, globes: "three" });
+    const { min, max } = new Box3().setFromBufferAttribute(kit.build().get("opalGlobe")?.getAttribute("position") as never);
+    expect(max.x - min.x).toBeGreaterThan(1.2);
+    expect(max.z - min.z).toBeLessThan(0.6);
+  });
 });

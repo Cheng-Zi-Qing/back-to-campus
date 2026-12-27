@@ -78,6 +78,7 @@
     "physics": "node tools/physics.mjs",
     "motion": "node tools/motion.mjs",
     "footing": "node tools/footing.mjs",
+    "interiors": "node tools/interiors.mjs",
     "slabs": "node tools/slabs.mjs",
     "lamps": "node tools/lamps.mjs",
     "replica": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/replica.py"
