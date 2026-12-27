@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daylightFaults, shareAt, sunShare, warmShift } from "./daylightFaults.mjs";
+import { clearAirAt, daylightFaults, shareAt, sunsetLightFaults, sunShare, wallShareAt, warmShift } from "./daylightFaults.mjs";
 
 const GREEN_SHARE = 0.7152;
 const OTHER_SHARE = 1 - GREEN_SHARE;
@@ -42,5 +42,25 @@ describe("daylight beside photos", () => {
   it("reads a share between two values", () => {
     expect(shareAt([1, 2, 3, 4, 5], 0.25)).toBe(2);
     expect(shareAt([1, 2], 0.5)).toBe(1.5);
+  });
+});
+
+describe("the evening sun on walls", () => {
+  it("agrees with the photos of sunlit ground by day", () => {
+    const { sun, sky } = clearAirAt(47);
+    const ground = (sun * Math.sin((47 * Math.PI) / 180) + sky) / sky;
+    expect(ground).toBeGreaterThan(4.7);
+    expect(ground).toBeLessThan(7.7);
+  });
+
+  it("fades as the sun sinks through thicker air", () => {
+    expect([1, 3, 5, 8].map(wallShareAt)).toEqual([1, 3, 5, 8].map(wallShareAt).toSorted((a, b) => a - b));
+  });
+
+  it("reports walls on which the sun hardly shows, and burnt out ones", () => {
+    expect(sunsetLightFaults([pairOf(1.8, 2)])).toEqual([expect.stringMatching("hardly shows")]);
+    expect(sunsetLightFaults([pairOf(12, 2)])).toEqual([expect.stringMatching("burns out")]);
+    expect(sunsetLightFaults([pairOf(4.5, 2)])).toEqual([]);
+    expect(sunsetLightFaults([])).toEqual([expect.stringMatching("no wall")]);
   });
 });

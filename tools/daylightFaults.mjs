@@ -1,5 +1,7 @@
 const LUMINANCE = [0.2126, 0.7152, 0.0722];
 const FEWEST_PAIRS = 8;
+const LOW_SUN_DEGREES = { lowest: 3, highest: 5 };
+const CLEAR_AIR = { above: 127.5, lostPerAirMass: 0.21, darkestSky: 0.8, sky: 15.5 };
 const LOW = 0.25;
 const HIGH = 0.75;
 
@@ -33,4 +35,29 @@ export function daylightFaults(photos, ours) {
     ...(shift > seen.shift.high ? [`shade is too blue beside the sun: ${shift.toFixed(1)}, photos ${range(seen.shift)}`] : []),
     ...(shift < seen.shift.low ? [`shade is too warm beside the sun: ${shift.toFixed(1)}, photos ${range(seen.shift)}`] : []),
   ];
+}
+
+const sineOf = (degrees) => Math.sin((degrees * Math.PI) / 180);
+const airMassAt = (degrees) => 1 / (sineOf(degrees) + 0.50572 * (degrees + 6.07995) ** -1.6364);
+
+export function clearAirAt(degrees) {
+  const { above, lostPerAirMass, darkestSky, sky } = CLEAR_AIR;
+  return { sun: above * Math.exp(-lostPerAirMass * airMassAt(degrees)), sky: darkestSky + sky * Math.sqrt(sineOf(degrees)) };
+}
+
+export function wallShareAt(degrees) {
+  const { sun, sky } = clearAirAt(degrees);
+  const onWall = sky / 2;
+  return (sun * Math.sqrt(1 - sineOf(degrees) ** 2) + onWall) / onWall;
+}
+
+export const lowSunRange = () => ({ low: wallShareAt(LOW_SUN_DEGREES.lowest), high: wallShareAt(LOW_SUN_DEGREES.highest) });
+
+export function sunsetLightFaults(ours) {
+  if (ours.length === 0) return ["no wall in the evening sun was measured"];
+  const range = lowSunRange();
+  const share = shareAt(ours.map(sunShare), 0.5);
+  if (share >= range.low && share <= range.high) return [];
+  const fault = share < range.low ? "the evening sun hardly shows on the walls" : "the evening sun burns out the walls";
+  return [`${fault}: ${share.toFixed(1)} times the light without it, computed ${range.low.toFixed(1)} to ${range.high.toFixed(1)}`];
 }
