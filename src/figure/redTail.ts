@@ -1,5 +1,5 @@
 import { CatmullRomCurve3, Color, FrontSide, Group, MathUtils, Mesh, MeshStandardMaterial, SphereGeometry, TubeGeometry, Vector3 } from "three";
-import type { BufferGeometry } from "three";
+import type { BufferGeometry, Texture } from "three";
 import type { Limb } from "../atmosphere/figureShade";
 import type { Bird } from "./bird";
 import { drawFeatherAtlas, speck } from "./featherAtlas";
@@ -18,7 +18,9 @@ const HAND = new Vector3(0.19, 0, 0.012);
 const START = new Vector3();
 const UP = new Vector3(0, 1, 0);
 const SQUARE = Math.PI / 2;
-const TAIL_ROOT = new Vector3(0, 0.022, 0.33);
+export const TAIL_ROOT = new Vector3(0, 0.022, 0.33);
+export const TAIL_DROPS = 0.42;
+const UNDER_TAIL = 0.012;
 type Girth = readonly [z: number, y: number, wide: number, high: number];
 const HEAD: readonly Girth[] = [[-0.532, 0.064, 0, 0], [-0.518, 0.066, 0.036, 0.036], [-0.486, 0.072, 0.064, 0.062], [-0.44, 0.07, 0.079, 0.075], [-0.385, 0.054, 0.086, 0.086], [-0.32, 0.034, 0.096, 0.097], [-0.26, 0.022, 0.082, 0.084], [-0.225, 0.018, 0, 0]];
 const BODY: readonly Girth[] = [[-0.38, 0.034, 0, 0], [-0.355, 0.032, 0.062, 0.064], [-0.31, 0.024, 0.094, 0.096], [-0.25, 0.012, 0.114, 0.112], [-0.17, 0, 0.136, 0.128], [-0.06, -0.012, 0.145, 0.132], [0.08, -0.006, 0.125, 0.112], [0.2, 0.004, 0.09, 0.078], [0.3, 0.01, 0.06, 0.044], [0.365, 0.006, 0.03, 0.018], [0.38, 0.005, 0, 0]];
@@ -120,6 +122,8 @@ const contourOn = (girths: readonly Girth[], { rows, around, long, wide, from, t
   return { root, along: along.addScaledVector(up, lifts).normalize(), up, long: long * (0.9 + 0.25 * chance), wide, curl: -0.06, variant: Math.floor(chance * 2.99), over: contourKind({ angle, z: root.z }, speck(row, step + 40)), rows: 4 };
 });
 
+export const bodyCoat = (): readonly Quill[] => contourOn(BODY, { rows: 26, around: 28, long: 0.088, wide: 0.052, from: 0.06, to: 0.87 }).filter(({ root, along, long, over }) => over === "rump" || over === "back" || root.z + along.z * long < TAIL_ROOT.z + UNDER_TAIL);
+
 function headOfHawk(): BufferGeometry {
   const beakWay = new CatmullRomCurve3([[0.068, -0.5], [0.076, -0.545], [0.062, -0.585], [0.018, -0.604]].map(([y = 0, z = 0]) => new Vector3(0, y, z)));
   const beak = patch({
@@ -167,8 +171,8 @@ function tailQuills(): readonly Quill[] {
   ];
 }
 
-export function createRedTail(): Bird {
-  const plumage = new MeshStandardMaterial({ map: drawFeatherAtlas(), roughness: 0.8, side: FrontSide });
+export function createRedTail(atlas: Texture = drawFeatherAtlas()): Bird {
+  const plumage = new MeshStandardMaterial({ map: atlas, roughness: 0.8, side: FrontSide });
   const solid = new MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: FrontSide });
   const parts = wingParts();
   const wings = [1, -1].map((side) => {
@@ -188,12 +192,13 @@ export function createRedTail(): Bird {
   const footShape = foot();
   const feet = [-1, 1].map((side) => {
     const one = new Group().add(new Mesh(footShape, solid));
+    one.name = "foot";
     one.position.set(side * 0.05, -0.075, 0.13);
     return one;
   });
   const head = new Group().add(new Mesh(headOfHawk(), solid), new Mesh(plumageOf(contourOn(HEAD, { rows: 17, around: 26, long: 0.052, wide: 0.026, from: 0.2, to: 0.86, lifts: 0.03 })).translate(-NECK.x, -NECK.y, -NECK.z), plumage));
   head.position.copy(NECK);
-  const group = new Group().add(new Mesh(trunk(BODY, (angle) => new Color(Math.sin(angle) > -0.05 ? PLUMAGE.back : PLUMAGE.breast)), solid), new Mesh(plumageOf(contourOn(BODY, { rows: 26, around: 28, long: 0.088, wide: 0.052, from: 0.06, to: 0.87 })), plumage), head, tail, ...feet, ...wings.map(({ mirrored }) => mirrored));
+  const group = new Group().add(new Mesh(trunk(BODY, (angle) => new Color(Math.sin(angle) > -0.05 ? PLUMAGE.back : PLUMAGE.breast)), solid), new Mesh(plumageOf(bodyCoat()), plumage), head, tail, ...feet, ...wings.map(({ mirrored }) => mirrored));
   group.traverse((part) => { part.receiveShadow = true; });
   const inWorld = (part: Group, x: number, z: number, y = 0): Vector3 => new Vector3(x, y, z).applyMatrix4(part.matrixWorld);
 
@@ -207,10 +212,10 @@ export function createRedTail(): Bird {
         hand.rotation.set(0, lerp(-0.75 * sweep, -1.45, tuck), wrist);
       }
       tail.scale.x = lerp(0.8, 1.35, hanging);
-      tail.rotation.x = 0.42 * hanging;
+      tail.rotation.x = TAIL_DROPS * hanging;
       for (const one of feet) {
         one.rotation.x = lerp(-1.5, 0.45, hanging);
-        one.position.y = lerp(-0.03, -0.075, hanging);
+        one.position.y = lerp(-0.066, -0.075, hanging);
         one.scale.setScalar(lerp(0.45, 1, hanging));
       }
     },
