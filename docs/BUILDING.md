@@ -364,6 +364,8 @@ Do this only for a building whose outside is finished. Worked example: `Main Lib
 - Rooms under a stand need a `terrainCuts` ring that goes past their back wall: the ground is a coarse grid, and grass comes through behind the last row of lockers
 - After opening a building run `pnpm footing <school>`: beds and platforms that lay inside its outline were never looked at before. Read every line it prints: the largest place comes first
 - A turf, a bed or a platform that is drawn needs a floor of its own (`floorDecks`, `bedFloors` in `kerbedBed.ts`). A bed on uneven ground is `isDraped`: a sheet held only at its corners sinks into the slope, and grass shows in the middle
+- A storey over an open way needs all three: blocks one above the other as `rails` (each is 1.2 m high), a floor under them (`isFloor`), and the piers as `walls`. A block has sides but no bottom, so without the floor one flies up into it from below. Example `medicalEducationWalks.ts`
+- After the first pictures lay the best photo beside ours from the same solved camera (`pnpm inspect`, view with `x`, `z`, `heading` of the camera). It shows in one look what a list does not: a tree felled since the scan, a sapling drawn as a grown tree, stone too white
 - Glass under a terrace must block up to the ceiling, not only at the height of a walker: the hawk flies over a low rail
 
 **When no plan is published**, the rooms follow from what is known: rows of windows, roof blocks, doors and docks outside, and photos of the rooms. Look at the edges of the photos for doors. First check the building's own checklist: the plan of `University Capitol Center` was already listed there as the source of a door.
