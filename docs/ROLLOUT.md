@@ -89,7 +89,7 @@ Not yet right:
 
 The browser reads only the finished output in `public/schools/<school>/`; raw data such as the laser scan is used only during generation. Neither the finished output nor `schools/<school>/` goes into the repository. A finished output can be shared as an archive, with its URL and checksum written in `readyMap` in `school.json`; a school without `readyMap` is generated from raw data.
 
-To update the finished output: after regenerating and passing `pnpm check`, pack `public/schools/<school>`, release it under a new number, then change `readyMap`. Do not overwrite the old one, or the checksum in old versions no longer matches. Before uploading, check that all text in the finished output is already public in `places.json`.
+To update the finished output: after regenerating and passing `pnpm check`, run `pnpm map:pack <school>`: it packs the map under the next number, changes `readyMap` and prints the command that releases it. Release the map first, then push the school. Do not overwrite the old one, or the checksum in old versions no longer matches. Before uploading, check that all text in the finished output is already public in `places.json`.
 
 ## A school in its own repository (2026-12-25)
 

@@ -1,8 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { gzipSync } from "node:zlib";
-import { mapVersion, onlyAtBuildings, packHeights } from "./packMap.mjs";
+import { mapVersion, onlyAtBuildings, squeezedHeights } from "./packMap.mjs";
 import { isOnSite, leaksIn, privateNotes, siteConfig, siteName, withAnalytics, withEarlyDownloads } from "./siteFiles.mjs";
 
 const [schoolId, where] = process.argv.slice(2);
@@ -36,7 +35,7 @@ for (const name of ["terrain.i16", "roofs.i16"]) {
   const levels = new Int16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
   const columns = areaMeters.east - areaMeters.west;
   const wanted = name === "roofs.i16" ? onlyAtBuildings(levels, { area: areaMeters, columns, buildings, margin: ROOF_MARGIN }) : levels;
-  writeFileSync(`${FOLDER}/schools/${schoolId}/${name}.gz`, gzipSync(packHeights(wanted, columns), { level: 9 }));
+  writeFileSync(`${FOLDER}/schools/${schoolId}/${name}.gz`, squeezedHeights(wanted, columns));
 }
 run("uv", [...PICTURE_PACKER, MAP, `${FOLDER}/schools/${schoolId}`, FOLDER], { PYTHONDONTWRITEBYTECODE: "1" });
 writeFileSync(`${FOLDER}/_headers`, HEADERS);
