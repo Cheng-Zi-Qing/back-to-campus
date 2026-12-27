@@ -19,11 +19,11 @@ const START = new Vector3();
 const UP = new Vector3(0, 1, 0);
 const SQUARE = Math.PI / 2;
 export const TAIL_ROOT = new Vector3(0, 0.022, 0.33);
-export const TAIL_DROPS = 0.42;
+export const TAIL_DROPS = 0.26;
 const UNDER_TAIL = 0.012;
 type Girth = readonly [z: number, y: number, wide: number, high: number];
 const HEAD: readonly Girth[] = [[-0.532, 0.064, 0, 0], [-0.518, 0.066, 0.036, 0.036], [-0.486, 0.072, 0.064, 0.062], [-0.44, 0.07, 0.079, 0.075], [-0.385, 0.054, 0.086, 0.086], [-0.32, 0.034, 0.096, 0.097], [-0.26, 0.022, 0.082, 0.084], [-0.225, 0.018, 0, 0]];
-const BODY: readonly Girth[] = [[-0.38, 0.034, 0, 0], [-0.355, 0.032, 0.062, 0.064], [-0.31, 0.024, 0.094, 0.096], [-0.25, 0.012, 0.114, 0.112], [-0.17, 0, 0.136, 0.128], [-0.06, -0.012, 0.145, 0.132], [0.08, -0.006, 0.125, 0.112], [0.2, 0.004, 0.09, 0.078], [0.3, 0.01, 0.06, 0.044], [0.365, 0.006, 0.03, 0.018], [0.38, 0.005, 0, 0]];
+const BODY: readonly Girth[] = [[-0.38, 0.034, 0, 0], [-0.355, 0.032, 0.062, 0.064], [-0.31, 0.024, 0.094, 0.096], [-0.25, 0.012, 0.114, 0.112], [-0.17, 0, 0.136, 0.128], [-0.06, -0.012, 0.145, 0.132], [0.08, -0.006, 0.132, 0.114], [0.2, 0.004, 0.112, 0.086], [0.29, 0.012, 0.094, 0.05], [0.345, 0.016, 0.078, 0.022], [0.362, 0.016, 0, 0]];
 const NECK = new Vector3(0, 0.028, -0.3);
 const HEAD_LEVELS = 0.92;
 
@@ -101,7 +101,7 @@ const trunk = (girths: readonly Girth[], dye: (angle: number, z: number) => Colo
 function contourKind({ angle, z }: Readonly<{ angle: number; z: number }>, chance: number): FeatherKind {
   const [top, beside] = [Math.sin(angle), Math.abs(Math.cos(angle))];
   if (z < -0.3) return top > -0.45 ? "crown" : "throat";
-  if (top > -0.05) return beside > 0.3 && beside < 0.9 && z > -0.2 && z < 0.1 && chance < 0.6 ? "mantle" : z > 0.3 ? "rump" : "back";
+  if (top > -0.05) return beside > 0.3 && beside < 0.9 && z > -0.2 && z < 0.1 && chance < 0.6 ? "mantle" : z > 0.24 ? "rump" : "back";
   const isBellyBand = z > -0.1 && z < 0.1;
   return chance < (isBellyBand ? 0.72 : 0.1) + (beside > 0.75 ? 0.35 : 0) + (z < -0.24 ? 0.35 : 0) ? "streak" : "breast";
 }
@@ -163,12 +163,17 @@ function foot(): BufferGeometry {
 function tailQuills(): readonly Quill[] {
   const fan = (count: number, { spread, long, wide, lift, over, under }: Readonly<{ spread: number; long: number; wide: number; lift: number; over?: FeatherKind; under?: FeatherKind }>): readonly Quill[] => Array.from({ length: count }, (_, index) => {
     const share = (index / (count - 1)) * 2 - 1;
-    return { root: new Vector3(-share * 0.04, lift + (1 - Math.abs(share)) * 0.009, 0), along: toward(SQUARE + share * spread), up: UP, long, wide, variant: index % 3, rows: 12, curl: 0.02, ...(over === undefined ? {} : { over }), ...(under === undefined ? {} : { under }) };
+    return { root: new Vector3(-share * 0.062, lift + (1 - Math.abs(share)) * 0.009, 0), along: toward(SQUARE + share * spread), up: UP, long, wide, variant: index % 3, rows: 12, curl: 0.02, ...(over === undefined ? {} : { over }), ...(under === undefined ? {} : { under }) };
   });
   return [
     ...fan(12, { spread: 0.42, long: 0.4, wide: 0.082, lift: 0, over: "tailOver", under: "tailUnder" }),
-    ...fan(9, { spread: 0.3, long: 0.13, wide: 0.055, lift: 0.01, over: "rump" }), ...fan(9, { spread: 0.3, long: 0.19, wide: 0.062, lift: -0.01, under: "breast" }),
+    ...fan(11, { spread: 0.34, long: 0.15, wide: 0.052, lift: 0.01, over: "rump" }), ...fan(9, { spread: 0.3, long: 0.19, wide: 0.062, lift: -0.01, under: "breast" }),
   ];
+}
+
+function layBack(feathers: Mesh, turned: number): void {
+  feathers.matrix.makeBasis(new Vector3(1, 0, 0), UP, new Vector3(-Math.sin(turned), 0, Math.cos(turned)));
+  feathers.matrixWorldNeedsUpdate = true;
 }
 
 export function createRedTail(atlas: Texture = drawFeatherAtlas()): Bird {
@@ -177,15 +182,18 @@ export function createRedTail(atlas: Texture = drawFeatherAtlas()): Bird {
   const parts = wingParts();
   const wings = [1, -1].map((side) => {
     const [arm, forearm, hand] = [new Group(), new Group(), new Group()];
-    arm.add(new Mesh(parts.arm.bone, solid), new Mesh(parts.arm.plumage, plumage), forearm);
-    forearm.add(new Mesh(parts.forearm.bone, solid), new Mesh(parts.forearm.plumage, plumage), hand);
+    const [onArm, onForearm] = [new Mesh(parts.arm.plumage, plumage), new Mesh(parts.forearm.plumage, plumage)];
+    for (const feathers of [onArm, onForearm]) feathers.matrixAutoUpdate = false;
+    arm.add(new Mesh(parts.arm.bone, solid), onArm, forearm);
+    forearm.add(new Mesh(parts.forearm.bone, solid), onForearm, hand);
     hand.add(new Mesh(parts.hand.bone, solid), new Mesh(parts.hand.plumage, plumage));
     forearm.position.copy(ELBOW);
     hand.position.copy(WRIST);
+    forearm.name = "forearm";
     const mirrored = new Group().add(arm);
     mirrored.scale.x = side;
     arm.position.copy(SHOULDER);
-    return { mirrored, arm, forearm, hand };
+    return { mirrored, arm, forearm, hand, onArm, onForearm };
   });
   const tail = new Group().add(new Mesh(plumageOf(tailQuills()), plumage));
   tail.position.copy(TAIL_ROOT);
@@ -206,9 +214,12 @@ export function createRedTail(atlas: Texture = drawFeatherAtlas()): Bird {
     group,
     take: ({ wings: { shoulder, elbow, wrist, sweep, tuck }, pitch, bank, hanging }) => {
       head.rotation.set(-pitch * HEAD_LEVELS, 0, -bank * 0.6);
-      for (const { arm, forearm, hand } of wings) {
-        arm.rotation.set(-0.05, 0.2 * sweep - 1.0 * tuck, shoulder);
-        forearm.rotation.set(0, 0.12 * sweep + 1.35 * tuck, elbow);
+      const [armTurn, forearmTurn] = [0.2 * sweep - 1.0 * tuck, 0.12 * sweep + 1.35 * tuck];
+      for (const { arm, forearm, hand, onArm, onForearm } of wings) {
+        arm.rotation.set(-0.05, armTurn, shoulder);
+        forearm.rotation.set(0, forearmTurn, elbow);
+        layBack(onArm, armTurn);
+        layBack(onForearm, armTurn + forearmTurn);
         hand.rotation.set(0, lerp(-0.75 * sweep, -1.45, tuck), wrist);
       }
       tail.scale.x = lerp(0.8, 1.35, hanging);
