@@ -24,7 +24,7 @@ export function openInspector({ plan, crafted, campus, picture, skies, rest, vie
   const { renderer, scene, camera, composer, occlusion, withoutOcclusion, shafts, bloom, smoothEdges, drawnGrade } = picture;
   const standing = summary.buildings.filter(blocksWalkers);
   return withFreshShadows(createInspector({
-    renderer, scene, camera, terrain: plan.filled, world: plan.walkWorld, growAround: growth.growWithin,
+    renderer, scene, camera, terrain: plan.filled, underfoot: plan.underfoot, world: plan.walkWorld, growAround: growth.growWithin,
     solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), covers: [trees], decks: [...plan.decks, ...crafted.decks],
     walls: [...standing.filter(({ id }) => !crafted.withOwnWalls.has(id)).map(({ ring }) => ring), ...crafted.walls],
     buildings: standing.map(({ ring }) => ring), trees: plan.planted, lamps: plan.lampSpots, signs: plan.signSpots, waterLevel: summary.waterLevel,

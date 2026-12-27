@@ -46,6 +46,9 @@ function buriedPart({ points }: Deck, { groundAt }: Surfaces): Fault[] {
 const TALLEST_BURIED = 4;
 const FLOOR_ABOVE = 0.3;
 
+type Ground = Readonly<{ heightAt: (x: number, z: number) => number }>;
+export const footOf = (filled: Ground, underfoot: Ground): Surfaces["groundAt"] => (x, z) => Math.max(filled.heightAt(x, z), underfoot.heightAt(x, z));
+
 export const isUnderFloor = ({ x, z }: Spot, { groundAt, surfaceAt }: Pick<Surfaces, "groundAt" | "surfaceAt">): boolean => surfaceAt(x, z, groundAt(x, z) + TALLEST_BURIED) > groundAt(x, z) + FLOOR_ABOVE;
 
 export const buried = (what: string, spots: readonly Spot[], surfaces: Pick<Surfaces, "groundAt" | "surfaceAt">): Fault[] =>

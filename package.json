@@ -68,6 +68,7 @@
     "beside": "node tools/beside.mjs",
     "sightlines": "node tools/sightlines.mjs",
     "closeup": "node tools/closeUp.mjs",
+    "map:pack": "node tools/shareMap.mjs",
     "site": "node tools/site.mjs",
     "wind": "node tools/wind.mjs",
     "water": "node tools/water.mjs",

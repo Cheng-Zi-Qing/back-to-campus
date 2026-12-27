@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Deck } from "../world/bridges";
-import { buried, deckFaults, swallowed, swallowedPlants } from "./placement";
+import { buried, deckFaults, swallowed, swallowedPlants, footOf } from "./placement";
 
 const flatGround: Parameters<typeof deckFaults>[1] = { groundAt: () => 0, surfaceAt: () => 0, isBlocked: () => false };
 const ramp = (from: number, to: number): Deck => ({ kind: "path", width: 2, points: [{ x: 0, y: from, z: 0 }, { x: 10, y: to, z: 0 }] });
@@ -43,5 +43,22 @@ describe("placement faults", () => {
     const shrubAt = (x: number) => ({ x, z: 5, species: "shrub" });
     const found = swallowedPlants([shrubAt(9), shrubAt(3)], { walls: [walls], buildings: [outline] });
     expect(found.map(({ x }) => x)).toEqual([3]);
+  });
+});
+
+describe("where a tree or a sign has its foot", () => {
+  const level = (height: number) => ({ heightAt: () => height });
+  const isBuried = (foot: number, surface: number): boolean => buried("tree", [{ x: 0, z: 0 }], { groundAt: () => foot, surfaceAt: () => surface }).length > 0;
+
+  it("is on the ground one sees where the finer map lies lower on a steep bank", () => {
+    expect(isBuried(footOf(level(1), level(1.5))(0, 0), 1.5)).toBe(false);
+  });
+
+  it("is on the earth filled in behind a wall", () => {
+    expect(isBuried(footOf(level(3), level(2.4))(0, 0), 3)).toBe(false);
+  });
+
+  it("is still under a floor that lies above both", () => {
+    expect(isBuried(footOf(level(1), level(1.5))(0, 0), 2.5)).toBe(true);
   });
 });

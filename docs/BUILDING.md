@@ -334,6 +334,7 @@ All three tiers of building go through the same six layers; only the amount of f
 - An open garage shows the earth inside. Cut the ground down to the lowest floor with `terrainCuts` and put a wall in front of the slope that is left; `pnpm heights` shows where it lies
 - A sloping deck crosses a wall with a flat top, and the two flicker. Make the wall in stretches, one for each stretch of the deck, with seams 5 cm beside the ends of the slabs
 - Outside steps vanish in the ground when the terrain rises as they do. Cut the ground in front of them to the height of the lowest step
+- The ground one sees has a corner every 2 m, so a cut or a raised lawn pulls the ground up to 2 m beside it along. Keep the edge of a `terrainCuts` ring that far from the foot or head of a stair, and look at `pnpm heights` there
 - A public map may draw cooling towers as small houses. Put their ids into `madeOf` of the building they belong to
 
 ## Definition of done
