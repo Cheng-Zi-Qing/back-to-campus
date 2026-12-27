@@ -1638,3 +1638,13 @@ College of Nursing Building at `ui`, checked with `pnpm walkways`, `pnpm buildin
 - **A walkable path has a round cap half its width long at each end.** A landing that ends at the head of the steps covers the first two meters of them: let the steps' own cap reach back instead, and test that no step of a route rises more than half a meter
 - **Washed pebble concrete is scattered stones, not courses.** Small bricks still look like brick; `createPebbleTextures` throws stones of 1 to 3 cm at random over one color
 - **When the limit of unfinished buildings is reached, finish an old one.** Choose the one with a single open part and look for its photo again: what waited for "the ground stage" can often be made now
+
+## A garden forecourt from one drone picture
+
+- Search for the landscape architect, not only the building's architect: their pages show the ground, the walls and the beds that building photos cut off, and often a drone picture of the whole site
+- Solve the drone camera from roof corners **and** ground points that the aerial shows too (tips of islands, a crosswalk, a road corner). With roof corners alone the roof fits and the ground is off by 10 m
+- Then lay the picture flat on the ground height, bend it the last 1 to 3 m with the same ground points, and read the plan off a grid. Tops of low walls lie farther from the camera than their feet: pull a line that marks a wall top back toward the camera by its height divided by the slope of the view
+- A checklist row can be wrong about what is there. Print the laser ground as a table first: a strip two meters wide that falls 0.9 m is a flight of steps, a slow fall beside it is a ramp
+- Parts: `addWaveWall` (a low wall whose top rises and falls; with `clear` it is the seat of a curved bench), `addCurvedSteps`, `addDrapedBed` and `spotsInBed` (bark that lies on uneven ground exactly, because it is cut along the triangles of the drawn terrain). Builders in `landmarks/` take `heightAt`, never the whole terrain: the checks can call only those
+- The drawn ground has a point every 2 m. Ground lowered under a flight must start 1.2 m behind the head, and the landing must reach 4 m back, or the slope between two points shows through the steps. A test compares both
+- Make beds of bark `pavedAreas`, or blades of lawn grow through them

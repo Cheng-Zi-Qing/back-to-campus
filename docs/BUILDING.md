@@ -158,6 +158,9 @@ It automatically measures the length of the four sides, the ground height differ
 | Ramps, stair cheeks, walls with a sloping top | `src/architecture/profileSolid.ts` `addProfileSolid` |
 | Slim railing along any path, level or sloping | `src/architecture/pathRail.ts` `addPathRail` |
 | Clumps of tall ornamental grass | `src/architecture/tallGrass.ts` `addTallGrass` |
+| Bark or gravel bed lying on uneven ground, and places for its plants | `src/architecture/drapedBed.ts` `addDrapedBed`, `spotsInBed` |
+| Low garden wall with a rising and falling top, curved stone seat | `src/architecture/waveWall.ts` `addWaveWall` |
+| Steps along a curve with their landing | `src/architecture/curvedSteps.ts` `addCurvedSteps`, `stepLines` |
 | Shrubs and bedding plants in a raised bed, standing on the soil height you give (planted shrubs stand on the ground of the map and sink below the wall of the bed) | `src/architecture/bedShrub.ts` `addBedShrubs` |
 | A row of arches: open, sealed or glazed | `src/architecture/arcade.ts` `addArcade` |
 | Terracotta or metal screen | `src/architecture/piercedScreen.ts` `addPiercedScreen` |
