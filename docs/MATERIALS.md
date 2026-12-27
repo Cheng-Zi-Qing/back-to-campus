@@ -102,4 +102,16 @@ The panes of our picture were used as a stencil on the photo taken from the same
 - **A first version of this table was wrong** and said the brightness was right. The panes had been marked by letting them glow; the glare spilled onto the walls and burned the panes out to white, so mostly walls were measured. Mark panes with bloom off, as the difference of two pictures, and look at the stencil before trusting a number
 - The numbers stay rough: Street View sets its own exposure, some photos were taken under clouds, and trees and frames get into the panes
 
-On trial, not merged: the mirrored ray is followed over the 2 m skyline of ground, eaves and crowns that the water already uses. Sides of houses take the color of their walls, crowns are green, ground and roofs come from the aerial, and where nothing is hit there is the sky at full strength. Behind the glass stands a room, mostly dark, now and then light; how light is `guessed` and set to the photos. Nothing is drawn twice. Houses are plain boxes in this mirror: no windows, no porches, and crowns reach down to the ground
+**What the glass does now** (`src/architecture/glassMirror.ts`, `src/world/mirroredSurroundings.ts`):
+
+- The mirrored ray is followed over the 2 m skyline of ground, eaves and crowns that the water uses too; it is measured once for both. Where nothing is hit there is the sky at full strength. Nothing is drawn twice, and the drawn look keeps its old glass
+- Sides of houses take the color of their walls, a neutral one where the map knows none, and are dimmed to 0.7 because their own windows are missing in the mirror (`guessed`). Without that, windows opposite a sunlit wall were as bright as their own wall and vanished in it (Sciences Library, side toward Biology Building)
+- Behind the glass stands a room, mostly dark, now and then light. How light is `guessed` and set to the photos
+- Cost on this Mac: at most 0.15 ms a picture in five views full of windows, 0.16 s once before the first view, 16 MB on the graphics card. No phone was measured
+- Left as it is: houses are plain boxes in the mirror and crowns reach down to the ground. Within one window ours still varies less than photos (0.24 beside 0.65)
+
+## Glass beside photos: `pnpm glass <school> [folder]`
+
+- `schools/<school>/golden/glass.json` holds numbers for 22 views, read with `pnpm glass --photos <school> <folder with photos>`: every third view with a photo and at least six windows
+- It reports when our middle value leaves the middle half of the photos: light of a window, differences from window to window, upper beside lower windows. The differences within one window are shown and not judged
+- On the glass before this change it reported all three; now it passes: 0.057, 0.72 and 2.1 beside 0.084, 0.63 and 1.7

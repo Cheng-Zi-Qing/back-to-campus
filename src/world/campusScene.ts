@@ -5,7 +5,9 @@ import type { SchoolLandmarks } from "../app/schoolLandmarks";
 import { createCrowd } from "../architecture/crowd";
 import type { Crowd } from "../architecture/crowd";
 import { createRubbleTextures } from "../architecture/rubble";
+import { createGlassMirror } from "../architecture/glassMirror";
 import { createWindowLights } from "../architecture/windowLights";
+import { surveySurroundings } from "./mirroredSurroundings";
 import type { WindowLights } from "../architecture/windowLights";
 import { pictureSoon } from "../assets/loadPicture";
 import { loadSurface } from "../assets/materials/loadSurface";
@@ -85,7 +87,8 @@ async function raiseParts({ map, plan, crafted, streamOf }: Source, plantFirstTr
   const { summary, terrain, filled, roofs } = plan;
   const ordinary = summary.buildings.filter(({ isLandmark }) => !isLandmark);
   const aerial = Object.assign(pictureSoon(map.aerialUrl), { colorSpace: SRGBColorSpace, anisotropy: AERIAL_ANISOTROPY });
-  const windowLights = createWindowLights();
+  const windowLights = createWindowLights(createGlassMirror(surveySurroundings(summary, terrain), { picture: aerial, area: summary.aerialMeters }));
+  await breathe();
   const small = {
     lamps: createLamps(plan.lampSpots, lampFooting(terrain, plan.walkWorld.surfaceAt)),
     signs: createSigns(plan.signSpots, summary.signColors, filled.heightAt),
