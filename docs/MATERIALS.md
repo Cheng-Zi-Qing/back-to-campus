@@ -76,7 +76,7 @@ Two other sessions are at work: one on buildings, one on the figure, flight and 
 
 - **Before step 1 is merged**: with the stronger sun `pnpm shadows` reports 7 of 480 looks, up to 5.7% of the picture where a far shadow comes late, at most 5% (3.6% under the old light). The cure is in `src/atmosphere/sunShadows.ts`, which waits for the figure branch; the limit stays
 - `pnpm daylight` rests on nine pairs, one fewer than planned: a tenth lay in the broken shade of a tree. The hour of each photo is not known, so the angle of the sun on the wall differs from ours
-- Which way of mirroring the surroundings is cheap enough for the glass is not known; it has to be measured
+- Which way of mirroring the surroundings is cheap enough for the glass is not known; see "Glass, measured"
 - The drawn look keeps its own light (`drawn.ownLight` in `src/atmosphere/weather.ts`) and is not part of this plan
 
 ## Light beside photos: `pnpm daylight <school> [folder]`
@@ -86,3 +86,21 @@ Two other sessions are at work: one on buildings, one on the figure, flight and 
 - Our picture is taken twice from the camera of the photo, with and without the sun, so the two values come from the same spot
 - It reports when our middle value leaves the middle half of the photos. At least eight pairs are needed
 - **At sunset there is no photo to measure by**: a phone exposes for the sky and the walls turn black. So the limit is computed: how much light the sun and the clear sky throw on a wall that faces the sun, with the sun 3 to 5 degrees up (3.4 to 6.4 times the light without it). `eveningWalls` in the same file lists patches the evening sun falls on. The loss per air mass (0.21) was found in a published measurement; the other constants (127.5, 0.8, 15.5 thousand lux) are written from memory of the lighting handbook and not looked up. For the day the same formula gives 6.0 on the ground, photos of roads 5.3
+
+## Glass, measured (2026-12-27, nothing changed yet)
+
+The panes of our picture were used as a stencil on the photo taken from the same camera: 47 views with at least six panes, by day. Middle values:
+
+| | Photos | Ours |
+|---|---|---|
+| Light of a pane | 0.135 | 0.126 |
+| Differences within one pane (spread / middle) | 0.55 | 0.33 |
+| Differences from pane to pane (spread of the logarithm) | 0.60 | 0.52 |
+| Upper windows beside lower ones, 43 views | 1.5 times as bright | 1.0 |
+
+- **On the whole the glass is as bright as it should be.** Do not make all of it lighter
+- What is missing is what it mirrors. In the pictures looked at, upper windows mirror the sky and lower ones lawn, trees, cars and the house opposite; panes of a bay window that face another way look quite different. Ours mirror one and the same sky, at every height
+- Blinds hang half down behind real glass; several of our buildings have them, others none
+- The numbers are rough: Street View sets its own exposure, some photos were taken under clouds, and a tree in front of a window or a frame a few pixels off counts as a difference within the pane. The spread between views is wide (upper beside lower: middle half 1.0 to 2.9)
+
+To try first (`guessed`, not measured): follow the mirrored ray through a small picture of the heights of ground, roofs and crowns, and color what it hits from the aerial; where it hits nothing, the sky. Nothing is drawn twice and it holds for every building at once. If that is too coarse up close, pictures of the surroundings taken around the viewer
