@@ -4,7 +4,7 @@ import { requirePresent } from "../invariant";
 import { BONES } from "./skeleton";
 import type { Bone } from "./skeleton";
 
-export type Ring = Readonly<{ at: readonly [number, number, number]; wide: number; deep: number; square?: number }>;
+export type Ring = Readonly<{ at: readonly [number, number, number]; wide: number; deep: number; square?: number; tilt?: number }>;
 export type Weights = readonly (readonly [Bone, number])[];
 export type Along = "up" | "ahead";
 type Cloth = Readonly<{
@@ -78,11 +78,11 @@ function weightsOfFour(weights: Weights): Readonly<{ indices: readonly number[];
   return { indices: four.map(([bone]) => BONES.indexOf(bone)), shares: four.map(([, share]) => share / whole) };
 }
 
-function pointOn({ at: [x, y, z], wide, deep, square = 1 }: Ring, { angle, along, out }: Readonly<{ angle: number; along: Along; out: number }>): Vector3 {
+function pointOn({ at: [x, y, z], wide, deep, square = 1, tilt = 0 }: Ring, { angle, along, out }: Readonly<{ angle: number; along: Along; out: number }>): Vector3 {
   const [side, other] = [rounded(Math.cos(angle), square), rounded(Math.sin(angle), square)];
   const outward = new Vector3(Math.cos(angle), Math.sin(angle), 0);
   const [right, up] = [side * wide + outward.x * out, other * deep + outward.y * out];
-  return along === "up" ? new Vector3(x + right, y, z - up) : new Vector3(x + right, y + up, z);
+  return along === "up" ? new Vector3(x + right, y - up * tilt, z - up) : new Vector3(x + right, y + up, z);
 }
 
 const rounded = (part: number, square: number): number => Math.sign(part) * Math.abs(part) ** square;
@@ -100,7 +100,7 @@ function between([before, from, to, after]: readonly [Ring, Ring, Ring, Ring], s
     const slack = (high - low) * 0.12;
     return Math.min(high + slack, Math.max(low - slack, value));
   };
-  return { at: [curve(({ at: [x] }) => x), curve(({ at: [, y] }) => y), curve(({ at: [, , z] }) => z)], wide: curve(({ wide }) => wide), deep: curve(({ deep }) => deep), square: curve(({ square = 1 }) => square) };
+  return { at: [curve(({ at: [x] }) => x), curve(({ at: [, y] }) => y), curve(({ at: [, , z] }) => z)], wide: curve(({ wide }) => wide), deep: curve(({ deep }) => deep), square: curve(({ square = 1 }) => square), tilt: curve(({ tilt = 0 }) => tilt) };
 }
 
 export function joined(parts: readonly BufferGeometry[]): BufferGeometry {

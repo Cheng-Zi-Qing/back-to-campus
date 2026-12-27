@@ -23,3 +23,11 @@ Body and figure load right after the first view, before the rest of the campus g
 ## Trying it
 
 `figure.html` on the local server shows the figure alone, with every way of moving, slowly if wanted. The figure only reads `src/walk/travel.ts` and never changes the movement.
+
+## Sizes of the body
+
+The mean of 4,082 men in the [ANSUR II report](https://tools.openlab.psu.edu/publicData/ANSURII-TR15-007.pdf), scaled to 1.78 m, not an eye measure. `src/figure/proportions.test.ts` holds the numbers and measures the posed mesh: lengths of limbs, girth of neck, forearm, calf and ankle, room in the shirt, slope of the shoulders, height of the collar at the nape and at the breastbone.
+
+- Measure in the pose that is seen. A shoulder that was smooth with the arms straight down had a bump as soon as they hung naturally
+- Cut clothes like a tailor. Two shapes pushed into each other show a dent wherever they meet; a sleeve that starts on the armhole of the shirt and leaves along its surface does not (`src/figure/sleeve.ts`)
+- Blending the two shapes into one surface was tried: 1.5 s to make and ragged at the seam

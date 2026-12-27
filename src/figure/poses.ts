@@ -74,8 +74,8 @@ export function poseStanding({ seconds, groundUnder, crouch = 0 }: Readonly<{ se
       hips: new Vector3(0.038 * shift, JOINT.hips - 0.006 + Math.min(groundUnder.left, groundUnder.right) - crouch, 0.006), hipsTurn: turnBy(0.03, 0.05, 0.06 * shift),
       spine: turnBy(0.01 + 0.006 * breath, -0.03, -0.055 * shift), chest: turnBy(0.03 + 0.01 * breath, -0.05, -0.045 * shift), neck: turnBy(-0.02, 0.02, 0.02), head: turnBy(-0.02 - 0.01 * breath, 0.07 + 0.07 * Math.sin(seconds * 0.23), 0.02),
     },
-    feet: { left: footAt("left", { turn: 0.42, x: -0.155, z: -0.07 }), right: footAt("right", { turn: 0.16, x: 0.09, z: 0.03 }) },
-    arms: { left: { forward: 0.06, out: 0.13 + 0.008 * breath, bend: 0.24 }, right: { forward: -0.07, out: 0.15 + 0.008 * breath, bend: 0.28 } },
+    feet: { left: footAt("left", { turn: 0.36, x: -0.135, z: -0.06 }), right: footAt("right", { turn: 0.16, x: 0.09, z: 0.03 }) },
+    arms: { left: { forward: 0.06, out: 0.17 + 0.008 * breath, bend: 0.24 }, right: { forward: -0.07, out: 0.19 + 0.008 * breath, bend: 0.28 } },
   });
 }
 

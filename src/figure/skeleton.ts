@@ -7,8 +7,8 @@ export const SIDES: readonly Side[] = ["left", "right"];
 export const signOf = (side: Side): number => (side === "left" ? -1 : 1);
 
 export const TALL = 1.78;
-export const JOINT = { hips: 0.975, spine: 1.08, chest: 1.23, neck: 1.495, head: 1.565, shoulder: 1.432, elbow: 1.145, wrist: 0.885, knee: 0.53, ankle: 0.09 } as const;
-export const ASIDE = { shoulder: 0.192, hip: 0.094 } as const;
+export const JOINT = { hips: 0.937, spine: 1.06, chest: 1.22, neck: 1.495, head: 1.565, shoulder: 1.428, elbow: 1.118, wrist: 0.85, knee: 0.497, ankle: 0.09 } as const;
+export const ASIDE = { shoulder: 0.194, hip: 0.092 } as const;
 export const LEG = { thigh: JOINT.hips - JOINT.knee, shin: JOINT.knee - JOINT.ankle } as const;
 export const FOOT = { heel: 0.075, ball: 0.115, middle: 0.05 } as const;
 
