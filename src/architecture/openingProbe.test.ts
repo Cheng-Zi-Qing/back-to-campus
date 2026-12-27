@@ -3,7 +3,7 @@ import { addBox } from "./facade";
 import type { FacadeMaterial } from "./facade";
 import { createMeshKit } from "./meshKit";
 import { createOpeningProbe } from "./openingProbe";
-import { facadeFrame } from "./parts";
+import { boxBetween, facadeFrame } from "./parts";
 
 const frame = facadeFrame({ x: 0, z: -10 }, { x: 0, z: 0 });
 const spot = { x: 0, z: -5, inward: [-1, 0], floor: 0 } as const;
@@ -25,5 +25,18 @@ describe("probing an opening", () => {
     expect(depth).toBeCloseTo(5, 5);
     expect(width).toBeCloseTo(4, 5);
     expect(headroom).toBeCloseTo(2.5, 5);
+  });
+
+  it("measures the room over the edge of a loading dock, and none over a garden wall or a high sill", () => {
+    const dockOf = (edge: number, hasRoof: boolean) => {
+      const kit = createMeshKit<"concrete">();
+      kit.add("concrete", boxBetween([0, -1, 0], [10, edge, 5]));
+      kit.add("concrete", boxBetween([0, edge, 4.8], [10, 5, 5]));
+      if (hasRoof) kit.add("concrete", boxBetween([0, 4, 0], [10, 4.2, 5]));
+      return createOpeningProbe(kit.build())({ x: 5, z: 0, inward: [0, 1], floor: 0 }).dock;
+    };
+    expect(dockOf(1.3, true)).toBeCloseTo(4.8);
+    expect(dockOf(1.3, false)).toBe(0);
+    expect(dockOf(2.6, true)).toBe(0);
   });
 });

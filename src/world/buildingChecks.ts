@@ -52,9 +52,10 @@ export const leadsIndoors = (lines: readonly LinkLine[], { x, z }: LinkSpot): bo
   lines.some((line) => (line.bridge || line.tunnel) && [line.points[0], line.points.at(-1)].some((end) => end !== undefined && Math.hypot(end[0] - x, end[1] - z) < GOES_ON));
 export const walksIntoWall = (lines: readonly LinkLine[], ring: Ring): LinkSpot[] => endsAtWall(lines, ring, ({ kind }) => WALKED.has(kind));
 
-export function vehicleFault({ depth, width, headroom, material }: Probe): string | null {
+export function vehicleFault({ depth, width, headroom, material, dock = 0 }: Probe): string | null {
   if (![depth, width, headroom].some(Number.isFinite)) return "nothing built within reach";
   if (depth < SHALLOWEST_ROOM && DOOR_MATERIAL.test(material ?? "")) return null;
+  if (depth < SHALLOWEST_ROOM && dock >= SHALLOWEST_ROOM) return null;
   if (depth < SHALLOWEST_ROOM) return `flat: ${material} ${depth.toFixed(1)} m behind the wall line, no garage door`;
   if (width < NARROWEST_LANE) return `too narrow for a car: ${width.toFixed(1)} m`;
   if (headroom < LOWEST_CAR) return `too low for a car: ${headroom.toFixed(1)} m`;
