@@ -1,6 +1,6 @@
 # Materials, color and light: the plan
 
-Status on 2026-12-27: step 1 has begun, its check is `pnpm daylight <school>`. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
+Status on 2026-12-27: step 1 is tried by day on the branch `feat/daylight` (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer), sunset is not touched yet. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
 
 ## What is wrong today
 
@@ -36,7 +36,7 @@ The first draft of this plan said that shade is too dark. By measurement it is t
 1. **Light first.** It changes the look of every material; a brick tuned under the old light has to be tuned again
 2. **Compare shares, not single values**: shade against sun on one wall, brick against concrete in one picture, over several photos. Only faces lit the same way are compared (`pnpm photo:surface`, and "Brick walls too dark overall" in [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md))
 3. **The check before the change** ([FEATURE.md](FEATURE.md)): it has to fail on the unchanged version, and is committed by itself
-4. **Judge on real buildings.** Old and new are switched from one camera with `trial=materials` in the address and the key M. This switch belongs to the school and changes materials of walls only; light needs one of its own, made in step 1. The user looks at it on this computer before anything is merged
+4. **Judge on real buildings.** Old and new are switched from one camera with `trial=materials` in the address and the key M. This switch belongs to the school and changes materials of walls only; for light, a switch on the same key is patched in on this computer only and never committed. The user looks at it on this computer before anything is merged
 5. **Invent nothing.** Blinds, curtains and rooms behind glass follow Street View; without a photo they are `guessed`
 6. **Everything starts from the sun** ([SKY.md](SKY.md)): no light without a source, in the mirror of the river either
 7. **Time and memory stay in the account** ([RUNTIME.md](RUNTIME.md)): `pnpm frames` before and after, by turns; at most 16.7 ms. The ground already reads 15 of 16 pictures and gets no new one
@@ -74,6 +74,7 @@ Two other sessions are at work: one on buildings, one on the figure, flight and 
 
 ## Left open
 
+- **Before step 1 is merged**: with the stronger sun `pnpm shadows` reports 7 of 480 looks, up to 5.7% of the picture where a far shadow comes late, at most 5% (3.6% under the old light). The cure is in `src/atmosphere/sunShadows.ts`, which waits for the figure branch; the limit stays
 - `pnpm daylight` rests on nine pairs, one fewer than planned: a tenth lay in the broken shade of a tree. The hour of each photo is not known, so the angle of the sun on the wall differs from ours
 - Which way of mirroring the surroundings is cheap enough for the glass is not known; it has to be measured
 - The drawn look keeps its own light (`drawn.ownLight` in `src/atmosphere/weather.ts`) and is not part of this plan

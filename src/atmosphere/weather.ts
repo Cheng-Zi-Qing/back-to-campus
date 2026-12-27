@@ -31,11 +31,18 @@ const DAY_SUN = { azimuthDegrees: 144, elevationDegrees: 47 } as const;
 export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
   day: {
     sky: { url: pictureAddress("/sky/sunny_cumulus.jpg"), sunAcross: 0.594 },
-    drawn: { top: 0x62a9d8, low: 0xc9ebf0, cloud: 0xffffff, cloudShade: 0x9cc3e0, glow: 0xfff6dc, glowReach: 0.25, sun: 0xfffbe8, haze: 0xc2e6ee, hazeDensity: 0.0009, brightness: 1.5, cloudsAcross: 0.594 },
+    drawn: { top: 0x62a9d8, low: 0xc9ebf0, cloud: 0xffffff, cloudShade: 0x9cc3e0, glow: 0xfff6dc, glowReach: 0.25, sun: 0xfffbe8, haze: 0xc2e6ee, hazeDensity: 0.0009, brightness: 1.5, cloudsAcross: 0.594,
+      ownLight: {
+        sun: { color: 0xffebcf, intensity: 4.7, elevationDegrees: DAY_SUN.elevationDegrees },
+        fill: { fromSky: 0x3f5f8c, fromGround: 0xb9ab90, intensity: 2.2 },
+        skyIntensity: 1,
+        water: { sunStrength: 1.2, bodyLight: [1, 1, 1], bleach: 0 },
+        glow: { leaves: 2.4, lamps: 0.15, windows: 0, bloom: 0.03, shafts: 0, floodlights: 0 },
+      } },
     visibleSun: DAY_SUN,
-    sun: { color: 0xffebcf, intensity: 4.7, elevationDegrees: DAY_SUN.elevationDegrees },
-    fill: { fromSky: 0x3f5f8c, fromGround: 0xb9ab90, intensity: 2.2 },
-    skyIntensity: 1,
+    sun: { color: 0xfff0dc, intensity: 9.4, elevationDegrees: DAY_SUN.elevationDegrees },
+    fill: { fromSky: 0xc0ac90, fromGround: 0xcdb795, intensity: 1.65 },
+    skyIntensity: 0.5,
     exposure: 0.6,
     haze: { color: 0xb4cde6, density: 0.0004 },
     water: { sunStrength: 1.2, bodyLight: [1, 1, 1], bleach: 0 },

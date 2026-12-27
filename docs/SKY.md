@@ -19,7 +19,7 @@ There is only one sun, `visibleSun` in `src/atmosphere/weather.ts`. Everything b
 | Haze | Fainter with distance, but at least 75% of color is kept beyond 500 m; the air is clearer and haze thinner higher up | `pnpm sky` |
 | Reflections on water and leaves | Color and direction follow the same sun | Look at pictures |
 
-**The sky reflected in windows is the sky overhead.** Ambient light and glass reflections are computed from the visible sky (`bakeLighting`), by day and at sunset alike, not from a separate photo. By day another cloudy low-sun sky was once used, and on a clear day the windows reflected a sunset. `pnpm sky` compares the colors of the two skies and reports a difference over 0.25; with `skyIntensity` at 1, the sky in a mirror is as bright as the sky seen.
+**The sky reflected in windows is the sky overhead.** Ambient light and glass reflections are computed from the visible sky (`bakeLighting`), by day and at sunset alike, not from a separate photo. By day another cloudy low-sun sky was once used, and on a clear day the windows reflected a sunset. `pnpm sky` compares the colors of the two skies and reports a difference over 0.25; with `skyIntensity` at 1, the sky in a mirror is as bright as the sky seen. By day it is 0.5 since the light was set beside photos (`pnpm daylight`): the sky lights the shade and the mirrors with one number, and at 1 the shade was as bright as on a cloudy day. Windows mirror the sky at half its brightness until the glass is done (step 2 in [MATERIALS.md](MATERIALS.md)).
 
 ## A sunset should look like the photos
 
