@@ -67,6 +67,12 @@ describe("judging an entrance", () => {
     expect(vehicleFault(probe({ depth: 0, width: 0, material: "door" }))).toBeNull();
   });
 
+  it("accepts a loading dock, where a truck stops at the edge of a covered platform", () => {
+    expect(vehicleFault(probe({ depth: 0, width: 0, material: "concrete", dock: 4.7 }))).toBeNull();
+    expect(vehicleFault(probe({ depth: 0, width: 0, material: "concrete", dock: 1 }))).toContain("concrete");
+    expect(doorFault([probe({ depth: 0, material: "concrete", dock: 4.7 })])).toContain("no door");
+  });
+
   it("wants a door, glass or a way in where people walk", () => {
     expect(doorFault([probe({ depth: 0, material: "smoothStone" }), probe({ depth: 0.1, material: "curtainGlass" })])).toBeNull();
     expect(doorFault([probe({ depth: 3, material: "smoothStone" })])).toBeNull();

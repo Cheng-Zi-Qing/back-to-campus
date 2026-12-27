@@ -3,7 +3,7 @@ import type { PlanPoint } from "./parts";
 
 export type Parts = ReadonlyMap<string, BufferGeometry>;
 export type OpeningSpot = PlanPoint & Readonly<{ inward: readonly [number, number]; floor: number }>;
-export type Probe = Readonly<{ depth: number; width: number; headroom: number; material: string | null }>;
+export type Probe = Readonly<{ depth: number; width: number; headroom: number; material: string | null; dock?: number }>;
 
 const START_OUTSIDE = 1.2;
 const CHEST_HEIGHT = 1.2;
@@ -11,6 +11,7 @@ const FARTHEST = 16;
 const SAME_PLACE = 3;
 const AROUND = FARTHEST + SAME_PLACE;
 const INSIDE = 0.4;
+const TRUCK_BED = { lowest: 0.6, highest: 1.9, above: 2.2 } as const;
 const SURFACE = new MeshBasicMaterial({ side: DoubleSide });
 
 export function createOpeningProbe(parts: Parts): (spot: OpeningSpot) => Probe {
@@ -26,10 +27,18 @@ export function createOpeningProbe(parts: Parts): (spot: OpeningSpot) => Probe {
       return { distance: hit?.distance ?? Number.POSITIVE_INFINITY, material: hit?.object.name ?? null };
     };
     const into = new Vector3(inX, 0, inZ);
+    const roomOverDock = (): number => {
+      const over = new Vector3(x + inX * INSIDE, floor + TRUCK_BED.above, z + inZ * INSIDE);
+      const edge = TRUCK_BED.above - firstHit(over, new Vector3(0, -1, 0)).distance;
+      const isCovered = Number.isFinite(firstHit(over, new Vector3(0, 1, 0)).distance);
+      if (!isCovered || edge < TRUCK_BED.lowest || edge > TRUCK_BED.highest) return 0;
+      const outside = new Vector3(x - inX * START_OUTSIDE, floor + TRUCK_BED.above, z - inZ * START_OUTSIDE);
+      return Math.max(0, firstHit(outside, into).distance - START_OUTSIDE);
+    };
     const middle = firstHit(new Vector3(x - inX * START_OUTSIDE, floor + CHEST_HEIGHT, z - inZ * START_OUTSIDE), into);
     const depth = middle.distance - START_OUTSIDE;
     const inside = new Vector3(x + inX * INSIDE, floor + CHEST_HEIGHT, z + inZ * INSIDE);
-    if (depth <= INSIDE) return { depth, width: 0, headroom: 0, material: middle.material };
+    if (depth <= INSIDE) return { depth, width: 0, headroom: 0, material: middle.material, dock: roomOverDock() };
     const width = [new Vector3(inZ, 0, -inX), new Vector3(-inZ, 0, inX)].reduce((total, side) => total + firstHit(inside, side).distance, 0);
     return { depth, width, headroom: CHEST_HEIGHT + firstHit(inside, new Vector3(0, 1, 0)).distance, material: middle.material };
   };
