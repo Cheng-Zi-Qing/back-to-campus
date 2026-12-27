@@ -1614,3 +1614,15 @@ Forty corners, three roof heights and points sticking out at 45 degrees looked l
 - **The cure was the same each time: throw out what is far away first, by its extent, and keep the exact test for the rest.** `createCellIndex` (`src/world/cellIndex.ts`) does it for things on the ground, `trianglesBeside` for meshes, `beside_line` for the scan
 - **Prove that a faster version is the same version.** The map build gives the same files byte for byte when run twice, so compare their checksums before and after; for a check, save its list of faults and compare the two files
 - `pnpm school <school> --rebuild` already ends with `pnpm lawns`: do not run it again
+
+## A building from the architect's floor plans (2026-12-26)
+
+College of Nursing Building at `ui`, checked with `pnpm walkways`, `pnpm building:check` and `pnpm paper`.
+
+- **Look for the project page of the office that renewed the building.** It often shows the plan of every floor and a section. Read the column grid from the plan (here 20 feet) and the storey heights from the section, fix both to two edges of the laser scan, and every wall, window and door follows from counting. Overhangs, which neither the scan nor the aerial shows, come with it
+- **Model in the grid of the plan and turn the whole once.** One function takes plan meters to the campus, and mirrored halves are one list and its mirror
+- **A photo with columns in a row solves its own camera.** Eight columns at known places and a few corners gave the camera within some pixels; the shrubs in front could then be found again in the scan at `pnpm scan:slice` with a step of 1 m, with place and height
+- **Walls at two levels need `railBlocks`, not `walls`.** A ring in `walls` stops walkers at every height; a yard under a terrace needs walls that only stop who stands down there
+- **Where a terrace covers the ground, lay the walkable decks around what stands on it**: cut each row at the glass, the porch and the towers, or the walk leads through them
+- **The public map draws walks through buildings on another floor.** `pnpm walkways` reports a wall or a drop there: end the walk at the door or at the gap in the parapet with a `path` in `streetFixes`
+- **A board-marked concrete wall is one color with faint lines.** Boards that differ by more than 3 percent in lightness look like wood
