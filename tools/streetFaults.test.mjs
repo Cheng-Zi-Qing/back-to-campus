@@ -21,6 +21,12 @@ describe("faults of the street surfaces", () => {
     expect(streetFaults(Array.from({ length: 5 }, () => seen("Long Street", SHADED_CONCRETE, CONCRETE, "concrete")))).toEqual([]);
   });
 
+  it("does not judge a street by spots that lie in the shadow of a building of ours", () => {
+    const inOurShadow = roadLook([[89, 111, 128]]);
+    expect(streetFaults(Array.from({ length: 3 }, () => seen("Market Street", CONCRETE, inOurShadow, "concrete")))).toEqual([]);
+    expect(streetFaults(Array.from({ length: 3 }, () => seen("Market Street", CONCRETE, roadLook([[84, 86, 90]]))))).toHaveLength(1);
+  });
+
   it("does not call pale concrete too light where trees shade most of the street in the aerial", () => {
     const dappled = Array.from({ length: 4 }, () => seen("Long Street", ASPHALT, CONCRETE, "concrete"));
     expect(streetFaults([...dappled, seen("Long Street", CONCRETE, CONCRETE, "concrete")])).toEqual([]);
