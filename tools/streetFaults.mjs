@@ -9,6 +9,7 @@ const SPOTS_PER_STREET = 16;
 const EDGE_METERS = 10;
 const FEWEST_SPOTS = 3;
 const SUNLIT_WARMTH = 5;
+const SHADOW_BLUENESS = 20;
 const LIGHTNESS_STEP = 12;
 
 const middleOf = (values) => values.toSorted((one, other) => one - other)[Math.floor(values.length / 2)];
@@ -18,7 +19,7 @@ export const middleColor = (blocks) => colorOf([0, 1, 2].map((channel) => middle
 export function roadLook(blocks) {
   const color = middleColor(blocks);
   const [red, green, blue] = [1, 3, 5].map((start) => Number.parseInt(color.slice(start, start + 2), 16));
-  return { color, lightness: labOf(color).lightness, isSunlit: red - blue >= SUNLIT_WARMTH && red >= green };
+  return { color, lightness: labOf(color).lightness, isSunlit: red - blue >= SUNLIT_WARMTH && red >= green, isInSkyShade: blue - red >= SHADOW_BLUENESS };
 }
 
 export function roadSpots({ lines, trees, within = [] }) {
@@ -51,7 +52,7 @@ function alongLine(points) {
 }
 
 export function streetFaults(seen) {
-  return [...Map.groupBy(seen.filter(({ aerial }) => aerial.isSunlit), ({ name, surface }) => `${name}, ${surface ?? "unknown surface"}`)].flatMap(([, spots]) => {
+  return [...Map.groupBy(seen.filter(({ aerial, ours }) => aerial.isSunlit && !ours.isInSkyShade), ({ name, surface }) => `${name}, ${surface ?? "unknown surface"}`)].flatMap(([, spots]) => {
     const { name } = spots[0];
     if (spots.length < FEWEST_SPOTS) return [];
     const lighter = middleOf(spots.map(({ aerial, ours }) => ours.lightness - aerial.lightness));
