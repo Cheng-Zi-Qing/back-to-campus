@@ -1626,3 +1626,15 @@ College of Nursing Building at `ui`, checked with `pnpm walkways`, `pnpm buildin
 - **Where a terrace covers the ground, lay the walkable decks around what stands on it**: cut each row at the glass, the porch and the towers, or the walk leads through them
 - **The public map draws walks through buildings on another floor.** `pnpm walkways` reports a wall or a drop there: end the walk at the door or at the gap in the parapet with a `path` in `streetFixes`
 - **A board-marked concrete wall is one color with faint lines.** Boards that differ by more than 3 percent in lightness look like wood
+
+## A renewed building from the news, and a forecourt from the scan (2026-12-26)
+
+`Dance Building` and `Hawkeye Indoor Track Facility` at `ui`, checked with `pnpm walkways`, `pnpm building:check` and `pnpm proportions`.
+
+- **A department that moved in shows its new front in its own news.** Directory photos and the scan were years older than the renewal; the pages of the department and the university news had three sharp photos from the week of the opening
+- **Read the focal length from the photo file before solving the camera.** A free focal length let one photo settle on the wrong side of the building. With the lens fixed, two photos that see the same window were solved together with one set of unknown sizes and agreed within 3 pixels
+- **A solved camera that floats or stands underground means the model is wrong, not the photo.** Here it stood 5 m up because the eaves of the model reached 3 m out and those of the scan 4.7 m; the unexplained margin fault of `pnpm proportions` was the same mistake
+- **Print the ground of a forecourt as a table in the axes of the building**, distance from the wall against distance along it, one middle height for each spot. Landing, steps and both ramps could be read straight from the numbers, and the door sill, set 0.8 m too low before, with them
+- **A walkable path has a round cap half its width long at each end.** A landing that ends at the head of the steps covers the first two meters of them: let the steps' own cap reach back instead, and test that no step of a route rises more than half a meter
+- **Washed pebble concrete is scattered stones, not courses.** Small bricks still look like brick; `createPebbleTextures` throws stones of 1 to 3 cm at random over one color
+- **When the limit of unfinished buildings is reached, finish an old one.** Choose the one with a single open part and look for its photo again: what waited for "the ground stage" can often be made now
