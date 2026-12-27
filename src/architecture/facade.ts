@@ -72,11 +72,11 @@ export function centersOf(width: number, bay: number): number[] {
   return Array.from({ length: count }, (_, index) => step * (index + 0.675));
 }
 
-export function addPanedWindow(kit: Kit, frame: FacadeFrame, { opening, look, hasBlind }: Readonly<{ opening: Opening; look: WallLook; hasBlind: boolean }>): void {
+export function addPanedWindow(kit: Kit, frame: FacadeFrame, { opening, look, hasBlind, glass = "glass" }: Readonly<{ opening: Opening; look: WallLook; hasBlind: boolean; glass?: FacadeMaterial }>): void {
   const { x, bottom, width, height } = opening;
   const [columns, rows] = look.panes;
   const [back, front] = [-WINDOW_REVEAL, -WINDOW_REVEAL + 0.07];
-  addBox(kit, frame, "glass", { x, bottom, top: bottom + height, width, back: back - 0.03, front: back });
+  addBox(kit, frame, glass, { x, bottom, top: bottom + height, width, back: back - 0.03, front: back });
   if (hasBlind) addBox(kit, frame, "blind", { x, bottom: bottom + height * 0.55, top: bottom + height, width: width - 0.1, back, front: back + 0.015 });
   for (let column = 0; column <= columns; column++) {
     const thick = column === 0 || column === columns ? 0.09 : 0.045;

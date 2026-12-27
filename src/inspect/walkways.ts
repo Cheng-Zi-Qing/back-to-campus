@@ -70,7 +70,8 @@ function pacesOf(points: Walk["points"]): Pace[] {
   });
 }
 
-export function piercedDecks(decks: readonly Deck[], solids: Iterable<Object3D>): WalkFault[] {
+export function piercedDecks(all: readonly Deck[], solids: Iterable<Object3D>): WalkFault[] {
+  const decks = all.filter(({ isFloor }) => isFloor !== true);
   const cells = cellsUnder(decks);
   const wholeOf = new Map([...solids].flatMap(seenFromNear).flatMap((whole) => {
     const near = trianglesBeside(decks, whole, cells);

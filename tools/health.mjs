@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { inTurns, linesOf, readingOf, seenLess } from "./healthReport.mjs";
 
-const CHECKS = ["walkways", "earth", "flicker", "physics", "paper", "decks", "names", "links", "signs", "bridges"];
+const CHECKS = ["walkways", "earth", "flicker", "physics", "interiors", "paper", "decks", "names", "links", "signs", "bridges"];
 const AT_ONCE = 5;
 const LAST_LINES = 6;
 const [schoolId] = process.argv.slice(2);
