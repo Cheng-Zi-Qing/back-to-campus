@@ -87,20 +87,19 @@ Two other sessions are at work: one on buildings, one on the figure, flight and 
 - It reports when our middle value leaves the middle half of the photos. At least eight pairs are needed
 - **At sunset there is no photo to measure by**: a phone exposes for the sky and the walls turn black. So the limit is computed: how much light the sun and the clear sky throw on a wall that faces the sun, with the sun 3 to 5 degrees up (3.4 to 6.4 times the light without it). `eveningWalls` in the same file lists patches the evening sun falls on. The loss per air mass (0.21) was found in a published measurement; the other constants (127.5, 0.8, 15.5 thousand lux) are written from memory of the lighting handbook and not looked up. For the day the same formula gives 6.0 on the ground, photos of roads 5.3
 
-## Glass, measured (2026-12-27, nothing changed yet)
+## Glass, measured (2026-12-27)
 
-The panes of our picture were used as a stencil on the photo taken from the same camera: 47 views with at least six panes, by day. Middle values:
+The panes of our picture were used as a stencil on the photo taken from the same camera: 67 of 93 views with at least six windows, by day. Middle values:
 
-| | Photos | Ours |
+| | Photos | Ours before |
 |---|---|---|
-| Light of a pane | 0.135 | 0.126 |
-| Differences within one pane (spread / middle) | 0.55 | 0.33 |
-| Differences from pane to pane (spread of the logarithm) | 0.60 | 0.52 |
-| Upper windows beside lower ones, 43 views | 1.5 times as bright | 1.0 |
+| Light of a window | 0.085 | 0.039 |
+| Differences within one window (spread / middle) | 0.66 | 0.08 |
+| Differences from window to window (spread of the logarithm) | 0.64 | 0.39 |
+| Upper windows beside lower ones | 1.8 times as bright | 1.0 |
 
-- **On the whole the glass is as bright as it should be.** Do not make all of it lighter
-- What is missing is what it mirrors. In the pictures looked at, upper windows mirror the sky and lower ones lawn, trees, cars and the house opposite; panes of a bay window that face another way look quite different. Ours mirror one and the same sky, at every height
-- Blinds hang half down behind real glass; several of our buildings have them, others none
-- The numbers are rough: Street View sets its own exposure, some photos were taken under clouds, and a tree in front of a window or a frame a few pixels off counts as a difference within the pane. The spread between views is wide (upper beside lower: middle half 1.0 to 2.9)
+- **Our glass is too dark, and flat**: every window mirrors one and the same sky, at half its brightness since the day light was set, and by day nothing is seen behind it
+- **A first version of this table was wrong** and said the brightness was right. The panes had been marked by letting them glow; the glare spilled onto the walls and burned the panes out to white, so mostly walls were measured. Mark panes with bloom off, as the difference of two pictures, and look at the stencil before trusting a number
+- The numbers stay rough: Street View sets its own exposure, some photos were taken under clouds, and trees and frames get into the panes
 
-To try first (`guessed`, not measured): follow the mirrored ray through a small picture of the heights of ground, roofs and crowns, and color what it hits from the aerial; where it hits nothing, the sky. Nothing is drawn twice and it holds for every building at once. If that is too coarse up close, pictures of the surroundings taken around the viewer
+On trial, not merged: the mirrored ray is followed over the 2 m skyline of ground, eaves and crowns that the water already uses. Sides of houses take the color of their walls, crowns are green, ground and roofs come from the aerial, and where nothing is hit there is the sky at full strength. Behind the glass stands a room, mostly dark, now and then light; how light is `guessed` and set to the photos. Nothing is drawn twice. Houses are plain boxes in this mirror: no windows, no porches, and crowns reach down to the ground
