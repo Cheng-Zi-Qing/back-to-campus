@@ -4,7 +4,7 @@ import type { FacadeMaterial, Plot } from "./facade";
 import { frameOf } from "./facade";
 import { createMeshKit } from "./meshKit";
 import { addArmchair, addBookcases, addDesks, addTableSet } from "./roomFurniture";
-import { addDoorScreen, addWalls, cutOut, DOOR_WIDE, floorDecks, lampSpots, roomRails } from "./rooms";
+import { addDoorScreen, addWalls, cutOut, DOOR_WIDE, floorDecks, lampSpots, roomRails, wallLines } from "./rooms";
 
 const HALL: Plot = { x: [0, 20], z: [0, 10] };
 const areaOf = ({ x, z }: Plot): number => (x[1] - x[0]) * (z[1] - z[0]);
@@ -31,6 +31,28 @@ describe("rooms", () => {
   it("lays a deck over the whole of each floor, without railings", () => {
     const [deck] = floorDecks([HALL], -3);
     expect(deck).toMatchObject({ width: 10, edges: { left: "none", right: "none" }, points: [{ x: 0, y: -3, z: 5 }, { x: 20, y: -3, z: 5 }] });
+  });
+
+  it("walks along the walls of several joined halls without a wall between them", () => {
+    const lines = wallLines([HALL, { x: [8, 12], z: [10, 30] }]);
+    expect(lines.reduce((sum, { from, to }) => sum + to - from, 0)).toBeCloseTo(2 * 20 + 2 * 30);
+    expect(lines).toContainEqual({ face: { side: "east", at: 8 }, from: 10, to: 30 });
+    expect(lines).toContainEqual({ face: { side: "north", at: 10 }, from: 12, to: 20 });
+    expect(lines).toContainEqual({ face: { side: "south", at: 0 }, from: 0, to: 20 });
+  });
+
+  it("turns every wall towards the hall it bounds", () => {
+    fc.assert(fc.property(fc.array(fc.tuple(fc.integer({ min: 0, max: 9 }), fc.integer({ min: 0, max: 9 }), fc.integer({ min: 1, max: 6 }), fc.integer({ min: 1, max: 6 })), { minLength: 1, maxLength: 5 }), (spots) => {
+      const halls = spots.map(([west, north, wide, deep]): Plot => ({ x: [west, west + wide], z: [north, north + deep] }));
+      const isInside = (x: number, z: number): boolean => halls.some((hall) => x > hall.x[0] && x < hall.x[1] && z > hall.z[0] && z < hall.z[1]);
+      const out = { north: [0, -0.1], south: [0, 0.1], east: [0.1, 0], west: [-0.1, 0] } as const;
+      for (const { face: { side, at }, from, to } of wallLines(halls)) {
+        const isAlongX = side === "north" || side === "south";
+        const [x, z] = isAlongX ? [from + 0.5, at] : [at, from + 0.5];
+        expect(to).toBeGreaterThan(from);
+        expect([isInside(x + out[side][0], z + out[side][1]), isInside(x - out[side][0], z - out[side][1])]).toEqual([true, false]);
+      }
+    }));
   });
 
   it("stops a walker at exactly the walls that are drawn", () => {

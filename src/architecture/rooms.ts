@@ -4,6 +4,7 @@ import { addBox, ringOf } from "./facade";
 import type { FacadeMaterial, Kit, Plot } from "./facade";
 import { boxBetween } from "./parts";
 import type { FacadeFrame } from "./parts";
+import type { PlanFace } from "./planFace";
 
 export type Storey = Readonly<{ floor: number; ceiling: number }>;
 type Slab = Readonly<{ level: number; thick: number; material: FacadeMaterial }>;
@@ -14,6 +15,7 @@ const LEAF = { wide: 0.92, high: 2.15, thick: 0.05, stile: 0.09 } as const;
 const BAR = 0.08;
 const LAMP_THICK = 0.04;
 const LEAST = 0.05;
+const NEAR = 0.001;
 export const DOOR_WIDE = 2 * LEAF.wide;
 
 const isBigEnough = ({ x, z }: Plot): boolean => x[1] - x[0] > LEAST && z[1] - z[0] > LEAST;
@@ -27,6 +29,33 @@ export function cutOut(plots: readonly Plot[], hole: Plot): readonly Plot[] {
     const around: readonly Plot[] = [{ x, z: [z[0], north] }, { x, z: [south, z[1]] }, { x: [x[0], west], z: [north, south] }, { x: [east, x[1]], z: [north, south] }];
     return around.filter(isBigEnough);
   });
+}
+
+export type WallLine = Readonly<{ face: PlanFace; from: number; to: number }>;
+
+const linesOf = (spans: readonly (readonly [number, number])[]): readonly number[] => [...new Set(spans.flat())].toSorted((one, other) => one - other);
+const stepsOf = (lines: readonly number[]): readonly (readonly [number, number])[] => lines.slice(1).map((end, index) => [lines[index] ?? end, end]);
+
+function joined(lines: readonly WallLine[]): readonly WallLine[] {
+  return lines.reduce<readonly WallLine[]>((all, line) => {
+    const last = all.at(-1);
+    if (last === undefined || last.face.side !== line.face.side || last.face.at !== line.face.at || last.to !== line.from) return [...all, line];
+    return [...all.slice(0, -1), { ...last, to: line.to }];
+  }, []);
+}
+
+export function wallLines(halls: readonly Plot[]): readonly WallLine[] {
+  const [xs, zs] = [linesOf(halls.map(({ x }) => x)), linesOf(halls.map(({ z }) => z))];
+  const isInside = (x: number, z: number): boolean => halls.some((hall) => x > hall.x[0] && x < hall.x[1] && z > hall.z[0] && z < hall.z[1]);
+  const facing = (at: number, [from, to]: readonly [number, number], { low, high }: Readonly<{ low: "north" | "west"; high: "south" | "east" }>): readonly WallLine[] => {
+    const middle = (from + to) / 2;
+    const [before, behind] = low === "west" ? [isInside(at - NEAR, middle), isInside(at + NEAR, middle)] : [isInside(middle, at - NEAR), isInside(middle, at + NEAR)];
+    return before === behind ? [] : [{ face: { side: before ? low : high, at }, from, to }];
+  };
+  return joined([
+    ...xs.flatMap((at) => stepsOf(zs).flatMap((step) => facing(at, step, { low: "west", high: "east" }))),
+    ...zs.flatMap((at) => stepsOf(xs).flatMap((step) => facing(at, step, { low: "north", high: "south" }))),
+  ]);
 }
 
 export function addSlabs(kit: Kit, plots: readonly Plot[], { level, thick, material }: Slab): void {
