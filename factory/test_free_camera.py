@@ -1,5 +1,6 @@
 import math
 import unittest
+from dataclasses import replace
 
 import numpy as np
 
@@ -33,6 +34,20 @@ class FreeCameraTest(unittest.TestCase):
         camera, misses = solve(marks, size=SIZE, pin=(-150, 0, -1115))
         self.assertLess(math.dist(camera.eye, TRUTH.eye), 0.5)
         self.assertEqual(len(misses), 4)
+
+    def test_finds_the_camera_of_a_photo_an_architect_has_straightened(self) -> None:
+        straightened = replace(TRUTH, pitch=0, roll=0, shift=(40, 310))
+        places = [*CORNERS, (-215.0, 13.4, -1080.0), (-183.0, -8.1, -1079.0), (-198.0, 5.0, -1062.0)]
+        marks = [Point(pixel=project(straightened, place), at=place) for place in places]
+        camera, misses = solve(marks, size=SIZE, pin=(-150, 0, -1115), is_shifted=True)
+        self.assertLess(math.dist(camera.eye, straightened.eye), 0.6)
+        self.assertLess(max(misses), 2)
+        seen = wall_spot(camera.eye, camera.ray(project(straightened, (-200.0, 6.0, -1080.0))), ((-202.0, -1080.0), (-190.0, -1080.0)))
+        self.assertLess(math.dist(seen, (2.0, 6.0)), 0.1)
+
+    def test_a_straightened_photo_needs_more_marks(self) -> None:
+        with self.assertRaisesRegex(ValueError, "9 are needed"):
+            solve(points(CORNERS[:4]), size=SIZE, pin=(-150, 0, -1115), is_shifted=True)
 
     def test_doubts_a_photographer_who_floats(self) -> None:
         self.assertEqual(eye_note((0, -5.7, 0), None), "")
