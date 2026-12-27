@@ -21,6 +21,11 @@ The University of Iowa is online at <https://ui.back-to-campus.workers.dev>. A s
 3. Look at Street View of all four sides yourself first: `pnpm inspect` and `pnpm photos` give Google Street View links aimed at each side; open them one by one with Claude's Chrome extension and note the year and month of capture. Send the links to the user and ask for screenshots only if the extension is not installed or that side has no Street View. Use them only for comparison: no bulk fetching, nothing saved in the repository. A headless browser can open Google Maps but cannot see Street View imagery; do not try to work around this
 4. Map, laser scan and aerial source data are downloaded and generated with `pnpm school <school>`; add `--rebuild` to redo it from source data
 
+## When a side has no photo
+
+- A building that won a prize often has a paper by its architects, such as the open proceedings of ACSA. Look for an exploded drawing in it: it shows sides that no photo shows
+- For an old building look through the album pages of the state's digital collections. Even a small copy is enough to count windows and shutters, but not to measure them; write the year into the evidence
+
 ## Rules
 
 - Check the site's `robots.txt` and license first, and make requests slowly; if a site refuses automated access, use another source
