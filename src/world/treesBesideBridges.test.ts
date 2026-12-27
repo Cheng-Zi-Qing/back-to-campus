@@ -22,6 +22,12 @@ describe("trees beside a bridge", () => {
     expect(clearOfBridges(fine, [deck], groundAt)).toEqual(fine);
   });
 
+  it("lets plants grow out of a floor that lies on the ground, such as the soil of a bed", () => {
+    const soil: Deck = { ...deck, isFloor: true, points: deck.points.map((point) => ({ ...point, y: 0.4 })) };
+    expect(clearOfBridges([tree(0)], [soil], groundAt)).toEqual([tree(0)]);
+    expect(clearOfBridges([tree(0)], [{ ...soil, points: deck.points }], groundAt)).toEqual([]);
+  });
+
   it("never leaves leaves over a bridge", () => {
     const anyTree = fc.record({ x: fc.integer({ min: -40, max: 40 }), z: fc.integer({ min: -12, max: 12 }), height: fc.integer({ min: 3, max: 25 }), crownRadius: fc.integer({ min: 1, max: 9 }) });
     fc.assert(fc.property(fc.array(anyTree), (trees) => leavesOverBridges(clearOfBridges(trees, [deck], groundAt), [deck], groundAt).length === 0));

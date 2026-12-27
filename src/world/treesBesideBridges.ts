@@ -7,6 +7,7 @@ type GroundHeight = (x: number, z: number) => number;
 const HEADROOM = 2.6;
 const CLEARANCE = 0.3;
 const SMALLEST_CROWN = 0.9;
+const DEEPEST_SOIL = 1.2;
 
 export const leavesOverBridges = <Kind extends Tree>(trees: readonly Kind[], decks: readonly Deck[], groundAt: GroundHeight): readonly Kind[] =>
   treesBeside(trees, decks, groundAt).filter(({ tree, room }) => room < tree.crownRadius).map(({ tree }) => tree);
@@ -17,14 +18,14 @@ export const clearOfBridges = <Kind extends Tree>(trees: readonly Kind[], decks:
     return room < SMALLEST_CROWN ? [] : [{ ...tree, crownRadius: room }];
   });
 
-type Span = Readonly<{ from: DeckPoint; to: DeckPoint; half: number; west: number; east: number; north: number; south: number }>;
+type Span = Readonly<{ from: DeckPoint; to: DeckPoint; half: number; isFloor: boolean; west: number; east: number; north: number; south: number }>;
 
 function treesBeside<Kind extends Tree>(trees: readonly Kind[], decks: readonly Deck[], groundAt: GroundHeight): readonly Readonly<{ tree: Kind; room: number }>[] {
-  const spans = decks.flatMap(({ points, width }) => points.slice(1).map((to, index) => spanBetween(points[index] ?? to, to, width / 2)));
+  const spans = decks.flatMap(({ points, width, isFloor = false }) => points.slice(1).map((to, index) => ({ ...spanBetween(points[index] ?? to, to, width / 2), isFloor })));
   return trees.map((tree) => ({ tree, room: roomBeside(tree, spans, groundAt) }));
 }
 
-function spanBetween(from: DeckPoint, to: DeckPoint, half: number): Span {
+function spanBetween(from: DeckPoint, to: DeckPoint, half: number): Omit<Span, "isFloor"> {
   const reach = half + CLEARANCE;
   return { from, to, half, west: Math.min(from.x, to.x) - reach, east: Math.max(from.x, to.x) + reach, north: Math.min(from.z, to.z) - reach, south: Math.max(from.z, to.z) + reach };
 }
@@ -33,9 +34,10 @@ function roomBeside({ x, z, height, crownBase = 0, crownRadius }: Tree, spans: r
   const beside = spans.filter(({ west, east, north, south }) => x > west - crownRadius && x < east + crownRadius && z > north - crownRadius && z < south + crownRadius);
   if (beside.length === 0) return crownRadius;
   const ground = groundAt(x, z);
-  const rooms = beside.flatMap(({ from, to, half }) => {
+  const rooms = beside.flatMap(({ from, to, half, isFloor }) => {
     const { share, distance } = nearestOnSegment([from.x, from.z], [to.x, to.z], [x, z]);
     const floor = from.y + (to.y - from.y) * share;
+    if (isFloor && floor < ground + DEEPEST_SOIL) return [];
     const isAtHeads = ground + height > floor && ground + crownBase < floor + HEADROOM;
     return isAtHeads ? [Math.max(0, distance - half - CLEARANCE)] : [];
   });
