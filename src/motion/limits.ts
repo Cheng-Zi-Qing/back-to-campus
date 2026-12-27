@@ -7,6 +7,7 @@ export const BOARD = {
 export const FOOT_BRAKE = { toWalkOn: 0.8, resting: 0.35, intoTurn: 0.7 } as const;
 export const TURN = { withoutKick: 0.5, braked: 1.2, brakedFrom: 4, kicksBelow: 2 } as const;
 export const HAWK = { speed: 9, fastSpeed: 45, push: 11, boost: 20, settle: 3.2, lift: 4.2, gravity: GRAVITY, air: 0.31 } as const;
+export const HAWK_ROOM = { chest: 1.15, folded: 0.7, least: 0.12, pushedOut: 2.5 } as const;
 export const CHANGE = {
   settledAfter: 0.25, airborneAfter: 0.12,
   stepsOffBelow: 2.5, standsBelow: 0.3, tooSteepToKick: 0.1, asSlowAsWalking: 1.7, tooSteepToGetOn: 0.05,

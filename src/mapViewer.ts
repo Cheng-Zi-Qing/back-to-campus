@@ -29,7 +29,7 @@ import { createPicture } from "./look/picture";
 import { createSkies, loadDaySky } from "./look/skies";
 import { createWardrobe } from "./look/wardrobe";
 import { warmUp } from "./look/warmUp";
-import { createRandomStreams } from "./random";
+import { CAMPUS_SEED, createRandomStreams } from "./random";
 import { createRenderer } from "./renderer";
 import { createCampusSound } from "./sound/campusSound";
 import { createTravel } from "./walk/travel";
@@ -48,7 +48,6 @@ const GROWTH_MS_PER_FRAME = 30;
 const GROWTH_MS_WHILE_DREAMING = 4;
 const FIELD_OF_VIEW = 58;
 const FARTHEST_METERS = 4000;
-const CAMPUS_SEED = 1847;
 const MAX_FRAME_SECONDS = 0.05;
 const MAX_DREAM_FRAME_SECONDS = 0.25;
 

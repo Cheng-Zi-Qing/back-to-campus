@@ -48,7 +48,7 @@ export function createRestOfCampus(source: Source): RestOfCampus {
 
 async function giveWeight({ plan, crafted, travel }: Source): Promise<void> {
   const { bodyOnCampus } = await import("../physics/bodyOnCampus");
-  travel.embody(await bodyOnCampus(plan.generated, { terrain: plan.underfoot, decks: plan.decks, crafted, signs: plan.signSpots, plants: crafted.plants, lamps: plan.lampSpots, topAt: plan.volumes.topAt }));
+  travel.embody(await bodyOnCampus(plan.generated, { terrain: plan.underfoot, decks: plan.decks, crafted, signs: plan.signSpots, plants: crafted.plants, lamps: plan.lampSpots, topAt: plan.volumes.topAt, crowns: plan.crowns }));
   document.body.dataset["embodied"] = "yes";
 }
 

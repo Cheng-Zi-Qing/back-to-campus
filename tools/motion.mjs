@@ -13,7 +13,8 @@ const STILL = { forward: 0, right: 0, up: 0, pitch: 0, heading: 0, isRunning: fa
 
 const { map, createMovement, wheelsOf, body, terrain, isWithin, isWalled, isInside, close } = await openCampus(schoolId);
 const starts = map.places.filter((place) => isInside(place) && !isWalled(place.x, place.z) && terrain.heightAt(place.x, place.z) > map.waterLevel);
-const boxes = map.buildings.map((building) => ({ building, west: Math.min(...building.ring.map(([x]) => x)), east: Math.max(...building.ring.map(([x]) => x)), north: Math.min(...building.ring.map(([, z]) => z)), south: Math.max(...building.ring.map(([, z]) => z)) }));
+const OPEN_BELOW = ["canopy", "skywalk", "shelter"];
+const boxes = map.buildings.filter(({ type }) => !OPEN_BELOW.includes(type)).map((building) => ({ building, west: Math.min(...building.ring.map(([x]) => x)), east: Math.max(...building.ring.map(([x]) => x)), north: Math.min(...building.ring.map(([, z]) => z)), south: Math.max(...building.ring.map(([, z]) => z)) }));
 const buildingAt = ({ x, y, z }) => boxes.find(({ building, west, east, north, south }) => x > west && x < east && z > north && z < south && y < building.eaves - UNDER_EAVES && isWalled(x, z) && isWithin(building, { x, y, z }))?.building;
 
 function seeded(seed) {

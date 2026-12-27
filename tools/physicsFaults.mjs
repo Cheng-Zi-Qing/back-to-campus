@@ -56,6 +56,43 @@ export function fliesInto(flyer, { building, isWithin, isWalled, groundAt }) {
   return sides.filter(([fromX, fromZ]) => !isWalled(fromX, fromZ)).some(([fromX, fromZ, heading]) => enters({ x: fromX, z: fromZ }, half, { forward: 1, heading })) || enters({ x, z }, building.eaves + HIGH_ABOVE, { up: -1 });
 }
 
+const CHEST = 1.15;
+const BESIDE_CROWN = 6;
+const DEEP_IN_LEAVES = 0.8;
+const CROWN_TICKS = 90;
+const RING = 10;
+
+function ringsOf({ x, z, corners }) {
+  const all = corners();
+  return Array.from({ length: all.length / RING }, (_, ring) => all.slice(ring * RING, (ring + 1) * RING)).map((ring) => ({
+    y: ring.reduce((sum, [, y]) => sum + y, 0) / RING, wide: Math.min(...ring.map(([cornerX, , cornerZ]) => Math.hypot(cornerX - x, cornerZ - z))),
+  }));
+}
+
+export function crownWidthAt(crown, height) {
+  const rings = ringsOf(crown);
+  const above = rings.findIndex(({ y }) => y >= height);
+  if (above <= 0) return 0;
+  const [low, high] = [rings[above - 1], rings[above]];
+  return low.wide + ((high.wide - low.wide) * (height - low.y)) / (high.y - low.y);
+}
+
+export function fliesThroughCrown(flyer, { crown, groundAt, turn }) {
+  const rings = ringsOf(crown);
+  const middle = rings[0].y + (rings.at(-1).y - rings[0].y) * 0.4;
+  const out = crown.radius + BESIDE_CROWN;
+  const start = { x: crown.x + Math.sin(turn) * out, z: crown.z + Math.cos(turn) * out };
+  const still = { forward: 0, right: 0, up: 0, heading: turn, pitch: 0, isRunning: false, seconds: TICK };
+  flyer.goTo(start);
+  const feet = Math.max(groundAt(start.x, start.z) + 0.5, middle - CHEST);
+  for (const _ of ticks(6)) if (flyer.spot().y < feet) flyer.step({ ...still, up: 1 });
+  if (Math.abs(flyer.spot().y - feet) > 1.5 || apart(flyer.spot(), start) > 1.5) return undefined;
+  return Array.from({ length: CROWN_TICKS }).some(() => {
+    const here = flyer.step({ ...still, forward: 1, isRunning: true });
+    return apart(here, crown) < crownWidthAt(crown, here.y + CHEST) * DEEP_IN_LEAVES;
+  });
+}
+
 export function measurePace(body, spot) {
   const from = body.place(spot);
   const first = body.step({ ...STILL, forward: 1 });

@@ -196,6 +196,42 @@ describe("a body on the campus", () => {
       expect(here.y).toBeCloseTo(0, 1);
     });
 
+    const CHEST = 1.15;
+    const crownAt = (x: number, { from, to, radius }: Readonly<{ from: number; to: number; radius: number }>): Solid => ({
+      kind: "crown", x, z: 0, radius, corners: () => [from, to].flatMap((y) => Array.from({ length: 12 }, (_, step) => [x + Math.cos((step * Math.PI) / 6) * radius, y, Math.sin((step * Math.PI) / 6) * radius] as const)),
+    });
+    const crown = crownAt(10, { from: 3, to: 9, radius: 3 });
+
+    it("does not fly through the crown of a tree", async () => {
+      const body = await open(flat, [crown]);
+      body.place({ x: 0, y: 0, z: 0 });
+      soar(body, 1.2, { up: 1 });
+      const chests = Array.from({ length: 180 }, () => body.step({ ...STILL, forward: 1, isRunning: true })).map(({ x, y, z }) => ({ out: Math.hypot(x - 10, z), high: y + CHEST }));
+      expect(Math.min(...chests.filter(({ high }) => high > 3 && high < 9).map(({ out }) => out))).toBeGreaterThan(3.4);
+    });
+
+    it("walks under a crown as a person", async () => {
+      const body = await open(flat, [crown]);
+      expect(walkEast(body, { x: 0, y: 0, z: 0 }, { seconds: 10 }).x).toBeGreaterThan(15);
+    });
+
+    it("finds the way out when it turns into a hawk within a crown", async () => {
+      const body = await open(flat, [crownAt(0, { from: 0, to: 6, radius: 2 })]);
+      body.place({ x: 0, y: 0, z: 0 });
+      soar(body, 0.2, { up: 1 });
+      expect(soar(body, 2, { forward: 1 }).x).toBeGreaterThan(4);
+    });
+
+    it("keeps the room of its folded wings beside a wall, also after turning into a hawk close to it", async () => {
+      const wall: Solid = { kind: "wall", ring: [[2, -30], [3, -30], [3, 30], [2, 30]], foot: -1, top: 40 };
+      const body = await open(flat, [wall]);
+      body.place({ x: 1.65, y: 0, z: 0 });
+      soar(body, 1, { up: 1 });
+      expect(body.step(STILL).x).toBeLessThan(1.4);
+      expect(soar(body, 2, { forward: 1, isRunning: true }).x).toBeLessThan(1.4);
+      expect(soar(body, 1.5, { forward: -1 }).x).toBeLessThan(-1);
+    });
+
     it("skims over water as a hawk and swims only as a person", async () => {
       const body = await open(groundOf(() => -4), [], 0);
       body.place({ x: 0, y: 3, z: 0 });

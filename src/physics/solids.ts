@@ -10,6 +10,7 @@ import { retainingWallRings } from "../world/retainingWalls";
 import type { Ring } from "../world/rings";
 import { planStairs } from "../world/stairs";
 import { createWalkWorld } from "../world/surface";
+import type { Crown } from "../world/crowns";
 import { clearOfBridges } from "../world/treesBesideBridges";
 import { indexRamps, kerbSections, planKerb } from "../world/streets/kerbs";
 import type { KerbSection } from "../world/streets/kerbs";
@@ -23,8 +24,8 @@ export type Wall = Readonly<{ kind: "wall"; ring: Ring; open?: readonly Ring[]; 
 export type Slab = Readonly<{ kind: "slab"; from: DeckPoint; to: DeckPoint; width: number }>;
 export type Fence = Readonly<{ kind: "fence"; from: DeckPoint; to: DeckPoint }>;
 export type Kerb = Readonly<{ kind: "kerb"; sections: readonly KerbSection[] }>;
-export type Solid = Post | Wall | Slab | Fence | Kerb;
-export type SolidSources = CampusGround & Readonly<{ plants: readonly LandmarkPlant[]; lamps: NonNullable<SchoolLandmarks["lamps"]> }>;
+export type Solid = Post | Wall | Slab | Fence | Kerb | Crown;
+export type SolidSources = CampusGround & Readonly<{ plants: readonly LandmarkPlant[]; lamps: NonNullable<SchoolLandmarks["lamps"]>; crowns?: readonly Crown[] }>;
 
 export const FENCE_HEIGHT = 1.1;
 const POST_HEIGHT = 3;
@@ -49,7 +50,7 @@ const APPROACH_SLOPE = 0.5;
 const WALKED: ReadonlySet<string> = new Set(["footway", "path", "steps", "pedestrian", "cycleway"]);
 
 export function campusSolids(summary: MapSummary, sources: SolidSources): Solid[] {
-  const { terrain, plants, lamps, decks, crafted } = sources;
+  const { terrain, plants, lamps, decks, crafted, crowns = [] } = sources;
   const post = (what: Post["what"], { x, z }: Readonly<{ x: number; z: number }>, { radius, footing = terrain }: Readonly<{ radius: number; footing?: Pick<HeightGrid, "heightAt"> }>): Post => {
     const ground = footing.heightAt(x, z);
     return { kind: "post", what, x, z, radius, foot: ground - BURIED, top: ground + POST_HEIGHT };
@@ -62,6 +63,7 @@ export function campusSolids(summary: MapSummary, sources: SolidSources): Solid[
   const walkGrid = gridOfSegments(walks.map(({ points }) => points));
   const ramps = indexRamps(summary.ramps);
   return [
+    ...crowns,
     ...summary.kerbs.flatMap((kerb) => kerbsOf(kerbSections(planKerb(kerb, ramps), heightAt))),
     ...clearOfBridges([...summary.trees, ...plants], [...decks, ...crafted.decks], heightAt).map((tree) => post("tree", tree, { radius: Math.max(THINNEST_TRUNK, tree.crownRadius * TRUNK_FOOT) })),
     ...lamps.map((lamp) => post("lamp", lamp, { radius: LAMP_RADIUS, footing: lampGround })),
@@ -159,6 +161,7 @@ function approachesOf({ points, width }: Deck, heightAt: HeightAt): Slab[] {
 export function boundsOf(solid: Solid): Bounds {
   if (solid.kind === "post") return { west: solid.x - solid.radius, east: solid.x + solid.radius, north: solid.z - solid.radius, south: solid.z + solid.radius };
   if (solid.kind === "kerb") return boundsOfSpots(solid.sections.flatMap(({ foot, end }) => [foot, end]));
+  if (solid.kind === "crown") return { west: solid.x - solid.radius, east: solid.x + solid.radius, north: solid.z - solid.radius, south: solid.z + solid.radius };
   const [plan, reach] = solid.kind === "wall" ? [solid.ring, 0] : [[[solid.from.x, solid.from.z], [solid.to.x, solid.to.z]] as const, solid.kind === "slab" ? solid.width / 2 : 0];
   const [across, along] = [plan.map(([x]) => x), plan.map(([, z]) => z)];
   return { west: Math.min(...across) - reach, east: Math.max(...across) + reach, north: Math.min(...along) - reach, south: Math.max(...along) + reach };

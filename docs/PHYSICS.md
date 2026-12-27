@@ -12,6 +12,7 @@ What you see must also be what you feel: a trunk stops you, a kerb is a step, a 
 | Down | 9.81 m/s2, 3 m in 0.78 s | The same |
 | Jump | 0.25 to 0.7 m | The space bar; it never flies, see [MOTION.md](MOTION.md) |
 | Things | Trunks, lamp posts, walls, railings of bridges | A solid for each, made from the map package and the landmark files, never placed by hand a second time |
+| Crowns of trees | The drawn crown | A hull around the profile of the species, placed by the same matrix as the picture (`src/world/crowns.ts`). Only the hawk feels it; `pnpm physics` flies at 300 of them |
 | Buildings, in flight | One cannot fly through a wall or a roof | The same body and walls as on foot; a roof can be landed and walked on. `src/world/buildings/volumes.ts` gives footprint and measured roof |
 | Water | Wading gets slower with depth, then one floats | The same; no wall at the waterline |
 

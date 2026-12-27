@@ -10,6 +10,7 @@ export function createSeededRandom(seed: number): Random {
   };
 }
 
+export const CAMPUS_SEED = 1847;
 export type RandomStreams = (name: string) => Random;
 
 const FNV_OFFSET = 0x811c9dc5;

@@ -99,7 +99,7 @@ A way chosen by the ground, not by a key, lasts at least 0.25 s before the next,
 1. **A jump never becomes a flight by itself.** Flight has its own key
 2. **Speed is continuous.** No change may alter it by more than the strongest push of that way allows; only a wall may
 3. **One ground.** The feet stand within 2 cm of what is drawn. Who draws a surface also hands it over as ground
-4. **One body.** The same solids stop one on foot, on the board and in flight; the hawk is a wider body that folds its wings where there is no room
+4. **One body.** The same solids stop one on foot, on the board and in flight; the hawk is a wider body that folds its wings where there is no room: a ball around its chest, 0.7 m wide in the open, smaller beside a wall it was already close to, and pushed back out from there. The crowns of trees stop only the hawk; whoever turns into one among leaves can leave them freely
 5. **A way lasts at least 0.2 s**, so nothing flickers at an edge
 6. **The pose follows the state.** Feet on the ground do not slide, the lean comes from the sideways push
 7. **The camera follows the body** and never shakes: no jolt between two pictures that the body did not make

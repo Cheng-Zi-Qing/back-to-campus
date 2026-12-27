@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { followStretch, measureFall, measureJump, measurePace, physicsFaults, pushAgainst, walkInto } from "./physicsFaults.mjs";
+import { followStretch, measureFall, measureJump, measurePace, physicsFaults, pushAgainst, walkInto, crownWidthAt, fliesThroughCrown } from "./physicsFaults.mjs";
 
 const SPEED = 1.6;
 
@@ -60,5 +60,17 @@ describe("a body that walks the campus", () => {
     const faults = physicsFaults({ ...fine, pushes: [{ what: "trees", through: 200, tried: 200 }], pace: { speed: 3.2, startShare: 1, stop: 0 }, jump: { rise: 0, landed: true }, fall: Number.POSITIVE_INFINITY, ledges: { jumped: 4, tried: 9 }, hills: { climbed: 5, tried: 9 }, stuck: [{ x: 1, z: 2 }], stepMs: 2 });
     expect(faults).toHaveLength(10);
     expect(faults[0]).toBe("walks right through 200 of 200 trees");
+  });
+
+  it("knows a flight through leaves from one over the narrow top of a tree", () => {
+    const ring = (y, wide) => Array.from({ length: 10 }, (_, step) => [Math.cos((step * Math.PI) / 5) * wide, y, Math.sin((step * Math.PI) / 5) * wide]);
+    const crown = { x: 0, z: 0, radius: 4, corners: () => [...ring(2, 4), ...ring(10, 0)] };
+    expect(crownWidthAt(crown, 6)).toBeCloseTo(2);
+    const flyerAt = (height) => {
+      let here = { x: 0, y: 0, z: 0 };
+      return { spot: () => here, goTo: ({ x, z }) => { here = { x, y: 0, z }; }, step: ({ up, forward }) => (here = { ...here, y: forward > 0 ? height : here.y + up * 0.1, z: here.z - forward * 0.5 }) };
+    };
+    expect(fliesThroughCrown(flyerAt(3), { crown, groundAt: () => 0, turn: 0 })).toBe(true);
+    expect(fliesThroughCrown(flyerAt(12), { crown, groundAt: () => 0, turn: 0 })).toBe(false);
   });
 });

@@ -67,5 +67,5 @@ export async function openCampus(schoolId) {
   }
 
   const { createMovement, wheelsOf } = await server.ssrLoadModule("/src/figure/movement.ts");
-  return { map, createMovement, wheelsOf, isInside, isWalled, routes, describe, buildingAcross, isWithin, flyer, ...walk, close: () => server.close() };
+  return { map, topAt, createMovement, wheelsOf, isInside, isWalled, routes, describe, buildingAcross, isWithin, flyer, ...walk, close: () => server.close() };
 }
