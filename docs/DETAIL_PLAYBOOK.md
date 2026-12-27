@@ -1660,3 +1660,10 @@ College of Nursing Building at `ui`, checked with `pnpm walkways`, `pnpm buildin
 - A terrace drawn over lowered ground needs decks over its whole area, or one sinks in at the edge
 - Lower the ground under a flight only as far as the public map's own line of steps reaches, or shorten that line: where the line leaves the lowered ground, a second flight with black rails is drawn on top of yours
 - Low walls that meet at a corner run on by half their thickness, `pnpm signs` finds the open corners
+
+## A camera can be wrong while every mark fits
+
+- Round 84 set the forecourt of `Levitt Center` from a camera whose marks all missed by 1 to 6 pixels. All marks were on the building, far away and high up; the camera floated and the wall with the name stood 5 m off and turned by 40 degrees. The laser scan had shown that wall all along
+- Before believing a position read from a photo, look for the same thing in the laser scan. Low walls, posts and curbs are in it even when they are not on the public map
+- Hold a solved camera against something that is not a mark: draw the canopy or a curb into the photo. The right camera lies on it, the wrong one is off at a glance
+- Shade on an aerial looks like asphalt: a pale street with a ragged dark strip beside a tall building is one street. Read its width from the curbs in the scan and give the way its `width` and `surface` in `streetFixes`

@@ -84,10 +84,14 @@ def ray(sight: Sight, pixel: Spot) -> Place:
 
 
 def on_wall(eye: Place, sight: Sight, ends: tuple[Spot, Spot], pixel: Spot) -> Spot | None:
+    return wall_spot(eye, ray(sight, pixel), ends)
+
+
+def wall_spot(eye: Place, toward: Place, ends: tuple[Spot, Spot]) -> Spot | None:
     (left_x, left_z), (right_x, right_z) = ends
     length = math.dist(*ends)
     along_x, along_z = (right_x - left_x) / length, (right_z - left_z) / length
-    east, up, south = ray(sight, pixel)
+    east, up, south = toward
     across = along_z * east - along_x * south
     if abs(across) < 1e-9:
         return None
@@ -99,7 +103,11 @@ def on_wall(eye: Place, sight: Sight, ends: tuple[Spot, Spot], pixel: Spot) -> S
 
 
 def on_ground(eye: Place, sight: Sight, level: float, pixel: Spot) -> Spot | None:
-    east, up, south = ray(sight, pixel)
+    return ground_spot(eye, ray(sight, pixel), level)
+
+
+def ground_spot(eye: Place, toward: Place, level: float) -> Spot | None:
+    east, up, south = toward
     if up * (level - eye[1]) <= 0:
         return None
     reach = (level - eye[1]) / up

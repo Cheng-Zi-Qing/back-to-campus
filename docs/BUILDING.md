@@ -43,6 +43,32 @@ Measure every Street View picture with `pnpm photo:camera <json>`, even for a si
 - It lists how many pixels each corner is off, and one that is off by a lot was marked wrong; also check the corner points first when the camera position is more than 4 meters from `pin`
 - If a number read out makes no sense (tens of meters high, a negative length), the wall is not the one you thought: switch to the wall perpendicular to it and read again
 
+### Any photo can be measured
+
+For a photo from a directory, an architect's page or a drone use `pnpm photo:stand <json>`. Nothing has to be known about the camera:
+
+```json
+{
+  "picture": "data/raw/references/<school>/<place>/east.jpg",
+  "pin": [-160, -6, -1095],
+  "standsOn": -7.3,
+  "marks": [
+    { "name": "wing top", "pixel": [3263, 254], "at": [-205.5, 17.4, -1099.5] },
+    { "name": "wing foot", "pixel": [3280, null], "at": [-205.5, 3, -1099.5] },
+    { "name": "tower, left edge", "across": 1028, "side": "left", "center": [-201, -1068.6], "radius": 7.7, "height": 16.5 }
+  ],
+  "ground": [{ "name": "name wall", "level": -8.1, "pixels": [[1840, 2120]] }],
+  "walls": [{ "name": "east wall", "left": [-212, -289], "right": [-195, -299], "pixels": [[756, 430]] }],
+  "rounds": [{ "name": "drum", "center": [-201, -1068.6], "radius": 11.3, "pixels": [[1052, 679]] }],
+  "flat": { "box": [-206, -1096, -172, -1066], "level": -8.1, "to": "<folder outside the project>/plan.png" }
+}
+```
+
+- `pin` is a rough guess of where the camera stood, 20 m off is fine. Marks are places from the laser scan: at least four points, or seven numbers in all (a point gives two, `null` leaves one out, the edge of a round tower gives one). Take them high and low, left and right
+- **Do not trust the lens in the photo's own data.** At `Levitt Center` it was a third too short, and still every mark missed by less than 30 pixels. The tool solves the lens and says when the data disagree; then check with a corner that is not among the marks. With only three points give `"focal35"` by hand
+- **To read the ground, mark the ground.** With marks on the building only, the same camera floated 1.9 m too high and a wall in front of the door came out 5 m from its place, again with small misses. Give `standsOn`, the ground height at the pin, and the tool doubts an eye that is not a person's; take two or three marks from low walls and curbs near the camera. The laser scan shows them: `pnpm scan:slice` with 0.5 m cells prints a low wall as a column of equal heights, and a curb as a step of 0.1 to 0.2 m
+- `flat` lays the picture on the ground as a plan: read steps, curbs, beds and painted lines from it. Things that stand up are smeared away from the camera, only their feet are true. When it is off by a meter or two add `"anchors": [{ "pixel": [..], "at": [x, z] }]`, ground points that the aerial shows too
+
 ### Street View can also be measured: edge comparison
 
 For places that show clearly head-on in Street View but where the model is always "slightly off" (entrances, porticos, columns, lamps), use `pnpm sightlines` and do not compare by eye:
