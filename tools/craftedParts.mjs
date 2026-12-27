@@ -24,6 +24,8 @@ export function builtOrSkipped(name, build, { heightAt, buildings }) {
   }
 }
 
+const lettersOf = (text) => text.toLowerCase().replaceAll(/[^a-z0-9]/g, "");
+export const isCalled = (name, wanted) => name.toLowerCase().includes(wanted.toLowerCase()) || (lettersOf(wanted) !== "" && lettersOf(name).includes(lettersOf(wanted)));
 export const brokenAmong = (built) => built.filter(({ isBroken }) => isBroken);
 
 export async function loadCrafted(load, schoolId, heightAt) {

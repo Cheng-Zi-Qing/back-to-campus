@@ -1,5 +1,5 @@
 import { Box3, Mesh } from "three";
-import { brokenAmong, loadCrafted, readSchool, startLoader } from "./craftedParts.mjs";
+import { brokenAmong, isCalled, loadCrafted, readSchool, startLoader } from "./craftedParts.mjs";
 import { picturesOf, scanAround } from "./scanAround.mjs";
 
 const [schoolId, wanted = ""] = process.argv.slice(2);
@@ -16,7 +16,7 @@ try {
   const [{ createHeightGrid }, { paperEdges }, { bodyOfTemplate }] = await Promise.all(["/src/world/heightGrid.ts", "/src/inspect/paperEdges.ts", "/src/inspect/templateBodies.ts"].map((path) => server.ssrLoadModule(path)));
   const { heightAt } = createHeightGrid(map.areaMeters, terrain);
   const { built } = await loadCrafted((path) => server.ssrLoadModule(path), schoolId, heightAt);
-  const isWanted = (name) => name.toLowerCase().includes(wanted.toLowerCase());
+  const isWanted = (name) => isCalled(name, wanted);
   for (const { skipped } of built) if (skipped && isWanted(skipped)) say(`  not looked at: ${skipped}`);
   const broken = brokenAmong(built).filter(({ name }) => isWanted(name));
   for (const { name } of broken) say(`  BROKEN ${name}: it cannot be built, so nothing about it was checked`);

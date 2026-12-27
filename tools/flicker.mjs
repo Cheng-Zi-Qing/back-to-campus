@@ -1,4 +1,4 @@
-import { brokenAmong, loadCrafted, readSchool, startLoader } from "./craftedParts.mjs";
+import { brokenAmong, isCalled, loadCrafted, readSchool, startLoader } from "./craftedParts.mjs";
 
 const [schoolId, wanted = ""] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm flicker <school> [part of a file name]");
@@ -11,8 +11,8 @@ try {
   const { heightAt } = createHeightGrid(map.areaMeters, terrain);
   const { built, walls } = await loadCrafted((path) => server.ssrLoadModule(path), schoolId, heightAt);
   const isIndoors = (x, z) => walls.some((ring) => isInsideRing(ring, x, z));
-  const chosen = built.filter(({ name, parts }) => parts !== undefined && name.toLowerCase().includes(wanted.toLowerCase()));
-  const unseen = built.filter(({ skipped }) => skipped?.toLowerCase().includes(wanted.toLowerCase()));
+  const chosen = built.filter(({ name, parts }) => parts !== undefined && isCalled(name, wanted));
+  const unseen = built.filter(({ skipped }) => skipped !== undefined && isCalled(skipped, wanted));
   for (const { skipped } of unseen) say(`  not looked at: ${skipped}`);
   const broken = brokenAmong(unseen);
   for (const { name } of broken) say(`  BROKEN ${name}: it cannot be built, so nothing about it was checked`);

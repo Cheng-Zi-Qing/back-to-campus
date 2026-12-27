@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brokenAmong, builtOrSkipped, inSets } from "./craftedParts.mjs";
+import { brokenAmong, builtOrSkipped, inSets, isCalled } from "./craftedParts.mjs";
 
 const fail = () => {
   throw new Error("addPlainWall is not defined");
@@ -35,5 +35,11 @@ describe("builtOrSkipped", () => {
 
   it("only skips a builder that asks for something the check does not know", () => {
     expect(brokenAmong([builtOrSkipped("roofs.ts buildRoofs", (buildingId) => fail(buildingId), {})])).toEqual([]);
+  });
+});
+
+describe("isCalled", () => {
+  it.each([["indoor-track", true], ["indoorTrack", true], ["buildIndoor", true], ["", true], ["indoor-pool", false], ["--", false]])("finds a building by its place id or a part of its file name: %s", (wanted, expected) => {
+    expect(isCalled("indoorTrack.ts buildIndoorTrack", wanted)).toBe(expected);
   });
 });

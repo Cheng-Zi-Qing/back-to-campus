@@ -202,6 +202,20 @@ export function createRibbedPanelTextures(random: Random): SurfaceTextures {
   return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#8b8683", mortarPixels: 1.6, grain: 12000, blotches: 40, size });
 }
 
+export const PEBBLE_TILE_METERS = 3;
+const PEBBLES = { size: 1024, count: 14000, wide: [3, 9], lift: [-13, 13], relief: [120, 200] } as const;
+export type PebbleTone = Readonly<{ hue: number; saturation: number; light: number }>;
+
+export function createPebbleTextures(random: Random, { hue, saturation, light }: PebbleTone): SurfaceTextures {
+  const { size, count, wide, lift, relief } = PEBBLES;
+  const cement: Block = { x: -20, y: -20, width: size + 40, height: size + 40, hue, saturation, light, relief: 128 };
+  const pebbles = Array.from({ length: count }, (): Block => ({
+    x: randomBetween(random, 0, size - wide[1]), y: randomBetween(random, 0, size - wide[1]), width: randomBetween(random, wide[0], wide[1]), height: randomBetween(random, wide[0], wide[1]),
+    hue: hue + randomBetween(random, -8, 6), saturation: saturation * randomBetween(random, 0.6, 1.2), light: light + randomBetween(random, lift[0], lift[1]), relief: randomBetween(random, relief[0], relief[1]),
+  }));
+  return stoneSoon({ blocks: [cement, ...pebbles], seed: seedFrom(random), mortar: `hsl(${hue} ${saturation}% ${light}%)`, mortarPixels: 0, grain: 9000, blotches: 40, size });
+}
+
 type Coursing = Readonly<{ minHeight: number; maxHeight: number; minWidth: number; maxWidth: number; tileMeters: number }>;
 
 function layBlocks(random: Random, { minHeight, maxHeight, minWidth, maxWidth, tileMeters }: Coursing): Block[] {
