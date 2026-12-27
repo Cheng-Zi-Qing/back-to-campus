@@ -63,7 +63,7 @@ For anything newly added that the wind moves, write its direction into `src/atmo
 1. First run `pnpm sky <school>` (about 35 seconds). If it does not report the fault the user described, first add a check that does
 2. Change the numbers in `weather.ts` (the drawn look keeps its own light in `drawn.ownLight`); if that is not enough, change the shader (drawn look `src/look/drawnSky.ts`, realistic `src/atmosphere/photographedSky.ts`)
 3. Look at pictures: toward the sun, away from it, both sides, looking up, looking down from the air, on both clear day and sunset
-4. Run `pnpm sky` again, `pnpm facades` (about a minute) and `pnpm floodlights` after changing light, and `pnpm wind` too if you touched the wind; it is done only when they pass
+4. Run `pnpm sky` again, `pnpm daylight` ([MATERIALS.md](MATERIALS.md)), `pnpm facades` (about a minute) and `pnpm floodlights` after changing light, and `pnpm wind` too if you touched the wind; it is done only when they pass
 
 ## Known deviations
 

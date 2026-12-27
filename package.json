@@ -57,6 +57,7 @@
     "trees": "node tools/trees.mjs",
     "shadows": "node tools/shadows.mjs",
     "sky": "node tools/sky.mjs",
+    "daylight": "node tools/daylight.mjs",
     "facades": "node tools/facades.mjs",
     "names": "node tools/names.mjs",
     "signs": "node tools/signs.mjs",

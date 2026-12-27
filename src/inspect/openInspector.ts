@@ -22,6 +22,7 @@ export function openInspector({ plan, crafted, campus, picture, skies, rest, vie
   const { atmosphere } = skies;
   const { ground, growth, grown, builtOnce, planner, water, trees } = campus;
   const { renderer, scene, camera, composer, occlusion, withoutOcclusion, shafts, bloom, smoothEdges, drawnGrade } = picture;
+  const fullSun = atmosphere.sun.intensity;
   const standing = summary.buildings.filter(blocksWalkers);
   return withFreshShadows(createInspector({
     renderer, scene, camera, terrain: plan.filled, underfoot: plan.underfoot, world: plan.walkWorld, growAround: growth.growWithin,
@@ -34,5 +35,6 @@ export function openInspector({ plan, crafted, campus, picture, skies, rest, vie
     effects: createEffects({ renderer, composer, occlusion, withoutOcclusion, passes: { "sun shafts": shafts.pass, bloom, "smooth edges": smoothEdges, "drawn grade": drawnGrade } }),
     thingsOf: (part) => [...scene.children, ...grown.children].filter((thing) => partOf(thing) === part),
     sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: skies.blow, shadeAround: atmosphere.update,
+    shineSun: (share) => { atmosphere.sun.intensity = fullSun * share; },
   }), atmosphere);
 }

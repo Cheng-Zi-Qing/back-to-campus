@@ -1,6 +1,6 @@
 # Materials, color and light: the plan
 
-Status on 2026-12-27: a plan, nothing of it is built. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
+Status on 2026-12-27: step 1 has begun, its check is `pnpm daylight <school>`. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
 
 ## What is wrong today
 
@@ -8,7 +8,7 @@ Compared with `pnpm beside`: 25 views of three buildings (`Chemistry Building`, 
 
 | Fault | In the photos | Ours |
 |---|---|---|
-| Light too cold, shade too dark | Concrete is warm; under a tree one still sees leaves, bark and ground | Concrete is a neutral gray; trees and shade turn blackish and bluish |
+| Light as on a cloudy day | A sunlit wall is about five times as bright as the same wall in shade; concrete is warm | About twice as bright: with the sun switched off the picture hardly changes. Shade is too bright and too blue, concrete a neutral gray |
 | Glass is one flat dark blue | Every pane differs: trees, sky and the house opposite, a blind, a room | Nearly every pane is the same, and nothing nearby is mirrored |
 | Brick is too busy | An even wall from afar, small differences and traces of water up close | Broad blotches on `Lindquist Center`, a grid that repeats on `Chemistry Building` |
 | Leaves look like plastic | Light comes through them, yellow and green side by side | One dark green mass |
@@ -19,6 +19,15 @@ Measured on one stretch of concrete, South Madison Street, in three pairs of pic
 |---|---|---|
 | Photos | 79 to 81 | +7 to +10 |
 | Ours | 71 | +1 to +2 |
+
+Measured afterwards on nine pairs of sunlit and shaded patches of one material, each pair within one photo (eight views of five buildings and one stadium, 2015-10, 2024-06 and 2024-09):
+
+| Sunlit beside shade | Photos, middle half | Ours, middle value |
+|---|---|---|
+| How many times brighter | 4.7 to 7.7 | 2.2 |
+| How many times warmer (red to blue) | 0.9 to 1.3 | 1.5 |
+
+The first draft of this plan said that shade is too dark. By measurement it is the other way round; only the trees are too dark, and that is the leaves (step 4), not the light.
 
 **These numbers give a direction, not a target.** Street View sets its own exposure and color balance, and the hour and weather differ from ours. Do not tune one material until it matches one photo.
 
@@ -38,7 +47,7 @@ Each step is one branch and one pull request, and can be taken back alone.
 
 | | Step | What to try | Done when |
 |---|---|---|---|
-| 1 | Light and color | Balance of sun, sky and light from the ground; the curve that turns light into screen color (now ACES). First by day, then at sunset | The share of shade to sun on brick, concrete and trees lies within the spread of the photos; `pnpm sky`, `pnpm shadows`, `pnpm facades`, `pnpm floodlights` and `pnpm water` pass |
+| 1 | Light and color | Balance of sun, sky and light from the ground; the curve that turns light into screen color (now ACES). First by day, then at sunset | `pnpm daylight` passes; `pnpm sky`, `pnpm shadows`, `pnpm facades`, `pnpm floodlights` and `pnpm water` pass |
 | 2 | Glass | Mirror what stands around the building, not only the sky; small differences from pane to pane | Panes of one front are no longer alike, and trees and houses opposite can be told in them; the glow at night is unchanged |
 | 3 | Brick, stone and concrete | Take out the repeating grid and the blotches; fine differences and traces of water as the photos show them | No repeat can be measured from 50 m; the patchiness of `pnpm photo:surface` is near the photo |
 | 4 | Leaves | Light through the leaf, spread of greens within one crown | Lightness and spread of color lie within the photos, in sun and in shade |
@@ -65,6 +74,13 @@ Two other sessions are at work: one on buildings, one on the figure, flight and 
 
 ## Left open
 
-- Step 1 has not been measured against enough photos: `Lindquist Center` and `Chemistry Building` give a few usable patches only. Collect at least ten pairs of sunlit and shaded patches first, from different buildings and months
+- `pnpm daylight` rests on nine pairs, one fewer than planned: a tenth lay in the broken shade of a tree. The hour of each photo is not known, so the angle of the sun on the wall differs from ours
 - Which way of mirroring the surroundings is cheap enough for the glass is not known; it has to be measured
 - The drawn look keeps its own light (`drawn.ownLight` in `src/atmosphere/weather.ts`) and is not part of this plan
+
+## Light beside photos: `pnpm daylight <school> [folder]`
+
+- `schools/<school>/golden/daylight.json` holds pairs of patches: the same material in the sun and in shade **within one photo**, because every photo has its own exposure and color balance. `sunBox` and `shadeBox` are left, top, right, bottom in percent of the photo; `ours` is a patch of that material in our picture on which the sun falls
+- `factory/sunny_pairs.py <school> <folder with photos>` reads the colors from the photos and refuses patches that are burnt out. No patch in the broken shade of a tree, and none across two materials
+- Our picture is taken twice from the camera of the photo, with and without the sun, so the two values come from the same spot
+- It reports when our middle value leaves the middle half of the photos. At least eight pairs are needed
