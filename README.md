@@ -88,7 +88,7 @@ This is a beta. You can walk, fly, switch between a realistic and a drawn look, 
 What the agent reads is in [AGENTS.md](AGENTS.md): its to-do list, workflows, commands, and where everything is.
 
 - [Design](docs/DESIGN.md), [adding a school](docs/ROLLOUT.md), [finding photos](docs/PHOTOS.md)
-- [Buildings](docs/BUILDING.md), [ground and roads](docs/GROUND.md), [connections between buildings](docs/CONNECTIONS.md), [one feature at a time](docs/FEATURE.md)
+- [Buildings](docs/BUILDING.md), [ground and roads](docs/GROUND.md), [materials, color and light](docs/MATERIALS.md), [connections between buildings](docs/CONNECTIONS.md), [one feature at a time](docs/FEATURE.md)
 - [Techniques and lessons](docs/DETAIL_PLAYBOOK.md), [the loop](docs/LOOP.md), [long sessions](docs/SESSIONS.md)
 - [Asset sources and licences](data/SOURCES.md)
 
