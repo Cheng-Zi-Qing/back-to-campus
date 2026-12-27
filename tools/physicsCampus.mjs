@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { readSchool, startLoader } from "./craftedParts.mjs";
 import { stretchesTo, walksFrom } from "./walkRoutes.mjs";
+import { wallsOnTheGround } from "./raisedBlocks.mjs";
 
 const EDGE_OF_MAP = 5;
 const BESIDE = 1.2;
@@ -33,7 +34,8 @@ export async function openCampus(schoolId) {
   const roofs = createHeightGrid(map.areaMeters, new Int16Array(scan.buffer, scan.byteOffset, scan.length / 2));
   const { topAt } = createVolumes(map.buildings, { ...crafted, roofAt: roofs.heightAt });
   const walk = await openCampusWalk(map, { heights, crafted, topAt });
-  const { walls, decks, terrain } = walk;
+  const { decks, terrain } = walk;
+  const walls = wallsOnTheGround(walk.walls, { rails: crafted.rails ?? [], heightAt: terrain.heightAt });
   const flyer = flyerOf(walk.body);
   const { west, east, north, south } = map.areaMeters;
   const isInside = ({ x, z }) => x > west + EDGE_OF_MAP && x < east - EDGE_OF_MAP && z > north + EDGE_OF_MAP && z < south - EDGE_OF_MAP;
