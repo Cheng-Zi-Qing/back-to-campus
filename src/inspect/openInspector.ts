@@ -12,6 +12,7 @@ import { createEffects } from "./effects";
 import { withFreshShadows } from "./freshShadows";
 import { createInspector } from "./inspector";
 import type { Inspector } from "./inspector";
+import { createPaneMarks } from "./paneMarks";
 import { createSunSwitch } from "./sunSwitch";
 
 const TRIED_WAYS: ReadonlySet<string> = new Set(["footway", "path", "steps", "pedestrian", "cycleway", "service"]);
@@ -35,6 +36,6 @@ export function openInspector({ plan, crafted, campus, picture, skies, rest, vie
     effects: createEffects({ renderer, composer, occlusion, withoutOcclusion, passes: { "sun shafts": shafts.pass, bloom, "smooth edges": smoothEdges, "drawn grade": drawnGrade } }),
     thingsOf: (part) => [...scene.children, ...grown.children].filter((thing) => partOf(thing) === part),
     sun: atmosphere.visibleSun, light: atmosphere.lightDirection, blow: skies.blow, shadeAround: atmosphere.update,
-    shineSun: createSunSwitch(atmosphere.sun),
+    shineSun: createSunSwitch(atmosphere.sun), markPanes: createPaneMarks(scene, bloom),
   }), atmosphere);
 }

@@ -1,4 +1,5 @@
 import { MathUtils } from "three";
+import type { PaneMark } from "./paneMarks";
 import type { Camera, Object3D, Scene, Vector3, WebGLRenderer } from "three";
 import type { Deck } from "../world/bridges";
 import type { HeightGrid } from "../world/heightGrid";
@@ -34,13 +35,14 @@ type PlantedTree = Parameters<typeof leavesOverBridges>[0][number] & Parameters<
 type Campus = Readonly<{
   renderer: WebGLRenderer; scene: Scene; terrain: HeightGrid; underfoot: HeightGrid; world: WalkWorld; growAround: (spot: Spot, meters: number) => void;
   solids: ReadonlySet<Object3D>; covers: readonly Object3D[]; decks: readonly Deck[]; walls: readonly Ring[]; buildings: readonly Ring[]; trees: readonly PlantedTree[]; lamps: readonly Spot[]; signs: readonly Spot[]; walks: Parameters<typeof walkFaults>[0]; waterLevel: number;
-  standAt: (sight: Sight | undefined) => void; draw: () => void; showWhole: () => void; effects: Readonly<Record<string, () => () => void>>; thingsOf: (part: Part) => readonly Object3D[]; camera: Camera; sun: Vector3; light: Vector3; blow: (seconds: number) => void; shadeAround: (spot: Vector3) => void; shineSun: (share: number) => void;
+  standAt: (sight: Sight | undefined) => void; draw: () => void; showWhole: () => void; effects: Readonly<Record<string, () => () => void>>; thingsOf: (part: Part) => readonly Object3D[]; camera: Camera; sun: Vector3; light: Vector3; blow: (seconds: number) => void; shadeAround: (spot: Vector3) => void; shineSun: (share: number) => void; markPanes: (mark: PaneMark) => void;
 }>;
-export type Inspector = Readonly<{ shineSun: (share: number) => void; lateShadows: (metersAhead: number) => number; standAt: (sight: Sight | undefined) => void; eye: () => readonly number[]; frame: (without: Hidden | undefined, frames: number) => FrameWork; effects: () => readonly string[]; saving: (effect: string, pairs: number) => Saving; walls: (views: readonly WallView[]) => number[]; colors: (spots: readonly Spot[], square: Readonly<{ meters: number; cells: number }>) => ReturnType<typeof colorsFromAbove>; edges: (view: Readonly<{ sight: Sight; lines: readonly SightLine[] }>) => SeenEdge[][]; heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; walkways: () => WalkFault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; mirrors: () => ReturnType<typeof skyInMirrors>; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
+export type Inspector = Readonly<{ shineSun: (share: number) => void; markPanes: (mark: PaneMark) => void; lateShadows: (metersAhead: number) => number; standAt: (sight: Sight | undefined) => void; eye: () => readonly number[]; frame: (without: Hidden | undefined, frames: number) => FrameWork; effects: () => readonly string[]; saving: (effect: string, pairs: number) => Saving; walls: (views: readonly WallView[]) => number[]; colors: (spots: readonly Spot[], square: Readonly<{ meters: number; cells: number }>) => ReturnType<typeof colorsFromAbove>; edges: (view: Readonly<{ sight: Sight; lines: readonly SightLine[] }>) => SeenEdge[][]; heights: (patch: Patch, cellsPerMeter: number) => number[]; faults: (patch: Patch) => Fault[]; walkways: () => WalkFault[]; crowns: () => Crown[]; sky: (seconds: number) => SkyMoment; mirrors: () => ReturnType<typeof skyInMirrors>; haze: () => Haze; shadowsOff: () => number; sunAngles: () => Readonly<{ heading: number; elevation: number }> }>;
 
-export function createInspector({ renderer, scene, terrain, underfoot, world, growAround, solids, covers, decks, walls, buildings, trees, lamps, signs, walks, waterLevel, standAt, draw, showWhole, effects, thingsOf, camera, sun, light, blow, shadeAround, shineSun }: Campus): Inspector {
+export function createInspector({ renderer, scene, terrain, underfoot, world, growAround, solids, covers, decks, walls, buildings, trees, lamps, signs, walks, waterLevel, standAt, draw, showWhole, effects, thingsOf, camera, sun, light, blow, shadeAround, shineSun, markPanes }: Campus): Inspector {
   return {
     shineSun,
+    markPanes,
     standAt,
     eye: () => camera.position.toArray(),
     frame: (without, frames) => drawFrames(renderer, { draw, thingsOf }, { without, frames }),
