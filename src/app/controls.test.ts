@@ -6,7 +6,7 @@ const drag = (movementX: number, movementY: number, buttons = 1): Event => Objec
 
 function set(isBusy = false) {
   const [page, stage] = [new EventTarget(), new EventTarget()];
-  const press = { atlas: vi.fn(), language: vi.fn(), look: vi.fn(), photo: vi.fn(), sound: vi.fn(), time: vi.fn() };
+  const press = { atlas: vi.fn(), language: vi.fn(), look: vi.fn(), photo: vi.fn(), sound: vi.fn(), time: vi.fn(), view: vi.fn() };
   return { page, stage, press, controls: createControls({ page, stage, isBusy: () => isBusy }, press) };
 }
 

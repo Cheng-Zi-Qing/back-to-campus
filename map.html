@@ -14,13 +14,16 @@
     <ul class="overlay keys">
       <li><b>W A S D</b> <span data-say="walk">Walk</span></li>
       <li><b data-say="dragKey">Drag</b> <span data-say="look">Look around</span></li>
-      <li><b data-say="spaceKey">Space / C</b> <span data-say="fly">Jump, hold to fly / down</span></li>
+      <li><b data-say="spaceKey">Space / C</b> <span data-say="fly">Jump, E hawk, Shift board</span></li>
       <li><b>T</b> <span data-say="day">Day / sunset</span></li>
     </ul>
     <div class="switches">
       <button id="language" class="switch switch-text" type="button" data-key="L" data-say="otherLanguage" data-say-label="switchLanguage" aria-label="Switch language">中文</button>
       <button id="sound" class="switch" type="button" data-key="V" data-say-label="soundOff" aria-label="Turn sound off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 3.5v-11L8 10Z" /><path class="sound-waves" d="M15 9.5a3.5 3.5 0 0 1 0 5M17.3 7a7 7 0 0 1 0 10" /><path class="sound-cross" d="m15.5 10 4 4M19.5 10l-4 4" /></svg>
+      </button>
+      <button id="view" class="switch" type="button" disabled data-key="B" data-say-label="otherView" aria-label="From behind / through the eyes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.500" r="2.800" /><path d="M6.500 19.500c0-5 2-8 5.500-8s5.500 3 5.500 8" /></svg>
       </button>
       <button id="camera" class="switch" type="button" data-key="F" data-say-label="takePhoto" aria-label="Take a photo">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.6l1.5-2.5h5.8L16.4 8H20v10.5H4Z" /><circle cx="12" cy="13" r="3.2" /></svg>

@@ -40,6 +40,12 @@ describe("a body on the campus", () => {
     expect(walkEast(body, { x: -2, y: 0, z: 0 }, { seconds: 8 }).y).toBeLessThan(1);
   });
 
+  it.each([1.45, 1.73, 2.5])("does not climb a slope of %s step by step, straight on or at an angle", async (slope) => {
+    const body = await open(groundOf(rampOf(slope)));
+    expect(walkEast(body, { x: -2, y: 0, z: 0 }, { seconds: 8 }).y).toBeLessThan(1);
+    expect(walkEast(body, { x: -2, y: 0, z: 0 }, { seconds: 8, heading: EAST + 0.6 }).y).toBeLessThan(1);
+  });
+
   it("slides down a slope of 60 degrees when it stands still", async () => {
     const body = await open(groundOf(rampOf(1.73)));
     const here = walkEast(body, { x: 3, y: 3 * 1.73, z: 0 }, { seconds: 4, forward: 0 });
@@ -56,6 +62,13 @@ describe("a body on the campus", () => {
     const ledge = (y: number): Solid => ({ kind: "slab", from: { x: 2, y, z: 0 }, to: { x: 30, y, z: 0 }, width: 4 });
     expect(walkEast(await open(flat, [ledge(0.15)]), { x: 0, y: 0, z: 0 }, { seconds: 3 }).y).toBeCloseTo(0.15, 1);
     expect(walkEast(await open(flat, [ledge(0.5)]), { x: 0, y: 0, z: 0 }, { seconds: 3 }).x).toBeLessThan(2);
+  });
+
+  it.each([0.1, 0.2, 0.25, 0.29, 0.32])("walks onto a step of %s m, straight on and at an angle, and from a standstill beside it", async (y) => {
+    const body = await open(flat, [{ kind: "slab", from: { x: 2, y, z: 0 }, to: { x: 30, y, z: 0 }, width: 40 }]);
+    expect(walkEast(body, { x: 0, y: 0, z: 0 }, { seconds: 4 }).y).toBeCloseTo(y, 1);
+    expect(walkEast(body, { x: 0, y: 0, z: 0 }, { seconds: 5, heading: EAST + 0.6 }).y).toBeCloseTo(y, 1);
+    expect(walkEast(body, { x: 1.7, y: 0, z: 0 }, { seconds: 3 }).y).toBeCloseTo(y, 1);
   });
 
   it("is stopped by a trunk and slides past it when it stands to one side", async () => {
@@ -116,5 +129,81 @@ describe("a body on the campus", () => {
     let here = body.step(STILL);
     for (let tick = 0; tick < 300; tick++) here = body.step({ ...STILL, forward: -1 });
     expect(here.x).toBeGreaterThan(3);
+  });
+
+  describe("on the board", () => {
+    const rideEast = (body: CampusBody, seconds: number): Spot => walkEast(body, { x: -40, y: 0, z: 0 }, { seconds, isRunning: true });
+    const way = (body: CampusBody): string => body.movement().way;
+
+    it("rolls over a kerb, and gets off at stairs", async () => {
+      const kerb = await open(flat, [{ kind: "slab", from: { x: -20, y: 0.15, z: 0 }, to: { x: 60, y: 0.15, z: 0 }, width: 8 }]);
+      expect(rideEast(kerb, 4).y).toBeCloseTo(0.15, 1);
+      expect(way(kerb)).toBe("board");
+      const steps = Array.from({ length: 6 }, (_, step): Solid => ({ kind: "slab", from: { x: -20 + step * 0.35, y: (step + 1) * 0.16, z: 0 }, to: { x: 60, y: (step + 1) * 0.16, z: 0 }, width: 8 }));
+      const stairs = await open(flat, steps);
+      let here = stairs.place({ x: -40, y: 0, z: 0 });
+      const ways = Array.from({ length: 300 }, () => {
+        here = stairs.step({ ...STILL, forward: 1, isRunning: true });
+        return here.x > -19.6 && here.x < -18.6 ? way(stairs) : undefined;
+      });
+      expect(ways).toContain("foot");
+      expect(here.y).toBeCloseTo(0.96, 1);
+    });
+
+    it("loses its speed at a wall and only the part into it when it grazes one", async () => {
+      const wall: Solid = { kind: "wall", ring: [[0, -60], [2, -60], [2, 60], [0, 60]], foot: -1, top: 4 };
+      const head = await open(flat, [wall]);
+      rideEast(head, 5);
+      expect(way(head)).toBe("foot");
+      const grazing = await open(flat, [wall]);
+      let here = grazing.place({ x: -6, y: 0, z: -40 });
+      for (let tick = 0; tick < 240; tick++) here = grazing.step({ ...STILL, forward: 1, isRunning: true, heading: Math.PI + 0.25 });
+      expect(here.x).toBeLessThan(0);
+      expect(here.z).toBeGreaterThan(-15);
+      expect(way(grazing)).toBe("board");
+    });
+
+    it("flies off an edge and lands rolling", async () => {
+      const body = await open(flat, [{ kind: "slab", from: { x: -60, y: 0.8, z: 0 }, to: { x: -20, y: 0.8, z: 0 }, width: 8 }]);
+      body.place({ x: -45, y: 0.8, z: 0 });
+      const ways = Array.from({ length: 300 }, () => { body.step({ ...STILL, forward: 1, isRunning: true }); return way(body); });
+      expect(ways.filter((now, index) => now !== ways[index - 1])).toEqual(["foot", "board", "air", "board"]);
+    });
+  });
+
+  describe("as a hawk", () => {
+    const over = { west: -10, east: 10 } as const;
+    const topAt = (x: number): number => (x > over.west && x < over.east ? 8 : Number.NEGATIVE_INFINITY);
+    const soar = (body: CampusBody, seconds: number, input: Partial<BodyInput>): Spot => Array.from({ length: Math.round(seconds / TICK) }).reduce<Spot>(() => body.step({ ...STILL, ...input }), body.step({ ...STILL, transforms: body.movement().way !== "hawk" }));
+
+    it("is stopped by the same walls as on foot", async () => {
+      const body = await open(flat, [{ kind: "wall", ring: [[3, -30], [4, -30], [4, 30], [3, 30]], foot: -1, top: 40 }]);
+      body.place({ x: -5, y: 0, z: 0 });
+      expect(soar(body, 3, { forward: 1, isRunning: true }).x).toBeLessThan(3);
+    });
+
+    it("lands on a roof, and walks off its edge", async () => {
+      const body = await createCampusBody({ terrain: flat, solids: [], waterLevel: DRY, topAt });
+      body.place({ x: -20, y: 0, z: 0 });
+      soar(body, 2, { up: 1 });
+      soar(body, 2.6, { forward: 1 });
+      const landed = soar(body, 4, { up: -1 });
+      expect(landed.y).toBeCloseTo(8, 1);
+      expect(body.movement().way).toBe("foot");
+      let here = landed;
+      for (let tick = 0; tick < 900; tick++) here = body.step({ ...STILL, forward: 1 });
+      expect(here.x).toBeGreaterThan(10);
+      expect(here.y).toBeCloseTo(0, 1);
+    });
+
+    it("skims over water as a hawk and swims only as a person", async () => {
+      const body = await open(groundOf(() => -4), [], 0);
+      body.place({ x: 0, y: 3, z: 0 });
+      expect(soar(body, 5, { up: -1 }).y).toBeCloseTo(0, 1);
+      expect(body.movement().way).toBe("hawk");
+      body.step({ ...STILL, transforms: true });
+      for (let tick = 0; tick < 120; tick++) body.step(STILL);
+      expect(body.movement().way).toBe("water");
+    });
   });
 });

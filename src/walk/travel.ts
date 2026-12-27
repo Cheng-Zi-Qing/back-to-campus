@@ -1,57 +1,85 @@
+import { HOVERING } from "../motion/hawk";
+import type { Velocity } from "../motion/hawk";
+import type { Way } from "../motion/ways";
 import type { CampusBody, Footing, Spot } from "../physics/campusBody";
-import { stepFlyerOutside } from "./flyer";
 import { stepWalker } from "./walker";
 import type { WalkWorld } from "./walker";
 
-export type TravelInput = Readonly<{ forward: number; right: number; up: number; heading: number; pitch: number; isRunning: boolean; seconds: number }>;
+export type TravelInput = Readonly<{ forward: number; right: number; up: number; heading: number; pitch: number; isRunning: boolean; transforms?: boolean; seconds: number }>;
+export type Motion = Readonly<{ way: Way; hasBoard: boolean; velocity: Velocity; thrust: Velocity; isGrounded: boolean; landedAt: number; kick: number }>;
 export type Travel = Readonly<{
   spot: () => Spot;
+  motion: () => Motion;
   footing: () => Footing | undefined;
+  clearShare: (from: Spot, to: Spot) => number;
+  groundUnder: (x: number, z: number, fromY: number) => number;
   goTo: (place: Readonly<{ x: number; z: number }>) => void;
   embody: (body: CampusBody) => void;
+  feelGrass: (isGrassAt: (spot: Spot) => boolean) => void;
   step: (input: TravelInput) => Spot;
 }>;
 
-export const HOLD_TO_FLY_SECONDS = 0.35;
 const FROM_ABOVE = 0.5;
+const SIGHT_STEP = 0.2;
+const SIGHT_MARGIN = 0.2;
 
 const NO_BUILDINGS = (): number => Number.NEGATIVE_INFINITY;
 
 export function createTravel(world: WalkWorld, topAt: (x: number, z: number, feet: number) => number = NO_BUILDINGS): Travel {
   let spot: Spot = { x: 0, y: 0, z: 0 };
   let body: CampusBody | undefined;
-  let isFlying = false;
-  let heldUp = 0;
+  let isGrassAt = (_: Spot): boolean => false;
+  let isUpHeld = false;
+  let isHawkAwaited = false;
+  let velocity = HOVERING;
 
   const standAt = (place: Spot): Spot => (body === undefined ? place : body.place({ ...place, y: body.surfaceBelow(place) }));
 
-  function fly(input: TravelInput): Spot {
-    const flight = stepFlyerOutside(spot, input, { groundAt: world.surfaceAt, topAt });
-    const hasLanded = !flight.isFlying && body !== undefined;
-    isFlying = flight.isFlying;
-    return hasLanded ? standAt({ ...flight.position, y: flight.position.y + FROM_ABOVE }) : flight.position;
-  }
-
-  function onFoot(input: TravelInput): Spot {
-    if (body === undefined) return stepWalker(spot, input, world);
-    return body.step({ ...input, isJumping: input.up > 0 && heldUp === 0 });
+  function moved({ up, ...input }: TravelInput): Spot {
+    if (body === undefined) {
+      isHawkAwaited = isHawkAwaited !== (input.transforms ?? false);
+      return stepWalker(spot, input, world);
+    }
+    const transforms = isHawkAwaited || (input.transforms ?? false);
+    isHawkAwaited = false;
+    return body.step({ ...input, transforms, up, isJumping: up > 0 && !isUpHeld, isOnGrass: isGrassAt(spot) });
   }
 
   return {
     spot: () => spot,
-    footing: () => (isFlying ? undefined : body?.footing()),
+    motion: () => {
+      const footing = body?.footing();
+      const { way = "foot", hasBoard = false, thrust = HOVERING, kick = 0 } = body?.movement() ?? {};
+      return { way, hasBoard, velocity, thrust, kick, isGrounded: footing?.isGrounded ?? true, landedAt: footing?.landedAt ?? 0 };
+    },
+    clearShare: (from, to) => {
+      const long = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
+      const isIndoors = from.y < topAt(from.x, from.z, from.y);
+      const steps = Math.ceil(long / SIGHT_STEP);
+      const hidden = Array.from({ length: steps }, (_, step) => (step + 1) / steps).find((share) => {
+        const [x, y, z] = [from.x + (to.x - from.x) * share, from.y + (to.y - from.y) * share, from.z + (to.z - from.z) * share];
+        return y < world.surfaceAt(x, z, from.y) + SIGHT_MARGIN || (!isIndoors && y < topAt(x, z, y));
+      });
+      const open = hidden === undefined ? 1 : Math.max(0, hidden - 1 / steps);
+      const beforeSolid = body?.clearShare?.(from, to) ?? 1;
+      return Math.min(open, beforeSolid === 1 ? 1 : Math.max(0, beforeSolid - SIGHT_MARGIN / long));
+    },
+    footing: () => body?.footing(),
+    groundUnder: (x, z, fromY) => body?.surfaceUnder({ x, y: fromY, z }) ?? world.surfaceAt(x, z, fromY),
     goTo: ({ x, z }) => {
-      [isFlying, heldUp] = [false, 0];
+      [isUpHeld, velocity] = [false, HOVERING];
       spot = standAt({ x, y: body === undefined ? world.surfaceAt(x, z, Number.POSITIVE_INFINITY) : Number.POSITIVE_INFINITY, z });
     },
+    feelGrass: (asked) => { isGrassAt = asked; },
     embody: (arrived) => {
       body = arrived;
-      if (!isFlying) spot = standAt({ ...spot, y: spot.y + FROM_ABOVE });
+      spot = standAt({ ...spot, y: spot.y + FROM_ABOVE });
     },
     step: (input) => {
-      const takesOff = input.up > 0 && (body === undefined || heldUp >= HOLD_TO_FLY_SECONDS);
-      spot = isFlying || takesOff ? fly(input) : onFoot(input);
-      heldUp = input.up > 0 ? heldUp + input.seconds : 0;
+      const before = spot;
+      spot = moved(input);
+      if (input.seconds > 0) velocity = { x: (spot.x - before.x) / input.seconds, y: (spot.y - before.y) / input.seconds, z: (spot.z - before.z) / input.seconds };
+      isUpHeld = input.up > 0;
       return spot;
     },
   };

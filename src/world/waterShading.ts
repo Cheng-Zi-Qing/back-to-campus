@@ -14,6 +14,16 @@ const SHARED_HEADER = /* glsl */ `
   uniform sampler2D uSunReach;
   uniform vec4 uSunArea;
   uniform float uBleach;
+  uniform vec4 uWash;
+
+  vec3 pressedByWings( vec3 surfaceNormal, vec2 spot ) {
+    if ( uWash.z <= 0.0 ) return surfaceNormal;
+    vec2 out_ = spot - uWash.xy;
+    float far = length( out_ ) + 0.001;
+    float blown = uWash.z * exp( - pow( far / ( uWash.w * 2.2 ), 2.0 ) ) * smoothstep( 0.0, 0.35, far );
+    float rings = sin( far * 7.5 - time * 19.0 ) * 0.55 + sin( far * 19.0 - time * 41.0 + sin( atan( out_.y, out_.x ) * 7.0 ) * 1.5 ) * 0.4;
+    return normalize( surfaceNormal + vec3( out_.x, 0.0, out_.y ) / far * rings * blown );
+  }
 
   vec3 asBleachedAsTheSky( vec3 light ) {
     float bright = dot( light, vec3( 0.2126, 0.7152, 0.0722 ) );
@@ -41,10 +51,12 @@ const GLITTER_WHERE_THE_SUN_SHINES: ShaderEdit = [
   "specularLight *= texture2D( uSunReach, ( worldPosition.xz - uSunArea.xy ) / uSunArea.zw ).r;\nvec2 viewRight =",
 ];
 
+const PRESSED_BY_WINGS: ShaderEdit = ["vec3 diffuseLight = vec3(0.0);", "surfaceNormal = pressedByWings( surfaceNormal, worldPosition.xz );\nvec3 diffuseLight = vec3(0.0);"];
+
 export function shadeWater(material: ShaderMaterial, { header, edits, uniforms, random }: WaterShading): void {
-  Object.assign(material.uniforms, uniforms, { uWaves: { value: waveTexture(random) }, uBodyLight: { value: new Color(1, 1, 1) }, uBleach: { value: 0 }, uSunReach: { value: null }, uSunArea: { value: new Vector4(0, 0, 1, 1) } });
+  Object.assign(material.uniforms, uniforms, { uWaves: { value: waveTexture(random) }, uBodyLight: { value: new Color(1, 1, 1) }, uBleach: { value: 0 }, uWash: { value: new Vector4(0, 0, 0, 1) }, uSunReach: { value: null }, uSunArea: { value: new Vector4(0, 0, 1, 1) } });
   const opening: ShaderEdit = ["void main() {", `${SHARED_HEADER}${header}\nvoid main() {`];
-  material.fragmentShader = [opening, ...edits, GLITTER_WHERE_THE_SUN_SHINES].reduce((shader, [from, to]) => {
+  material.fragmentShader = [opening, ...edits, PRESSED_BY_WINGS, GLITTER_WHERE_THE_SUN_SHINES].reduce((shader, [from, to]) => {
     if (!shader.includes(from)) throw new InvariantError(`Water shader no longer contains: ${from}`);
     return shader.replace(from, to);
   }, material.fragmentShader);

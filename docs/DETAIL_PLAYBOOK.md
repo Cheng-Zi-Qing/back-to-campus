@@ -1705,3 +1705,5 @@ Round 88 made `Stuit Hall` and corrected `Voxman Music Building`, whose west sid
 - See a new test fail before believing it. The test for a cornice that ran through a wall passed on the faulty version as well
 
 Parts made for this: `addBlockCornice` (cornice with a row of blocks, level or along a gable), `addArchedDormer`, `addSashWindow` and `addTripleWindow`.
+- **What the visitor uses comes before what is far away.** Body and figure waited until the whole campus had grown: the first view stood after 2.7 s, the figure came after 20 s, and E did nothing in between. Loaded right after the first view they come after 6.5 s; what is not ready yet is dim, and an early key press is remembered
+- **Seat a thing on all its feet.** The skateboard was placed by the height under the body and one slope: right on a flat floor, 2 to 9 cm in the ground in turns, on bumps and at kerbs. The check now rides at random and measures every wheel

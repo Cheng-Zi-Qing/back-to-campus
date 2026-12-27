@@ -8,4 +8,4 @@ export function poseFrom(hash: string): Pose | undefined {
   return { x, z, heading, pitch };
 }
 
-export const asksFor = (search: string, tool: "inspect" | "film"): boolean => new URLSearchParams(search).has(tool);
+export const asksFor = (search: string, tool: "inspect" | "film" | "eyes"): boolean => new URLSearchParams(search).has(tool);

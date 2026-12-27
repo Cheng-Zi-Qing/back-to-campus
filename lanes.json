@@ -1,7 +1,7 @@
 {
   "lanes": {
     "buildings": ["src/architecture/", "src/world/buildings/", "src/world/signs/", "factory/", "docs/BUILDING.md", "docs/CONNECTIONS.md", "docs/PHOTOS.md"],
-    "surroundings": ["src/atmosphere/", "src/look/", "src/assets/", "src/physics/", "src/walk/", "src/sound/", "src/sunset/", "src/world/", "docs/GROUND.md", "docs/SKY.md", "docs/WATER.md", "docs/PHYSICS.md", "docs/RUNTIME.md"]
+    "surroundings": ["src/atmosphere/", "src/look/", "src/assets/", "src/physics/", "src/walk/", "src/motion/", "src/figure/", "src/sound/", "src/sunset/", "src/world/", "docs/GROUND.md", "docs/SKY.md", "docs/WATER.md", "docs/PHYSICS.md", "docs/MOTION.md", "docs/FIGURE.md", "docs/RUNTIME.md"]
   },
   "assembly": { "file": "src/mapViewer.ts", "lines": 230, "functions": 4 },
   "agreements": {

@@ -8,12 +8,14 @@ export const KEYS = {
   run: ["ShiftLeft", "ShiftRight"],
   up: ["Space"],
   down: ["KeyC"],
+  transform: ["KeyE"],
   time: ["KeyT"],
   atlas: ["KeyN"],
   language: ["KeyL"],
   look: ["KeyP"],
   photo: ["KeyF"],
   sound: ["KeyV"],
+  view: ["KeyB"],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
 export type Action = keyof typeof KEYS;

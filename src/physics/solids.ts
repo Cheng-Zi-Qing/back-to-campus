@@ -11,6 +11,8 @@ import type { Ring } from "../world/rings";
 import { planStairs } from "../world/stairs";
 import { createWalkWorld } from "../world/surface";
 import { clearOfBridges } from "../world/treesBesideBridges";
+import { indexRamps, kerbSections, planKerb } from "../world/streets/kerbs";
+import type { KerbSection } from "../world/streets/kerbs";
 import { easedSlopes } from "./easedSlopes";
 import { gridOfSegments, meet } from "./segmentGrid";
 import type { Segment, SegmentGrid } from "./segmentGrid";
@@ -20,7 +22,8 @@ export type Post = Readonly<{ kind: "post"; what: "tree" | "lamp"; x: number; z:
 export type Wall = Readonly<{ kind: "wall"; ring: Ring; open?: readonly Ring[]; foot: number; top: number }>;
 export type Slab = Readonly<{ kind: "slab"; from: DeckPoint; to: DeckPoint; width: number }>;
 export type Fence = Readonly<{ kind: "fence"; from: DeckPoint; to: DeckPoint }>;
-export type Solid = Post | Wall | Slab | Fence;
+export type Kerb = Readonly<{ kind: "kerb"; sections: readonly KerbSection[] }>;
+export type Solid = Post | Wall | Slab | Fence | Kerb;
 export type SolidSources = CampusGround & Readonly<{ plants: readonly LandmarkPlant[]; lamps: NonNullable<SchoolLandmarks["lamps"]> }>;
 
 export const FENCE_HEIGHT = 1.1;
@@ -39,6 +42,7 @@ const STAIR_LIFT = 0.1;
 const FENCE_INSET = 0.08;
 const FENCE_PIECE = 1.5;
 const OPENING = 1.5;
+const KERB_PIECE = 10;
 const LEAST_GAP = 0.3;
 const MOST_GAP = 2.5;
 const APPROACH_SLOPE = 0.5;
@@ -56,7 +60,9 @@ export function campusSolids(summary: MapSummary, sources: SolidSources): Solid[
   const walks = summary.lines.filter(({ kind, tunnel, bridge }) => WALKED.has(kind) && !tunnel && !bridge);
   const openings = gridOfSegments(summary.lines.filter(({ tunnel }) => !tunnel).map(({ points }) => points));
   const walkGrid = gridOfSegments(walks.map(({ points }) => points));
+  const ramps = indexRamps(summary.ramps);
   return [
+    ...summary.kerbs.flatMap((kerb) => kerbsOf(kerbSections(planKerb(kerb, ramps), heightAt))),
     ...clearOfBridges([...summary.trees, ...plants], [...decks, ...crafted.decks], heightAt).map((tree) => post("tree", tree, { radius: Math.max(THINNEST_TRUNK, tree.crownRadius * TRUNK_FOOT) })),
     ...lamps.map((lamp) => post("lamp", lamp, { radius: LAMP_RADIUS, footing: lampGround })),
     ...wallsAround(summary, sources).map(({ ring, open }): Wall => ({ ...wallOn(ring, heightAt, isKerbAcross(ring, walkGrid) ? KERB_LIP : OVERHEAD), ...(open === undefined ? {} : { open }) })),
@@ -81,6 +87,8 @@ function isKerbAcross(ring: Ring, walks: SegmentGrid): boolean {
   if (sides.length !== 4 || Math.min(...sides.map(([from, to]) => Math.hypot(to[0] - from[0], to[1] - from[1]))) > THIN_WALL) return false;
   return sides.some((side) => walks.near(side, 0).some((walk) => meet(walk, side)));
 }
+
+const kerbsOf = (sections: readonly KerbSection[]): Kerb[] => Array.from({ length: Math.ceil((sections.length - 1) / KERB_PIECE) }, (_, piece) => ({ kind: "kerb", sections: sections.slice(piece * KERB_PIECE, (piece + 1) * KERB_PIECE + 1) }));
 
 type Side = Readonly<{ x: number; z: number }>;
 const directionOf = (from: DeckPoint, to: DeckPoint): Side => {
@@ -150,7 +158,13 @@ function approachesOf({ points, width }: Deck, heightAt: HeightAt): Slab[] {
 
 export function boundsOf(solid: Solid): Bounds {
   if (solid.kind === "post") return { west: solid.x - solid.radius, east: solid.x + solid.radius, north: solid.z - solid.radius, south: solid.z + solid.radius };
+  if (solid.kind === "kerb") return boundsOfSpots(solid.sections.flatMap(({ foot, end }) => [foot, end]));
   const [plan, reach] = solid.kind === "wall" ? [solid.ring, 0] : [[[solid.from.x, solid.from.z], [solid.to.x, solid.to.z]] as const, solid.kind === "slab" ? solid.width / 2 : 0];
   const [across, along] = [plan.map(([x]) => x), plan.map(([, z]) => z)];
   return { west: Math.min(...across) - reach, east: Math.max(...across) + reach, north: Math.min(...along) - reach, south: Math.max(...along) + reach };
+}
+
+function boundsOfSpots(spots: readonly KerbSection["foot"][]): Bounds {
+  const [across, along] = [spots.map(([x]) => x), spots.map(([, , z]) => z)];
+  return { west: Math.min(...across), east: Math.max(...across), north: Math.min(...along), south: Math.max(...along) };
 }

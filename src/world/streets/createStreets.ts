@@ -11,7 +11,7 @@ import { middleOf } from "../rings";
 import type { Ring } from "../rings";
 import { drapedHeight } from "./drape";
 import type { HeightAt } from "./drape";
-import { indexRamps, KERB, planKerb } from "./kerbs";
+import { indexRamps, kerbSections, planKerb } from "./kerbs";
 import { jointsOf, markingsOf } from "../workAhead";
 import type { Joint } from "./planJoints";
 import { planStalls } from "./planStalls";
@@ -26,8 +26,6 @@ const FILL_LIFT = 0.008;
 const JOINT_LIFT = 0.006;
 const JOINT = { sealed: [0.045, 0.045, 0.05], sawn: [0.13, 0.12, 0.11] } as const;
 const PAINT_STEP = 1;
-const EDGE_TUCK = 0.06;
-const KERB_BATTER = 0.02;
 export const PAINT = { white: [0.62, 0.61, 0.57], yellow: [0.62, 0.4, 0.07], blue: [0.06, 0.2, 0.52] } as const;
 
 type Spot = readonly [number, number, number];
@@ -66,11 +64,7 @@ const chunkFinder = (chunks: Map<string, Chunk>): ChunkAt => (x, z) => {
 const emptySheet = (): Sheet => ({ positions: [], normals: [], colors: [] });
 
 function addKerb(stations: ReturnType<typeof planKerb>, heightAt: HeightAt, chunkAt: ChunkAt): void {
-  const sections = stations.map(({ x, z, sideX, sideZ, rise }) => {
-    const at = (out: number, above: number): Spot => [x + sideX * out, heightAt(x + sideX * out, z + sideZ * out) + above, z + sideZ * out];
-    const back = KERB_BATTER + KERB.width;
-    return { foot: at(0, -EDGE_TUCK), lip: at(KERB_BATTER, rise), back: at(back, rise), end: at(back + KERB.verge, -EDGE_TUCK), face: [-sideX, 0.12, -sideZ] as Spot };
-  });
+  const sections = kerbSections(stations, heightAt);
   sections.slice(1).forEach((to, index) => {
     const from = requirePresent(sections[index], "kerb section");
     const { kerb, verge } = chunkAt(from.foot[0], from.foot[2]);

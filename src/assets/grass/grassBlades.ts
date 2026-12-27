@@ -59,9 +59,15 @@ const BLADE_GLSL = /* glsl */ `
     vGust = wave;
     vWash = spotNoise(root / 6.0) * 0.55 + spotNoise(root / 1.7 + 9.0) * 0.3 + spotNoise(root * 1.9) * 0.15;
   #endif
+  vec2 fromWings = root - uWash.xy;
+  float farFromWings = length(fromWings) + 0.001;
+  float pressed = uWash.z * exp(-pow(farFromWings / (uWash.w * 1.7), 2.0)) * (0.8 + 0.2 * sin(uWind * 31.0 - farFromWings * 7.0 + aGrowth.y * 6.28));
+  transformed.xz += fromWings / farFromWings * min(1.1, pressed) * blade.y * grown;
+  transformed.y -= min(0.8, pressed * 0.75) * blade.y * grown;
   vRise = position.y / ${BLADE_HEIGHT};
   vTint = mix(aGrowth.z, 0.35, smoothstep(5.0, 20.0, distanceAway));
   vTone = lawnTone(root) * mowing(root, vec3(root.x, ground.x, root.y) - uEye) * (0.72 + 0.4 * clump);
+  vTone *= 1.0 + 0.75 * min(1.0, pressed) * (0.6 + 0.4 * sin(farFromWings * 5.0 - uWind * 16.0));
   #ifndef DRAWN
     vec2 aerialUv = (root - uAerial.xy) / uAerial.zw;
     float hasPhoto = step(0.0, aerialUv.x) * step(aerialUv.x, 1.0) * step(0.0, aerialUv.y) * step(aerialUv.y, 1.0);
@@ -79,6 +85,7 @@ const HEADER_GLSL = /* glsl */ `
   uniform float uBreeze;
   uniform float uVeer;
   uniform float uReach;
+  uniform vec4 uWash;
   uniform sampler2D uCoverMap;
   uniform sampler2D uIndoors;
   uniform sampler2D uTerrain;
@@ -104,16 +111,17 @@ const HEADER_GLSL = /* glsl */ `
 `;
 
 export type GrassGround = Readonly<{ area: Vector4; coverMap: Texture; indoors: Texture; heightsCentimeters: Int16Array; aerial: Texture; aerialArea: Vector4 }>;
-export type GrassBlades = Readonly<{ mesh: Group; showWhole: () => void; follow: (camera: Camera, wind: Readonly<{ seconds: number; breeze: number; veer: number }>) => void }>;
+export type GrassBlades = Readonly<{ mesh: Group; wash: Vector4; showWhole: () => void; follow: (camera: Camera, wind: Readonly<{ seconds: number; breeze: number; veer: number }>) => void }>;
 
 export function createGrassBlades({ area, coverMap, indoors, heightsCentimeters, aerial, aerialArea }: GrassGround, random: Random): GrassBlades {
   const terrain = new DataTexture(new Float32Array(heightsCentimeters).map((height) => height / 100), area.z, area.w, RedFormat, FloatType);
   terrain.needsUpdate = true;
-  const uniforms = { uEye: { value: new Vector3() }, uWind: { value: 0 }, uBreeze: { value: 0 }, uVeer: { value: 0 }, uArea: { value: area }, uCoverMap: { value: coverMap }, uIndoors: { value: indoors }, uTerrain: { value: terrain }, uAerialMap: { value: aerial }, uAerial: { value: aerialArea } };
+  const uniforms = { uEye: { value: new Vector3() }, uWash: { value: new Vector4(0, 0, 0, 1) }, uWind: { value: 0 }, uBreeze: { value: 0 }, uVeer: { value: 0 }, uArea: { value: area }, uCoverMap: { value: coverMap }, uIndoors: { value: indoors }, uTerrain: { value: terrain }, uAerialMap: { value: aerial }, uAerial: { value: aerialArea } };
   const tiles = LAYERS.flatMap((layer) => createLayer(layer, uniforms, random));
   const mesh = new Group().add(...tiles.map(({ mesh: blades }) => blades));
   return {
     mesh,
+    wash: uniforms.uWash.value,
     showWhole: () => {
       for (const tile of tiles) tile.mesh.visible = true;
     },

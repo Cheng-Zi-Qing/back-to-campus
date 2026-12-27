@@ -140,6 +140,9 @@ body[data-opening] .loading { background: #050305; color: rgb(246 236 214 / 66%)
   transition: background 160ms, color 160ms;
 }
 .switch { position: relative; }
+#view, .keys li:has([data-say="fly"]) { transition: opacity 600ms; }
+#view:disabled, body:not([data-figure]) .keys li:has([data-say="fly"]) { opacity: 0.32; }
+#view:disabled { pointer-events: none; }
 .switch-text { width: auto; padding: 0 14px; font-weight: 500; }
 .switch svg, .atlas-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .look-cards { position: fixed; right: 26px; bottom: 26px; width: 84px; height: 84px; padding: 0; border: 0; border-radius: 18px; display: grid; place-items: center; background: none; color: var(--accent); cursor: pointer; }

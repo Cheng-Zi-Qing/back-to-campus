@@ -6,8 +6,9 @@ const HILL_SECONDS = 4;
 const STILL = { forward: 0, right: 0, heading: 0, isRunning: false, isJumping: false, seconds: TICK };
 const DROP = 3;
 const ARRIVED = 0.9;
-const PATIENCE = 1.5;
-const SEARCH = { cell: 0.8, turns: 8, seconds: 0.55, most: 900, reach: 45 };
+const GETS_OFF_AFTER = 1.5;
+const PATIENCE = 5.25;
+const SEARCH = { cell: 0.8, turns: 8, seconds: 0.75, most: 900, reach: 45 };
 const PROGRESS = 0.25;
 const BACK_ON_WALK = 0.8;
 const PAST = 1.5;
@@ -123,7 +124,7 @@ function wayAround(body, blockedAt, stretch) {
     const [here] = open.splice(nearest, 1);
     for (let turn = 0; turn < SEARCH.turns; turn++) {
       let next = body.place(here);
-      for (const _ of ticks(SEARCH.seconds)) next = body.step({ ...STILL, forward: 1, isRunning: true, heading: (turn * 2 * Math.PI) / SEARCH.turns });
+      for (const _ of ticks(SEARCH.seconds)) next = body.step({ ...STILL, forward: 1, heading: (turn * 2 * Math.PI) / SEARCH.turns });
       if (isPast(next)) return next;
       if (seen.has(cellOf(next)) || apart(next, blockedAt) > SEARCH.reach) continue;
       seen.add(cellOf(next));
@@ -138,7 +139,7 @@ function walkOn(body, from, target) {
   let nearest = apart(here, target);
   let since = 0;
   while (nearest > ARRIVED && since <= PATIENCE) {
-    here = body.step({ ...STILL, forward: 1, isRunning: true, heading: headingTo(here, target) });
+    here = body.step({ ...STILL, forward: 1, isRunning: since < GETS_OFF_AFTER, heading: headingTo(here, target) });
     const left = apart(here, target);
     since = left < nearest - PROGRESS ? 0 : since + TICK;
     if (since === 0 || left < ARRIVED) nearest = left;

@@ -8,6 +8,15 @@ const THINNEST_ROOM = 2;
 const SAMPLE = 0.25;
 const THROUGH = 0.75;
 
+const flyerOf = (body) => {
+  let here;
+  return {
+    spot: () => here,
+    goTo: (spot) => { here = body.place(spot); },
+    step: ({ isJumping = false, ...input }) => (here = body.step({ ...input, isJumping, transforms: body.movement().way !== "hawk" })),
+  };
+};
+
 export async function openCampus(schoolId) {
   const server = await startLoader();
   const load = (path) => server.ssrLoadModule(`/src/${path}.ts`);
@@ -16,16 +25,16 @@ export async function openCampus(schoolId) {
   const { openCampusWalk } = await load("walk/openCampusWalk");
   const { isInsideRing } = await load("world/rings");
   const { distanceToRing, distanceToPath } = await load("world/segments");
-  const { createTravel } = await load("walk/travel");
   const { createVolumes } = await load("world/buildings/volumes");
   const { createHeightGrid } = await load("world/heightGrid");
   const { map, terrain: heights } = readSchool(schoolId);
   const crafted = await loadLandmarks(schoolId);
-  const walk = await openCampusWalk(map, { heights, crafted });
-  const { walls, decks, terrain } = walk;
   const scan = readFileSync(`public/schools/${schoolId}/roofs.i16`);
   const roofs = createHeightGrid(map.areaMeters, new Int16Array(scan.buffer, scan.byteOffset, scan.length / 2));
-  const flyer = createTravel({ surfaceAt: terrain.heightAt, isBlocked: () => false }, createVolumes(map.buildings, { ...crafted, roofAt: roofs.heightAt }).topAt);
+  const { topAt } = createVolumes(map.buildings, { ...crafted, roofAt: roofs.heightAt });
+  const walk = await openCampusWalk(map, { heights, crafted, topAt });
+  const { walls, decks, terrain } = walk;
+  const flyer = flyerOf(walk.body);
   const { west, east, north, south } = map.areaMeters;
   const isInside = ({ x, z }) => x > west + EDGE_OF_MAP && x < east - EDGE_OF_MAP && z > north + EDGE_OF_MAP && z < south - EDGE_OF_MAP;
   const isWalled = (x, z) => walls.some((ring) => isInsideRing(ring, x, z));
@@ -57,5 +66,6 @@ export async function openCampus(schoolId) {
     return [`ground ${terrain.heightAt(x, z).toFixed(1)}`, `${beside.length} walls`, `${under.length} decks`, ...(building?.name ? [building.name] : [])].join(", ");
   }
 
-  return { map, isInside, isWalled, routes, describe, buildingAcross, isWithin, flyer, ...walk, close: () => server.close() };
+  const { createMovement, wheelsOf } = await server.ssrLoadModule("/src/figure/movement.ts");
+  return { map, createMovement, wheelsOf, isInside, isWalled, routes, describe, buildingAcross, isWithin, flyer, ...walk, close: () => server.close() };
 }
