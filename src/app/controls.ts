@@ -5,7 +5,7 @@ import { isKeyOf, KEYS } from "./keys";
 
 const LOOK_SPEED = 0.0032;
 const TURN_SPEED = 1.6;
-const BUTTONS = ["language", "look", "photo", "sound", "time"] as const;
+const BUTTONS = ["language", "look", "photo", "sound", "time", "view"] as const;
 
 type Press = Readonly<Record<(typeof BUTTONS)[number] | "atlas", () => void>>;
 type Desk = Readonly<{ page: EventTarget; stage: EventTarget; isBusy: () => boolean }>;
@@ -14,7 +14,11 @@ export type Controls = Readonly<{ gaze: () => Gaze; face: (gaze: Gaze) => void; 
 export function createControls({ page, stage, isBusy }: Desk, press: Press): Controls {
   let gaze: Gaze = { heading: 0, pitch: 0 };
   const held = new Set<string>();
-  const letGo = (): void => held.clear();
+  let isTransformAsked = false;
+  const letGo = (): void => {
+    held.clear();
+    isTransformAsked = false;
+  };
   const axis = (positive: readonly string[], negative: readonly string[]): number =>
     Number(positive.some((code) => held.has(code))) - Number(negative.some((code) => held.has(code)));
 
@@ -29,6 +33,7 @@ export function createControls({ page, stage, isBusy }: Desk, press: Press): Con
     if (isKeyOf("up", code)) event.preventDefault();
     held.add(code);
     if (event.repeat) return;
+    if (isKeyOf("transform", code)) isTransformAsked = true;
     for (const button of BUTTONS) if (isKeyOf(button, code)) press[button]();
   }
 
@@ -45,7 +50,8 @@ export function createControls({ page, stage, isBusy }: Desk, press: Press): Con
     gaze: () => gaze,
     face: (next) => { gaze = next; },
     steer: (seconds) => {
-      const input = { ...gaze, forward: axis(KEYS.forward, KEYS.back), right: axis(KEYS.right, KEYS.left), up: axis(KEYS.up, KEYS.down), isRunning: KEYS.run.some((code) => held.has(code)), seconds };
+      const input = { ...gaze, forward: axis(KEYS.forward, KEYS.back), right: axis(KEYS.right, KEYS.left), up: axis(KEYS.up, KEYS.down), isRunning: KEYS.run.some((code) => held.has(code)), transforms: isTransformAsked, seconds };
+      isTransformAsked = false;
       gaze = { ...gaze, heading: gaze.heading + axis(KEYS.turnLeft, KEYS.turnRight) * seconds * TURN_SPEED };
       return input;
     },

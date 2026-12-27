@@ -18,3 +18,5 @@ export function drapedHeight({ area, heightAt }: HeightGrid): HeightAt {
     return corner + (bottomLeft - corner) * (1 - right) + (topRight - corner) * (1 - down);
   };
 }
+
+export const asDrawn = (terrain: HeightGrid): HeightGrid => ({ area: terrain.area, heightAt: drapedHeight(terrain) });

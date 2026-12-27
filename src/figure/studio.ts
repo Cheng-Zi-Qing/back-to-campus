@@ -1,0 +1,149 @@
+import { Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3 } from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { elementOn } from "../app/pageElements";
+import { allowDrawnShading } from "../look/drawnShading";
+import { dressIn } from "../look/dressing";
+import type { Look } from "../look/look";
+import { createPicture } from "../look/picture";
+import { createSkies, loadDaySky } from "../look/skies";
+import type { TimeOfDay } from "../atmosphere/weather";
+import { createRenderer } from "../renderer";
+import { CLOTHES } from "./body";
+import type { Clothes } from "./body";
+import { createFigure } from "./figure";
+import type { Figure } from "./figure";
+import { ACTS, createRehearsal } from "./rehearsal";
+import type { Act } from "./rehearsal";
+
+type Words = readonly [en: string, zh: string];
+type Close = keyof typeof CLOSE_UPS;
+const ACT_NAMES: Readonly<Record<Act, Words>> = { stand: ["Stand", "站"], walk: ["Walk", "走"], skate: ["Skate", "滑板"], carve: ["Carve", "转弯"], hover: ["Hover", "悬停"], fly: ["Fly", "前飞"], soar: ["Soar", "滑翔"], jump: ["Jump", "跳"] };
+const CLOSE_UPS = { whole: { words: ["Whole", "全身"], height: 0.95, away: 4.2 }, head: { words: ["Head", "头"], height: 1.63, away: 1.05 }, back: { words: ["Chest", "上身"], height: 1.25, away: 1.9 }, shoes: { words: ["Shoes", "鞋"], height: 0.16, away: 1.2 } } as const;
+const COLOR_NAMES: Readonly<Partial<Record<keyof Clothes, Words>>> = {
+  helmet: ["Helmet", "头盔"], visor: ["Visor", "面罩"], shirt: ["T-shirt", "短袖"], print: ["Lettering", "印字"], shorts: ["Shorts", "短裤"], side: ["Side stripe", "侧条"], stripe: ["Gold accents", "金色点缀"], glove: ["Gloves", "手套"], sock: ["Socks", "袜子"], shoe: ["Shoes", "鞋面"], sole: ["Soles", "鞋底"], skin: ["Skin", "肤色"],
+};
+const KEPT = "figureStudioFanShop";
+const MOST_SECONDS = 0.05;
+const SLOW = 0.25;
+const TURNS = 0.5;
+const FLOOR = { size: 400, color: 0x9b978c } as const;
+
+const isChinese = window.navigator.language.startsWith("zh");
+const say = ([en, zh]: Words): string => (isChinese ? zh : en);
+const hex = (color: number): string => `#${color.toString(16).padStart(6, "0")}`;
+
+let clothes: Clothes = { ...CLOTHES, ...(JSON.parse(window.localStorage.getItem(KEPT) ?? "{}") as Partial<Clothes>) };
+let act: Act = "stand";
+let look: Look = "real";
+let time: TimeOfDay = "day";
+let isSlow = false;
+let isTurning = false;
+
+const renderer = createRenderer(elementOn("#stage"));
+const scene = new Scene();
+const camera = new PerspectiveCamera(32, 1, 0.05, 4000);
+allowDrawnShading();
+const skies = createSkies(renderer, { scene, day: await loadDaySky(), visitSeed: 1 });
+const picture = createPicture(renderer, { scene, camera });
+picture.fitWindow();
+window.addEventListener("resize", picture.fitWindow);
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.minDistance = 0.4;
+orbit.maxDistance = 12;
+orbit.enableDamping = true;
+
+const floor = new Mesh(new PlaneGeometry(FLOOR.size, FLOOR.size).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: FLOOR.color, roughness: 0.95 }));
+floor.receiveShadow = true;
+floor.material.onBeforeCompile = (shader) => {
+  shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSpot;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSpot = (modelMatrix * vec4(position, 1.0)).xz;");
+  shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vSpot;")
+    .replace("#include <color_fragment>", "vec2 toLine = abs(fract(vSpot - 0.5) - 0.5) / fwidth(vSpot);\ndiffuseColor.rgb *= mix(0.8, 1.0, clamp(min(toLine.x, toLine.y), 0.0, 1.0));");
+};
+scene.add(floor);
+
+const rehearse = createRehearsal();
+let figure = raise();
+let followed = new Vector3();
+
+function raise(): Figure {
+  const made = createFigure(() => 0, { clothes });
+  dressIn(look, made.group);
+  scene.add(made.group);
+  return made;
+}
+
+function changeColor(name: keyof Clothes, color: number): void {
+  clothes = { ...clothes, [name]: color };
+  window.localStorage.setItem(KEPT, JSON.stringify(clothes));
+  scene.remove(figure.group);
+  figure = raise();
+}
+
+function setTime(next: TimeOfDay): void {
+  time = next;
+  if (next === "sunset") void skies.prepareSunset().then(() => skies.atmosphere.setTime(time, look));
+  else skies.atmosphere.setTime(next, look);
+}
+
+function setLook(next: Look): void {
+  look = next;
+  dressIn(look, scene);
+  picture.drawnGrade.enabled = look === "drawn";
+  setTime(time);
+}
+
+function goNear(close: Close): void {
+  const { height, away } = CLOSE_UPS[close];
+  const from = camera.position.clone().sub(orbit.target).setY(0).normalize().multiplyScalar(away);
+  orbit.target.copy(followed).add(new Vector3(0, height, 0));
+  camera.position.copy(orbit.target).add(from).add(new Vector3(0, away * 0.12, 0));
+}
+
+function button(row: string, { words, press, isOn = () => false }: Readonly<{ words: Words; press: () => void; isOn?: () => boolean }>): void {
+  const made = Object.assign(document.createElement("button"), { type: "button", textContent: say(words) });
+  made.addEventListener("click", press);
+  elementOn(row).append(made);
+  shownStates.push(() => made.setAttribute("aria-pressed", String(isOn())));
+}
+const shownStates: (() => void)[] = [];
+
+for (const name of ACTS) button("#acts", { words: ACT_NAMES[name], press: () => { act = name; }, isOn: () => act === name });
+button("#acts", { words: ["Slow", "慢放"], press: () => { isSlow = !isSlow; }, isOn: () => isSlow });
+for (const name of Object.keys(CLOSE_UPS) as Close[]) button("#views", { words: CLOSE_UPS[name].words, press: () => goNear(name) });
+button("#views", { words: ["Turn", "自动转"], press: () => { isTurning = !isTurning; }, isOn: () => isTurning });
+button("#views", { words: ["Drawn", "手绘"], press: () => setLook(look === "drawn" ? "real" : "drawn"), isOn: () => look === "drawn" });
+button("#views", { words: ["Sunset", "晚霞"], press: () => setTime(time === "day" ? "sunset" : "day"), isOn: () => time === "sunset" });
+
+for (const [name, words] of Object.entries(COLOR_NAMES) as [keyof Clothes, Words][]) {
+  const input = Object.assign(document.createElement("input"), { type: "color", value: hex(clothes[name]) });
+  input.addEventListener("input", () => changeColor(name, Number.parseInt(input.value.slice(1), 16)));
+  const label = document.createElement("label");
+  label.append(say(words), input);
+  elementOn("#colors").append(label);
+}
+button("#colors", { words: ["Copy colors", "复制配色"], press: () => void window.navigator.clipboard.writeText(Object.entries(clothes).map(([name, color]) => `${name} ${hex(color)}`).join("\n")) });
+button("#colors", { words: ["Back to the first colors", "恢复原色"], press: () => { window.localStorage.removeItem(KEPT); window.location.reload(); } });
+
+camera.position.set(1.6, 1.35, -3.6);
+orbit.target.set(0, 0.95, 0);
+setLook("real");
+let before = performance.now();
+renderer.setAnimationLoop((now) => {
+  const seconds = Math.min(MOST_SECONDS, (now - before) / 1000) * (isSlow ? SLOW : 1);
+  before = now;
+  const { motion, spot, heading } = rehearse(act, seconds);
+  const place = new Vector3(spot.x, motion.way === "hawk" ? spot.y : 0, spot.z);
+  const shift = place.clone().sub(followed);
+  camera.position.add(shift);
+  orbit.target.add(shift);
+  followed = place;
+  floor.position.set(Math.round(spot.x), 0, Math.round(spot.z));
+  orbit.autoRotate = isTurning;
+  orbit.autoRotateSpeed = TURNS * 6;
+  orbit.update();
+  skies.atmosphere.update(new Vector3(spot.x, spot.y, spot.z), camera.position);
+  figure.follow({ motion, spot, heading, seconds }, skies.atmosphere.sun);
+  for (const show of shownStates) show();
+  picture.draw();
+});
+document.body.dataset["ready"] = "yes";

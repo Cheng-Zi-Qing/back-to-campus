@@ -1,6 +1,7 @@
 import { MathUtils } from "three";
 import type { PerspectiveCamera } from "three";
 import type { Sight } from "../inspect/sightlines";
+import { createBoom } from "./boom";
 import type { Travel, TravelInput } from "./travel";
 import type { WalkerPosition } from "./walker";
 
@@ -15,24 +16,35 @@ export type Viewpoint = Readonly<{
   walk: (seconds: number) => void;
   lookFromEyes: (sway: Sway) => void;
   standAt: (sight: Sight | undefined) => void;
+  stepBack: (isBehind: boolean) => void;
+  other: () => void;
+  away: () => number;
 }>;
 
-const EYE_HEIGHT = 1.7;
 const AWAKE: Sway = { lift: 0, turn: 0, roll: 0 };
 
 export function createViewpoint(camera: PerspectiveCamera, { travel, controls }: Readonly<{ travel: Travel; controls: Steering }>): Viewpoint {
+  const boom = createBoom();
   let photoSight: Sight | undefined;
+  let hasFigure = false;
 
-  function lookFromEyes({ lift, turn, roll }: Sway): void {
+  function look({ lift, turn, roll }: Sway, seconds: number): void {
     if (photoSight !== undefined) return lookLikePhoto(camera, photoSight);
-    const { x, y, z } = travel.spot();
     const { heading, pitch } = controls.gaze();
-    camera.position.set(x, y + EYE_HEIGHT, z);
+    const { velocity: { x: east, y: up, z: south }, isGrounded } = travel.motion();
+    const { x, y, z } = boom.place({ spot: travel.spot(), gaze: { heading, pitch }, speed: Math.hypot(east, up, south), seconds, isAirborne: !isGrounded, clearShare: travel.clearShare });
+    camera.position.set(x, y, z);
     camera.rotation.set(pitch + lift, heading + turn, roll);
   }
 
   return {
-    lookFromEyes,
+    lookFromEyes: (sway) => look(sway, 0),
+    stepBack: (isBehind) => {
+      hasFigure = true;
+      boom.stepBack(isBehind);
+    },
+    other: () => { if (hasFigure) boom.stepBack(!boom.isBehind()); },
+    away: boom.away,
     position: travel.spot,
     pose: () => {
       const { x, z } = travel.spot();
@@ -45,7 +57,7 @@ export function createViewpoint(camera: PerspectiveCamera, { travel, controls }:
     },
     walk: (seconds) => {
       travel.step(controls.steer(seconds));
-      lookFromEyes(AWAKE);
+      look(AWAKE, seconds);
     },
     standAt: (sight) => { photoSight = sight; },
   };

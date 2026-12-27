@@ -77,6 +77,8 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm opening <school> [address]` | Open the built site on a 20 Mbit line: seconds and megabytes until the campus is seen, files that wait in a queue, the longest freeze; build it first with `pnpm site <school>`, or give the address of a live site |
 | `pnpm frames <school> [place]` | Time one picture: draw every named place from four sides and from above, then measure the heaviest by day and at sunset; at most 16.7 ms, enough for 60 a second, and what each part of the campus adds; budgets and design in `docs/RUNTIME.md` |
 | `pnpm physics <school>` | Send a body through the campus: trees and lamps stop it, steps and slopes are felt, every named place can be reached; rules in `docs/PHYSICS.md` |
+| `pnpm motion <school> [walks]` | Press random keys at real places: a jump never becomes a flight, nobody sinks, is lifted or gets through a wall; how board, jump and hawk feel in numbers; rules in `docs/MOTION.md` |
+| `pnpm footing <school> ["<x>,<z>"]` | Compare the ground that is drawn with the ground the feet stand on, over the whole campus (about 1.5 minutes) |
 | `pnpm slabs <school>` | Check the slab joints of all walkable paving: neighboring slabs meet, except at a real turn, and slabs run with their walk. Needs no browser, a few seconds |
 | `pnpm lamps <school>` | Compare the street lamps with those seen in photos (`golden/lamps.json`): reports lamps nobody saw, lamps that are missing and lamps standing on a walk. Needs no browser, a few seconds |
 | `pnpm wind` | Listen to the wind as it is played: how loud a gust is, how much it swells over the lull, how much it hisses |

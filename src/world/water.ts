@@ -16,7 +16,7 @@ const SHADOW_MAP_IS_ENOUGH_ABOVE = 0.5;
 const SUN_EVERYWHERE = { pixels: Uint8Array.of(255), columns: 1, rows: 1 } as const;
 
 export type WaterSun = Readonly<{ direction: Vector3; color: Color; bodyLight: Color; bleach: number }>;
-export type WaterSurface = Readonly<{ mesh: Water; setSun: (sun: WaterSun) => void; advance: (seconds: number) => void }>;
+export type WaterSurface = Readonly<{ mesh: Water; wash: Vector4; setSun: (sun: WaterSun) => void; advance: (seconds: number) => void }>;
 
 export type Shore = Readonly<{ terrain: HeightGrid; surfaces: Texture }>;
 
@@ -53,6 +53,7 @@ export function createWaterSurface(summary: MapSummary, shore: Shore, random: Ra
   (uniform("uSunArea").value as Vector4).set(area.west, area.north, area.east - area.west, area.south - area.north);
   return {
     mesh,
+    wash: uniform("uWash").value as Vector4,
     setSun: ({ direction, color, bodyLight, bleach }) => {
       uniform("uSunReach").value = reachOfSun(direction);
       uniform("uBleach").value = bleach;

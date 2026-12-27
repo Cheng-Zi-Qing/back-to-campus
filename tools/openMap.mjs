@@ -12,7 +12,7 @@ export async function launch(extra = []) {
   return chromium.launch({ channel: "chrome", headless: true, args: [...LAUNCH_ARGS, ...extra] });
 }
 
-export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID ?? "ui", look = "real", isInspected = false, isResetExpected = false, prepare = async () => {} }) {
+export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID ?? "ui", look = "real", isInspected = false, hasFigure = false, isResetExpected = false, prepare = async () => {} }) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 810 } });
   await page.setViewportSize({ width: 1440, height: 810 });
   page.on("pageerror", (error) => process.stderr.write(`page error: ${error.message}\n`));
@@ -22,7 +22,7 @@ export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID 
     process.stderr.write(`drawing failed, pictures are not usable: ${message.text().slice(0, 120)}\n`);
   });
   await prepare(page);
-  await page.goto(`${MAP_URL}?school=${schoolId}&look=${look}${isInspected ? "&inspect" : ""}#${pose}`);
+  await page.goto(`${MAP_URL}?school=${schoolId}&look=${look}${isInspected ? "&inspect" : ""}${hasFigure ? "" : "&eyes"}#${pose}`);
   await page.waitForFunction(() => document.body.dataset.lighting && document.body.dataset.grown, undefined, { timeout: READY_MS });
   return page;
 }

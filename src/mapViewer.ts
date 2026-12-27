@@ -110,7 +110,7 @@ renderer.domElement.addEventListener("webglcontextrestored", () => {
 window.addEventListener("resize", picture.fitWindow);
 const travel = createTravel(plan.walkWorld, plan.volumes.topAt);
 const controls = createControls({ page: window, stage: renderer.domElement, isBusy: () => wayfinding.isAtlasOpen() }, {
-  atlas: () => wayfinding.openAtlas(), language: speaker.toggle, look: () => void wardrobe.change(), photo: () => void takePhoto(), sound: () => toggleSound(), time: () => void lighting.other(),
+  atlas: () => wayfinding.openAtlas(), language: speaker.toggle, look: () => void wardrobe.change(), photo: () => void takePhoto(), sound: () => toggleSound(), time: () => void lighting.other(), view: () => viewpoint.other(),
 });
 const viewpoint = createViewpoint(camera, { travel, controls });
 picture.fitWindow();
@@ -120,6 +120,7 @@ window.addEventListener("pageshow", ({ persisted }) => { if (persisted) window.l
 const sound = createCampusSound(window.localStorage);
 const toggleSound = createSoundButton(elementOn("#sound"), { sound, speaker });
 const takePhoto = createCamera({ canvas: renderer.domElement, print: elementOn("#print"), draw: picture.draw, caption: () => ({ school: summary.name, place: wayfinding.nameHere(), takenAt: new Date() }) });
+onPress(elementOn("#view"), viewpoint.other);
 onPress(elementOn("#camera"), () => void takePhoto());
 viewpoint.goTo(poseFrom(window.location.hash) ?? crafted.start ?? requirePresent(summary.places[0], "first place"));
 window.addEventListener("hashchange", () => {
@@ -135,7 +136,7 @@ await breathe();
 await picturesArrived();
 await warmUp(renderer, { scene, camera, target: picture.composer.renderTarget1, pictures: [campus.aerial, campus.ground.cover, campus.ground.surfaces] });
 scene.matrixWorldAutoUpdate = false;
-const rest = createRestOfCampus({ map, plan, crafted, campus, picture, skies, travel });
+const rest = createRestOfCampus({ map, plan, crafted, campus, picture, skies, travel, viewpoint, look, random: streamOf("figure"), hasFigure: !asksFor(search, "inspect") && !asksFor(search, "film") && !asksFor(search, "eyes") });
 if (asksFor(search, "inspect")) {
   const { openInspector } = await import("./inspect/openInspector");
   Object.assign(window, { campusInspector: openInspector({ plan, crafted, campus, picture, skies, rest, viewpoint }) });
@@ -158,7 +159,7 @@ function moveWorld(seconds: number, shaded: WalkerPosition): void {
   ground.blades.follow(camera, { seconds: elapsedSeconds, breeze, veer: veerAt(elapsedSeconds, visitSeed) });
   planner.follow(camera.position, camera.fov / FIELD_OF_VIEW);
   buildings.follow(camera.position);
-  rest.follow();
+  rest.follow(seconds);
   for (const plates of [signs, shopNames]) {
     plates.follow(camera.position);
     dressIn(look(), plates.group);

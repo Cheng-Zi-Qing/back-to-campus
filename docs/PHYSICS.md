@@ -6,13 +6,13 @@ What you see must also be what you feel: a trunk stops you, a kerb is a step, a 
 
 | Part | Real | In the campus |
 |---|---|---|
-| Pace | 1.2 to 2.2 m/s on foot, about 6 m/s running | Weight: speed grows and fades, never jumps |
+| Pace | 1.2 to 2.2 m/s on foot; faster on the skateboard, kick by kick, up to 13 m/s on the flat, see [FIGURE.md](FIGURE.md) | Weight: speed grows and fades, never jumps |
 | Up | A step of at most 0.35 m | Kerbs and stairs are walked, higher edges are jumped or walked around |
 | Slope | Slower uphill, no foothold above 50 degrees | The same |
 | Down | 9.81 m/s2, 3 m in 0.78 s | The same |
-| Jump | 0.25 to 0.7 m | A short press of the space bar; holding it still flies |
+| Jump | 0.25 to 0.7 m | The space bar; it never flies, see [MOTION.md](MOTION.md) |
 | Things | Trunks, lamp posts, walls, railings of bridges | A solid for each, made from the map package and the landmark files, never placed by hand a second time |
-| Buildings, in flight | One cannot fly through a wall or a roof | Walls stop the flight and one slides along them; coming down over a building one stays above its roof. `src/world/buildings/volumes.ts` gives footprint and measured roof |
+| Buildings, in flight | One cannot fly through a wall or a roof | The same body and walls as on foot; a roof can be landed and walked on. `src/world/buildings/volumes.ts` gives footprint and measured roof |
 | Water | Wading gets slower with depth, then one floats | The same; no wall at the waterline |
 
 - **Shapes come from the data.** One list of solids for every school; if something can be walked through, its shape is missing in that list
@@ -37,7 +37,7 @@ A walk that the public map draws through a building is named in the report but i
 
 ## How it is built
 
-- `src/physics/solids.ts` lists the solids, `src/physics/nearbySolids.ts` keeps only the cells of 32 m around the body in the physics engine (Rapier), `src/physics/campusBody.ts` moves the body, `src/physics/stride.ts` decides the wanted speed, `src/walk/travel.ts` joins walking, jumping and flying
+- `src/physics/solids.ts` lists the solids, `src/physics/nearbySolids.ts` keeps only the cells of 32 m around the body in the physics engine (Rapier), `src/physics/campusBody.ts` moves the body, `src/motion/` decides the way of moving and the wanted speed, `src/walk/travel.ts` hands the keys to the body
 - The engine is loaded after the first view; until then the plain walker in `src/walk/walker.ts` is used
 - Where a mapped walk is steeper in the terrain than one can climb, `src/physics/easedSlopes.ts` lays an unseen slope over it; where a mapped walk crosses a railing or a thin kerb wall, there is an opening
 
@@ -45,8 +45,11 @@ Still missing: benches, bollards and columns that are drawn but not in the landm
 
 ## Lessons
 
+- **Stand on what is drawn.** The body used the height grid of 1 m, the picture triangles of 2 m, and nobody had told the body about raised sidewalks: 1439 places were 9 to 39 cm off. Both now take the ground from `src/world/streets/drape.ts` and the kerbs from `kerbSections`
+- **A step needs a level tread.** On a ramp of 38 degrees each tick counted as a step, and one walked up at 6 m/s
 - **Do not feed the moved distance back as the speed.** The slope takes a share of it every tick, so on 35 degrees the body came to a stop. Only a real collision may take speed away
 - **Test the body on a plain ramp first.** Ten places on the map looked like ten faults in the data; one ramp in a unit test showed one fault in the body
 - **Time the preparation before joining it to the page.** Comparing each railing with every walk took 21 seconds; comparing it with the walks in its cell takes 0.1
 - **Start every walk of the check from the same clean state.** The order in which solids were loaded changes the last digits, and where a walk begins against a wall those digits decide
+- **Test a step at walking pace.** The step of the physics engine lifted a runner over an edge of 0.29 m, but a walker over nothing higher than 0.1 m, and every check ran. The body now lifts its own foot: only when something built stands in the way, only onto a level foothold, never up bare ground
 - **A search must step further than its cells are wide**, or the walker in the check believes it has already been everywhere

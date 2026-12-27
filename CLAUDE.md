@@ -12,6 +12,7 @@
 - Before changing how things are loaded, drawn near or far, or taken away again, read `docs/RUNTIME.md`: one grid, one planner, one account; no part decides on near and far by itself
 - After adding something that is loaded or built before the first view, run `pnpm site <school>` and `pnpm opening <school>`; after adding something that is drawn in every picture, or many things, run `pnpm frames <school>`
 - Before changing how one walks, jumps or bumps into things, read `docs/PHYSICS.md`; after that, and after adding solids, walls or decks, run `pnpm physics <school>`
+- Before changing how one skates, jumps, flies or changes between them, read `docs/MOTION.md`: one table of ways, one body, one ground, all numbers in `src/motion/limits.ts`; after that run `pnpm motion <school>`, and after adding anything one can stand on `pnpm footing <school>`
 - Before making or changing the paths, doors and relative positions between two buildings, read `docs/CONNECTIONS.md`; first run `pnpm outlines <school>` and `pnpm links <school> "<building A>" "<building B>"`
 - Polish automatically by `docs/LOOP.md`; the list of problems and the progress are in `schools/<school>/PROGRESS.md`, update it after every round
 - When you find a fault, build the tool before the fix: first make a check report it on the unfixed version, then fix it, see `docs/FEATURE.md`

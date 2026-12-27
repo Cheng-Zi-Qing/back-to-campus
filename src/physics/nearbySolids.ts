@@ -3,10 +3,9 @@ import type { Collider, World } from "@dimforge/rapier3d-compat";
 import type { HeightGrid } from "../world/heightGrid";
 import { isWalledIn, standingSides } from "../world/buildings/passages";
 import { boundsOf, FENCE_HEIGHT } from "./solids";
-import type { Fence, Post, Slab, Solid, Wall } from "./solids";
+import type { Fence, Kerb, Post, Slab, Solid, Wall } from "./solids";
 
 export const CELL_METERS = 32;
-const HALF_SAMPLE = 0.5;
 const SLAB_THICKNESS = 0.3;
 const FENCE_HALF = 0.04;
 const KEPT_CELLS = 2;
@@ -15,7 +14,7 @@ const NUDGES = 3;
 
 type Plan = Readonly<{ x: number; z: number }>;
 type Upright = Readonly<{ radius: number; foot: number; head: number }>;
-export type NearbySolids = Readonly<{ gather: (x: number, z: number) => void; wallsAround: (x: number, z: number) => Collider[]; isWithin: (wall: Collider, spot: Plan, margin: number) => boolean; isUnderfoot: (collider: Collider) => boolean; clearOf: (spot: Plan, body: Upright) => Plan }>;
+export type NearbySolids = Readonly<{ gather: (x: number, z: number) => void; wallsAround: (x: number, z: number) => Collider[]; isWithin: (wall: Collider, spot: Plan, margin: number) => boolean; isUnderfoot: (collider: Collider) => boolean; isGround: (collider: Collider) => boolean; hidesView: (collider: Collider) => boolean; clearOf: (spot: Plan, body: Upright) => Plan }>;
 
 export function createNearbySolids(world: World, terrain: HeightGrid, solids: readonly Solid[]): NearbySolids {
   const { west, north } = terrain.area;
@@ -38,7 +37,7 @@ export function createNearbySolids(world: World, terrain: HeightGrid, solids: re
       if (shape === null) continue;
       const collider = world.createCollider(shape);
       standing.set(solid, collider);
-      if (solid.kind !== "slab") upright.add(collider.handle);
+      if (solid.kind !== "slab" && solid.kind !== "kerb") upright.add(collider.handle);
       if (solid.kind === "wall") wallOf.set(collider.handle, solid);
     }
   }
@@ -79,6 +78,8 @@ export function createNearbySolids(world: World, terrain: HeightGrid, solids: re
       const beside = [...standing.keys()].filter((solid): solid is Wall | Post => (solid.kind === "wall" || solid.kind === "post") && solid.top > body.foot && solid.foot < body.head);
       return Array.from({ length: NUDGES }).reduce<Plan>((at) => beside.reduce<Plan>((moved, solid) => pushedFrom(solid, moved, body.radius), at), spot);
     },
+    isGround: ({ handle }) => [...grounds.values()].some((ground) => ground.handle === handle),
+    hidesView: ({ handle }) => !upright.has(handle) || wallOf.has(handle),
     isUnderfoot: ({ handle }) => !upright.has(handle),
     isWithin: ({ handle }, spot, margin) => {
       const wall = wallOf.get(handle);
@@ -108,7 +109,7 @@ function nearestOnWall(wall: Wall, { x, z }: Plan): readonly [number, number] {
   return points.reduce((best, point) => (Math.hypot(point[0] - x, point[1] - z) < Math.hypot(best[0] - x, best[1] - z) ? point : best));
 }
 
-const cellOf = (at: number, origin: number): number => Math.floor((at - origin - HALF_SAMPLE) / CELL_METERS);
+const cellOf = (at: number, origin: number): number => Math.floor((at - origin) / CELL_METERS);
 
 function cellsUnder(solid: Solid, { west, north }: Readonly<{ west: number; north: number }>): string[] {
   const bounds = boundsOf(solid);
@@ -118,7 +119,7 @@ function cellsUnder(solid: Solid, { west, north }: Readonly<{ west: number; nort
 }
 
 function groundPatch({ area, heightAt }: HeightGrid, column: number, row: number): RAPIER.ColliderDesc {
-  const [left, top] = [area.west + HALF_SAMPLE + column * CELL_METERS, area.north + HALF_SAMPLE + row * CELL_METERS];
+  const [left, top] = [area.west + column * CELL_METERS, area.north + row * CELL_METERS];
   const side = CELL_METERS + 1;
   const heights = Float32Array.from({ length: side * side }, (_, index) => heightAt(left + Math.floor(index / side), top + (index % side)));
   return RAPIER.ColliderDesc.heightfield(CELL_METERS, CELL_METERS, heights, { x: CELL_METERS, y: 1, z: CELL_METERS }).setTranslation(left + CELL_METERS / 2, 0, top + CELL_METERS / 2);
@@ -127,7 +128,19 @@ function groundPatch({ area, heightAt }: HeightGrid, column: number, row: number
 function shapeOf(solid: Solid): RAPIER.ColliderDesc | null {
   if (solid.kind === "post") return RAPIER.ColliderDesc.cylinder((solid.top - solid.foot) / 2, solid.radius).setTranslation(solid.x, (solid.top + solid.foot) / 2, solid.z);
   if (solid.kind === "wall") return standingWall(solid);
+  if (solid.kind === "kerb") return kerbStrip(solid);
   return solid.kind === "slab" ? prism(solid, { half: solid.width / 2, below: SLAB_THICKNESS, above: 0 }) : prism(solid, { half: FENCE_HALF, below: SLAB_THICKNESS, above: FENCE_HEIGHT });
+}
+
+const KERB_CORNERS = 4;
+function kerbStrip({ sections }: Kerb): RAPIER.ColliderDesc | null {
+  if (sections.length < 2) return null;
+  const corners = sections.flatMap(({ foot, lip, back, end }) => [foot, lip, back, end].flat());
+  const faces = sections.slice(1).flatMap((_, index) => [0, 1, 2].flatMap((corner) => {
+    const [from, to] = [index * KERB_CORNERS + corner, (index + 1) * KERB_CORNERS + corner];
+    return [from, to, to + 1, from, to + 1, from + 1];
+  }));
+  return RAPIER.ColliderDesc.trimesh(Float32Array.from(corners), Uint32Array.from(faces));
 }
 
 function standingWall(wall: Wall): RAPIER.ColliderDesc {

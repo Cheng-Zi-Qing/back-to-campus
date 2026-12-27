@@ -1,6 +1,7 @@
 import { DirectionalLight, ShaderChunk, Vector3 } from "three";
 import type { Scene } from "three";
 import { requirePresent } from "../invariant";
+import { FIGURE_SHADE_GLSL, letFigureShade } from "./figureShade";
 
 type Layer = Readonly<{ radius: number; distance: number; pixels: number; normalBias: number; biasMeters: number }>;
 export type SunShadows = Readonly<{ sun: DirectionalLight; follow: (viewer: Vector3, towardSun: Vector3, eye?: Vector3) => void; drawAgain: () => void; drawAlways: (isAlways: boolean) => void }>;
@@ -16,8 +17,9 @@ export const RESTING_PICTURES = 60;
 
 const SUN_SHADOW = /* glsl */ `
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+    ${FIGURE_SHADE_GLSL}
     #define SUN_LAYER( layer ) getShadow( directionalShadowMap[ layer ], directionalLightShadows[ layer ].shadowMapSize, directionalLightShadows[ layer ].shadowIntensity, directionalLightShadows[ layer ].shadowBias, directionalLightShadows[ layer ].shadowRadius, vDirectionalShadowCoord[ layer ] )
-    float sunShadow() {
+    float campusShadow() {
       #if NUM_DIR_LIGHT_SHADOWS > 1
         vec3 fromMiddle = abs(vDirectionalShadowCoord[0].xyz * 2.0 - 1.0);
         float farShare = smoothstep(0.82, 0.97, max(fromMiddle.x, max(fromMiddle.y, fromMiddle.z)));
@@ -27,6 +29,9 @@ const SUN_SHADOW = /* glsl */ `
       #else
         return SUN_LAYER(0);
       #endif
+    }
+    float sunShadow() {
+      return campusShadow() * figureShade( vDirectionalShadowCoord[ 0 ].xyz );
     }
   #endif
 `;
@@ -69,6 +74,7 @@ function installSunShadow(): void {
 
 export function createSunShadows(scene: Scene): SunShadows {
   installSunShadow();
+  letFigureShade();
   const sun = createLayer(NEAR);
   const farSun = createLayer(FAR);
   farSun.intensity = 0;
