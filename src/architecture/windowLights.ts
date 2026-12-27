@@ -1,5 +1,6 @@
 import { Mesh, MeshStandardMaterial } from "three";
 import type { Material, Object3D } from "three";
+import { InvariantError } from "../invariant";
 import { withRooms } from "./windowRooms";
 
 export const WINDOW_GLASS = "window glass";
@@ -46,6 +47,7 @@ export function createWindowLights(): WindowLights {
         material.emissiveIntensity = roomStrength(material.emissiveIntensity);
       }
       if (Array.isArray(material) || (material.name !== WINDOW_GLASS && material.name !== WINDOW_BLIND)) return;
+      if (material instanceof MeshStandardMaterial && (material.map ?? material.bumpMap) !== null) throw new InvariantError(`"${material.name}" cannot carry a pattern: its coordinates count rooms, not meters; name the material "${ROOM_SURFACE}"`);
       node.geometry = withRooms(node.geometry);
       addTo(material);
     }),
