@@ -350,9 +350,13 @@ Do this only for a building whose outside is finished. Worked example: `Main Lib
 4. **Floors from the window rows.** The rows of windows outside give the height of each floor; the ground floor is level with the paving at its doors
 5. **Rooms from `src/architecture/rooms.ts` and `roomFurniture.ts`**: slabs with holes for stairs, walls, lamps, open door screens, bookcases, desks, tables. Rooms one cannot enter are closed boxes, but set back from their windows (`windowRoom`), or a white sheet seems glued behind the glass
 6. **Open the shell.** Walls hidden inside the building begin above the ceiling; windows of the floors one can visit are `clearGlass`; the inside of an outer wall is a thin lining with the same openings
-7. **Solids.** The outline of the building no longer blocks: thin strips along the walls, with gaps at the doors. A wall strip reaches 4 m above the ground and would stand on the floor above, so walls and furniture inside are rails (`roomRails`), one set per floor. A floor is a deck with `isFloor`: it ends square at its walls, a bridge ends round
-8. **Every edge one can fall from needs a rail**, also where the picture already shows a parapet. `pnpm inspect` reports the ends of floors that hang in the air
-9. Do not use the material `ROOM_SURFACE` inside: it is dimmed by day so that windows look dark from outside
+7. **Solids.** The outline of the building no longer blocks: thin strips along the walls, with gaps at the doors. A wall ring blocks in plan on every floor up to the roof, so only the outer shell is made of rings; every wall and piece of furniture inside is a rail (`roomRails`), one set per floor. A floor is a deck with `isFloor`: it ends square at its walls, a bridge ends round
+8. **Halls from a plan.** Write each hall as a rectangle in the pixels of the plan; `wallLines` in `rooms.ts` gives the outline of all of them together. The same lines carry shopfronts, railings around openings and the rails that stop a walker, so what is drawn and what blocks cannot differ. Worked example: `capitolMallPlan.ts`
+9. **The ground under a floor.** Once the outline no longer blocks, grass grows inside. Give the inside a `terrainCuts` ring below the floor, up to the outer wall, and look at the foot of every door from inside
+10. **Every edge one can fall from needs a rail**, also where the picture already shows a parapet. `pnpm inspect` reports the ends of floors that hang in the air
+11. Do not use the material `ROOM_SURFACE` inside: it is dimmed by day so that windows look dark from outside
+
+**When no plan is published**, the rooms follow from what is known: rows of windows, roof blocks, doors and docks outside, and photos of the rooms. Look at the edges of the photos for doors. First check the building's own checklist: the plan of `University Capitol Center` was already listed there as the source of a door.
 
 **Do not trust an old photo of a front.** The photo of 1954 shows stone pylons above the roof; the laser scan has nothing there, and two photos of 2022 on the page of the plaza before the door show a different front. Search also for the name of the square, the street and the builder, not only for the building.
 
