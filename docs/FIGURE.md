@@ -1,6 +1,6 @@
 # The figure: person, skateboard, hawk
 
-Agreed with the user on 2026-12-26 and 27: a figure made in code, seen from behind (B goes back to the eyes), in a loose fan tee, shorts and helmet in black and gold. Going fast is done on a skateboard, flying as a red-tailed hawk. How one moves and changes between them is in [MOTION.md](MOTION.md); this page is about what one sees.
+Agreed with the user on 2026-12-26 and 27: a figure made in code, seen from behind (B goes back to the eyes), in a loose fan tee, shorts and cap in black and gold. Going fast is done on a skateboard, flying as a red-tailed hawk. How one moves and changes between them is in [MOTION.md](MOTION.md); this page is about what one sees.
 
 ## Rules
 
@@ -28,6 +28,10 @@ Body and figure load right after the first view, before the rest of the campus g
 
 The mean of 4,082 men in the [ANSUR II report](https://tools.openlab.psu.edu/publicData/ANSURII-TR15-007.pdf), scaled to 1.78 m, not an eye measure. `src/figure/proportions.test.ts` holds the numbers and measures the posed mesh: lengths of limbs, girth of neck, forearm, calf and ankle, room in the shirt, slope of the shoulders, height of the collar at the nape and at the breastbone.
 
+- The head is measured too: 15.6 cm wide, 20.2 cm long (`src/figure/head.ts`). The first figure wore a full helmet, 25 by 30 cm; the body below was right and the person still looked like a toy. Cap and sunglasses stay, a face need not be perfect behind them
+- The camera stands 4.4 m behind. Nearer, a wide lens looking down makes the head large and the legs short
 - Measure in the pose that is seen. A shoulder that was smooth with the arms straight down had a bump as soon as they hung naturally
 - Cut clothes like a tailor. Two shapes pushed into each other show a dent wherever they meet; a sleeve that starts on the armhole of the shirt and leaves along its surface does not (`src/figure/sleeve.ts`)
 - Blending the two shapes into one surface was tried: 1.5 s to make and ragged at the seam
+- Feathers of a folding wing keep pointing backward while the bones turn (`layBack` in `redTail.ts`). Turned with the bones they opened a gap at the elbow
+- The back of the hawk runs into the tail in one width; a body that tapers to a point lies on the tail like a spike and reads as a fault

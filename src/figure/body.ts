@@ -1,6 +1,6 @@
 import { Bone as ThreeBone, MathUtils, Matrix4, MeshStandardMaterial, Skeleton, SkinnedMesh, Vector3 } from "three";
 import type { BufferGeometry } from "three";
-import { createHelmet } from "./helmet";
+import { createHead } from "./head";
 import { joined, loft } from "./loft";
 import type { Ring, Weights } from "./loft";
 import { letteringOn } from "./lettering";
@@ -9,7 +9,7 @@ import type { Bone, Pose, Side } from "./skeleton";
 import { CUT_WITH_ARMS_OUT, isUnderSleeve, sleeveOn, surfaceOf } from "./sleeve";
 
 const { smoothstep } = MathUtils;
-export const CLOTHES = { helmet: 0x17181b, visor: 0x0d0f13, stripe: 0xf7b000, shirt: 0x1f2024, print: 0xf7b000, shorts: 0xf0aa08, side: 0x1c1d21, rib: 0x141518, glove: 0x1b1c20, sock: 0xf1eee6, shoe: 0xe8e4da, sole: 0xf3efe6, skin: 0xc68e6c } as const;
+export const CLOTHES = { cap: 0x17181b, shades: 0x0d0f13, hair: 0x2b1d14, lips: 0xa35f4e, stripe: 0xf7b000, shirt: 0x1f2024, print: 0xf7b000, shorts: 0xf0aa08, side: 0x1c1d21, rib: 0x141518, sock: 0xf1eee6, shoe: 0xe8e4da, sole: 0xf3efe6, skin: 0xc68e6c } as const;
 export type Clothes = Readonly<Record<keyof typeof CLOTHES, number>>;
 const JOINT_BLEND = 0.055;
 const FRONT = Math.PI / 2;
@@ -90,9 +90,9 @@ function torso(clothes: Clothes): readonly BufferGeometry[] {
     shade: (angle, _, place) => shadeOfFold(hanging(angle, place)) * dusk(place.y, HEM.y + 0.016, 0.004, 0.3) * (1 - 0.3 * near(place.y, 1.26, 0.14) * (facing(angle, 0, 0.3) + facing(angle, Math.PI, 0.3))), bones,
   });
   const collar = loft([
-    { at: [0, 1.488, 0.015], wide: 0.086, deep: 0.082, tilt: 0.42 }, { at: [0, 1.494, 0.015], wide: 0.091, deep: 0.087, tilt: 0.42 }, { at: [0, 1.504, 0.014], wide: 0.083, deep: 0.081, tilt: 0.42 }, { at: [0, 1.507, 0.014], wide: 0.075, deep: 0.074, tilt: 0.42 }, { at: [0, 1.496, 0.014], wide: 0.068, deep: 0.067, tilt: 0.42 },
+    { at: [0, 1.488, 0.01], wide: 0.086, deep: 0.082, tilt: 0.42 }, { at: [0, 1.494, 0.01], wide: 0.091, deep: 0.087, tilt: 0.42 }, { at: [0, 1.504, 0.01], wide: 0.083, deep: 0.081, tilt: 0.42 }, { at: [0, 1.507, 0.01], wide: 0.075, deep: 0.074, tilt: 0.42 }, { at: [0, 1.496, 0.01], wide: 0.068, deep: 0.067, tilt: 0.42 },
   ], { color: clothes.rib, round: 48, smooth: 3, capped: false, bones });
-  const neck = loft([{ at: [0, 1.42, 0.02], wide: 0.078, deep: 0.072 }, { at: [0, 1.47, 0.016], wide: 0.068, deep: 0.066 }, { at: [0, 1.53, 0.006], wide: 0.0625, deep: 0.065 }, { at: [0, 1.61, 0], wide: 0.061, deep: 0.066 }], { color: clothes.skin, round: 32, shade: (_, __, { y }) => 1 - 0.35 * smoothstep(y, 1.51, 1.56), bones: chain([["head", 0], ["neck", JOINT.head], ["chest", JOINT.neck - 0.02]]) });
+  const neck = loft([{ at: [0, 1.42, 0.022], wide: 0.078, deep: 0.072 }, { at: [0, 1.47, 0.016], wide: 0.068, deep: 0.066 }, { at: [0, 1.53, 0.012], wide: 0.0625, deep: 0.0655 }, { at: [0, 1.575, 0], wide: 0.06, deep: 0.064 }, { at: [0, 1.62, -0.006], wide: 0.055, deep: 0.058 }], { color: clothes.skin, round: 32, shade: (_, __, { y }) => 1 - 0.25 * smoothstep(y, 1.52, 1.57), bones: chain([["head", 0], ["neck", JOINT.head], ["chest", JOINT.neck - 0.02]]) });
   return [shirt, collar, neck, ...(["chest", "back"] as const).flatMap((where) => letteringOn(PRINT, { onto: shirt, side: where, middle: where === "back" ? 1.3 : 1.27, high: 0.088, color: clothes.print, edge: clothes.sock, bones }))];
 }
 
@@ -109,29 +109,27 @@ function sleeve(side: Side, clothes: Clothes): readonly BufferGeometry[] {
     look: { dye: (down) => sleeveDye(JOINT.shoulder - down, clothes), fold: sleeveFold, shade: (angle, down) => dusk(down, 0.226, 0.004, 0.3) * dusk(down, 0.002, 0.004, 0.25) * shadeOfFold(sleeveFold(angle, down)) * (1 - 0.3 * near(down, 0.12, 0.1) * facing(angle, BACK, 0.7)) },
   });
   const arm = loft([
-    { at: [x, 1.36, 0], wide: 0.05, deep: 0.056 }, { at: [x, 1.27, -0.003], wide: 0.052, deep: 0.059 }, { at: [x, 1.18, 0], wide: 0.046, deep: 0.05 }, { at: [x, 1.13, 0.002], wide: 0.044, deep: 0.046 }, { at: [x + signOf(side) * 0.003, 1.065, -0.002], wide: 0.048, deep: 0.0475 }, { at: [x, 0.97, -0.001], wide: 0.038, deep: 0.038 }, { at: [x, 0.89, 0], wide: 0.029, deep: 0.032 }, { at: [x, 0.845, 0], wide: 0.027, deep: 0.031 },
+    { at: [x, 1.36, 0], wide: 0.05, deep: 0.056 }, { at: [x, 1.27, -0.003], wide: 0.052, deep: 0.059 }, { at: [x, 1.18, 0], wide: 0.046, deep: 0.05 }, { at: [x, 1.13, 0.002], wide: 0.044, deep: 0.046 }, { at: [x + signOf(side) * 0.003, 1.065, -0.002], wide: 0.048, deep: 0.0475 }, { at: [x, 0.97, -0.001], wide: 0.038, deep: 0.038 }, { at: [x, 0.89, 0], wide: 0.029, deep: 0.032 }, { at: [x, 0.852, 0], wide: 0.0272, deep: 0.0325 }, { at: [x, 0.834, 0], wide: 0.024, deep: 0.03 },
   ], { color: clothes.skin, smooth: 6, round: 32, bones });
-  return [cloth, ...[arm, ...glove(side, clothes)].map((part) => raised(side, part))];
+  return [cloth, ...[arm, ...hand(side, clothes)].map((part) => raised(side, part))];
 }
 
 const FINGERS = [{ z: -0.037, long: 0.085, curls: 0.022 }, { z: -0.013, long: 0.096, curls: 0.028 }, { z: 0.011, long: 0.089, curls: 0.034 }, { z: 0.033, long: 0.07, curls: 0.036 }] as const;
 
 const PALM_END = JOINT.wrist - 0.1;
 
-function glove(side: Side, clothes: Clothes): readonly BufferGeometry[] {
+function hand(side: Side, clothes: Clothes): readonly BufferGeometry[] {
   const [out, x] = [signOf(side), signOf(side) * ASIDE.shoulder];
   const bones = only(`${side}Hand`);
-  const color = clothes.glove;
-  const gauntlet = loft([{ at: [x, 0.8948, 0], wide: 0.022, deep: 0.026 }, { at: [x, 0.8937, 0], wide: 0.034, deep: 0.038 }, { at: [x, 0.8724, 0], wide: 0.034, deep: 0.038 }, { at: [x, 0.85, 0], wide: 0.031, deep: 0.037 }, { at: [x, 0.8332, 0], wide: 0.03, deep: 0.036 }], { color, smooth: 4, bones });
-  const band = loft([{ at: [x, 0.8836, 0], wide: 0.0355, deep: 0.0395 }, { at: [x, 0.8702, 0], wide: 0.0355, deep: 0.0395 }], { color: clothes.stripe, smooth: 1, capped: false, bones });
+  const color = clothes.skin;
   const palm = loft([
-    { at: [x, 0.85, 0], wide: 0.028, deep: 0.034 }, { at: [x, 0.8108, -0.002], wide: 0.027, deep: 0.042 }, { at: [x - out * 0.003, 0.7716, -0.002], wide: 0.024, deep: 0.046 }, { at: [x - out * 0.006, 0.7436, -0.002], wide: 0.02, deep: 0.045 }, { at: [x - out * 0.007, 0.7346, -0.002], wide: 0.01, deep: 0.036 },
+    { at: [x, 0.862, 0], wide: 0.02, deep: 0.026 }, { at: [x, 0.846, 0], wide: 0.0272, deep: 0.0335 }, { at: [x, 0.8108, -0.002], wide: 0.027, deep: 0.042 }, { at: [x - out * 0.003, 0.7716, -0.002], wide: 0.024, deep: 0.046 }, { at: [x - out * 0.006, 0.7436, -0.002], wide: 0.02, deep: 0.045 }, { at: [x - out * 0.007, 0.7346, -0.002], wide: 0.01, deep: 0.036 },
   ], { color, round: 28, smooth: 5, bones });
   const fingers = FINGERS.map(({ z, long, curls }) => loft([
     { at: [x - out * 0.005, 0.7548, z], wide: 0.0135, deep: 0.0118 }, { at: [x - out * (0.007 + curls * 0.12), PALM_END - long * 0.35, z], wide: 0.0128, deep: 0.0115 }, { at: [x - out * (0.007 + curls * 0.5), PALM_END - long * 0.7, z * 0.96], wide: 0.0118, deep: 0.0108 }, { at: [x - out * (0.007 + curls * 0.95), PALM_END - long * 0.96, z * 0.92], wide: 0.0095, deep: 0.009 }, { at: [x - out * (0.007 + curls), PALM_END - long, z * 0.92], wide: 0.003, deep: 0.003 },
   ], { color, round: 14, smooth: 4, bones }));
   const thumb = loft([{ at: [x - out * 0.004, 0.822, -0.028], wide: 0.017, deep: 0.018 }, { at: [x - out * 0.016, 0.7828, -0.056], wide: 0.017, deep: 0.018 }, { at: [x - out * 0.026, 0.747, -0.066], wide: 0.0145, deep: 0.0155 }, { at: [x - out * 0.03, 0.7335, -0.067], wide: 0.006, deep: 0.006 }], { color, round: 14, smooth: 4, bones });
-  return [gauntlet, band, palm, ...fingers, thumb];
+  return [palm, ...fingers, thumb];
 }
 
 const SEAT = { y: 0.845, high: 0.05, deep: 0.036, wide: 0.75, crease: 0.782 } as const;
@@ -227,7 +225,7 @@ export function createBody(clothes: Clothes = CLOTHES): FigureBody {
     if (parent === undefined) mesh.add(bones[name]);
     else bones[parent].add(bones[name]);
   }
-  bones.head.add(createHelmet(clothes));
+  bones.head.add(createHead({ ...clothes, brim: clothes.stripe }));
   for (const side of SIDES) bones[`${side}Arm`].rotation.z = raiseOf(side);
   mesh.updateMatrixWorld(true);
   mesh.bind(new Skeleton(BONES.map((name) => bones[name])));

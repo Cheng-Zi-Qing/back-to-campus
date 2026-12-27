@@ -4,7 +4,7 @@ import type { WalkerPosition } from "./walker";
 type Trip = Readonly<{ spot: WalkerPosition; gaze: Readonly<{ heading: number; pitch: number }>; speed: number; seconds: number; isAirborne?: boolean; clearShare: (from: WalkerPosition, to: WalkerPosition) => number }>;
 export type Boom = Readonly<{ place: (trip: Trip) => WalkerPosition; stepBack: (isBehind: boolean) => void; isBehind: () => boolean; away: () => number }>;
 
-export const BOOM = { eyes: 1.7, behind: 3.5, above: 1.52, aside: 0.42, perSpeed: 0.09, fastest: 25 } as const;
+export const BOOM = { eyes: 1.7, behind: 4.4, above: 1.52, aside: 0.42, perSpeed: 0.09, fastest: 25 } as const;
 const PACE = { step: 3.2, lengthen: 2.2, climb: 14 } as const;
 const IN_THE_EYES = 0.004;
 const LONGEST_STEP = 1;

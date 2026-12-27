@@ -19,7 +19,7 @@ const poses: Readonly<Record<string, Pose>> = {
   ...Object.fromEntries([-0.4, 0, 0.4].map((lean) => [`rolling, leaning ${lean}`, poseRiding({ kick: 0, speed: 6, sideways: 1, crouch: 0, lean, seconds: 0 }, 0.46)])),
 };
 
-const body = createBody({ helmet: 0, visor: 0, stripe: 0, shirt: SHIRT, print: 0, shorts: SHORTS, side: SHORTS, rib: 0, glove: 0, sock: 0, shoe: 0, sole: 0, skin: 0 });
+const body = createBody({ cap: 0, shades: 0, hair: 0, lips: 0, stripe: 0, shirt: SHIRT, print: 0, shorts: SHORTS, side: SHORTS, rib: 0, sock: 0, shoe: 0, sole: 0, skin: 0 });
 const { geometry } = body.mesh;
 const [place, normal, color] = [geometry.getAttribute("position"), geometry.getAttribute("normal"), geometry.getAttribute("color")];
 const every = Array.from({ length: place.count }, (_, index) => index);
