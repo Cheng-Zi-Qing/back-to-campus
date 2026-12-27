@@ -1,6 +1,6 @@
 # Materials, color and light: the plan
 
-Status on 2026-12-27: step 1 is tried by day on the branch `feat/daylight` (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
+Status on 2026-12-27: steps 1 (light) and 2 (glass) are done and wait to be merged; step 3 is next. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
 
 ## What is wrong today
 
@@ -74,7 +74,7 @@ Two other sessions are at work: one on buildings, one on the figure, flight and 
 
 ## Left open
 
-- **Before step 1 is merged**: with the stronger sun `pnpm shadows` reports 7 of 480 looks, up to 5.7% of the picture where a far shadow comes late, at most 5% (3.6% under the old light). The cure is in `src/atmosphere/sunShadows.ts`, which waits for the figure branch; the limit stays
+- The stronger sun made `pnpm shadows` report 7 of 480 looks. Far shadows are drawn finer since (`src/atmosphere/sunShadows.ts`), it passes; `pnpm sky` keeps one fault of the drawn sunset that was there before
 - `pnpm daylight` rests on nine pairs, one fewer than planned: a tenth lay in the broken shade of a tree. The hour of each photo is not known, so the angle of the sun on the wall differs from ours
 - Which way of mirroring the surroundings is cheap enough for the glass is not known; see "Glass, measured"
 - The drawn look keeps its own light (`drawn.ownLight` in `src/atmosphere/weather.ts`) and is not part of this plan
