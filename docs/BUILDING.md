@@ -356,6 +356,14 @@ Do this only for a building whose outside is finished. Worked example: `Main Lib
 10. **Every edge one can fall from needs a rail**, also where the picture already shows a parapet. `pnpm inspect` reports the ends of floors that hang in the air
 11. Do not use the material `ROOM_SURFACE` inside: it is dimmed by day so that windows look dark from outside
 
+**A stadium** (worked example: `Kinnick Stadium`, `kinnickPlan.ts`):
+
+- Its outline is open. `shellWalls` turns the line of the outer wall into thin strips with gaps at the gates
+- Take the ways over a stand from the seating block that draws it (`aisleWalk`, `openingWalk` in `grandstandWalk.ts`), never from numbers of your own. Rows are rounded to whole rows, so the floor of an entrance can lie below the row before it: then steps are missing, and `openingWalk` climbs them
+- A stand that narrows toward its top has slanting aisles. The top of an aisle is not above its foot; put the steps there where the aisle ends
+- Rooms under a stand need a `terrainCuts` ring that goes past their back wall: the ground is a coarse grid, and grass comes through behind the last row of lockers
+- After opening a building run `pnpm footing <school>`: beds and platforms that lay inside its outline were never looked at before
+
 **When no plan is published**, the rooms follow from what is known: rows of windows, roof blocks, doors and docks outside, and photos of the rooms. Look at the edges of the photos for doors. First check the building's own checklist: the plan of `University Capitol Center` was already listed there as the source of a door.
 
 **Do not trust an old photo of a front.** The photo of 1954 shows stone pylons above the roof; the laser scan has nothing there, and two photos of 2022 on the page of the plaza before the door show a different front. Search also for the name of the square, the street and the builder, not only for the building.
