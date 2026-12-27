@@ -1667,3 +1667,12 @@ College of Nursing Building at `ui`, checked with `pnpm walkways`, `pnpm buildin
 - Before believing a position read from a photo, look for the same thing in the laser scan. Low walls, posts and curbs are in it even when they are not on the public map
 - Hold a solved camera against something that is not a mark: draw the canopy or a curb into the photo. The right camera lies on it, the wrong one is off at a glance
 - Shade on an aerial looks like asphalt: a pale street with a ragged dark strip beside a tall building is one street. Read its width from the curbs in the scan and give the way its `width` and `surface` in `streetFixes`
+
+## A large old building from one good photo
+
+- One corner photo with a solved camera (`pnpm photo:stand`, marks on roof corners of the laser scan) measures a whole front: every window head of one floor came out within 0.3 m. Buttresses and towers stand proud of the wall and look shifted along it; correct them by how far they stand out times the slant of the view
+- Small archive pictures are enough for counts and rhythm (how many arches, how many doors), not for sizes
+- Look at the owner's list of building projects: it tells whether a wing is about to be torn down, or only planned
+- Young trees are lower than the scan sees, or newer. `addedTrees` plants them from a photo. Draw the three lines of their places into the photo first: each must run through a trunk or a crown
+- Search the free picture archives again for sides marked `guessed`. The west entrance of `Carver-Hawkeye Arena` had waited for Street View for days, and a free photo of it was on Wikimedia Commons
+- An open parking floor needs three things: a wall set back behind the piers, walls for walking that leave the bays open, and asphalt in `pavedAreas`, or lawn grows under the building

@@ -61,6 +61,20 @@ def as_seen(trees, known):
     return [{**tree, **seen.get(index, {})} for index, tree in enumerate(trees)]
 
 
+def planted_spots(mapped, school):
+    spots = list(mapped)
+    for entry in school.get("addedTrees", []):
+        spot = (entry["x"], entry["z"])
+        if any(math.dist(spot, other) < SAME_TREE / 2 for other in spots):
+            raise ValueError(f"addedTrees plants a tree where one already stands: {entry['x']}, {entry['z']}")
+        spots.append(spot)
+    return spots
+
+
+def all_known_trees(school):
+    return [*school["knownTrees"], *school.get("addedTrees", [])]
+
+
 def main(school_id, crowns_path):
     import survey
 
