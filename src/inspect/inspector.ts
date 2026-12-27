@@ -5,6 +5,7 @@ import type { HeightGrid } from "../world/heightGrid";
 import type { Ring } from "../world/rings";
 import { leavesOverBridges } from "../world/treesBesideBridges";
 import { lampFooting } from "../world/lampFooting";
+import { plantFooting } from "../world/plantFooting";
 import type { Part } from "../world/parts";
 import type { WalkWorld } from "../walk/walker";
 import { buried, deckFaults, footOf, swallowed, swallowedPlants } from "./placement";
@@ -89,7 +90,7 @@ export function createInspector({ renderer, scene, terrain, underfoot, world, gr
       const footing = { ...surfaces, groundAt: footOf(terrain, underfoot) };
       const lampSurfaces = { ...surfaces, groundAt: lampFooting(terrain, world.surfaceAt).heightAt };
       const [plants, posts] = [trees.filter(isWithin), lamps.filter(isWithin)];
-      return [...deckFaults(decks, surfaces), ...swallowedPlants(plants, { walls, buildings }), ...buried("tree", plants, footing), ...swallowed("lamp", posts, walls), ...buried("lamp", posts, lampSurfaces), ...buried("sign", signs, footing)].filter(isWithin);
+      return [...deckFaults(decks, surfaces), ...swallowedPlants(plants, { walls, buildings }), ...buried("tree", plants, { ...surfaces, groundAt: plantFooting({ heightAt: footing.groundAt }, decks).heightAt }), ...swallowed("lamp", posts, walls), ...buried("lamp", posts, lampSurfaces), ...buried("sign", signs, footing)].filter(isWithin);
     },
   };
 }

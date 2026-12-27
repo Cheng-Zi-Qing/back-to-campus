@@ -26,6 +26,7 @@ import type { Ground } from "./ground";
 import { createGrowth } from "./growth";
 import type { Growth, Piece } from "./growth";
 import { lampFooting } from "./lampFooting";
+import { plantFooting } from "./plantFooting";
 import { createLamps } from "./lamps";
 import type { Lamps } from "./lamps";
 import type { MapPackage } from "./mapPackage";
@@ -57,7 +58,7 @@ export type Campus = Raised & Readonly<{ water: WaterSurface; crowd: Crowd | und
 
 export async function raiseCampus(source: Source, { scene, look, settle, hasCrowd }: Site): Promise<Campus> {
   const { plan, crafted, streamOf, leafLight } = source;
-  const plantTrees = (wanted: Look): Promise<Group> => createTrees(plan.planted, { look: wanted, terrain: plan.filled, streamOf, leafLight });
+  const plantTrees = (wanted: Look): Promise<Group> => createTrees(plan.planted, { look: wanted, terrain: plantFooting(plan.filled, crafted.decks), streamOf, leafLight });
   const landmarkPieces = await crafted.create(plan.summary.buildings, plan.terrain, streamOf);
   await breathe();
   const raised = await raiseParts(source, () => plantTrees(look()));

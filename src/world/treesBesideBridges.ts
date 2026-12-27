@@ -1,3 +1,4 @@
+import { isSoilOver } from "./plantFooting";
 import type { Deck, DeckPoint } from "./bridges";
 import { nearestOnSegment } from "./segments";
 
@@ -7,7 +8,6 @@ type GroundHeight = (x: number, z: number) => number;
 const HEADROOM = 2.6;
 const CLEARANCE = 0.3;
 const SMALLEST_CROWN = 0.9;
-const DEEPEST_SOIL = 1.2;
 
 export const leavesOverBridges = <Kind extends Tree>(trees: readonly Kind[], decks: readonly Deck[], groundAt: GroundHeight): readonly Kind[] =>
   treesBeside(trees, decks, groundAt).filter(({ tree, room }) => room < tree.crownRadius).map(({ tree }) => tree);
@@ -37,7 +37,7 @@ function roomBeside({ x, z, height, crownBase = 0, crownRadius }: Tree, spans: r
   const rooms = beside.flatMap(({ from, to, half, isFloor }) => {
     const { share, distance } = nearestOnSegment([from.x, from.z], [to.x, to.z], [x, z]);
     const floor = from.y + (to.y - from.y) * share;
-    if (isFloor && floor < ground + DEEPEST_SOIL) return [];
+    if (isFloor && isSoilOver(ground, floor)) return [];
     const isAtHeads = ground + height > floor && ground + crownBase < floor + HEADROOM;
     return isAtHeads ? [Math.max(0, distance - half - CLEARANCE)] : [];
   });
