@@ -26,16 +26,16 @@ function wallsOf(schoolId, name) {
   const golden = `schools/${schoolId}/golden/${name}.json`;
   if (!existsSync(golden)) throw new Error(`no ${golden}, see docs/MATERIALS.md`);
   const { views } = JSON.parse(readFileSync(`schools/${schoolId}/golden/sightlines.json`, "utf8"));
-  const { walls } = JSON.parse(readFileSync(golden, "utf8"));
+  const { walls, close = [] } = JSON.parse(readFileSync(golden, "utf8"));
   const sights = walls.map(({ place, view }) => {
     const found = views.find((solved) => solved.place === place && solved.name === view);
     if (found === undefined) throw new Error(`no solved camera for ${place}, ${view}`);
     return found.sight;
   });
-  return { golden, walls, sights };
+  return { golden, walls, close, sights };
 }
 
-async function readPhotos(page, { golden, walls, sights }, { folder, measurePhoto }) {
+async function readPhotos(page, { golden, walls, close, sights }, { folder, measurePhoto }) {
   const read = [];
   for (const [index, wall] of walls.entries()) {
     const beside = `${folder}/${wall.place}/beside`;
@@ -44,26 +44,34 @@ async function readPhotos(page, { golden, walls, sights }, { folder, measurePhot
     const size = sizeOf(sights[index]);
     read.push({ ...wall, photo: rounded(measurePhoto(await pixelsIn(page, readFileSync(`${beside}/${file}`), size), size, wall)) });
   }
-  await writeFile(golden, `{\n  "walls": [\n${read.map((wall) => `    ${JSON.stringify(wall)}`).join(",\n")}\n  ]\n}\n`);
+  await writeFile(golden, `{\n  "walls": [\n${read.map((wall) => `    ${JSON.stringify(wall)}`).join(",\n")}\n  ]${close.length === 0 ? "" : `,\n  "close": [\n${close.map((wall) => `    ${JSON.stringify(wall)}`).join(",\n")}\n  ]`}\n}\n`);
   say(`${read.length} walls read from photos: ${golden}`);
 }
 
-async function lookAtOurs(page, { walls, sights }, { folder, measureOurs, heading, lineOf, faultsOf }) {
+async function pictureFrom(page, sight, path) {
+  const size = sizeOf(sight);
+  await page.setViewportSize(size);
+  await moveTo(page, startOf(sight));
+  await page.evaluate((from) => window.campusInspector.standAt(from), sight);
+  await page.waitForTimeout(SETTLE_MS);
+  return pixelsIn(page, await page.screenshot({ path }), size);
+}
+
+async function lookAtOurs(page, { walls, close, sights }, { folder, measureOurs, heading, lineOf, faultsOf, closeBy }) {
   if (folder) await mkdir(folder, { recursive: true });
   const seen = [];
   for (const [index, wall] of walls.entries()) {
-    const sight = sights[index];
-    const size = sizeOf(sight);
-    await page.setViewportSize(size);
-    await moveTo(page, startOf(sight));
-    await page.evaluate((from) => window.campusInspector.standAt(from), sight);
-    await page.waitForTimeout(SETTLE_MS);
-    const picture = await page.screenshot({ path: folder && `${folder}/${wall.place}-${photoName({ name: wall.view })}.png` });
-    seen.push({ ...wall, ours: measureOurs(await pixelsIn(page, picture, size), size, wall) });
+    const pixels = await pictureFrom(page, sights[index], folder && `${folder}/${wall.place}-${photoName({ name: wall.view })}.png`);
+    seen.push({ ...wall, ours: measureOurs(pixels, sizeOf(sights[index]), wall) });
   }
   say(heading);
   for (const wall of seen) say(`  ${lineOf(wall)}`);
-  const faults = faultsOf(seen);
+  const near = [];
+  for (const wall of close) {
+    const pixels = await pictureFrom(page, wall.sight, folder && `${folder}/close-${photoName({ name: wall.place })}.png`);
+    near.push({ ...wall, pixels, size: sizeOf(wall.sight) });
+  }
+  const faults = [...faultsOf(seen), ...(near.length > 0 ? await closeBy(page, near, say) : [])];
   for (const fault of faults) say(`  FAULT ${fault}`);
   say(faults.length > 0 ? "NOT PASSED" : "PASSED");
   if (faults.length > 0) process.exitCode = 1;

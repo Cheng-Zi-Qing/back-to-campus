@@ -134,6 +134,7 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 - **Repeats**: the wall is moved over itself; how much alike it is at the best place. Photos reach 0.40, a picture laid side by side 0.95 and more; at most 0.75
 - **Upright joints**: steps in light across beside steps down. At least 0.7 times the photo
 - The limits 1.8, 0.75 and 0.7 are chosen by us so that walls which look right pass and walls which look wrong do not. On the walls as they were it reports nine faults on `Lindquist Center` and `Chemistry Building`, and none on `Campus Recreation and Wellness Center`
+- `close` in the same file holds places 3 m in front of a wall. There the face of a brick is compared with a real one, the scan the paving is laid with (`red_brick_03`, 1 m square): how uneven the light is in squares of 2 cm, the lowest quarter, so that joints do not count. Less than 1 / 1.8 or more than 1.8 times is a fault
 
 ## The new brick: `src/architecture/brickWork.ts`
 
