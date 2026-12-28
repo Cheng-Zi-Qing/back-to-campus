@@ -48,6 +48,18 @@ describe("walking every mapped walk", () => {
     expect(Math.abs((faults[0]?.x ?? 0) - 12)).toBeLessThan(1);
   });
 
+  it("steps out of a door onto its bridge, not onto the ground below it", () => {
+    const bridgeAt = (x: number): number => (x < 12 ? 4 - x / 3 : 0);
+    const surfaceAt = (x: number, _: number, fromY: number): number => (bridgeAt(x) <= fromY + 1.5 ? bridgeAt(x) : 0);
+    expect(walkFaults([walk], { ...flat, surfaceAt })).toEqual([]);
+    expect(walkFaults([walk], { ...flat, surfaceAt: (x) => (x < 12 ? 4 : 0) })).toHaveLength(1);
+  });
+
+  it("may begin below a bridge as well as on it", () => {
+    const surfaceAt = (x: number, _: number, fromY: number): number => (x < 6 && fromY >= 4 ? 4 : 0);
+    expect(walkFaults([walk], { ...flat, surfaceAt })).toEqual([]);
+  });
+
   it("reports both walls of a building that a walk runs through", () => {
     expect(walkFaults([walk], { ...flat, isBlocked: (x) => x > 5 && x < 15 })).toHaveLength(2);
   });
