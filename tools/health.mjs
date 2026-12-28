@@ -1,8 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { inTurns, linesOf, readingOf, seenLess } from "./healthReport.mjs";
+import { HEALTH_CHECKS, inTurns, linesOf, readingOf, seenLess } from "./healthReport.mjs";
 
-const CHECKS = ["walkways", "earth", "flicker", "physics", "interiors", "paper", "decks", "names", "links", "signs", "bridges"];
 const AT_ONCE = 5;
 const LAST_LINES = 6;
 const [schoolId] = process.argv.slice(2);
@@ -17,7 +16,7 @@ const answerOf = (name) => new Promise((resolve) => {
   child.on("close", (code) => resolve({ name, answer, isPassed: code === 0 }));
 });
 
-const answers = await inTurns(CHECKS, AT_ONCE, answerOf);
+const answers = await inTurns(HEALTH_CHECKS, AT_ONCE, answerOf);
 const readings = answers.map(({ name, ...rest }) => readingOf(name, rest));
 const before = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
 const less = seenLess(before, readings);
