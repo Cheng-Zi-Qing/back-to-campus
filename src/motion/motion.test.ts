@@ -48,11 +48,18 @@ describe("the board", () => {
     expect(goFor(2, { intent: { ...idle, isFast: true } }).way).toBe("foot");
   });
 
-  it("rolls straight on while one only looks around", () => {
-    const { velocity, way } = goFor(1.5, { from: rolling(8), intent: { ...idle, isFast: true, heading: 2 } });
+  it("is braked straight ahead while one only looks around", () => {
+    const { velocity, way } = goFor(0.5, { from: rolling(8), intent: { ...idle, isFast: true, heading: 2 } });
     expect(way).toBe("board");
     expect(velocity.x).toBeCloseTo(0, 5);
-    expect(velocity.z).toBeLessThan(-5);
+    expect(velocity.z).toBeLessThan(-3);
+    expect(velocity.z).toBeGreaterThan(-6);
+  });
+
+  it.each([["nothing else", 0], ["a side key", 1]])("stops soon when the forward key is let go, with the fast key and %s still held", (_, right) => {
+    const SOON_SECONDS = 2.5;
+    expect(speedOf(goFor(SOON_SECONDS, { from: rolling(13), intent: { ...idle, isFast: true, right } }))).toBeLessThan(FOOT.walk + 0.01);
+    expect(goFor(SOON_SECONDS, { from: rolling(13), intent: { ...idle, isFast: true, right } }).way).toBe("foot");
   });
 
   it("is braked by a foot when the fast key is let go, and left at walking pace", () => {

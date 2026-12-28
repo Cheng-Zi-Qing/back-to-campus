@@ -43,8 +43,8 @@ export function steerBoard(velocity: Pick<Velocity, "x" | "z">, { forward, right
   const wanted = isSteering ? heading - right * BOARD.carve : course;
   const off = Math.abs(Math.atan2(Math.sin(wanted - course), Math.cos(wanted - course)));
   if (forward < 0) return { heading: wanted, push: forward };
-  if (!isFast) return { heading: wanted, push: forward > 0 ? -FOOT_BRAKE.toWalkOn : -FOOT_BRAKE.letGo };
-  if (!isSteering) return { heading: wanted, push: -FOOT_BRAKE.rollingOut };
+  if (forward === 0) return { heading: wanted, push: -FOOT_BRAKE.letGo };
+  if (!isFast) return { heading: wanted, push: -FOOT_BRAKE.toWalkOn };
   if (off > TURN.braked && speed > TURN.brakedFrom) return { heading: wanted, push: -FOOT_BRAKE.intoTurn };
   return { heading: wanted, push: off > TURN.withoutKick && speed > TURN.kicksBelow ? 0 : forward };
 }
