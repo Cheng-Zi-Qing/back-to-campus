@@ -72,11 +72,29 @@ A computed walk repeats one step for ever and stays a machine, however well it i
 - Where two surfaces meet, the edge of one is laid on the other by calculation. Making one a little thicker or thinner only trades bumps for a seam
 - The seat of the shorts is one surface with both legs (`shorts.ts`). A straight stripe is drawn in the shader, not by the corners of the mesh, which make it jagged
 
-### A human body instead of a body of rings
+### Design: one body, everything else from it
 
-Rings can be measured and still look like pipes: they do not know what a neck or a shoulder is. `src/figure/bodies/man.json` is a [MakeHuman](https://static.makehumancommunity.org/about/license.html) body (CC0), made through the MPFB add-on for Blender, which stays on the maker's computer. The skeleton and the recorded walk are unchanged.
+Rings can be measured and still look like pipes: they do not know what a neck or a shoulder is. The base is one [MakeHuman](https://static.makehumancommunity.org/about/license.html) body (CC0), made through the MPFB add-on for Blender, which stays on the maker's computer.
 
-- `blender -b --python tools/humanBody.py -- <body.json>` makes the body; its build is in `BUILD`
-- `node tools/humanBody.mjs <body.json> src/figure/bodies/man.json` lays it on our joints, turns the palms to the thighs and curls the fingers
-- Compare the lengths it prints with 1: far from it, the joints and the skin were read at different heights
-- `figure.html?beside` shows the present body and the human one side by side, `figure.html?human` the human one alone. The campus still has the present one
+**State on 2026-12-28: designed, not built.** `figure.html?human` still shows the first try, which `pnpm figure:fit human` refuses: its joints were those of another build, and it wore clothes made for the old body.
+
+| Part | Worked out from the body how | Thrown away |
+|---|---|---|
+| Skin | As it leaves Blender. No point is moved or stretched | Laying it on the old joints |
+| Joints | The marks inside the body. `JOINT`, `ASIDE`, `LEG` and `FOOT` become numbers read from it | The numbers written by hand |
+| Resting pose | The arms and legs stay as the body stands in Blender, and the bones are bound there | The arms raised by 0.62 |
+| Walk | The recording is carried over again to these lengths, feet held to the ground | The present `walk.json` |
+| Skating, flying, jumping | The same poses, solved again for the new lengths; each is looked at | Numbers tried for the old arms |
+| Socks, shoes | Socks are the skin of the calf, thicker. Shoes are formed around the foot | Rings around the old leg line |
+| T-shirt, shorts | Cut around the body, wider than it, and let fall as cloth in Blender until they rest | `sleeve.ts`, `shorts.ts`, folds by formula |
+| Cap, sunglasses | Laid on this skull, measured at the brow and the ears | The shift of 2.9 cm |
+| Hands | The hands of the body; the curl of the fingers from a photo of a hanging hand | `hand.ts` and guessed curls |
+
+Order, each step only after the one before passes: joints and resting pose, walk, socks and shoes, shorts, T-shirt, cap, the other movements, then weight and frames, then the campus.
+
+Checks:
+
+- `tools/humanBody.py` stops when a bone is not at its mark in the body
+- `pnpm figure:fit [present|human]` slices the limbs, standing and in 16 moments of walking. The limits for the arms are what the recorded person does: 12 degrees out as a rule, 19 at most
+- `src/figure/proportions.test.ts` compares with 4,082 measured men, as before
+- Not measured yet, to be added with the step they belong to: cloth against the trunk, shoe against foot, cap against skull, skating and flying. Until then they are looked at large, from the front, the side and the back
