@@ -39,3 +39,8 @@ The mean of 4,082 men in the [ANSUR II report](https://tools.openlab.psu.edu/pub
 - Behind the hawk the camera keeps out of leaves as well as walls; on foot leaves do not push it (`viewpoint.ts`)
 - Shape and feather picture are made in steps with a breath between them (`inSteps`). When something takes long, profile first: more than half of the body's time went into laying IOWA on the shirt, because every point searched the whole shirt
 - The shadow is cast by rounded limbs as wide as the clothes, not as the bones (`bodyShade.ts`); `bodyShade.test.ts` compares its outline with the mesh from three directions of the sun, at most 10% missing or added
+- Black cloth is not black. Dyed cotton throws back about 3% of the light, white cotton about 75%; the first shirt had 1.4% and swallowed every fold, the first white glowed in the sun. `cloth.test.ts` holds both limits
+- Creases are drawn in the light, not in the shape (`cloth.ts`): a height per point of the resting body, so they stay on the cloth when it moves. The curve of a crease must be smooth at its top; a kink there looks like paper patches
+- Every part says what it is made of (`worn`): skin, knit, shirt, shorts, print, shoe. A new part without it fails the test
+- The face needs points where the mouth is. Points spread evenly round the head stand 5 mm apart and smear the lips; `denserInFront` puts them three times closer there
+- Turn a new check off at the thing it checks. The first check for the arm passed without any muscle, the taper alone was enough
