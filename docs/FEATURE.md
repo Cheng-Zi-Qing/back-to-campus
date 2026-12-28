@@ -15,6 +15,24 @@ When you see a fault, do not touch the model yet:
 
 Only what cannot be measured (likeness, good looks) is left to human eyes; then add it to the fixed questions of `pnpm inspect`.
 
+## One base before the parts
+
+For anything put together from parts: a person, a building with its porch, a street with its kerb. On 2026-12-28 a human body was forced onto the old skeleton and dressed in the old clothes. Every part was right for another body, so all of them were out of place, and each screenshot added one more patch.
+
+1. **Write the design before the model**, half a page: what is the one base, how is every other part worked out from it, which old parts are thrown away. Cannot write it, cannot start
+2. **A part made for another base is not reused as it is.** Make it again from the new base, or measure that it fits
+3. **The check looks for what the user would see**: is the sock around the leg, does the cloth cut into the body, is the joint inside the limb. A test of what is easy to count (points, heights, totals) proves nothing about the fit. It must fail on the broken version first
+4. **The second patch in one place means stop.** An offset, a cover or a number tried by eye hides the fault; go back to the base
+5. **Say of an estimated number that it is estimated**, in the design and in the report
+
+## Before the user sees it
+
+The maker accepts the work first; the user is not the tester.
+
+1. Look at it large, one picture at a time, from the front, the side and the back, and while it moves. A sheet of small pictures hides faults
+2. Write down every fault you see. Repair it, or do not show it yet. When the user asks to see unfinished work, put the faults first
+3. Do not write "done", "fits" or "natural" about something with a fault you saw. "All tests pass" is only worth as much as what the tests look for
+
 ## Golden cases: save checked facts as answers
 
 For questions such as "is it there", "where", "how big", once you have checked a photo or Street View, save the answer in `schools/<school>/golden/<feature>.json`, and a check compares the picture against it. The first one is `schools/<school>/golden/signs.json` (set by the user, 2026-12-24).

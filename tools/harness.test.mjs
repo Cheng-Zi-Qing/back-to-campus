@@ -10,6 +10,15 @@ const BUILT_IN = ["install"];
 const found = (text, pattern) => [...text.matchAll(pattern)].map(([, name]) => name);
 
 describe("the instructions an agent follows", () => {
+  it.each(["CLAUDE.md", ...["polish-campus", "campus-loop", "make-building"].map((name) => join(SKILLS, name, "SKILL.md"))])("%s sends to the rules on one base and on looking before showing", (file) => {
+    const headings = found(readFileSync("docs/FEATURE.md", "utf8"), /^## (.+)$/gm);
+    const text = readFileSync(file, "utf8");
+    for (const heading of ["One base before the parts", "Before the user sees it"]) {
+      expect(headings).toContain(heading);
+      expect(text).toContain(heading);
+    }
+  });
+
   it.each(guides)("%s only names commands that exist", (file) => {
     const commands = found(readFileSync(file, "utf8"), /pnpm ([a-z][a-z:]*)/g);
     expect(commands.filter((name) => !(name in scripts) && !BUILT_IN.includes(name))).toEqual([]);

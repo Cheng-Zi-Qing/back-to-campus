@@ -5,7 +5,7 @@ description: Model or correct one campus building against photographs, with meas
 
 # Make one building
 
-Read `docs/BUILDING.md` first and follow its order. Do not start the model before the parts list exists.
+Read `docs/BUILDING.md` first and follow its order. Do not start the model before the parts list exists. The measured outline and heights are the base that every part is worked out from: "One base before the parts" in `docs/FEATURE.md`; before you report, "Before the user sees it" in the same file.
 
 1. Ask the user what they remember, then find a photo of every side by `docs/PHOTOS.md`
 2. Look before modelling. `pnpm building:scan <school> <place id> <folder outside the project>`, open `relief.png`, then `pnpm scan:map` for a wider box with the heights in numbers, read exact edges and heights with `pnpm scan:slice` (with `--wall` when the building stands at an angle), look for its photo in the university's building directory, then the Google satellite picture, then Street View on every side, and inside when there is a court or a field. Count what repeats: ways in, masts, flags, window groups. Note the month of every picture; one taken before a rebuild is no evidence
