@@ -7,6 +7,8 @@ const LOOK_SPEED = 0.0032;
 const TURN_SPEED = 1.6;
 const BUTTONS = ["language", "look", "photo", "sound", "time", "view"] as const;
 
+const SWALLOWS_RELEASES: ReadonlySet<string> = new Set(["MetaLeft", "MetaRight"]);
+
 type Press = Readonly<Record<(typeof BUTTONS)[number] | "atlas", () => void>>;
 type Desk = Readonly<{ page: EventTarget; stage: EventTarget; isBusy: () => boolean }>;
 export type Controls = Readonly<{ gaze: () => Gaze; face: (gaze: Gaze) => void; steer: (seconds: number) => TravelInput; letGo: () => void }>;
@@ -24,6 +26,7 @@ export function createControls({ page, stage, isBusy }: Desk, press: Press): Con
 
   function pressDown(event: KeyboardEvent): void {
     const { code } = event;
+    if (!event.shiftKey && !isKeyOf("run", code)) for (const run of KEYS.run) held.delete(run);
     if (event.metaKey || event.ctrlKey) return;
     if (isKeyOf("atlas", code) && !(event.target instanceof HTMLInputElement)) {
       event.preventDefault();
@@ -37,8 +40,13 @@ export function createControls({ page, stage, isBusy }: Desk, press: Press): Con
     for (const button of BUTTONS) if (isKeyOf(button, code)) press[button]();
   }
 
-  page.addEventListener("blur", letGo);
-  page.addEventListener("keyup", (event) => held.delete((event as KeyboardEvent).code));
+  function release({ code, key }: KeyboardEvent): void {
+    if (key === "Meta" || SWALLOWS_RELEASES.has(code)) return letGo();
+    held.delete(code);
+  }
+
+  for (const lost of ["blur", "contextmenu"]) page.addEventListener(lost, letGo);
+  page.addEventListener("keyup", (event) => release(event as KeyboardEvent));
   page.addEventListener("keydown", (event) => pressDown(event as KeyboardEvent));
   stage.addEventListener("pointermove", (event) => {
     const { buttons, movementX, movementY } = event as PointerEvent;

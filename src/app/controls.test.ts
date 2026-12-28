@@ -27,6 +27,25 @@ describe("the controls", () => {
     expect(controls.steer(0.1).right).toBe(0);
   });
 
+  it.each([
+    ["the command key swallowed the release", key("keyup", "MetaLeft")],
+    ["a menu opened over the page", new Event("contextmenu")],
+  ])("let go of everything when %s", (_, event) => {
+    const { page, controls } = set();
+    page.dispatchEvent(key("keydown", "KeyW"));
+    page.dispatchEvent(event);
+    expect(controls.steer(0.1).forward).toBe(0);
+  });
+
+  it("notice that the fast key is up even when its release got lost", () => {
+    const { page, controls } = set();
+    page.dispatchEvent(key("keydown", "ShiftLeft", { shiftKey: true }));
+    page.dispatchEvent(key("keydown", "KeyW", { shiftKey: true }));
+    expect(controls.steer(0.1).isRunning).toBe(true);
+    page.dispatchEvent(key("keydown", "KeyW", { shiftKey: false, repeat: true }));
+    expect(controls.steer(0.1).isRunning).toBe(false);
+  });
+
   it("turn after the step, so that one walks where one was looking", () => {
     const { page, controls } = set();
     page.dispatchEvent(key("keydown", "ArrowLeft"));

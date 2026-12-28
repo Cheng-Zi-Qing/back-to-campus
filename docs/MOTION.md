@@ -74,8 +74,8 @@ Nothing else is allowed, and a test walks through every pair.
 |---|---|
 | Shift without W | Nothing: a board is for going somewhere |
 | Shift and W | Gets on, kicks. The kicks end at 13 m/s; downhill the slope may go on to 18 |
-| W let go | Rolls on, straight ahead. One may look around without steering |
-| Shift let go | A foot brakes: gently with no key held, firmly with W, which means walking on. Below 2.5 m/s one steps off |
+| W let go, Shift held | Rolls on, straight ahead, and out within 9 s. One may look around without steering |
+| Shift let go | A foot brakes, hardest with no key held: from full speed one stands within 2.5 s, also down a ramp. With W it brakes to walking pace. Below 2.5 m/s one steps off |
 | S | Brakes hard; at a standstill one steps off, and only then walks backward |
 | A, D, or turning the gaze with W | Carves. The turn is as tight as the grip allows, at walking pace at most 4 rad/s |
 | Gaze far to the side or behind, with W | Brakes into the turn first, then kicks again: nobody turns around at 13 m/s |
