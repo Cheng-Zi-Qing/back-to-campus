@@ -1,4 +1,4 @@
-import { Color, CylinderGeometry, Group, MathUtils, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Vector3 } from "three";
+import { CatmullRomCurve3, Color, CylinderGeometry, Group, MathUtils, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, TorusGeometry, TubeGeometry, Vector3 } from "three";
 import type { BufferGeometry } from "three";
 import { requirePresent } from "../invariant";
 import { joined } from "./loft";
@@ -14,7 +14,7 @@ const SKULL_FRONT = Math.min(...SKULL.levels.map(([, front = 0]) => front));
 const SKULL_BACK = Math.max(...SKULL.levels.map(([, , back = 0]) => back));
 const SKULL_WIDE = Math.max(...SKULL.levels.map(([, , , wide = 0]) => wide));
 const SKULL_TOP = Math.max(...SKULL.levels.map(([y = 0]) => y)) + SKULL.up;
-const PADDING = { front: 0.045, back: 0.041, wide: 0.043, top: 0.031 } as const;
+const PADDING = { front: 0.052, back: 0.05, wide: 0.054, top: 0.038 } as const;
 const [FRONT, BACK, WIDE, TOP] = [SKULL_FRONT - PADDING.front, SKULL_BACK + PADDING.back, SKULL_WIDE + PADDING.wide, SKULL_TOP + PADDING.top - EYES];
 const MIDDLE = (FRONT + BACK) / 2;
 const HALF = (BACK - FRONT) / 2;
@@ -26,11 +26,13 @@ const LEVELS: readonly Level[] = [
   }),
   [0, FRONT, BACK, WIDE], [-0.04, FRONT - 0.002, BACK - 0.004, WIDE * 0.99], [-0.08, FRONT - 0.008, BACK - 0.014, WIDE * 0.95], [-0.115, FRONT - 0.01, BACK - 0.028, WIDE * 0.89], [-0.15, FRONT + 0.001, BACK - 0.042, WIDE * 0.81],
 ];
-const SIGHT = { half: 1.22, up: 0.052, down: -0.052, tapers: 0.55, proud: 0.0035, rubber: 0.007 } as const;
-const STRIPES = [{ from: 0.009, to: 0.024 }, { from: -0.024, to: -0.009 }] as const;
-const WING = { from: 1.34, to: 2.62, up: 0.012, high: 0.014, rises: 0.028 } as const;
-const VENTS = { up: -0.088, high: 0.0055, half: 0.24, apart: 0.017 } as const;
-const PIVOT = { yaw: 1.36, up: 0.002, radius: 0.0145 } as const;
+const SIGHT = { half: 1.2, up: 0.066, down: -0.112, tapers: 0.3, proud: 0.007, rubber: 0.008 } as const;
+const STRIPES = [{ from: -0.017, to: 0.017, dye: "stripe" }, { from: 0.021, to: 0.026, dye: "edge" }, { from: -0.026, to: -0.021, dye: "edge" }] as const;
+const CAGE = { half: 1.3, thick: 0.0052, stands: 0.03, rows: [-0.036, -0.078, -0.12], posts: [-0.3, 0.3] } as const;
+const EAR = { yaw: 1.72, up: -0.012, radius: 0.027, ring: 0.0045, hole: 0.013 } as const;
+const COLLAR = { thick: 0.0085, points: 72 } as const;
+const METAL = 0xa9acb2;
+const WHITE = 0xd8d8d4;
 const CUSHION = { above: 0.012, inside: 0.012, rises: -0.05, behind: 0.02 } as const;
 const RUBBER = 0x0b0b0d;
 const LINING = 0x141416;
@@ -89,30 +91,42 @@ function overTheTop(aside: number, share: number, { from, to }: Readonly<{ from:
   const reach = Math.sqrt(Math.max(0, 1 - (x / Math.max(wide, 0.03)) ** 2));
   const [middle, deep] = [(front + back) / 2, (back - front) / 2];
   const normal = new Vector3(0, Math.cos(turn), Math.sin(turn));
-  return new Vector3(x, EYES + above - 0.5 * (x * x) / WIDE * Math.cos(turn), middle + Math.sign(turn) * deep * reach).addScaledVector(normal, 0.0014);
+  return new Vector3(x, EYES + above - 0.5 * (x * x) / WIDE * Math.cos(turn), middle + Math.sign(turn) * deep * reach).addScaledVector(normal, 0.003);
 }
 
-function wing(side: number, color: number): BufferGeometry {
-  const tint = new Color(color);
-  return strip({
-    rows: 44, across: 6, faces: side > 0 ? "up" : "down", dye: () => tint,
-    at: (aside, share) => shellAt(side * lerp(WING.from, WING.to, share), WING.up + WING.rises * share ** 1.4 + (aside * WING.high * (1 - share) ** 0.8) / 2, 0.0016),
+function cageAt(yaw: number, above: number): Vector3 {
+  const out = smoothstep(CAGE.half - Math.abs(yaw), 0, 0.5);
+  return shellAt(yaw, above, 0.002 + CAGE.stands * out);
+}
+
+const bar = (places: readonly Vector3[], color: number): BufferGeometry => tinted(new TubeGeometry(new CatmullRomCurve3([...places]), places.length * 3, CAGE.thick, 10), color);
+
+function cage(color: number): readonly BufferGeometry[] {
+  const [top = 0, , bottom = 0] = CAGE.rows;
+  const across = CAGE.rows.map((above, row) => bar(Array.from({ length: 25 }, (_, step) => {
+    const yaw = lerp(-CAGE.half, CAGE.half, step / 24);
+    return cageAt(yaw, lerp(above, EAR.up - 0.018 * (row + 1), smoothstep(Math.abs(yaw), 0.75, CAGE.half)));
+  }), color));
+  const upright = (yaw: number, to: number): BufferGeometry => bar(Array.from({ length: 9 }, (_, step) => cageAt(yaw, lerp(bottom, to, step / 8))), color);
+  return [...across, ...CAGE.posts.map((yaw) => upright(yaw, top))];
+}
+
+function clips(): readonly BufferGeometry[] {
+  return [-1, 1].map((side) => tinted(new TubeGeometry(new CatmullRomCurve3([-0.018, -0.045, -0.078].map((above) => shellAt(side * (CAGE.half - 0.02), above, 0.002))), 12, CAGE.thick * 1.9, 12), RUBBER));
+}
+
+function ears({ ring, hole }: Readonly<{ ring: number; hole: number }>): readonly BufferGeometry[] {
+  return [-1, 1].flatMap((side) => {
+    const at = shellAt(side * EAR.yaw, EAR.up, 0.001);
+    const placed = (part: BufferGeometry, color: number): BufferGeometry => tinted(part, color).rotateY(side * (Math.PI - EAR.yaw)).translate(at.x, at.y, at.z);
+    const disc = (radius: number, thick: number): BufferGeometry => new CylinderGeometry(radius * 0.94, radius, thick, 36).rotateX(Math.PI / 2);
+    return [placed(disc(EAR.radius, 0.012), hole), placed(new TorusGeometry(EAR.radius, EAR.ring, 10, 40), ring), placed(new TorusGeometry(EAR.hole, EAR.ring * 0.6, 8, 28).translate(0, 0, 0.006), ring)];
   });
 }
 
-function vents(): readonly BufferGeometry[] {
-  const dark = new Color(RUBBER);
-  return [-1, 0, 1].map((row) => strip({
-    rows: 4, across: 30, faces: "up", dye: () => dark,
-    at: (aside, share) => shellAt(aside * VENTS.half * (1 - 0.18 * Math.abs(row)), VENTS.up + row * VENTS.apart + (0.5 - share) * VENTS.high * roundedUp(aside), 0.0012),
-  }));
-}
-
-function pivots(color: number): readonly BufferGeometry[] {
-  return [-1, 1].map((side) => {
-    const at = shellAt(side * PIVOT.yaw, PIVOT.up);
-    return tinted(new CylinderGeometry(PIVOT.radius * 0.86, PIVOT.radius, 0.007, 28).rotateZ((-side * Math.PI) / 2).rotateY(side * 0.18).translate(at.x, at.y, at.z), color);
-  });
+function collar(color: number): BufferGeometry {
+  const places = Array.from({ length: COLLAR.points }, (_, step) => { const yaw = (step / COLLAR.points) * Math.PI * 2; return shellAt(yaw, rimAt(yaw) + 0.002, -0.001); });
+  return tinted(new TubeGeometry(new CatmullRomCurve3(places, true), COLLAR.points * 2, COLLAR.thick, 12, true), color);
 }
 
 function shell(color: number): BufferGeometry {
@@ -147,10 +161,12 @@ export function createHelmet({ shell: color, visor, stripe }: Paint): Group {
     part.deleteAttribute("uv");
     return part.translate(0, -JOINT.head, -BEHIND.head);
   };
-  const stripes = STRIPES.map((range) => strip({ rows: 90, across: 5, faces: "down", dye: () => new Color(stripe), at: (aside, share) => overTheTop(aside, share, range) }));
-  const body = new Mesh(joined([shell(color), cushion(), ...stripes, wing(-1, stripe), wing(1, stripe)].map(settle)), new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 }));
-  const trim = new Mesh(joined([sight(RUBBER, { grows: SIGHT.rubber, proud: 0.0022 }), ...vents(), ...pivots(RUBBER)].map(settle)), new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }));
+  const stripes = STRIPES.map((range) => strip({ rows: 90, across: 5, faces: "down", dye: () => new Color(range.dye === "stripe" ? stripe : WHITE), at: (aside, share) => overTheTop(aside, share, range) }));
+  const body = new Mesh(joined([shell(color), cushion(), ...stripes].map(settle)), new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 }));
+  const trim = new Mesh(joined([sight(RUBBER, { grows: SIGHT.rubber, proud: 0.0022 })].map(settle)), new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }));
   const glass = new Mesh(joined([sight(visor, { grows: 0, proud: SIGHT.proud + 0.002 })].map(settle)), new MeshStandardMaterial({ vertexColors: true, roughness: 0.1, metalness: 1, envMapIntensity: 1.3 }));
-  for (const part of [body, trim, glass]) part.receiveShadow = true;
-  return new Group().add(body, trim, glass);
+  const metal = new Mesh(joined([...cage(METAL), ...clips(), collar(METAL), ...ears({ ring: METAL, hole: RUBBER })].map(settle)), new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.85 }));
+  const parts = [body, trim, glass, metal];
+  for (const part of parts) part.receiveShadow = true;
+  return new Group().add(...parts);
 }
