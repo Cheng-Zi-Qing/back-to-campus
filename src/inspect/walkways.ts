@@ -22,23 +22,28 @@ const ACROSS = [-0.3, 0, 0.3] as const;
 export function walkFaults(walks: readonly Walk[], world: WalkWorld, waterLevel = Number.NEGATIVE_INFINITY): WalkFault[] {
   return walks.filter((walk) => !isSquare(walk)).flatMap((walk) => {
     const paces = pacesOf(walk.points);
-    const length = paces.at(-1)?.along ?? 0;
-    const isInside = ({ along }: Pick<Pace, "along">): boolean => along > AT_A_DOOR && along < length - AT_A_DOOR;
-    const heights = paces.reduce<readonly number[]>((known, { x, z }) => [...known, world.surfaceAt(x, z, known.at(-1) ?? world.surfaceAt(x, z, 0))], []);
-    const free = paces.map((pace, index) => SIDESTEPS.map((side) => !world.isBlocked(pace.x + pace.aside[0] * side, pace.z + pace.aside[1] * side, heights[index] ?? 0)));
-    const entries = stopsOn(free);
-    const exits = stopsOn(free.toReversed()).map((index) => paces.length - 1 - index).filter((exit) => !entries.some((entry) => Math.abs((paces[entry]?.along ?? 0) - (paces[exit]?.along ?? 0)) < ONE_WALL));
-    const stops = new Set([...entries, ...exits].filter((index) => isInside(paces[index] ?? { along: 0 })));
-    const isFlooded = (index: number): boolean => heights[index] === waterLevel;
-    const walls = paces.flatMap(({ x, z }, index) => (stops.has(index) && !isFlooded(index) ? [{ x, z, kind: "a wall across the walk" as const, detail: walk.kind }] : []));
-    const firstInside = paces.findIndex(isInside);
-    const floods = paces.flatMap((pace, index) => (isInside(pace) && isFlooded(index) && (index === firstInside || !isFlooded(index - 1)) ? [{ x: pace.x, z: pace.z, kind: "a walk under water" as const, detail: walk.kind }] : []));
-    const drops = paces.flatMap((pace, index) => {
-      const step = (heights[index] ?? 0) - (heights[index - 1] ?? heights[index] ?? 0);
-      return isInside(pace) && Math.abs(step) > HIGHEST_STEP ? [{ x: pace.x, z: pace.z, kind: "a sudden drop" as const, detail: `${Math.abs(step).toFixed(1)} m on a ${walk.kind}` }] : [];
-    });
-    return [...walls, ...floods, ...drops];
+    const [below, above] = [0, Number.POSITIVE_INFINITY].map((fromY) => faultsAlong({ walk, paces, fromY }, world, waterLevel)) as [WalkFault[], WalkFault[]];
+    return above.length < below.length ? above : below;
   });
+}
+
+function faultsAlong({ walk, paces, fromY }: Readonly<{ walk: Walk; paces: readonly Pace[]; fromY: number }>, world: WalkWorld, waterLevel: number): WalkFault[] {
+  const length = paces.at(-1)?.along ?? 0;
+  const isInside = ({ along }: Pick<Pace, "along">): boolean => along > AT_A_DOOR && along < length - AT_A_DOOR;
+  const heights = paces.reduce<readonly number[]>((known, { x, z }) => [...known, world.surfaceAt(x, z, known.at(-1) ?? world.surfaceAt(x, z, fromY))], []);
+  const free = paces.map((pace, index) => SIDESTEPS.map((side) => !world.isBlocked(pace.x + pace.aside[0] * side, pace.z + pace.aside[1] * side, heights[index] ?? 0)));
+  const entries = stopsOn(free);
+  const exits = stopsOn(free.toReversed()).map((index) => paces.length - 1 - index).filter((exit) => !entries.some((entry) => Math.abs((paces[entry]?.along ?? 0) - (paces[exit]?.along ?? 0)) < ONE_WALL));
+  const stops = new Set([...entries, ...exits].filter((index) => isInside(paces[index] ?? { along: 0 })));
+  const isFlooded = (index: number): boolean => heights[index] === waterLevel;
+  const walls = paces.flatMap(({ x, z }, index) => (stops.has(index) && !isFlooded(index) ? [{ x, z, kind: "a wall across the walk" as const, detail: walk.kind }] : []));
+  const firstInside = paces.findIndex(isInside);
+  const floods = paces.flatMap((pace, index) => (isInside(pace) && isFlooded(index) && (index === firstInside || !isFlooded(index - 1)) ? [{ x: pace.x, z: pace.z, kind: "a walk under water" as const, detail: walk.kind }] : []));
+  const drops = paces.flatMap((pace, index) => {
+    const step = (heights[index] ?? 0) - (heights[index - 1] ?? heights[index] ?? 0);
+    return isInside(pace) && Math.abs(step) > HIGHEST_STEP ? [{ x: pace.x, z: pace.z, kind: "a sudden drop" as const, detail: `${Math.abs(step).toFixed(1)} m on a ${walk.kind}` }] : [];
+  });
+  return [...walls, ...floods, ...drops];
 }
 
 function isSquare({ kind, points }: Walk): boolean {
