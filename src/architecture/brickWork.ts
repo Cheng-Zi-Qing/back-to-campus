@@ -7,6 +7,7 @@ export type BrickLook = Readonly<{ tones: readonly BrickTone[]; mortar: number; 
 export const MODULAR_BRICK = { length: 0.2032, course: 0.0677 } as const;
 export const MOST_TONES = 6;
 const JOINT_METERS = 0.01;
+const DRAWN_HINT = 0.3;
 const JOINT_DEPTH_METERS = 0.004;
 const ROUGHNESS = 0.92;
 const EVENED_OUT_OVER = 5;
@@ -59,14 +60,20 @@ float uprightBoth = 0.5 * (jointShare(brickWall.x, brickJoint.x, brickSeen.x) + 
 float brickUpright = mix(uprightHere, uprightBoth, smoothstep(0.4, 1.4, brickSeen.y));
 float brickMortarShare = 1.0 - (1.0 - brickUpright) * (1.0 - jointShare(brickWall.y, brickJoint.y, brickSeen.y));
 vec3 brickTone = brickToneAt(brickWall, max(brickSeen.x, brickSeen.y));
+#ifdef DRAWN
+vec3 brickFlat = mix(brickMean, brickMortar, brickJoint.x + brickJoint.y);
+vec3 brickLaid = mix(brickFlat, mix(brickTone, brickMortar, brickMortarShare), ${DRAWN_HINT});
+#else
 float brickNear = 1.0 - smoothstep(0.03, 0.2, brickSeen.x);
 brickTone *= 1.0 + brickNear * (0.16 * (brickNoise(vUv * 90.0) - 0.5) + 0.14 * (brickNoise(vUv * vec2(260.0, 340.0)) - 0.5));
 vec3 brickLaid = mix(brickTone, brickMortar, brickMortarShare);
 brickLaid *= 1.0 + 0.05 * (brickNoise(vUv * vec2(0.7, 0.35)) - 0.5);
+#endif
 diffuseColor.rgb *= brickLaid;
 `;
 
 const RECESSED = /* glsl */ `#include <normal_fragment_maps>
+#ifndef DRAWN
 {
   float recessed = -${JOINT_DEPTH_METERS} * brickMortarShare * (1.0 - smoothstep(0.02, 0.09, brickSeen.x));
   vec3 across = dFdx(-vViewPosition), up = dFdy(-vViewPosition);
@@ -75,6 +82,7 @@ const RECESSED = /* glsl */ `#include <normal_fragment_maps>
   vec3 slope = sign(turned) * (dFdx(recessed) * one + dFdy(recessed) * other);
   normal = normalize(abs(turned) * normal - slope);
 }
+#endif
 `;
 
 const linear = (color: number): readonly [number, number, number] => {
