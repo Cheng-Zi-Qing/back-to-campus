@@ -4,13 +4,14 @@ import type { HeightGrid } from "../world/heightGrid";
 import { createCampusBody } from "./campusBody";
 import { drawnSolids } from "./drawnSolids";
 import type { Drawn } from "./drawnSolids";
+import { onListedDeck } from "./solids";
 
 const TICK = 1 / 60;
 const EAST = -Math.PI / 2;
 const RISE = 0.15;
 const TREAD = 0.3;
 const flat: HeightGrid = { area: { west: -64, east: 64, north: -64, south: 64 }, heightAt: () => 0 };
-const open = { groundAt: () => 0, isOnWalk: () => false };
+const open = { groundAt: () => 0, isOnWalk: () => false, isListed: () => false };
 const box = ([wide, high, deep]: readonly [number, number, number], [x, y, z]: readonly [number, number, number], name = "smoothStone"): Drawn => ({ name, geometry: new BoxGeometry(wide, high, deep), matrix: new Matrix4().makeTranslation(x, y + high / 2, z) });
 const stairs = Array.from({ length: 8 }, (_, step) => box([4 - step * TREAD, RISE, 3], [2 + (step * TREAD) / 2, step * RISE, 0]));
 
@@ -36,6 +37,12 @@ describe("what is drawn is felt", () => {
 
   it("lets one through leaves", async () => {
     expect((await walkEastInto([box([2, 1.2, 3], [2, 0, 0], "leafGreen")], 4)).x).toBeGreaterThan(3);
+  });
+
+  it("leaves a way to the building that listed it", () => {
+    const listed = { ...open, isListed: onListedDeck([{ kind: "path", width: 2, points: [{ x: -5, y: 0, z: 0 }, { x: 5, y: 0, z: 0 }] }]) };
+    expect(drawnSolids(box([0.3, 1, 1], [0, 0, 0]), listed)).toEqual([]);
+    expect(drawnSolids(box([0.3, 1, 1], [0, 0, 4]), listed)).not.toEqual([]);
   });
 
   it("feels nothing high overhead, and leaves mapped walks open", () => {

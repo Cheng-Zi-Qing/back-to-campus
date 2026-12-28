@@ -38,8 +38,8 @@ export async function openCampus(schoolId) {
   const { decks, terrain } = walk;
   const walls = wallsOnTheGround(walk.walls, { rails: crafted.rails ?? [], heightAt: terrain.heightAt });
   const { drawnSolids } = await load("physics/drawnSolids");
-  const { onMappedWalk } = await load("physics/solids");
-  const around = { groundAt: terrain.heightAt, isOnWalk: onMappedWalk(map) };
+  const { onListedDeck, onMappedWalk } = await load("physics/solids");
+  const around = { groundAt: terrain.heightAt, isOnWalk: onMappedWalk(map), isListed: onListedDeck(crafted.decks) };
   const { built } = await loadCrafted((path) => server.ssrLoadModule(path), schoolId, terrain.heightAt);
   const drawn = built.flatMap(({ parts }) => (parts === undefined ? [] : [...parts].flatMap(([name, geometry]) => drawnSolids({ name, geometry }, around))));
   walk.body.learn(drawn);

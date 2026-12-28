@@ -43,7 +43,7 @@ A walk that the public map draws through a building is named in the report but i
 - The engine is loaded after the first view; until then the plain walker in `src/walk/walker.ts` is used
 - Where a mapped walk is steeper in the terrain than one can climb, `src/physics/easedSlopes.ts` lays an unseen slope over it; where a mapped walk crosses a railing or a thin kerb wall, there is an opening
 
-- **What a crafted building draws low over the ground is felt as it is drawn.** `src/physics/drawnSolids.ts` takes the faces up to 3.2 m over the ground from the finished meshes, without plants and small ornaments, and `src/world/whatStands.ts` hands them over a few milliseconds a frame. No building lists its stairs by hand; mapped walks stay open through railings
+- **What a crafted building draws low over the ground is felt as it is drawn.** `src/physics/drawnSolids.ts` takes the faces up to 3.2 m over the ground from the finished meshes, without plants and small ornaments, and `src/world/whatStands.ts` hands them over a few milliseconds a frame. No building lists its stairs by hand; mapped walks stay open through railings. Where a building lists its own decks, the list wins and drawn faces within the way are left out: it knows which door is open
 
 Still missing: the sound and sway of steps, things that move.
 

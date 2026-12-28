@@ -8,7 +8,7 @@ import { lampFooting } from "../world/lampFooting";
 import type { MapSummary } from "../world/mapPackage";
 import { retainingWallRings } from "../world/retainingWalls";
 import type { Ring } from "../world/rings";
-import { distanceToPath } from "../world/segments";
+import { distanceToPath, nearestOnSegment } from "../world/segments";
 import { planStairs } from "../world/stairs";
 import { createWalkWorld } from "../world/surface";
 import type { Crown } from "../world/crowns";
@@ -46,6 +46,9 @@ const FENCE_INSET = 0.08;
 const FENCE_PIECE = 1.5;
 const OPENING = 1.5;
 const KEPT_OPEN = 0.9;
+const BESIDE_DECK = 0.3;
+const DECK_CELL = 16;
+const HEADROOM = { under: 0.5, over: 2.2 } as const;
 const KERB_PIECE = 10;
 const LEAST_GAP = 0.3;
 const MOST_GAP = 2.5;
@@ -85,6 +88,24 @@ export function campusSolids(summary: MapSummary, sources: SolidSources): Solid[
 export function onMappedWalk(summary: MapSummary): (x: number, z: number) => boolean {
   const walks = gridOfSegments(walksOf(summary).map(({ points }) => points));
   return (x, z) => walks.near([[x, z], [x, z]], KEPT_OPEN).some((walk) => distanceToPath(walk, [x, z]) < KEPT_OPEN);
+}
+
+type Place = Readonly<{ x: number; y: number; z: number }>;
+export function onListedDeck(decks: readonly Deck[]): (place: Place) => boolean {
+  const spans = decks.flatMap(({ points, width }) => points.slice(1).map((to, index) => ({ from: points[index] ?? to, to, reach: width / 2 + BESIDE_DECK })));
+  const cells = new Map<string, typeof spans>();
+  const cellOf = (at: number): number => Math.floor(at / DECK_CELL);
+  for (const span of spans) {
+    const { from, to, reach } = span;
+    for (let column = cellOf(Math.min(from.x, to.x) - reach); column <= cellOf(Math.max(from.x, to.x) + reach); column++) {
+      for (let row = cellOf(Math.min(from.z, to.z) - reach); row <= cellOf(Math.max(from.z, to.z) + reach); row++) cells.set(`${column},${row}`, [...(cells.get(`${column},${row}`) ?? []), span]);
+    }
+  }
+  return ({ x, y, z }) => (cells.get(`${cellOf(x)},${cellOf(z)}`) ?? []).some(({ from, to, reach }) => {
+    const { distance, share } = nearestOnSegment([from.x, from.z], [to.x, to.z], [x, z]);
+    const above = y - (from.y + (to.y - from.y) * share);
+    return distance < reach && above > -HEADROOM.under && above < HEADROOM.over;
+  });
 }
 
 type HeightAt = (x: number, z: number) => number;

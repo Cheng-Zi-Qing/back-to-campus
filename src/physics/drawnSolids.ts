@@ -3,7 +3,7 @@ import type { BufferGeometry, Object3D } from "three";
 import { FOOT } from "../motion/limits";
 import type { Shape } from "./solids";
 
-type Around = Readonly<{ groundAt: (x: number, z: number) => number; isOnWalk: (x: number, z: number) => boolean }>;
+type Around = Readonly<{ groundAt: (x: number, z: number) => number; isOnWalk: (x: number, z: number) => boolean; isListed: (place: Readonly<{ x: number; y: number; z: number }>) => boolean }>;
 export type Drawn = Readonly<{ name: string; geometry: BufferGeometry; matrix?: Matrix4 }>;
 
 const REACHED = { above: 0.05, below: 3.2 } as const;
@@ -11,6 +11,7 @@ const SMALLEST_EDGE = 0.2;
 const ROUNDING = 0.01;
 const PATCH_METERS = 32;
 const CORNERS = [0, 1, 2] as const;
+const PROBES = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [1 / 3, 1 / 3, 1 / 3]] as const;
 const PLANTS = /leaf|petal|shrub|grass|flower/i;
 const UNMOVED = new Matrix4();
 
@@ -23,7 +24,7 @@ export function drawnParts(thing: Object3D): readonly Drawn[] {
   return parts;
 }
 
-export function drawnSolids({ name, geometry, matrix = UNMOVED }: Drawn, { groundAt, isOnWalk }: Around): readonly Shape[] {
+export function drawnSolids({ name, geometry, matrix = UNMOVED }: Drawn, { groundAt, isOnWalk, isListed }: Around): readonly Shape[] {
   if (PLANTS.test(name)) return [];
   const [places, index] = [geometry.clone().applyMatrix4(matrix).getAttribute("position"), geometry.getIndex()];
   const patches = new Map<string, number[]>();
@@ -38,6 +39,7 @@ export function drawnSolids({ name, geometry, matrix = UNMOVED }: Drawn, { groun
     if (highest < ground + REACHED.above || highest > ground + REACHED.below) continue;
     const isSteep = highest - Math.min(...y) > FOOT.stepUp + ROUNDING;
     if (isSteep && CORNERS.some((corner) => isOnWalk(x[corner], z[corner]))) continue;
+    if (PROBES.some(([a, b, c]) => isListed({ x: x[0] * a + x[1] * b + x[2] * c, y: y[0] * a + y[1] * b + y[2] * c, z: z[0] * a + z[1] * b + z[2] * c }))) continue;
     const patch = `${Math.floor(x[0] / PATCH_METERS)},${Math.floor(z[0] / PATCH_METERS)}`;
     const corners = patches.get(patch) ?? [];
     for (const corner of CORNERS) corners.push(x[corner], y[corner], z[corner]);
