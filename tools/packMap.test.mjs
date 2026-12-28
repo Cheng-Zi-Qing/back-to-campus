@@ -1,7 +1,8 @@
+import { gunzipSync, gzipSync } from "node:zlib";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { unpackHeights } from "../src/world/packedHeights";
-import { mapVersion, onlyAtBuildings, packHeights } from "./packMap.mjs";
+import { mapVersion, onlyAtBuildings, packHeights, squeezedHeights } from "./packMap.mjs";
 
 const COLUMNS = 7;
 const heights = fc.array(fc.integer({ min: -32768, max: 32767 }), { minLength: 0, maxLength: 20 }).map((row) => Int16Array.from(Array.from({ length: row.length * COLUMNS }, (_, index) => row[index % row.length] ^ (index % 5))));
@@ -16,6 +17,29 @@ describe("packed heights", () => {
   it("turn an even slope into almost nothing but zeros", () => {
     const slope = Int16Array.from({ length: COLUMNS * 40 }, (_, index) => 100 + 3 * (index % COLUMNS) + 5 * Math.floor(index / COLUMNS));
     expect(packHeights(slope, COLUMNS).filter((byte) => byte !== 0).length).toBeLessThan(COLUMNS + 42);
+  });
+});
+
+describe("squeezed heights", () => {
+  const columns = 200;
+  const count = columns * 200;
+  const ordinary = (levels) => gzipSync(packHeights(levels, columns), { level: 9, memLevel: 9 }).length;
+  const seeds = new Uint32Array(count).fill(7);
+  for (const index of seeds.keys()) seeds[index] = Math.imul(index === 0 ? 7 : seeds[index - 1], 1664525) + 1013904223;
+  const rough = Int16Array.from(seeds, (seed, index) => Math.floor(index / columns) + ((seed >>> 24) % 9));
+  const repeated = Int16Array.from({ length: count }, (_, index) => ((index % columns) * 7919) % 97);
+
+  it("open in the browser as they were", () => {
+    for (const levels of [rough, repeated]) expect(unpackHeights(new Uint8Array(gunzipSync(squeezedHeights(levels, columns))), columns)).toEqual(levels);
+  });
+
+  it("are smaller than an ordinary archive on rough ground", () => {
+    expect(rough).toHaveLength(count);
+    expect(squeezedHeights(rough, columns).length).toBeLessThan(ordinary(rough));
+  });
+
+  it("are never larger than an ordinary archive", () => {
+    expect(squeezedHeights(repeated, columns).length).toBeLessThanOrEqual(ordinary(repeated));
   });
 });
 

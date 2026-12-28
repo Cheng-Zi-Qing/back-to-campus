@@ -21,8 +21,10 @@ export type SeatingBlock = Readonly<{
   frontParapet?: number;
   cutSouthAt?: number;
   rows?: number;
+  frontGates?: readonly StandGate[];
 }>;
-export type StandOpening = Readonly<{ along: number; wide: number; depth: readonly [number, number]; floor: number }>;
+export type StandOpening = Readonly<{ along: number; wide: number; depth: readonly [number, number]; floor: number; isOpen?: true }>;
+export type StandGate = Readonly<{ along: number; wide: number; top: number }>;
 type Span = readonly [number, number];
 
 const ROW_DEEP = 0.8;
@@ -36,6 +38,7 @@ const LIP = 0.4;
 const COPING = { high: 0.18, proud: 0.05 } as const;
 const OPENING_WALL = 0.25;
 const DOORWAY_HIGH = 2.3;
+const LINTEL = 0.15;
 const ROW_SLACK = 1e-6;
 
 const between = (a: PlanPoint, b: PlanPoint, share: number): PlanPoint => ({ x: a.x + (b.x - a.x) * share, z: a.z + (b.z - a.z) * share });
@@ -139,7 +142,7 @@ export function seatsIn(block: SeatingBlock): Seat[] {
 }
 
 export function addSeating(kit: Kit, block: SeatingBlock): void {
-  const { front, profile, foot, walls, brick = "redBrick", face = brick, parapet = PARAPET, frontParapet = 0 } = block;
+  const { front, profile, foot, walls, brick = "redBrick", face = brick, parapet = PARAPET, frontParapet = 0, frontGates = [] } = block;
   const { lineAt, keptAt, rows, stepAt, openings, gapsAt, benchRows } = rowsOf(block);
   const strip = (line: Edge, upper: Edge, [low, high]: Span): Quad => [at(line[0], low), at(line[1], low), at(upper[1], high), at(upper[0], high)];
   const steps = Array.from({ length: rows }, (_, row): Quad[] => {
@@ -158,15 +161,21 @@ export function addSeating(kit: Kit, block: SeatingBlock): void {
   kit.add("lightMetal", quadsGeometry(benches));
   const frontTop = stepAt(0) + frontParapet;
   const behind = lineAt(WALL_THICK / lengthOf([between(...front, 0.5), between(...block.back, 0.5)]));
-  kit.add(face, quadsGeometry(without([keptAt(0)], gapsAt(0)).flatMap((span) => [
-    strip(cut(front, span), cut(front, span), [foot.front, frontTop]),
-    ...(frontParapet === 0 ? [] : [strip(cut(front, span), cut(behind, span), [frontTop, frontTop]), strip(cut(behind, span), cut(behind, span), [stepAt(0), frontTop])]),
+  const gates = frontGates.map(({ along, wide, top }) => ({ span: [along - wide / 2 / lengthOf(front), along + wide / 2 / lengthOf(front)] as const, top }));
+  kit.add(face, quadsGeometry([
+    ...without(without([keptAt(0)], gapsAt(0)), gates.map(({ span }) => span)).map((span) => strip(cut(front, span), cut(front, span), [foot.front, frontTop])),
+    ...gates.map(({ span, top }) => strip(cut(front, span), cut(front, span), [top, frontTop])),
+  ]));
+  if (frontParapet !== 0) kit.add(face, quadsGeometry(without([keptAt(0)], gapsAt(0)).flatMap((span) => [
+    strip(cut(front, span), cut(behind, span), [frontTop, frontTop]), strip(cut(behind, span), cut(behind, span), [stepAt(0), frontTop]),
   ])));
   for (const opening of openings) addStandOpening(kit, { opening, lineAt, profile });
   walls.forEach((isWalled, side) => {
     if (isWalled) addEndWall(kit, { end: standEnd(block, side), toward: requirePresent(front[1 - side], "other end"), foot: foot.sides, brick, parapet });
   });
 }
+
+export const openingOnRows = (block: SeatingBlock, opening: StandOpening): StandOpening => onWholeRows(opening, rowCount(block));
 
 function onWholeRows(opening: StandOpening, rows: number): StandOpening {
   const [from, to] = opening.depth;
@@ -199,14 +208,14 @@ export function aislesThrough({ front, back }: Pick<SeatingBlock, "front" | "bac
 
 type OpeningPlace = Readonly<{ opening: StandOpening; lineAt: (depth: number) => Edge; profile: Rake }>;
 
-function addStandOpening(kit: Kit, { opening: { along, wide, depth: [from, to], floor }, lineAt, profile }: OpeningPlace): void {
+function addStandOpening(kit: Kit, { opening: { along, wide, depth: [from, to], floor, isOpen }, lineAt, profile }: OpeningPlace): void {
   const spot = (depth: number, meters: number): PlanPoint => {
     const line = lineAt(depth);
     return between(...line, along + meters / lengthOf(line));
   };
   const [low, high] = [rakeHeight(profile, from) + PARAPET, rakeHeight(profile, to) + PARAPET];
   const half = wide / 2;
-  const doorway = floor + DOORWAY_HIGH;
+  const doorway = isOpen === true ? Math.min(floor + DOORWAY_HIGH, rakeHeight(profile, to) - LINTEL) : floor + DOORWAY_HIGH;
   kit.add("concrete", quadsGeometry([[at(spot(from, -half), floor), at(spot(from, half), floor), at(spot(to, half), floor), at(spot(to, -half), floor)]]));
   const sideWalls = [-1, 1].flatMap((side): Quad[] => {
     const [inner, outer] = [side * (half - OPENING_WALL), side * half];
@@ -220,7 +229,7 @@ function addStandOpening(kit: Kit, { opening: { along, wide, depth: [from, to], 
   const backWall = (depth: number, [bottom, top]: Span): Quad => [at(spot(depth, -half), bottom), at(spot(depth, half), bottom), at(spot(depth, half), top), at(spot(depth, -half), top)];
   kit.add("concrete", quadsGeometry([backWall(from, [floor - LIP, Math.max(floor, rakeHeight(profile, from))])]));
   kit.add("precast", quadsGeometry([...sideWalls, ...(high > doorway ? [backWall(to, [doorway, high])] : [])]));
-  kit.add("bronze", quadsGeometry([backWall(to, [floor, Math.min(doorway, high)])]));
+  if (isOpen !== true) kit.add("bronze", quadsGeometry([backWall(to, [floor, Math.min(doorway, high)])]));
 }
 
 export type EndPoint = PlanPoint & Readonly<{ y: number }>;

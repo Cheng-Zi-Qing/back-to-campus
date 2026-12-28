@@ -66,9 +66,46 @@ For a photo from a directory, an architect's page or a drone use `pnpm photo:sta
 
 - `pin` is a rough guess of where the camera stood, 20 m off is fine. Marks are places from the laser scan: at least four points, or seven numbers in all (a point gives two, `null` leaves one out, the edge of a round tower gives one). Take them high and low, left and right
 - **Do not trust the lens in the photo's own data.** At `Levitt Center` it was a third too short, and still every mark missed by less than 30 pixels. The tool solves the lens and says when the data disagree; then check with a corner that is not among the marks. With only three points give `"focal35"` by hand
+- **Read roof edges at 0.25 m before marking a photo.** At `Dey House` the corners came from a scan slice with 1 m cells and were wrong by 0.5 to 1 m; the camera missed by 92 pixels. With `pnpm scan:slice … 0.25` the same marks missed by 16. An outline drawn after the eaves is too large by the overhang: take the walls from the slice below them.
+- **Mark both edges of a garden wall.** The scan of the bare ground has no thin walls in it. At `North Hall` a curved wall placed by the outer edge of its top alone stood half a meter off. In the solved photo mark the outer edge at the height of the coping and the foot at the height of the paving; the wall runs between the two lines. A bed or wall on a slope goes down to the lowest ground around it, so look at it once from the low side.
 - **A photo in which every upright line is upright was straightened**, in the camera or afterwards, as architects do. Its middle is not where the lens looked. Say `"straightened": true` and the tool also solves how far the picture was shifted; that takes nine numbers instead of seven, so mark ridge, dormers, window sills and heads on both ends
 - **To read the ground, mark the ground.** With marks on the building only, the same camera floated 1.9 m too high and a wall in front of the door came out 5 m from its place, again with small misses. Give `standsOn`, the ground height at the pin, and the tool doubts an eye that is not a person's; take two or three marks from low walls and curbs near the camera. The laser scan shows them: `pnpm scan:slice` with 0.5 m cells prints a low wall as a column of equal heights, and a curb as a step of 0.1 to 0.2 m
 - `flat` lays the picture on the ground as a plan: read steps, curbs, beds and painted lines from it. Things that stand up are smeared away from the camera, only their feet are true. When it is off by a meter or two add `"anchors": [{ "pixel": [..], "at": [x, z] }]`, ground points that the aerial shows too
+
+### When the camera cannot be solved
+
+A phone picture with a very wide lens bends the lines at its edges, and `pnpm photo:stand` then misses by 30 pixels and more. Leave the camera alone and take the walls one by one with `pnpm photo:plane <json>`:
+
+```json
+{
+  "walls": [{
+    "name": "west wall",
+    "marks": [
+      { "pixel": [1152, 178], "at": [465.6, 14.85] },
+      { "pixel": [1172, 650], "at": [465.6, 4.2] },
+      { "pixel": [562, 253], "at": [451.5, 14.85] },
+      { "pixel": [556, 628], "at": [451.5, 4.4] },
+      { "pixel": [72, 322], "at": [432, 14.85] }
+    ],
+    "read": { "window": [[595, 344], [677, 339], [677, 420]] }
+  }]
+}
+```
+
+- `at` is the place along the wall and the height; use x or z when the wall runs along the grid, and the answers come in the same numbers. Corners and the wall top come from `pnpm scan:slice`
+- Give at least five marks: four always fit, only the fifth shows a mistake. The tool prints how far the marks disagree; a mark that is 1 m wrong shows as about 0.35 m, good ones as 0.1 m. Keep the wall foot apart from the wall top, both at the left and at the right
+- It is true for one plane only. A dormer or a tower in front of the wall or behind it comes out shifted; take those from the scan
+- At `Gerdin Athletic Learning Center` sixteen windows read this way came out equally wide and equally spaced within 5 cm
+
+### Is the building still there?
+
+Before choosing a building look it up in the school's list of building projects and in the news: a razing project that is approved or under way is a question for the user, not a reason to model it or to remove it. In round 98 five buildings of one campus turned out to be on such a list.
+
+### A front seen squarely needs no solved camera
+
+When the photo looks straight at a wall whose length the laser scan gives, pixels divided by meters is the same scale across and up. Check it with two heights the scan knows (ground and parapet); if both agree within 0.2 m, read every window, band and floor from it.
+
+The same scale places what stands before the wall. The lens in pixels divided by the pixels to the meter is the distance of the camera; a foot on level ground, so many pixels under the horizon, is `lens * eye height / pixels` away. Do this for tree trunks: the laser scan sees crowns, and one wide crown becomes three or four trees that hide the front. A tree of ours with no trunk in the photo goes into `felledTrees` with the photo as evidence.
 
 ### Street View can also be measured: edge comparison
 
@@ -334,7 +371,44 @@ All three tiers of building go through the same six layers; only the amount of f
 - An open garage shows the earth inside. Cut the ground down to the lowest floor with `terrainCuts` and put a wall in front of the slope that is left; `pnpm heights` shows where it lies
 - A sloping deck crosses a wall with a flat top, and the two flicker. Make the wall in stretches, one for each stretch of the deck, with seams 5 cm beside the ends of the slabs
 - Outside steps vanish in the ground when the terrain rises as they do. Cut the ground in front of them to the height of the lowest step
+- The ground one sees has a corner every 2 m, so a cut or a raised lawn pulls the ground up to 2 m beside it along. Keep the edge of a `terrainCuts` ring that far from the foot or head of a stair, and look at `pnpm heights` there
 - A public map may draw cooling towers as small houses. Put their ids into `madeOf` of the building they belong to
+- Solve the camera of every photo; when the marks are only high up, take the lens from the photo's own data
+- The scan tells plain parapets from louvers: a parapet gives an even row of points, louvers a scattered one. The columns stand on the grid of the lamps on the top deck
+- After the parapets are drawn, write their edges once more as rails (`ramp4Rails`): the picture was right and one could still walk off every floor
+
+## Making a building one can walk into
+
+Do this only for a building whose outside is finished. Worked example: `Main Library` (2026-12-27).
+
+1. **Find the plan first.** Libraries, recreation centers and stadiums publish floor plans as PDF for visitors. Lay the plan on the outline of the laser scan: two corners give the scale, a function from plan pixels to campus meters keeps every room in one place (`mainLibraryPlan.ts`). The plan also corrects the outside: it showed a door in another bay and no west exit at all. A plan for visitors is a sketch: where it and a photo of the front disagree by a meter or two, the photo wins
+2. **Read the building's page about access.** It says in words which doors are open to the public, which have a ramp and which have steps
+3. **Write the ways before the rooms.** `golden/interiors.json` names for every building the ways a visitor takes, from the sidewalk to a room, and the walls that must hold. `pnpm interiors <school>` fails until they can be walked
+4. **Floors from the window rows.** The rows of windows outside give the height of each floor; the ground floor is level with the paving at its doors
+5. **Rooms from `src/architecture/rooms.ts` and `roomFurniture.ts`**: slabs with holes for stairs, walls, lamps, open door screens, bookcases, desks, tables. Rooms one cannot enter are closed boxes, but set back from their windows (`windowRoom`), or a white sheet seems glued behind the glass
+6. **Open the shell.** Walls hidden inside the building begin above the ceiling; windows of the floors one can visit are `clearGlass`; the inside of an outer wall is a thin lining with the same openings
+7. **Solids.** The outline of the building no longer blocks: thin strips along the walls, with gaps at the doors. A wall ring blocks in plan on every floor up to the roof, so only the outer shell is made of rings; every wall and piece of furniture inside is a rail (`roomRails`), one set per floor. A floor is a deck with `isFloor`: it ends square at its walls, a bridge ends round
+8. **Halls from a plan.** Write each hall as a rectangle in the pixels of the plan; `wallLines` in `rooms.ts` gives the outline of all of them together. The same lines carry shopfronts, railings around openings and the rails that stop a walker, so what is drawn and what blocks cannot differ. Worked example: `capitolMallPlan.ts`
+9. **The ground under a floor.** Once the outline no longer blocks, grass grows inside. Give the inside a `terrainCuts` ring below the floor, up to the outer wall, and look at the foot of every door from inside
+10. **Every edge one can fall from needs a rail**, also where the picture already shows a parapet. `pnpm inspect` reports the ends of floors that hang in the air
+11. **Look up.** A roof made for the view from above has one face only: from inside it is not there, and the sky shows between the ceiling and the wall. Take the ceiling to the wall or to the edge of the skylight, and give a skylight a second pane that faces down (`clearGlass`). `pnpm interiors <school>` looks up along every way and names each roof the sky shows through
+12. Do not use the material `ROOM_SURFACE` inside: it is dimmed by day so that windows look dark from outside
+
+**A stadium** (worked example: `Kinnick Stadium`, `kinnickPlan.ts`):
+
+- Its outline is open. `shellWalls` turns the line of the outer wall into thin strips with gaps at the gates
+- Take the ways over a stand from the seating block that draws it (`aisleWalk`, `openingWalk` in `grandstandWalk.ts`), never from numbers of your own. Rows are rounded to whole rows, so the floor of an entrance can lie below the row before it: then steps are missing, and `openingWalk` climbs them
+- A stand that narrows toward its top has slanting aisles. The top of an aisle is not above its foot; put the steps there where the aisle ends
+- Rooms under a stand need a `terrainCuts` ring that goes past their back wall: the ground is a coarse grid, and grass comes through behind the last row of lockers
+- After opening a building run `pnpm footing <school>`: beds and platforms that lay inside its outline were never looked at before. Read every line it prints: the largest place comes first
+- A turf, a bed or a platform that is drawn needs a floor of its own (`floorDecks`, `bedFloors` in `kerbedBed.ts`). A bed on uneven ground is `isDraped`: a sheet held only at its corners sinks into the slope, and grass shows in the middle
+- A storey over an open way needs all three: blocks one above the other as `rails` (each is 1.2 m high), a floor under them (`isFloor`), and the piers as `walls`. A block has sides but no bottom, so without the floor one flies up into it from below. Example `medicalEducationWalks.ts`
+- After the first pictures lay the best photo beside ours from the same solved camera (`pnpm inspect`, view with `x`, `z`, `heading` of the camera). It shows in one look what a list does not: a tree felled since the scan, a sapling drawn as a grown tree, stone too white
+- Glass under a terrace must block up to the ceiling, not only at the height of a walker: the hawk flies over a low rail
+
+**When no plan is published**, the rooms follow from what is known: rows of windows, roof blocks, doors and docks outside, and photos of the rooms. Look at the edges of the photos for doors. First check the building's own checklist: the plan of `University Capitol Center` was already listed there as the source of a door.
+
+**Do not trust an old photo of a front.** The photo of 1954 shows stone pylons above the roof; the laser scan has nothing there, and two photos of 2022 on the page of the plaza before the door show a different front. Search also for the name of the square, the street and the builder, not only for the building.
 
 ## Definition of done
 

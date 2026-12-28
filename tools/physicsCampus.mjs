@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { loadCrafted, readSchool, startLoader } from "./craftedParts.mjs";
 import { treadsOf } from "./physicsFaults.mjs";
 import { stretchesTo, walksFrom } from "./walkRoutes.mjs";
+import { wallsOnTheGround, wallsReaching } from "./raisedBlocks.mjs";
 
 const EDGE_OF_MAP = 5;
 const BESIDE = 1.2;
@@ -34,7 +35,8 @@ export async function openCampus(schoolId) {
   const roofs = createHeightGrid(map.areaMeters, new Int16Array(scan.buffer, scan.byteOffset, scan.length / 2));
   const { topAt } = createVolumes(map.buildings, { ...crafted, roofAt: roofs.heightAt });
   const walk = await openCampusWalk(map, { heights, crafted, topAt });
-  const { walls, decks, terrain } = walk;
+  const { decks, terrain } = walk;
+  const walls = wallsOnTheGround(walk.walls, { rails: crafted.rails ?? [], heightAt: terrain.heightAt });
   const { drawnSolids } = await load("physics/drawnSolids");
   const { onMappedWalk } = await load("physics/solids");
   const around = { groundAt: terrain.heightAt, isOnWalk: onMappedWalk(map) };
@@ -46,6 +48,7 @@ export async function openCampus(schoolId) {
   const { west, east, north, south } = map.areaMeters;
   const isInside = ({ x, z }) => x > west + EDGE_OF_MAP && x < east - EDGE_OF_MAP && z > north + EDGE_OF_MAP && z < south - EDGE_OF_MAP;
   const isWalled = (x, z) => walls.some((ring) => isInsideRing(ring, x, z));
+  const isWalledAt = ({ x, y, z }) => wallsReaching(walls.filter((ring) => isInsideRing(ring, x, z)), { rails: crafted.rails ?? [], height: y }).length > 0;
   const rooms = walls.filter((ring) => Math.min(...ring.map(([x, z], index) => Math.hypot(x - ring[(index + 1) % ring.length][0], z - ring[(index + 1) % ring.length][1]))) > THINNEST_ROOM);
   const isIndoors = ([x, z]) => rooms.some((ring) => isInsideRing(ring, x, z)) || (isWalled(x, z) && map.buildings.some(({ ring }) => isInsideRing(ring, x, z)));
 
@@ -75,5 +78,5 @@ export async function openCampus(schoolId) {
   }
 
   const { createMovement, wheelsOf } = await server.ssrLoadModule("/src/figure/movement.ts");
-  return { map, topAt, treads, createMovement, wheelsOf, isInside, isWalled, routes, describe, buildingAcross, isWithin, flyer, ...walk, close: () => server.close() };
+  return { map, topAt, treads, createMovement, wheelsOf, isInside, isWalled, isWalledAt, routes, describe, buildingAcross, isWithin, flyer, ...walk, close: () => server.close() };
 }

@@ -5,7 +5,9 @@ import type { SchoolLandmarks } from "../app/schoolLandmarks";
 import { createCrowd } from "../architecture/crowd";
 import type { Crowd } from "../architecture/crowd";
 import { createRubbleTextures } from "../architecture/rubble";
+import { createGlassMirror } from "../architecture/glassMirror";
 import { createWindowLights } from "../architecture/windowLights";
+import { surveySurroundings } from "./mirroredSurroundings";
 import type { WindowLights } from "../architecture/windowLights";
 import { pictureSoon } from "../assets/loadPicture";
 import { loadSurface } from "../assets/materials/loadSurface";
@@ -26,6 +28,7 @@ import type { Ground } from "./ground";
 import { createGrowth } from "./growth";
 import type { Growth, Piece } from "./growth";
 import { lampFooting } from "./lampFooting";
+import { plantFooting } from "./plantFooting";
 import { createLamps } from "./lamps";
 import type { Lamps } from "./lamps";
 import type { MapPackage } from "./mapPackage";
@@ -57,7 +60,7 @@ export type Campus = Raised & Readonly<{ water: WaterSurface; crowd: Crowd | und
 
 export async function raiseCampus(source: Source, { scene, look, settle, hasCrowd }: Site): Promise<Campus> {
   const { plan, crafted, streamOf, leafLight } = source;
-  const plantTrees = (wanted: Look): Promise<Group> => createTrees(plan.planted, { look: wanted, terrain: plan.filled, streamOf, leafLight });
+  const plantTrees = (wanted: Look): Promise<Group> => createTrees(plan.planted, { look: wanted, terrain: plantFooting(plan.filled, crafted.decks), streamOf, leafLight });
   const landmarkPieces = await crafted.create(plan.summary.buildings, plan.terrain, streamOf);
   await breathe();
   const raised = await raiseParts(source, () => plantTrees(look()));
@@ -84,7 +87,8 @@ async function raiseParts({ map, plan, crafted, streamOf }: Source, plantFirstTr
   const { summary, terrain, filled, roofs } = plan;
   const ordinary = summary.buildings.filter(({ isLandmark }) => !isLandmark);
   const aerial = Object.assign(pictureSoon(map.aerialUrl), { colorSpace: SRGBColorSpace, anisotropy: AERIAL_ANISOTROPY });
-  const windowLights = createWindowLights();
+  const windowLights = createWindowLights(createGlassMirror(surveySurroundings(summary, terrain), { picture: aerial, area: summary.aerialMeters }));
+  await breathe();
   const small = {
     lamps: createLamps(plan.lampSpots, lampFooting(terrain, plan.walkWorld.surfaceAt)),
     signs: createSigns(plan.signSpots, summary.signColors, filled.heightAt),

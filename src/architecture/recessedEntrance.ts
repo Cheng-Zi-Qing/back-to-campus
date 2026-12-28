@@ -4,6 +4,7 @@ import { addBox, addCurtain, DEEP } from "./facade";
 import type { FacadeMaterial, Kit } from "./facade";
 import { facadeFrame, placedIn, quadsGeometry, wallGeometry } from "./parts";
 import type { FacadeFrame, PlanPoint } from "./parts";
+import { addDoorScreen } from "./rooms";
 
 type Inward = readonly [along: number, depth: number];
 export type RecessedEntrance = Readonly<{
@@ -18,6 +19,7 @@ export type RecessedEntrance = Readonly<{
   doorDepth: number;
   doorPairs: number;
   wall: FacadeMaterial;
+  isOpen?: true;
 }>;
 
 const ROOM_DEPTH = 9;
@@ -37,16 +39,6 @@ export function recessOutline(entrance: RecessedEntrance): readonly PlanPoint[] 
   const { sideWall, doorDepth } = entrance;
   const corners: readonly Inward[] = [[frame.width, 0], [frame.width, doorDepth], ...sideWall.toReversed()];
   return corners.map((corner) => worldPoint(frame, corner));
-}
-
-const DOOR_CLEARANCE = 0.55;
-
-export function doorBarrier(entrance: RecessedEntrance): readonly PlanPoint[] {
-  const frame = frameOfEntrance(entrance);
-  const { sideWall, doorDepth } = entrance;
-  const left = sideAt(sideWall, doorDepth);
-  const near = doorDepth - DOOR_CLEARANCE;
-  return ([[left, near], [frame.width, near], [frame.width, doorDepth], [left, doorDepth]] as const).map((corner) => worldPoint(frame, corner));
 }
 
 const sideAt = (sideWall: readonly Inward[], depth: number): number => {
@@ -98,11 +90,15 @@ function addUpperGlass(kit: Kit, frame: FacadeFrame, { sideWall, upperDepth, doo
   for (let x = left + SEAM_SPACING / 2; x < frame.width; x += SEAM_SPACING) addBox(kit, plane, "bronze", { x, bottom: doorHead, top: panelTop, width: 0.035, back: 0.16, front: 0.21 });
 }
 
-function addDoors(kit: Kit, frame: FacadeFrame, { sideWall, doorDepth, doorPairs, floor, doorHead }: RecessedEntrance): void {
+function addDoors(kit: Kit, frame: FacadeFrame, { sideWall, doorDepth, doorPairs, floor, doorHead, isOpen }: RecessedEntrance): void {
   const plane = inwardFrame(frame, doorDepth);
   const left = sideAt(sideWall, doorDepth);
   const span = frame.width - left;
   const middle = left + span / 2;
+  if (isOpen === true) {
+    addDoorScreen(kit, plane, { left, right: frame.width, floor, top: doorHead, doors: doorMiddles({ left, span, doorPairs }), glass: "clearGlass", bar: "bronze" });
+    return;
+  }
   addCurtain(kit, plane, { left, right: frame.width, bottom: floor + 2.55, top: doorHead, columns: doorPairs, rows: 2, glass: "clearGlass", frameMaterial: "bronze" });
   addCurtain(kit, plane, { left, right: frame.width, bottom: floor, top: floor + 2.55, columns: doorPairs, rows: 1, glass: "clearGlass", frameMaterial: "bronze" });
   for (let pair = 0; pair < doorPairs; pair++) addClearDoors(kit, plane, { x: left + ((pair + 0.5) * span) / doorPairs, floor });
@@ -114,6 +110,14 @@ function addDoors(kit: Kit, frame: FacadeFrame, { sideWall, doorDepth, doorPairs
     addBox(kit, plane, "interior", { x, bottom: floor, top: doorHead, width: 0.1, back: -ROOM_DEPTH, front: 0 });
     for (const back of SHOPFRONTS) addBox(kit, plane, "curtainGlass", { x, bottom: floor + 0.1, top: floor + 2.7, width: 0.16, back, front: back + 2.9 });
   }
+}
+
+const doorMiddles = ({ left, span, doorPairs }: Readonly<{ left: number; span: number; doorPairs: number }>): readonly number[] => Array.from({ length: doorPairs }, (_, pair) => left + ((pair + 0.5) * span) / doorPairs);
+
+export function openDoorSpots(entrance: RecessedEntrance): readonly PlanPoint[] {
+  const frame = frameOfEntrance(entrance);
+  const left = sideAt(entrance.sideWall, entrance.doorDepth);
+  return doorMiddles({ left, span: frame.width - left, doorPairs: entrance.doorPairs }).map((along) => worldPoint(frame, [along, entrance.doorDepth]));
 }
 
 function addClearDoors(kit: Kit, plane: FacadeFrame, { x, floor }: Readonly<{ x: number; floor: number }>): void {

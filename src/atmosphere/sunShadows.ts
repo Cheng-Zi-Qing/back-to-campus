@@ -7,7 +7,7 @@ type Layer = Readonly<{ radius: number; distance: number; pixels: number; normal
 export type SunShadows = Readonly<{ sun: DirectionalLight; follow: (viewer: Vector3, towardSun: Vector3, eye?: Vector3) => void; drawAgain: () => void; drawAlways: (isAlways: boolean) => void }>;
 
 const NEAR: Layer = { radius: 95, distance: 900, pixels: 4096, normalBias: 0.06, biasMeters: 0.28 };
-const FAR: Layer = { radius: 900, distance: 1500, pixels: 4096, normalBias: 0.7, biasMeters: 0.5 };
+const FAR: Layer = { radius: 800, distance: 1500, pixels: 4096, normalBias: 0.3, biasMeters: 0.3 };
 const UPWARD = new Vector3(0, 1, 0);
 const DRAW_FAR_AGAIN_METERS = 200;
 export const STEP_METERS = 4;

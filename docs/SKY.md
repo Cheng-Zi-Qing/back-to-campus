@@ -11,7 +11,7 @@ There is only one sun, `visibleSun` in `src/atmosphere/weather.ts`. Everything b
 | What you see | The law | How to check |
 |---|---|---|
 | Shadows | Fall on the side away from the sun; the lower the sun, the longer the shadow. The light's direction differs from the sun in the sky by no more than 3 degrees | `pnpm sky` |
-| Shadows far away | Everything in the sun has a shadow at any distance. They never appear because one walks nearer: sharp ones within 95 m, softer ones to 900 m, one fading into the other (`src/atmosphere/sunShadows.ts`) | `pnpm shadows` |
+| Shadows far away | Everything in the sun has a shadow at any distance. They never appear because one walks nearer: sharp ones within 95 m, softer ones to 800 m, one fading into the other (`src/atmosphere/sunShadows.ts`) | `pnpm shadows` |
 | Sun | Sharp shadows on the ground mean the sun is not blocked, so clouds cannot cover it. Clouds thin and scatter as they drift near the sun | `pnpm sky` |
 | Sunset cloud colors | Change continuously outward from the sun: cream yellow, orange, coral pink, purplish red, blue violet. One stretch of sky cannot have only one or two colors | `pnpm sky` (judges the drawn look only) |
 | Light and dark on clouds | The edge toward the sun is bright and warm, the side away is dark and cool; when the sun is low, the bright edge is the lower rim toward the sun | Look at pictures |
@@ -19,7 +19,7 @@ There is only one sun, `visibleSun` in `src/atmosphere/weather.ts`. Everything b
 | Haze | Fainter with distance, but at least 75% of color is kept beyond 500 m; the air is clearer and haze thinner higher up | `pnpm sky` |
 | Reflections on water and leaves | Color and direction follow the same sun | Look at pictures |
 
-**The sky reflected in windows is the sky overhead.** Ambient light and glass reflections are computed from the visible sky (`bakeLighting`), by day and at sunset alike, not from a separate photo. By day another cloudy low-sun sky was once used, and on a clear day the windows reflected a sunset. `pnpm sky` compares the colors of the two skies and reports a difference over 0.25; with `skyIntensity` at 1, the sky in a mirror is as bright as the sky seen.
+**The sky reflected in windows is the sky overhead.** Ambient light and glass reflections are computed from the visible sky (`bakeLighting`), by day and at sunset alike, not from a separate photo. By day another cloudy low-sun sky was once used, and on a clear day the windows reflected a sunset. `pnpm sky` compares the colors of the two skies and reports a difference over 0.25; with `skyIntensity` at 1, the sky in a mirror is as bright as the sky seen. By day it is 0.5 since the light was set beside photos (`pnpm daylight`): the sky lights the shade and the mirrors with one number, and at 1 the shade was as bright as on a cloudy day. Windows mirror the sky at half its brightness until the glass is done (step 2 in [MATERIALS.md](MATERIALS.md)).
 
 ## A sunset should look like the photos
 
@@ -63,7 +63,7 @@ For anything newly added that the wind moves, write its direction into `src/atmo
 1. First run `pnpm sky <school>` (about 35 seconds). If it does not report the fault the user described, first add a check that does
 2. Change the numbers in `weather.ts` (the drawn look keeps its own light in `drawn.ownLight`); if that is not enough, change the shader (drawn look `src/look/drawnSky.ts`, realistic `src/atmosphere/photographedSky.ts`)
 3. Look at pictures: toward the sun, away from it, both sides, looking up, looking down from the air, on both clear day and sunset
-4. Run `pnpm sky` again, `pnpm facades` (about a minute) and `pnpm floodlights` after changing light, and `pnpm wind` too if you touched the wind; it is done only when they pass
+4. Run `pnpm sky` again, `pnpm daylight` ([MATERIALS.md](MATERIALS.md)), `pnpm facades` (about a minute) and `pnpm floodlights` after changing light, and `pnpm wind` too if you touched the wind; it is done only when they pass
 
 ## Known deviations
 

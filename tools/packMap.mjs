@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
+import { constants, gzipSync } from "node:zlib";
 
 const FORMAT = "4";
 const HALF_CELL = 0.5;
+const WAYS_TO_SQUEEZE = [constants.Z_DEFAULT_STRATEGY, constants.Z_RLE].map((strategy) => ({ level: 9, memLevel: 9, strategy }));
 
 export function packHeights(levels, columns) {
   const steps = levels.map((level, index) => {
@@ -17,6 +19,11 @@ export function packHeights(levels, columns) {
     packed[levels.length + index] = (folded >> 8) & 0xff;
   });
   return packed;
+}
+
+export function squeezedHeights(levels, columns) {
+  const packed = packHeights(levels, columns);
+  return WAYS_TO_SQUEEZE.map((way) => gzipSync(packed, way)).reduce((smallest, squeezed) => (squeezed.length < smallest.length ? squeezed : smallest));
 }
 
 const distanceTo = ([ax, az], [bx, bz], x, z) => {

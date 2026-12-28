@@ -1,3 +1,4 @@
+import { comeDown, liftTo } from "./lift.mjs";
 import { launch, moveTo, openMap, turnTo } from "./openMap.mjs";
 import { cloudWarmth, colorFault, colorLeft, hazeFault, mirrorDifference, mirrorFault, shadowFault, sunFault, sunShownShare } from "./skyFaults.mjs";
 import { burningShare, cloudLight, patchOf, blackShare, streakedShare, sunsetFaults, warmHighShare } from "./sunsetFaults.mjs";
@@ -6,7 +7,6 @@ const [schoolId] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm sky <school>");
 const MOMENTS = Array.from({ length: 24 }, (_, index) => index * 94);
 const HIGH_METERS = 60;
-const RISE_MS = 40_000;
 const percent = (share) => `${Math.round(share * 100)}%`;
 
 const browser = await launch();
@@ -21,17 +21,11 @@ const PATCH = { x: 240, y: 60, width: 960, height: 360 };
 const UNDER_SKY = { x: 240, y: 330, width: 960, height: 360 };
 const SHRUNK = { width: 96, height: 36 };
 
-async function rise(page) {
-  await page.waitForFunction((meters) => window.campusInspector.haze().height < meters, HIGH_METERS, { timeout: RISE_MS });
-  await page.keyboard.down("Space");
-  await page.waitForFunction((meters) => window.campusInspector.haze().height > meters, HIGH_METERS, { timeout: RISE_MS });
-  await page.keyboard.up("Space");
-}
-
 async function pixelsSeen(page, pitch, { isHigh = false, turned = 0, clip = PATCH, size = SHRUNK } = {}) {
   const { place, heading } = await page.evaluate(() => ({ place: window.location.hash.slice(1).split(",").slice(0, 2), heading: window.campusInspector.sunAngles().heading }));
   await moveTo(page, [...place, heading + turned, pitch].join(","));
-  if (isHigh) await rise(page);
+  await comeDown(page);
+  if (isHigh) await liftTo(page, { heading: heading + turned, pitch }, HIGH_METERS);
   await page.waitForTimeout(1200);
   const picture = (await page.screenshot({ clip })).toString("base64");
   return page.evaluate(async ([data, { width, height }]) => {

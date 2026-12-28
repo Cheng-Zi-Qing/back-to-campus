@@ -48,5 +48,5 @@ const say = (text) => process.stdout.write(`${text}\n`);
 say(`${chosen.length} squares of ${TILE} m looked at`);
 for (const fault of faults.toSorted((a, b) => b.area - a.area).slice(0, SHOWN)) say(`  FAULT ${describeFooting(fault)}`);
 if (faults.length > SHOWN) say(`  and ${faults.length - SHOWN} more`);
-say(faults.length > 0 ? "NOT PASSED" : "PASSED");
+say(faults.length > 0 ? `NOT PASSED: ${faults.length} places, ${Math.round(faults.reduce((sum, { area }) => sum + area, 0))} m2` : "PASSED");
 process.exitCode = faults.length > 0 ? 1 : 0;

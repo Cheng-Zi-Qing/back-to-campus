@@ -17,12 +17,12 @@ export function deckFaults(decks: readonly Deck[], surfaces: Surfaces): Fault[] 
   return decks.flatMap((deck) => [...(PASSABLE_KINDS.has(deck.kind) ? looseEnds(deck, surfaces) : []), ...buriedPart(deck, surfaces)]);
 }
 
-function looseEnds({ points, width }: Deck, { surfaceAt, isBlocked }: Surfaces): Fault[] {
+function looseEnds({ points, width, isFloor }: Deck, { surfaceAt, isBlocked }: Surfaces): Fault[] {
   const [first, second, last, beforeLast] = [points[0], points[1], points.at(-1), points.at(-2)];
   if (first === undefined || second === undefined || last === undefined || beforeLast === undefined) return [];
   return ([[first, second], [last, beforeLast]] as const).flatMap(([end, inner]) => {
     const length = Math.hypot(end.x - inner.x, end.z - inner.z) || 1;
-    const reach = width / 2 + BEYOND_END;
+    const reach = (isFloor === true ? 0 : width / 2) + BEYOND_END;
     const onward = (meters: number): Spot => ({ x: end.x + ((end.x - inner.x) / length) * meters, z: end.z + ((end.z - inner.z) / length) * meters });
     const beyond = onward(reach);
     const isClosed = Array.from({ length: Math.ceil(reach / STRIDE) + 1 }, (_, step) => onward(Math.min(reach, step * STRIDE))).some(({ x, z }) => isBlocked(x, z, end.y));
@@ -45,6 +45,9 @@ function buriedPart({ points }: Deck, { groundAt }: Surfaces): Fault[] {
 
 const TALLEST_BURIED = 4;
 const FLOOR_ABOVE = 0.3;
+
+type Ground = Readonly<{ heightAt: (x: number, z: number) => number }>;
+export const footOf = (filled: Ground, underfoot: Ground): Surfaces["groundAt"] => (x, z) => Math.max(filled.heightAt(x, z), underfoot.heightAt(x, z));
 
 export const isUnderFloor = ({ x, z }: Spot, { groundAt, surfaceAt }: Pick<Surfaces, "groundAt" | "surfaceAt">): boolean => surfaceAt(x, z, groundAt(x, z) + TALLEST_BURIED) > groundAt(x, z) + FLOOR_ABOVE;
 

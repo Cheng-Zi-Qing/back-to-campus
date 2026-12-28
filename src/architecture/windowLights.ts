@@ -1,6 +1,7 @@
 import { Mesh, MeshStandardMaterial } from "three";
 import type { Material, Object3D } from "three";
 import { InvariantError } from "../invariant";
+import type { GlassMirror } from "./glassMirror";
 import { withRooms } from "./windowRooms";
 
 export const WINDOW_GLASS = "window glass";
@@ -22,7 +23,7 @@ const ROOM_LIGHT = /* glsl */ `
   totalEmissiveRadiance += lampColor * (isLit * falloff * mix(0.4, 1.0, dice.z) * windowGlow);
 `;
 
-export function createWindowLights(): WindowLights {
+export function createWindowLights(mirror?: GlassMirror): WindowLights {
   const glow = { value: 0 };
   const known = new Set<Material>();
   const roomGlow = new Map<MeshStandardMaterial, number>();
@@ -34,8 +35,9 @@ export function createWindowLights(): WindowLights {
       shader.uniforms["windowGlow"] = glow;
       shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vRoom;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRoom = uv;");
       shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vRoom;\nuniform float windowGlow;").replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${ROOM_LIGHT}`);
+      if (material.name === WINDOW_GLASS) mirror?.addTo(shader);
     };
-    material.customProgramCacheKey = () => "window lights";
+    material.customProgramCacheKey = () => (material.name === WINDOW_GLASS ? "window lights, mirroring" : "window lights");
   };
   return {
     addTo,

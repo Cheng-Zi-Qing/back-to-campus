@@ -1,6 +1,6 @@
 # Materials, color and light: the plan
 
-Status on 2026-12-27: a plan, nothing of it is built. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
+Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; for step 3 the brick is measured (see "Brick, measured") and nothing is changed yet. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
 
 ## What is wrong today
 
@@ -8,7 +8,7 @@ Compared with `pnpm beside`: 25 views of three buildings (`Chemistry Building`, 
 
 | Fault | In the photos | Ours |
 |---|---|---|
-| Light too cold, shade too dark | Concrete is warm; under a tree one still sees leaves, bark and ground | Concrete is a neutral gray; trees and shade turn blackish and bluish |
+| Light as on a cloudy day | A sunlit wall is about five times as bright as the same wall in shade; concrete is warm | About twice as bright: with the sun switched off the picture hardly changes. Shade is too bright and too blue, concrete a neutral gray |
 | Glass is one flat dark blue | Every pane differs: trees, sky and the house opposite, a blind, a room | Nearly every pane is the same, and nothing nearby is mirrored |
 | Brick is too busy | An even wall from afar, small differences and traces of water up close | Broad blotches on `Lindquist Center`, a grid that repeats on `Chemistry Building` |
 | Leaves look like plastic | Light comes through them, yellow and green side by side | One dark green mass |
@@ -20,6 +20,15 @@ Measured on one stretch of concrete, South Madison Street, in three pairs of pic
 | Photos | 79 to 81 | +7 to +10 |
 | Ours | 71 | +1 to +2 |
 
+Measured afterwards on nine pairs of sunlit and shaded patches of one material, each pair within one photo (eight views of five buildings and one stadium, 2015-10, 2024-06 and 2024-09):
+
+| Sunlit beside shade | Photos, middle half | Ours, middle value |
+|---|---|---|
+| How many times brighter | 4.7 to 7.7 | 2.2 |
+| How many times warmer (red to blue) | 0.9 to 1.3 | 1.5 |
+
+The first draft of this plan said that shade is too dark. By measurement it is the other way round; only the trees are too dark, and that is the leaves (step 4), not the light.
+
 **These numbers give a direction, not a target.** Street View sets its own exposure and color balance, and the hour and weather differ from ours. Do not tune one material until it matches one photo.
 
 ## Rules
@@ -27,7 +36,7 @@ Measured on one stretch of concrete, South Madison Street, in three pairs of pic
 1. **Light first.** It changes the look of every material; a brick tuned under the old light has to be tuned again
 2. **Compare shares, not single values**: shade against sun on one wall, brick against concrete in one picture, over several photos. Only faces lit the same way are compared (`pnpm photo:surface`, and "Brick walls too dark overall" in [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md))
 3. **The check before the change** ([FEATURE.md](FEATURE.md)): it has to fail on the unchanged version, and is committed by itself
-4. **Judge on real buildings.** Old and new are switched from one camera with `trial=materials` in the address and the key M. This switch belongs to the school and changes materials of walls only; light needs one of its own, made in step 1. The user looks at it on this computer before anything is merged
+4. **Judge on real buildings.** Old and new are switched from one camera with `trial=materials` in the address and the key M. This switch belongs to the school and changes materials of walls only; for light, a switch on the same key is patched in on this computer only and never committed. The user looks at it on this computer before anything is merged
 5. **Invent nothing.** Blinds, curtains and rooms behind glass follow Street View; without a photo they are `guessed`
 6. **Everything starts from the sun** ([SKY.md](SKY.md)): no light without a source, in the mirror of the river either
 7. **Time and memory stay in the account** ([RUNTIME.md](RUNTIME.md)): `pnpm frames` before and after, by turns; at most 16.7 ms. The ground already reads 15 of 16 pictures and gets no new one
@@ -38,7 +47,7 @@ Each step is one branch and one pull request, and can be taken back alone.
 
 | | Step | What to try | Done when |
 |---|---|---|---|
-| 1 | Light and color | Balance of sun, sky and light from the ground; the curve that turns light into screen color (now ACES). First by day, then at sunset | The share of shade to sun on brick, concrete and trees lies within the spread of the photos; `pnpm sky`, `pnpm shadows`, `pnpm facades`, `pnpm floodlights` and `pnpm water` pass |
+| 1 | Light and color | Balance of sun, sky and light from the ground; the curve that turns light into screen color (now ACES). First by day, then at sunset | `pnpm daylight` passes; `pnpm sky`, `pnpm shadows`, `pnpm facades`, `pnpm floodlights` and `pnpm water` pass |
 | 2 | Glass | Mirror what stands around the building, not only the sky; small differences from pane to pane | Panes of one front are no longer alike, and trees and houses opposite can be told in them; the glow at night is unchanged |
 | 3 | Brick, stone and concrete | Take out the repeating grid and the blotches; fine differences and traces of water as the photos show them | No repeat can be measured from 50 m; the patchiness of `pnpm photo:surface` is near the photo |
 | 4 | Leaves | Light through the leaf, spread of greens within one crown | Lightness and spread of color lie within the photos, in sun and in shade |
@@ -65,6 +74,63 @@ Two other sessions are at work: one on buildings, one on the figure, flight and 
 
 ## Left open
 
-- Step 1 has not been measured against enough photos: `Lindquist Center` and `Chemistry Building` give a few usable patches only. Collect at least ten pairs of sunlit and shaded patches first, from different buildings and months
-- Which way of mirroring the surroundings is cheap enough for the glass is not known; it has to be measured
+- The stronger sun made `pnpm shadows` report 7 of 480 looks. Far shadows are drawn finer since (`src/atmosphere/sunShadows.ts`), it passes; `pnpm sky` keeps one fault of the drawn sunset that was there before
+- `pnpm daylight` rests on nine pairs, one fewer than planned: a tenth lay in the broken shade of a tree. The hour of each photo is not known, so the angle of the sun on the wall differs from ours
+- Which way of mirroring the surroundings is cheap enough for the glass is not known; see "Glass, measured"
 - The drawn look keeps its own light (`drawn.ownLight` in `src/atmosphere/weather.ts`) and is not part of this plan
+
+## Light beside photos: `pnpm daylight <school> [folder]`
+
+- `schools/<school>/golden/daylight.json` holds pairs of patches: the same material in the sun and in shade **within one photo**, because every photo has its own exposure and color balance. `sunBox` and `shadeBox` are left, top, right, bottom in percent of the photo; `ours` is a patch of that material in our picture on which the sun falls
+- `factory/sunny_pairs.py <school> <folder with photos>` reads the colors from the photos and refuses patches that are burnt out. No patch in the broken shade of a tree, and none across two materials
+- Our picture is taken twice from the camera of the photo, with and without the sun, so the two values come from the same spot
+- It reports when our middle value leaves the middle half of the photos. At least eight pairs are needed
+- **At sunset there is no photo to measure by**: a phone exposes for the sky and the walls turn black. So the limit is computed: how much light the sun and the clear sky throw on a wall that faces the sun, with the sun 3 to 5 degrees up (3.4 to 6.4 times the light without it). `eveningWalls` in the same file lists patches the evening sun falls on. The loss per air mass (0.21) was found in a published measurement; the other constants (127.5, 0.8, 15.5 thousand lux) are written from memory of the lighting handbook and not looked up. For the day the same formula gives 6.0 on the ground, photos of roads 5.3
+
+## Glass, measured (2026-12-27)
+
+The panes of our picture were used as a stencil on the photo taken from the same camera: 67 of 93 views with at least six windows, by day. Middle values:
+
+| | Photos | Ours before |
+|---|---|---|
+| Light of a window | 0.085 | 0.039 |
+| Differences within one window (spread / middle) | 0.66 | 0.08 |
+| Differences from window to window (spread of the logarithm) | 0.64 | 0.39 |
+| Upper windows beside lower ones | 1.8 times as bright | 1.0 |
+
+- **Our glass is too dark, and flat**: every window mirrors one and the same sky, at half its brightness since the day light was set, and by day nothing is seen behind it
+- **A first version of this table was wrong** and said the brightness was right. The panes had been marked by letting them glow; the glare spilled onto the walls and burned the panes out to white, so mostly walls were measured. Mark panes with bloom off, as the difference of two pictures, and look at the stencil before trusting a number
+- The numbers stay rough: Street View sets its own exposure, some photos were taken under clouds, and trees and frames get into the panes
+
+**What the glass does now** (`src/architecture/glassMirror.ts`, `src/world/mirroredSurroundings.ts`):
+
+- The mirrored ray is followed over the 2 m skyline of ground, eaves and crowns that the water uses too; it is measured once for both. Where nothing is hit there is the sky at full strength. Nothing is drawn twice, and the drawn look keeps its old glass
+- Sides of houses take the color of their walls, a neutral one where the map knows none, and are dimmed to 0.7 because their own windows are missing in the mirror (`guessed`). Without that, windows opposite a sunlit wall were as bright as their own wall and vanished in it (Sciences Library, side toward Biology Building)
+- Behind the glass stands a room, mostly dark, now and then light. How light is `guessed` and set to the photos
+- Cost on this Mac: at most 0.15 ms a picture in five views full of windows, 0.16 s once before the first view, 16 MB on the graphics card. No phone was measured
+- Left as it is: houses are plain boxes in the mirror and crowns reach down to the ground. Within one window ours still varies less than photos (0.24 beside 0.65)
+
+## Glass beside photos: `pnpm glass <school> [folder]`
+
+- `schools/<school>/golden/glass.json` holds numbers for 22 views, read with `pnpm glass --photos <school> <folder with photos>`: every third view with a photo and at least six windows
+- It reports when our middle value leaves the middle half of the photos: light of a window, differences from window to window, upper beside lower windows. The differences within one window are shown and not judged
+- On the glass before this change it reported all three; now it passes: 0.057, 0.72 and 2.1 beside 0.084, 0.63 and 1.7
+
+## Brick, measured (2026-12-27)
+
+Even stretches of wall in our picture beside the photo from the same camera, under the new light. Spread of the light divided by its middle value, in the band of about 1.5 to 4 pixels:
+
+| Wall | Photo | Ours |
+|---|---|---|
+| `Lindquist Center`, south block | 0.030 | 0.072 |
+| `Lindquist Center`, northwest wing | 0.024 | 0.058 |
+| `Campus Recreation and Wellness Center`, northwest corner | 0.024 | 0.030 |
+
+- **Bricks differ too much from each other**: from the street the photo shows one even wall, ours a patchwork
+- **The pattern repeats**: on `Chemistry Building` a grid can be seen from the street. Most red brick is one picture of 1 m by 1 m (`mallBrick`), only tinted per building
+- `Campus Recreation and Wellness Center` lays its own brick and is already close to its photo: a model for the others
+- Ours also looks darker and redder on `Lindquist Center` and `Chemistry Building`, but there the sun is on the wall in the photo and not in our picture. Not settled: measure again with both in the sun
+- Rough numbers from one patch per view. The patch on `Chemistry Building` had leaves in it and does not count. A first try at measuring the repeat did not report the grid that the eye sees, so the check needs another measure
+- Stone and concrete are not measured yet
+
+What to do, not started: first a check that fails on these walls (differences between bricks, repeat); then the shade of each brick computed from its place on the wall, spread as in the photos, in a new file; then old and new switched on `Lindquist Center` and `Chemistry Building` for the user to judge. The brick is wired in the school's `landmarks/index.ts`, which the buildings session edits all the time: that change is a few lines and comes last.
