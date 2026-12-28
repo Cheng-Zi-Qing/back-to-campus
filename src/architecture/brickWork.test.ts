@@ -1,7 +1,7 @@
 import { Color, ShaderLib } from "three";
 import type { WebGLProgramParametersWithUniforms } from "three";
 import { describe, expect, it } from "vitest";
-import { BrickWork, MOST_TONES, tonesOf } from "./brickWork";
+import { BrickWork, evenColorOf, MOST_TONES, tonesOf } from "./brickWork";
 
 const RED = { color: 0x9a5040, share: 3 };
 const DARK = { color: 0x4a3030, share: 1 };
@@ -42,5 +42,14 @@ describe("brick laid by numbers", () => {
     expect(tinted).toBeInstanceOf(BrickWork);
     expect(tinted.defines).toHaveProperty("USE_UV");
     expect(compiled(tinted).uniforms["brickMean"]?.value).toEqual(tonesOf(LOOK.tones).mean);
+  });
+
+  it("lays courses of headers only in the English bond", () => {
+    expect(compiled(new BrickWork(LOOK)).uniforms["brickHeaders"]?.value).toBe(0);
+    expect(compiled(new BrickWork({ ...LOOK, bond: "english" })).uniforms["brickHeaders"]?.value).toBe(1);
+  });
+
+  it("shows more mortar from afar where every second course is of headers", () => {
+    expect(evenColorOf({ ...LOOK, bond: "english" }).b).toBeGreaterThan(evenColorOf(LOOK).b);
   });
 });

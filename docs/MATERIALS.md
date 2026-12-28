@@ -136,6 +136,8 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 - The limits 1.8, 0.75 and 0.7 are chosen by us so that walls which look right pass and walls which look wrong do not. On the walls as they were it reports nine faults on `Lindquist Center` and `Chemistry Building`, and none on `Campus Recreation and Wellness Center`
 - `close` in the same file holds places 3 m in front of a wall. There the face of a brick is compared with a real one, the scan the paving is laid with (`red_brick_03`, 1 m square): how uneven the light is in squares of 2 cm, the lowest quarter, so that joints do not count. Less than 1 / 1.8 or more than 1.8 times is a fault
 
+- `besideStone` holds patches of brick next to stone in the same light of the same photo, so that the color of the light drops out: how red the darker half of the wall is beside the stone (at most 1.15 times off) and how much lighter the joints are than the bricks (at most 1.5 times off, only where the photo shows them). The two limits are chosen by us
+
 ## The new brick: `src/architecture/brickWork.ts`
 
 - `BrickWork` is a material without pictures: the shade of every brick is picked by its place on the wall, out of up to six tones with their shares, so nothing repeats. A building may tint its own copy with `clone()` like any other material
@@ -164,6 +166,13 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 
 - They shared one picture of 1 m, so every wall showed the same waves from afar. `createTintedBrick` lays the new brick in shades whose mean, mortar included, is white, so each house keeps the tint it had
 - No photo was measured for these houses; the shades are those of the crafted red brick, `guessed` for them
+
+## `Chemistry Building` has two kinds of brick (2026-12-28)
+
+- The old wings (front, south wing, courts) are laid in the English bond, a course of long bricks and a course of short ones in turn, dark red with light joints (Street View 2015-10, inside the south court). The northwest wing and the low block are plain and lighter (2021-11, 2024-09); they keep the shared red. Which of the two the roofs and the links between them have is `guessed`
+- `bond: "english"` in a `BrickLook` lays the short courses. Look at the bond before the color: it did more for the likeness than any shade
+- A photo by itself misleads here too: the one of 2015 looks purple, those of 2021 and 2024 orange. Beside their own stone both years say that ours was too red, by 1.13 to 1.35 times
+- Five faults became one: a sunny patch in the court is still 1.29 times as red as the photo (at most 1.15). The photos of 2015 and 2024 disagree; less red there makes the south wing too gray beside the photo of 2024
 
 ## The faces of real bricks (2026-12-28)
 

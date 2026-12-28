@@ -3,7 +3,8 @@ import type { WebGLProgramParametersWithUniforms } from "three";
 import { brickFaces, FACES_DECLARED } from "./brickFaces";
 
 export type BrickTone = Readonly<{ color: number; share: number }>;
-export type BrickLook = Readonly<{ tones: readonly BrickTone[]; mortar: number; brick?: Readonly<{ length: number; course: number }>; joint?: number; oddFaces?: number; faceDepth?: number }>;
+export type BrickBond = "running" | "english";
+export type BrickLook = Readonly<{ tones: readonly BrickTone[]; mortar: number; brick?: Readonly<{ length: number; course: number }>; joint?: number; oddFaces?: number; faceDepth?: number; bond?: BrickBond }>;
 
 export const MODULAR_BRICK = { length: 0.2032, course: 0.0677 } as const;
 export const MOST_TONES = 6;
@@ -13,6 +14,7 @@ const JOINT_DEPTH_METERS = 0.004;
 const RAGGED_METERS = 0.0035;
 const ROUGHNESS = 0.92;
 const EVENED_OUT_OVER = 5;
+const UPRIGHTS_BESIDE_RUNNING: Readonly<Record<BrickBond, number>> = { running: 1, english: 1.5 };
 
 const DECLARED = /* glsl */ `#include <common>
 uniform vec4 brickTones[${MOST_TONES}];
@@ -20,6 +22,7 @@ uniform vec3 brickMean;
 uniform vec3 brickMortar;
 uniform vec2 brickSize;
 uniform vec2 brickJoint;
+uniform float brickHeaders;
 float brickHash(vec2 cell) {
   uint mixed = uint(int(cell.x)) * 0x9E3779B1u ^ uint(int(cell.y)) * 0x85EBCA77u;
   mixed = (mixed ^ (mixed >> 15)) * 0x2C1B3C6Du;
@@ -30,8 +33,10 @@ float brickNoise(vec2 at) {
   vec2 cell = floor(at), part = smoothstep(0.0, 1.0, fract(at));
   return mix(mix(brickHash(cell), brickHash(cell + vec2(1.0, 0.0)), part.x), mix(brickHash(cell + vec2(0.0, 1.0)), brickHash(cell + 1.0), part.x), part.y);
 }
+float brickAlongIn(float along, float course) { return along + mod(course, 2.0) * (0.5 + brickHeaders * along); }
+float brickShorterIn(float course) { return 1.0 + mod(course, 2.0) * brickHeaders; }
 vec3 brickToneIn(float along, float course) {
-  float pick = brickHash(vec2(floor(along + 0.5 * mod(course, 2.0)), course));
+  float pick = brickHash(vec2(floor(brickAlongIn(along, course)), course));
   vec3 tone = brickTones[0].rgb;
   for (int i = 1; i < ${MOST_TONES}; i++) if (pick > brickTones[i].a) tone = brickTones[i].rgb;
   return tone;
@@ -51,6 +56,10 @@ float jointShare(float at, float wide, float seen) {
   float from = at + 0.5 * wide - 0.5 * seen;
   return (jointsUpTo(from + seen, wide) - jointsUpTo(from, wide)) / seen;
 }
+float uprightShareIn(float along, float course, float seen) {
+  float shorter = brickShorterIn(course);
+  return jointShare(brickAlongIn(along, course), brickJoint.x * shorter, seen * shorter);
+}
 ${FACES_DECLARED}`;
 
 const LAID = /* glsl */ `
@@ -62,22 +71,22 @@ float brickNear = 1.0 - smoothstep(0.03, 0.2, brickSeen.x);
 vec2 brickRagged = vec2(brickNoise(vUv * 70.0), brickNoise(vUv * 70.0 + 57.0)) - 0.5 + 0.6 * (vec2(brickNoise(vUv * 190.0), brickNoise(vUv * 190.0 + 23.0)) - 0.5);
 brickWall += brickNear * ${RAGGED_METERS} * brickRagged / brickSize;
 #endif
-float brickShift = 0.5 * mod(floor(brickWall.y), 2.0);
-float uprightHere = jointShare(brickWall.x + brickShift, brickJoint.x, brickSeen.x);
-float uprightBoth = 0.5 * (jointShare(brickWall.x, brickJoint.x, brickSeen.x) + jointShare(brickWall.x + 0.5, brickJoint.x, brickSeen.x));
+float brickCourse = floor(brickWall.y);
+float uprightHere = uprightShareIn(brickWall.x, brickCourse, brickSeen.x);
+float uprightBoth = 0.5 * (uprightShareIn(brickWall.x, 0.0, brickSeen.x) + uprightShareIn(brickWall.x, 1.0, brickSeen.x));
 float brickUpright = mix(uprightHere, uprightBoth, smoothstep(0.4, 1.4, brickSeen.y));
 float brickMortarShare = 1.0 - (1.0 - brickUpright) * (1.0 - jointShare(brickWall.y, brickJoint.y, brickSeen.y));
 vec3 brickTone = brickToneAt(brickWall, max(brickSeen.x, brickSeen.y));
 #ifdef DRAWN
-vec3 brickFlat = mix(brickMean, brickMortar, brickJoint.x + brickJoint.y);
+vec3 brickFlat = mix(brickMean, brickMortar, brickJoint.x * (1.0 + 0.5 * brickHeaders) + brickJoint.y);
 vec3 brickLaid = mix(brickFlat, mix(brickTone, brickMortar, brickMortarShare), ${DRAWN_HINT});
 #else
 vec3 brickPaste = brickMortar;
 vec2 brickAcross = dFdx(vUv), brickUp = dFdy(vUv);
 if (brickNear > 0.0) {
-  float along = brickWall.x + brickShift;
-  vec2 cell = vec2(floor(along), floor(brickWall.y));
-  vec2 spot = clamp((vec2(fract(along), fract(brickWall.y)) - 0.5 * brickJoint) / (1.0 - brickJoint), 0.0, 1.0);
+  float along = brickAlongIn(brickWall.x, brickCourse), shorter = brickShorterIn(brickCourse);
+  vec2 cell = vec2(floor(along), brickCourse), joint = brickJoint * vec2(shorter, 1.0);
+  vec2 spot = clamp((vec2(fract(along), fract(brickWall.y)) - 0.5 * joint) / (1.0 - joint), 0.0, 1.0) / vec2(shorter, 1.0);
   BrickFace face = brickFaceAt(cell, spot, brickAcross, brickUp);
   brickTone *= mix(vec3(1.0), face.shade, brickNear);
   brickSlope = face.slope * brickNear * (1.0 - brickMortarShare);
@@ -122,8 +131,8 @@ export function tonesOf(tones: readonly BrickTone[]): Readonly<{ steps: readonly
   return { steps, mean };
 }
 
-export function evenColorOf({ tones, mortar, brick = MODULAR_BRICK, joint = JOINT_METERS }: BrickLook): Color {
-  const bricks = (1 - joint / brick.length) * (1 - joint / brick.course);
+export function evenColorOf({ tones, mortar, brick = MODULAR_BRICK, joint = JOINT_METERS, bond = "running" }: BrickLook): Color {
+  const bricks = (1 - (UPRIGHTS_BESIDE_RUNNING[bond] * joint) / brick.length) * (1 - joint / brick.course);
   return tonesOf(tones).mean.lerp(new Color(mortar), 1 - bricks);
 }
 
@@ -148,12 +157,13 @@ export class BrickWork extends MeshStandardMaterial {
   }
 
   override onBeforeCompile(shader: WebGLProgramParametersWithUniforms): void {
-    const { tones, mortar, brick = MODULAR_BRICK, joint = JOINT_METERS, oddFaces = 1, faceDepth = 1 } = this.look;
+    const { tones, mortar, brick = MODULAR_BRICK, joint = JOINT_METERS, oddFaces = 1, faceDepth = 1, bond = "running" } = this.look;
     const { steps, mean } = tonesOf(tones);
     Object.assign(shader.uniforms, brickFaces, {
       brickTones: { value: steps },
       brickOddFaces: { value: oddFaces },
       brickFaceDepth: { value: faceDepth },
+      brickHeaders: { value: bond === "english" ? 1 : 0 },
       brickMean: { value: mean },
       brickMortar: { value: new Color(mortar) },
       brickSize: { value: new Vector2(brick.length, brick.course) },
