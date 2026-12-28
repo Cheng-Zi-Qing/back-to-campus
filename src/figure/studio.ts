@@ -12,16 +12,22 @@ import { CLOTHES } from "./body";
 import type { Clothes } from "./body";
 import { createFigure } from "./figure";
 import type { Figure } from "./figure";
+import type { Walk } from "./movement";
 import { ACTS, createRehearsal } from "./rehearsal";
 import type { Act } from "./rehearsal";
 
 type Words = readonly [en: string, zh: string];
 type Close = keyof typeof CLOSE_UPS;
-const ACT_NAMES: Readonly<Record<Act, Words>> = { stand: ["Stand", "站"], walk: ["Walk", "走"], skate: ["Skate", "滑板"], carve: ["Carve", "转弯"], hover: ["Hover", "悬停"], fly: ["Fly", "前飞"], soar: ["Soar", "滑翔"], jump: ["Jump", "跳"] };
+const ACT_NAMES: Readonly<Record<Act, Words>> = { stand: ["Stand", "站"], stroll: ["Stroll", "慢走"], walk: ["Walk", "走"], skate: ["Skate", "滑板"], carve: ["Carve", "转弯"], hover: ["Hover", "悬停"], fly: ["Fly", "前飞"], soar: ["Soar", "滑翔"], jump: ["Jump", "跳"] };
 const CLOSE_UPS = { whole: { words: ["Whole", "全身"], height: 0.95, away: 4.2 }, head: { words: ["Head", "头"], height: 1.63, away: 1.05 }, back: { words: ["Chest", "上身"], height: 1.25, away: 1.9 }, shoes: { words: ["Shoes", "鞋"], height: 0.16, away: 1.2 } } as const;
 const COLOR_NAMES: Readonly<Partial<Record<keyof Clothes, Words>>> = {
   cap: ["Cap", "帽子"], shades: ["Sunglasses", "墨镜"], hair: ["Hair", "头发"], shirt: ["T-shirt", "短袖"], print: ["Lettering", "印字"], shorts: ["Shorts", "短裤"], side: ["Side stripe", "侧条"], stripe: ["Gold accents", "金色点缀"], sock: ["Socks", "袜子"], shoe: ["Shoes", "鞋面"], sole: ["Soles", "鞋底"], skin: ["Skin", "肤色"],
 };
+const WALK_NAMES: Readonly<Record<Walk, Words>> = { computed: ["Before: computed", "旧：公式算的"], recorded: ["New: recorded from a person", "新：真人动捕"] };
+const BESIDE = 0.75;
+const BESIDE_VIEW = new Vector3(3.6, 1.5, -4.4);
+const ALONE_VIEW = new Vector3(1.6, 1.35, -3.6);
+const OVER_HEAD = 2.02;
 const KEPT = "figureStudioCap";
 const MOST_SECONDS = 0.05;
 const SLOW = 0.25;
@@ -33,11 +39,12 @@ const say = ([en, zh]: Words): string => (isChinese ? zh : en);
 const hex = (color: number): string => `#${color.toString(16).padStart(6, "0")}`;
 
 let clothes: Clothes = { ...CLOTHES, ...(JSON.parse(window.localStorage.getItem(KEPT) ?? "{}") as Partial<Clothes>) };
-let act: Act = "stand";
 let look: Look = "real";
 let time: TimeOfDay = "day";
 let isSlow = false;
 let isTurning = false;
+let isBeside = new URLSearchParams(window.location.search).has("beside");
+let act: Act = isBeside ? "walk" : "stand";
 
 const renderer = createRenderer(elementOn("#stage"));
 const scene = new Scene();
@@ -62,21 +69,37 @@ floor.material.onBeforeCompile = (shader) => {
 scene.add(floor);
 
 const rehearse = createRehearsal();
-let figure = raise();
+let figures = raiseAll();
 let followed = new Vector3();
 
-function raise(): Figure {
-  const made = createFigure(() => 0, { clothes });
-  dressIn(look, made.group);
-  scene.add(made.group);
-  return made;
+type Raised = Readonly<{ figure: Figure; aside: number; label: HTMLElement }>;
+
+function raise(walk: Walk, aside: number): Raised {
+  const figure = createFigure(() => 0, { clothes, walk });
+  dressIn(look, figure.group);
+  scene.add(figure.group);
+  const label = Object.assign(document.createElement("div"), { className: "label", textContent: say(WALK_NAMES[walk]) });
+  label.hidden = !isBeside;
+  document.body.append(label);
+  return { figure, aside, label };
+}
+
+function raiseAll(): readonly Raised[] {
+  return isBeside ? [raise("computed", -BESIDE), raise("recorded", BESIDE)] : [raise("recorded", 0)];
+}
+
+function raiseAgain(): void {
+  for (const { figure, label } of figures) {
+    scene.remove(figure.group);
+    label.remove();
+  }
+  figures = raiseAll();
 }
 
 function changeColor(name: keyof Clothes, color: number): void {
   clothes = { ...clothes, [name]: color };
   window.localStorage.setItem(KEPT, JSON.stringify(clothes));
-  scene.remove(figure.group);
-  figure = raise();
+  raiseAgain();
 }
 
 function setTime(next: TimeOfDay): void {
@@ -110,6 +133,7 @@ const shownStates: (() => void)[] = [];
 for (const name of ACTS) button("#acts", { words: ACT_NAMES[name], press: () => { act = name; }, isOn: () => act === name });
 button("#acts", { words: ["Slow", "慢放"], press: () => { isSlow = !isSlow; }, isOn: () => isSlow });
 for (const name of Object.keys(CLOSE_UPS) as Close[]) button("#views", { words: CLOSE_UPS[name].words, press: () => goNear(name) });
+button("#views", { words: ["Side by side", "新旧并排"], press: () => { isBeside = !isBeside; raiseAgain(); }, isOn: () => isBeside });
 button("#views", { words: ["Turn", "自动转"], press: () => { isTurning = !isTurning; }, isOn: () => isTurning });
 button("#views", { words: ["Drawn", "手绘"], press: () => setLook(look === "drawn" ? "real" : "drawn"), isOn: () => look === "drawn" });
 button("#views", { words: ["Sunset", "晚霞"], press: () => setTime(time === "day" ? "sunset" : "day"), isOn: () => time === "sunset" });
@@ -124,7 +148,7 @@ for (const [name, words] of Object.entries(COLOR_NAMES) as [keyof Clothes, Words
 button("#colors", { words: ["Copy colors", "复制配色"], press: () => void window.navigator.clipboard.writeText(Object.entries(clothes).map(([name, color]) => `${name} ${hex(color)}`).join("\n")) });
 button("#colors", { words: ["Back to the first colors", "恢复原色"], press: () => { window.localStorage.removeItem(KEPT); window.location.reload(); } });
 
-camera.position.set(1.6, 1.35, -3.6);
+camera.position.copy(isBeside ? BESIDE_VIEW : ALONE_VIEW);
 orbit.target.set(0, 0.95, 0);
 setLook("real");
 let before = performance.now();
@@ -142,7 +166,11 @@ renderer.setAnimationLoop((now) => {
   orbit.autoRotateSpeed = TURNS * 6;
   orbit.update();
   skies.atmosphere.update(new Vector3(spot.x, spot.y, spot.z), camera.position);
-  figure.follow({ motion, spot, heading, seconds }, skies.atmosphere.sun);
+  for (const { figure, aside, label } of figures) {
+    figure.follow({ motion, spot: { ...spot, x: spot.x + aside }, heading, seconds }, skies.atmosphere.sun);
+    const above = new Vector3(spot.x + aside, spot.y + OVER_HEAD, spot.z).project(camera);
+    label.style.translate = `calc(${((above.x + 1) / 2) * window.innerWidth}px - 50%) ${((1 - above.y) / 2) * window.innerHeight}px`;
+  }
   for (const show of shownStates) show();
   picture.draw();
 });

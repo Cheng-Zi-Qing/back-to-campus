@@ -83,6 +83,7 @@
     "physics": "node tools/physics.mjs",
     "motion": "node tools/motion.mjs",
     "footing": "node tools/footing.mjs",
+    "motion:clip": "node tools/motionClip.mjs",
     "interiors": "node tools/interiors.mjs",
     "slabs": "node tools/slabs.mjs",
     "lamps": "node tools/lamps.mjs",

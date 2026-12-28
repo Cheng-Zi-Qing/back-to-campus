@@ -132,14 +132,23 @@ export function poseLeaping(rising: number): Pose {
 }
 
 function poseOf({ trunk: { hips, hipsTurn, spine, chest, neck, head }, feet, arms, knees = AHEAD }: Shape): Pose {
-  const low = Math.min(hips.y, ...(["left", "right"] as const).map((side) => highestHips(hips, { hipsTurn, side, ankle: feet[side].ankle })));
-  const settled = new Vector3(hips.x, low, hips.z);
   const armOf = (side: Side): Partial<Record<Bone, Quaternion>> => {
     const { forward, out, twist = 0.25, bend, wrist = 0 } = arms[side];
     return { [`${side}Arm`]: turnBy(forward, signOf(side) * twist, signOf(side) * out), [`${side}Forearm`]: turnBy(bend, 0, 0), [`${side}Hand`]: turnBy(0.08 + wrist, 0, -signOf(side) * 0.06) };
   };
-  const legOf = (side: Side): Partial<Record<Bone, Quaternion>> => bendLeg(settled, { hipsTurn, side, foot: feet[side], knees });
-  return { hips: settled, turns: { hips: hipsTurn, spine, chest, neck, head, ...armOf("left"), ...armOf("right"), ...legOf("left"), ...legOf("right"), leftToe: turnBy(feet.left.toes), rightToe: turnBy(feet.right.toes) } as Record<Bone, Quaternion> };
+  return standOn({ hips, feet, knees, upper: { hips: hipsTurn, spine, chest, neck, head, ...armOf("left"), ...armOf("right") } as UpperBody });
+}
+
+export type UpperBody = Readonly<Record<Exclude<Bone, `${Side}${"Thigh" | "Shin" | "Foot" | "Toe"}`>, Quaternion>>;
+type Stood = Readonly<{ hips: Vector3; feet: Readonly<Record<Side, Foot>>; knees?: Vector3; upper: UpperBody }>;
+
+export const hipsWithinReach = ({ hips, hipsTurn, feet }: Readonly<{ hips: Vector3; hipsTurn: Quaternion; feet: Readonly<Record<Side, Foot>> }>): number =>
+  Math.min(hips.y, ...(["left", "right"] as const).map((side) => highestHips(hips, { hipsTurn, side, ankle: feet[side].ankle })));
+
+export function standOn({ hips, feet, knees = AHEAD, upper }: Stood): Pose {
+  const settled = new Vector3(hips.x, hipsWithinReach({ hips, hipsTurn: upper.hips, feet }), hips.z);
+  const legOf = (side: Side): Partial<Record<Bone, Quaternion>> => bendLeg(settled, { hipsTurn: upper.hips, side, foot: feet[side], knees });
+  return { hips: settled, turns: { ...upper, ...legOf("left"), ...legOf("right"), leftToe: turnBy(feet.left.toes), rightToe: turnBy(feet.right.toes) } as Record<Bone, Quaternion> };
 }
 
 function highestHips(hips: Vector3, { hipsTurn, side, ankle }: Readonly<{ hipsTurn: Quaternion; side: Side; ankle: Vector3 }>): number {

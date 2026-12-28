@@ -56,3 +56,12 @@ The mean of 4,082 men in the [ANSUR II report](https://tools.openlab.psu.edu/pub
 - Elbow, wrist and shoulders follow the arm a little later each; all in one beat reads as a clockwork
 - Numbers that hang together are searched, not turned one by one: let a script try them against the checks and look at the result
 - The seat is one piece over both legs. Two tubes up to the waist show a slit and a shelf under the shirt
+
+### Recorded from a person
+
+A computed walk repeats one step for ever and stays a machine, however well it is measured. `src/figure/clips/walk.json` is four strides of a real person, from the [Open Motion Project by ACCAD/The Ohio State University](https://accad.osu.edu/research/motion-lab/system-data), CC BY 3.0: the name must stay with it, also on the page before it goes live.
+
+- `pnpm motion:clip <recording.bvh> src/figure/clips/<name>.json` carries a recording over: lengths of our figure, floor made level, feet held to the ground, ends joined
+- A foot stands when it moves back with the ground, not when it is low: recordings have a sloping floor
+- `recordedWalk.ts` plays it by the distance covered and lengthens the stride with speed. `figure.html?beside` shows the computed and the recorded walk side by side
+- Listen to the name of a file less than to its numbers: "quickwalk" was a slow, bent walk at 0.65 m/s
