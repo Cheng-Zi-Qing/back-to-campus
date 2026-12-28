@@ -64,7 +64,7 @@ Photos are not in the repository; find them by [docs/PHOTOS.md](docs/PHOTOS.md).
 | `pnpm sky <school>` | Check the weather in both looks: shadows come from the sun, clouds never cover it, sunset clouds cool step by step away from the sun, the distance is not gray from the ground or from the air |
 | `pnpm daylight <school> [folder]` | Compare sunlit with shaded patches of one material against the photos: how many times brighter, how much warmer |
 | `pnpm glass <school> [folder]` | Compare window glass by day with photos from the same cameras: how bright, how different from window to window, upper beside lower ones (about 3 minutes) |
-| Compare brick walls with photos: patchiness, a picture that repeats, upright joints | `pnpm brick <school> [folder]`, see `docs/MATERIALS.md` |
+| Compare brick walls with photos: patchiness, a picture that repeats, upright joints, red and joints beside the stone | `pnpm brick <school> [folder]`, see `docs/MATERIALS.md` |
 | Compare stone and concrete walls with photos: how yellow beside the paving, how stained | `pnpm stone <school> [folder] [--trial]`, see `docs/MATERIALS.md` |
 | `pnpm floodlights <school>` | Measure a stadium's field and stands at sunset from the views in `golden/floodlights.json`, and check that no floodlight leaks outside |
 | `pnpm facades <school>` | Measure the walls of every building at sunset from a few meters away, on each side, and name those too dark to make out |

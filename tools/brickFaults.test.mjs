@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brickFaults, brickOf, lightIn } from "./brickFaults.mjs";
+import { brickFaults, brickOf, closeFaults, faceOf, lightIn } from "./brickFaults.mjs";
 
 const SIZE = { width: 72, height: 60 };
 const shadeOf = (cell) => { const value = Math.sin(cell * 127.1 + 11.7) * 43758.5453; return value - Math.floor(value); };
@@ -49,5 +49,21 @@ describe("brick beside photos", () => {
     const { light, width, height } = lightIn(pixels, { width: 10, height: 10 }, [50, 50, 80, 60]);
     expect([width, height]).toEqual([3, 1]);
     expect(Array.from(light, (value) => Math.round(value))).toEqual([1, 1, 1]);
+  });
+});
+
+describe("brick from close by", () => {
+  const face = (grain) => faceOf({ width: 140, height: 140, light: Float64Array.from({ length: 140 * 140 }, (_, index) => (index % 140 === 0 ? 0.9 : 0.3 * (1 + grain * (shadeOf(index) - 0.5)))) });
+
+  it("reports faces as flat as paint", () => {
+    expect(closeFaults([{ place: "hall", face: face(0.05) }], face(0.6))[0]).toContain("too flat");
+  });
+
+  it("accepts faces like those of real brick", () => {
+    expect(closeFaults([{ place: "hall", face: face(0.5) }], face(0.6))).toEqual([]);
+  });
+
+  it("does not take joints for a rough face", () => {
+    expect(face(0)).toBeCloseTo(0);
   });
 });

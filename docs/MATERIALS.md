@@ -1,6 +1,6 @@
 # Materials, color and light: the plan
 
-Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; of step 3 the brick is done on crafted buildings (see "The new brick"); stone and concrete are done (see "Stone and concrete"); ordinary brick houses are next. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
+Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; of step 3 the brick is done on crafted buildings (see "The new brick"); stone and concrete are done (see "Stone and concrete"); ordinary brick houses are laid by numbers too (`src/architecture/tintedBrick.ts`), accepted by the user on 2026-12-28. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
 
 ## What is wrong today
 
@@ -134,13 +134,16 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 - **Repeats**: the wall is moved over itself; how much alike it is at the best place. Photos reach 0.40, a picture laid side by side 0.95 and more; at most 0.75
 - **Upright joints**: steps in light across beside steps down. At least 0.7 times the photo
 - The limits 1.8, 0.75 and 0.7 are chosen by us so that walls which look right pass and walls which look wrong do not. On the walls as they were it reports nine faults on `Lindquist Center` and `Chemistry Building`, and none on `Campus Recreation and Wellness Center`
+- `close` in the same file holds places 3 m in front of a wall. There the face of a brick is compared with a real one, the scan the paving is laid with (`red_brick_03`, 1 m square): how uneven the light is in squares of 2 cm, the lowest quarter, so that joints do not count. Less than 1 / 1.8 or more than 1.8 times is a fault
+
+- `besideStone` holds patches of brick next to stone in the same light of the same photo, so that the color of the light drops out: how red the darker half of the wall is beside the stone (at most 1.15 times off) and how much lighter the joints are than the bricks (at most 1.5 times off, only where the photo shows them). The two limits are chosen by us
 
 ## The new brick: `src/architecture/brickWork.ts`
 
 - `BrickWork` is a material without pictures: the shade of every brick is picked by its place on the wall, out of up to six tones with their shares, so nothing repeats. A building may tint its own copy with `clone()` like any other material
 - Every course is shifted by half a brick. Joints are averaged over the size of a pixel, so they fade out with distance and do not flicker. Tones are averaged over neighboring courses and run into their mean far away
 - Tones and mortar of a building are in the school, `landmarks/brickLooks.ts`. They were set by eye beside the photos, with the mean color of the wall kept about as it was
-- The user saw it on three buildings beside the old one and accepted it on 2026-12-27. In the school it replaces the shared red brick with all its tints, the buff and the taupe brick, and the brick of `Lindquist Center` and `English-Philosophy Building`. Colors were compared on 24 buildings before and after. Not changed yet: brick of ordinary houses (`src/world/buildings/surfaces.ts`), and buildings with a brick of their own such as `Campus Recreation and Wellness Center`. Brick paving on the ground keeps its picture
+- The user saw it on three buildings beside the old one and accepted it on 2026-12-27. In the school it replaces the shared red brick with all its tints, the buff and the taupe brick, and the brick of `Lindquist Center` and `English-Philosophy Building`. Colors were compared on 24 buildings before and after. Not changed yet: buildings with a brick of their own such as `Campus Recreation and Wellness Center`. Brick paving on the ground keeps its picture
 - Before a new look is accepted, wire it behind `trial=materials` (key M); `pnpm brick <school> [folder] --trial` then measures the new one
 - Nine faults became two, both on `Lindquist Center` and close to the limit: one wall in the sun a little too even (0.53, at least 0.56), one with upright joints a little too weak (0.68, at least 0.7). Making the first better makes its far walls too patchy. The limits were not changed
 - Cost on this Mac at 1.5 times sharpness: 0.1 to 0.8 ms a picture less than the old brick in four views full of brick
@@ -158,3 +161,24 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 
 - `schools/<school>/golden/stone.json` holds the walls and, for each, a patch of paving in the same picture, for the photo and for ours. `pnpm stone --photos <school> <folder with photos>` reads the photos again
 - It reports when our middle wall is yellower or bluer beside the paving than the middle half of the photos, and when a wall marked `isStained` has less than 1 / 1.8 or more than 1.8 times the stains of its photo. Walls with leaves, shadows or joints that differ from the photo are not judged for stains
+
+## Ordinary brick houses (2026-12-28)
+
+- They shared one picture of 1 m, so every wall showed the same waves from afar. `createTintedBrick` lays the new brick in shades whose mean, mortar included, is white, so each house keeps the tint it had
+- No photo was measured for these houses; the shades are those of the crafted red brick, `guessed` for them
+
+## `Chemistry Building` has two kinds of brick (2026-12-28)
+
+- The old wings (front, south wing, courts) are laid in the English bond, a course of long bricks and a course of short ones in turn, dark red with light joints (Street View 2015-10, inside the south court). The northwest wing and the low block are plain and lighter (2021-11, 2024-09); they keep the shared red. Which of the two the roofs and the links between them have is `guessed`
+- `bond: "english"` in a `BrickLook` lays the short courses. Look at the bond before the color: it did more for the likeness than any shade
+- A photo by itself misleads here too: the one of 2015 looks purple, those of 2021 and 2024 orange. Beside their own stone both years say that ours was too red, by 1.13 to 1.35 times
+- Five faults became one: a sunny patch in the court is still 1.29 times as red as the photo (at most 1.15). The photos of 2015 and 2024 disagree; less red there makes the south wing too gray beside the photo of 2024
+
+## The faces of real bricks (2026-12-28)
+
+- The user saw that the old picture was better from close by: it is a scan of a real wall, with chipped edges, dents and scorched bricks, and brick laid by numbers was as flat as paint (a third of the unevenness of real brick)
+- `src/architecture/brickFaces.ts` takes the best of both. The scan (`red_brick_03`, already loaded for paving) holds 14 courses of 5 bricks of nearly our size. Every brick on a wall takes one of these 70 faces by its place, so nothing repeats; color and relief come from the scan, the joints stay ours with ragged edges
+- It fades out between 6 mm and 4 cm of wall to a pixel, so from afar the brick is as it was
+- `oddFaces` says how much of the color of the scanned bricks comes along: 1 for red brick, 0.2 for buildings whose tones were set beside photos. With all of it the buff brick of `Lindquist Center` turned green and red. `faceDepth` makes the faces shallower: 0.45 on `English-Philosophy Building`, which is patchy by itself
+- Tried and dropped: a duller orange on `English-Philosophy Building` makes its far walls too even. The roughness of the scan differs by a tenth only and is left out
+- Five faults of `pnpm brick` became one, the old one of the upright joints on `Lindquist Center` (0.68, at least 0.7). Cost: 0 to 1 ms a picture on this Mac in four views full of brick, on a busy computer
