@@ -35,3 +35,4 @@ The mean of 4,082 men in the [ANSUR II report](https://tools.openlab.psu.edu/pub
 - Blending the two shapes into one surface was tried: 1.5 s to make and ragged at the seam
 - Feathers of a folding wing keep pointing backward while the bones turn (`layBack` in `redTail.ts`). Turned with the bones they opened a gap at the elbow
 - The back of the hawk runs into the tail in one width; a body that tapers to a point lies on the tail like a spike and reads as a fault
+- Person and hawk are never shown together. They used to overlap for part of the change, one body inside the other; now one shrinks away before the other opens, under the burst of feathers (`figure.test.ts`)

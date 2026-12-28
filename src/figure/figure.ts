@@ -19,7 +19,7 @@ export type Figure = Readonly<{ group: Group; follow: (moment: Moment, sun: Dire
 const DROPS_FROM = 0.16;
 const GONE = 0.02;
 const CHEST_HIGH = 1.15;
-const BECOMES = { personGone: 0.6, birdFrom: 0.25, birdWhole: 0.92, bursts: 0.3 } as const;
+const BECOMES = { swapsAt: 0.45, birdWhole: 0.92 } as const;
 const SPIN = Math.PI;
 const BONES_THAT_SHADE: readonly (readonly [Bone, Bone, number])[] = [
   ["hips", "chest", 0.135], ["chest", "neck", 0.125], ["neck", "head", 0.06],
@@ -30,6 +30,7 @@ export function createFigure(groundUnder: GroundUnder, { clothes }: Readonly<{ c
   const body = createBody(clothes);
   const [board, bird, plumes] = [createBoard(), createRedTail(), createPlumes()];
   const person = new Group().add(body.mesh, board.group);
+  [person.name, bird.group.name] = ["person", "bird"];
   const group = new Group().add(person, bird.group, plumes.mesh);
   const soar = createSoaring();
   let flownBefore = 0;
@@ -60,7 +61,7 @@ export function createFigure(groundUnder: GroundUnder, { clothes }: Readonly<{ c
   }
 
   function becomeBird({ motion, spot, heading, seconds, room }: Moment, { flying, place, turn }: Stance): number {
-    const [left, grown] = [1 - MathUtils.smoothstep(flying, 0, BECOMES.personGone), MathUtils.smoothstep(flying, BECOMES.birdFrom, BECOMES.birdWhole)];
+    const [left, grown] = [1 - MathUtils.smoothstep(flying, 0, BECOMES.swapsAt), MathUtils.smoothstep(flying, BECOMES.swapsAt, BECOMES.birdWhole)];
     const soaring = soar({ velocity: motion.velocity, thrust: motion.thrust, heading, seconds, ...(room === undefined ? {} : { room }) });
     const chest = new Vector3(spot.x, spot.y + CHEST_HIGH, spot.z);
     person.visible = left > GONE;
@@ -72,7 +73,7 @@ export function createFigure(groundUnder: GroundUnder, { clothes }: Readonly<{ c
     bird.group.position.copy(chest).add(new Vector3(0, soaring.bob, 0));
     bird.group.quaternion.copy(turnBy(soaring.pitch, heading + (1 - grown) * SPIN, soaring.bank));
     bird.take(soaring);
-    if ((flownBefore < BECOMES.bursts) !== (flying < BECOMES.bursts)) plumes.burst(chest);
+    if ((flownBefore < BECOMES.swapsAt) !== (flying < BECOMES.swapsAt)) plumes.burst(chest);
     flownBefore = flying;
     plumes.advance(seconds);
     return soaring.press * flying;
