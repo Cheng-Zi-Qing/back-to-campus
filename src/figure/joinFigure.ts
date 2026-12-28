@@ -35,7 +35,7 @@ const FELT = WING_REACH.spread + 0.35;
 
 export async function joinFigure({ plan, campus, picture: { renderer, scene, camera, composer }, skies, travel, viewpoint, look, random }: Stage): Promise<(seconds: number) => void> {
   const [parts, tiles] = [await inSteps(bodySteps()), await inSteps(atlasSteps())];
-  const [body] = await inSteps([() => createBody(undefined, parts)]);
+  const [body] = await inSteps([() => createBody(undefined, parts === undefined ? {} : { parts })]);
   const [bird] = await inSteps([() => createRedTail(drawFeatherAtlas(tiles))]);
   const figure = createFigure(travel.groundUnder, { ...(body && { body }), ...(bird && { bird }) });
   const loose = createLoose(random);

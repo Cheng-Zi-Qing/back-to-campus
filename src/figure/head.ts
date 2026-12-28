@@ -13,6 +13,7 @@ export const LEVELS: readonly Level[] = [
   [1.78, -0.02, -0.02, 0], [1.778, -0.05, 0.01, 0.028], [1.768, -0.076, 0.042, 0.05], [1.75, -0.097, 0.065, 0.066], [1.728, -0.11, 0.078, 0.0745], [1.705, -0.1145, 0.0845, 0.078], [1.684, -0.1145, 0.0855, 0.0775],
   [1.667, -0.106, 0.083, 0.0755], [1.648, -0.106, 0.078, 0.0735], [1.628, -0.107, 0.069, 0.0705], [1.608, -0.106, 0.058, 0.067], [1.59, -0.107, 0.046, 0.0625], [1.574, -0.102, 0.032, 0.0565], [1.558, -0.105, 0.016, 0.047], [1.548, -0.1, 0.004, 0.036], [1.542, -0.082, -0.012, 0.022], [1.54, -0.05, -0.04, 0],
 ];
+export const GEAR_AHEAD = -0.029;
 const HAIR = { stands: 0.0045, front: 1.735, temple: 1.665, nape: 1.598 } as const;
 const CAP = { front: 1.708, back: 1.678, above: 0.0085, taller: 0.012 } as const;
 const BRIM = { half: 1.02, long: 0.074, droops: 0.017, falls: 0.013, thick: 0.004 } as const;
@@ -74,6 +75,12 @@ function hairAt(yaw: number, y: number): number {
   const behind = (1 - Math.cos(yaw)) / 2;
   const line = behind > 0.45 ? lerp(HAIR.temple - 0.02, HAIR.nape, smoothstep(behind, 0.5, 0.72)) : lerp(HAIR.front, HAIR.temple - 0.02, smoothstep(behind, 0.3, 0.42));
   return smoothstep(y, line - 0.004, line + 0.006);
+}
+
+export function hairShare(yaw: number, y: number, fades: number): number {
+  const behind = (1 - Math.cos(yaw)) / 2;
+  const line = behind > 0.45 ? lerp(HAIR.temple - 0.02, HAIR.nape, smoothstep(behind, 0.5, 0.72)) : lerp(HAIR.front, HAIR.temple - 0.02, smoothstep(behind, 0.3, 0.42));
+  return smoothstep(y, line - fades, line + fades);
 }
 
 const denserInFront = (even: number): number => even - 0.68 * Math.sin(even);
@@ -181,7 +188,7 @@ function skullAtFace(yaw: number, y: number, bulge: number): Vector3 {
   return new Vector3(Math.sin(yaw) * (wide + off), y, middle - Math.cos(yaw) * (deep + off + 0.002));
 }
 
-export function createHead(paint: Paint): Group {
+export function createHead(paint: Paint, wears: "own face" | "only cap and shades" = "own face"): Group {
   const settle = (part: BufferGeometry): BufferGeometry => {
     part.deleteAttribute("uv");
     return part.translate(0, -JOINT.head, 0);
@@ -191,5 +198,7 @@ export function createHead(paint: Paint): Group {
   const cloth = new Mesh(joined([capCrown(paint), ...brim(paint), button].map(settle)), new MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }));
   const glass = new Mesh(joined(shades(paint).map(settle)), new MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.5, envMapIntensity: 1.2 }));
   for (const part of [flesh, cloth, glass]) part.receiveShadow = true;
-  return new Group().add(flesh, cloth, glass);
+  const worn = [cloth, glass];
+  if (wears !== "own face") for (const part of worn) part.position.z = GEAR_AHEAD;
+  return new Group().add(...(wears === "own face" ? [flesh] : []), ...worn);
 }

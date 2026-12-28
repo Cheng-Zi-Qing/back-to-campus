@@ -8,11 +8,11 @@ import { createPicture } from "../look/picture";
 import { createSkies, loadDaySky } from "../look/skies";
 import type { TimeOfDay } from "../atmosphere/weather";
 import { createRenderer } from "../renderer";
-import { CLOTHES } from "./body";
+import manBody from "./bodies/man.json";
+import { CLOTHES, createBody } from "./body";
 import type { Clothes } from "./body";
 import { createFigure } from "./figure";
 import type { Figure } from "./figure";
-import type { Walk } from "./movement";
 import { ACTS, createRehearsal } from "./rehearsal";
 import type { Act } from "./rehearsal";
 
@@ -23,7 +23,8 @@ const CLOSE_UPS = { whole: { words: ["Whole", "全身"], height: 0.95, away: 4.2
 const COLOR_NAMES: Readonly<Partial<Record<keyof Clothes, Words>>> = {
   cap: ["Cap", "帽子"], shades: ["Sunglasses", "墨镜"], hair: ["Hair", "头发"], shirt: ["T-shirt", "短袖"], print: ["Lettering", "印字"], shorts: ["Shorts", "短裤"], side: ["Side stripe", "侧条"], stripe: ["Gold accents", "金色点缀"], sock: ["Socks", "袜子"], shoe: ["Shoes", "鞋面"], sole: ["Soles", "鞋底"], skin: ["Skin", "肤色"],
 };
-const WALK_NAMES: Readonly<Record<Walk, Words>> = { computed: ["Before: computed", "旧：公式算的"], recorded: ["New: recorded from a person", "新：真人动捕"] };
+type Build = "present" | "human";
+const BUILD_NAMES: Readonly<Record<Build, Words>> = { present: ["Now: built by hand", "现在：手工堆的"], human: ["New: a human body", "新：真人体型"] };
 const BESIDE = 0.75;
 const BESIDE_VIEW = new Vector3(3.6, 1.5, -4.4);
 const ALONE_VIEW = new Vector3(1.6, 1.35, -3.6);
@@ -44,6 +45,7 @@ let time: TimeOfDay = "day";
 let isSlow = false;
 let isTurning = false;
 let isBeside = new URLSearchParams(window.location.search).has("beside");
+const isHuman = new URLSearchParams(window.location.search).has("human");
 let act: Act = isBeside ? "walk" : "stand";
 
 const renderer = createRenderer(elementOn("#stage"));
@@ -74,18 +76,18 @@ let followed = new Vector3();
 
 type Raised = Readonly<{ figure: Figure; aside: number; label: HTMLElement }>;
 
-function raise(walk: Walk, aside: number): Raised {
-  const figure = createFigure(() => 0, { clothes, walk });
+function raise(build: Build, aside: number): Raised {
+  const figure = createFigure(() => 0, { clothes, body: createBody(clothes, { flesh: build === "human" ? manBody : undefined }) });
   dressIn(look, figure.group);
   scene.add(figure.group);
-  const label = Object.assign(document.createElement("div"), { className: "label", textContent: say(WALK_NAMES[walk]) });
+  const label = Object.assign(document.createElement("div"), { className: "label", textContent: say(BUILD_NAMES[build]) });
   label.hidden = !isBeside;
   document.body.append(label);
   return { figure, aside, label };
 }
 
 function raiseAll(): readonly Raised[] {
-  return isBeside ? [raise("computed", -BESIDE), raise("recorded", BESIDE)] : [raise("recorded", 0)];
+  return isBeside ? [raise("present", -BESIDE), raise("human", BESIDE)] : [raise(isHuman ? "human" : "present", 0)];
 }
 
 function raiseAgain(): void {

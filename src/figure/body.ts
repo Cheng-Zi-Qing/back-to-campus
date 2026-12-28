@@ -3,6 +3,8 @@ import type { BufferGeometry } from "three";
 import { worn, wornMaterial } from "./cloth";
 import { hand } from "./hand";
 import { createHead } from "./head";
+import { humanSkin } from "./human";
+import type { FittedBody } from "./human";
 import { joined, loft, pointOn, refined, ringAt } from "./loft";
 import type { Ring, Weights } from "./loft";
 import { letteringOn } from "./lettering";
@@ -183,6 +185,7 @@ function leg(side: Side, clothes: Clothes): readonly BufferGeometry[] {
   return [worn("shorts", shorts), worn("skin", skin), worn("knit", sock)];
 }
 
+const LEG_SKIN = 1;
 const LACES = { from: -0.1, to: -0.022, apart: 0.0195, wide: 0.3, tongue: 0.42 } as const;
 const SWOOP = { from: -0.052, leans: 0.55, half: 0.0055, apart: 0.021 } as const;
 
@@ -226,7 +229,9 @@ export type FigureBody = Readonly<{ mesh: SkinnedMesh; bones: Readonly<Record<Bo
 type Parts = readonly (readonly BufferGeometry[])[];
 export const bodySteps = (clothes: Clothes = CLOTHES): readonly (() => readonly BufferGeometry[])[] => [() => torso(clothes), () => [seat(clothes)], ...SIDES.flatMap((side) => [() => sleeve(side, clothes), () => leg(side, clothes), () => shoe(side, clothes)])];
 
-export function createBody(clothes: Clothes = CLOTHES, parts: Parts = bodySteps(clothes).map((make) => make())): FigureBody {
+const wornWith = (flesh: FittedBody, clothes: Clothes): Parts => [humanSkin(flesh, clothes).map((part) => worn("skin", part)), [seat(clothes)], ...SIDES.flatMap((side) => [leg(side, clothes).filter((_, index) => index !== LEG_SKIN), shoe(side, clothes)])];
+
+export function createBody(clothes: Clothes = CLOTHES, { flesh, parts = flesh === undefined ? bodySteps(clothes).map((make) => make()) : wornWith(flesh, clothes) }: Readonly<{ flesh?: FittedBody | undefined; parts?: Parts }> = {}): FigureBody {
   const shape = joined(parts.flat());
   const mesh = new SkinnedMesh(shape, wornMaterial({ shorts: clothes.shorts, side: clothes.side }));
   const bones = Object.fromEntries(BONES.map((name) => {
@@ -241,7 +246,7 @@ export function createBody(clothes: Clothes = CLOTHES, parts: Parts = bodySteps(
     if (parent === undefined) mesh.add(bones[name]);
     else bones[parent].add(bones[name]);
   }
-  bones.head.add(createHead({ ...clothes, brim: clothes.stripe }));
+  bones.head.add(createHead({ ...clothes, brim: clothes.stripe }, flesh === undefined ? "own face" : "only cap and shades"));
   for (const side of SIDES) bones[`${side}Arm`].rotation.z = raiseOf(side);
   mesh.updateMatrixWorld(true);
   mesh.bind(new Skeleton(BONES.map((name) => bones[name])));

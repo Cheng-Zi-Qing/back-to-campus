@@ -71,3 +71,12 @@ A computed walk repeats one step for ever and stays a machine, however well it i
 - A hand is one skin grown over finger bones (`flesh.ts`, `hand.ts`), not tubes stuck to a block. Bones of the same finger are joined without melting: melting adds flesh, so every joint swells
 - Where two surfaces meet, the edge of one is laid on the other by calculation. Making one a little thicker or thinner only trades bumps for a seam
 - The seat of the shorts is one surface with both legs (`shorts.ts`). A straight stripe is drawn in the shader, not by the corners of the mesh, which make it jagged
+
+### A human body instead of a body of rings
+
+Rings can be measured and still look like pipes: they do not know what a neck or a shoulder is. `src/figure/bodies/man.json` is a [MakeHuman](https://static.makehumancommunity.org/about/license.html) body (CC0), made through the MPFB add-on for Blender, which stays on the maker's computer. The skeleton and the recorded walk are unchanged.
+
+- `blender -b --python tools/humanBody.py -- <body.json>` makes the body; its build is in `BUILD`
+- `node tools/humanBody.mjs <body.json> src/figure/bodies/man.json` lays it on our joints, turns the palms to the thighs and curls the fingers
+- Compare the lengths it prints with 1: far from it, the joints and the skin were read at different heights
+- `figure.html?beside` shows the present body and the human one side by side, `figure.html?human` the human one alone. The campus still has the present one
