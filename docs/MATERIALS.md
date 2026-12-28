@@ -1,6 +1,6 @@
 # Materials, color and light: the plan
 
-Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; of step 3 the brick is done on crafted buildings (see "The new brick"); stone and concrete are on trial (see "Stone and concrete"). By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
+Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; of step 3 the brick is done on crafted buildings (see "The new brick"); stone and concrete are done (see "Stone and concrete"); ordinary brick houses are next. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
 
 ## What is wrong today
 
@@ -151,7 +151,7 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 - **Too clean.** Poured concrete in the photos has pits, runs of water and clouds; ours was one flat color. Precast panels and dressed stone are nearly clean in the photos too
 - **Joints break into dashes** from 30 m on: they are strips 3.5 cm wide built as geometry, thinner than a pixel. Not changed, belongs to the buildings session
 - `src/architecture/stoneSkin.ts` puts a skin over the material a building already has: less yellow at the same lightness, stains by the place on the wall, more for poured concrete than for dressed stone. Color and pictures of the building stay below it. How strong the stains are was set by eye and by the check; where on a wall they are is `guessed`
-- On trial with `trial=materials` and key M in the school's `landmarks/materialRenewal.ts`, by the name of the material. Left out: materials that glow, that are transparent, or that have a weathering of their own, such as the limestone of the Pentacrest
+- Accepted by the user on 2026-12-28 and on every building, by the name of the material, in the school's `landmarks/materialRenewal.ts`. Left out: materials that glow, that are transparent, or that have a weathering of their own, such as the limestone of the Pentacrest
 - Four faults became two, both close to the limit of 0.56: the sunny south side of `Pomerantz Family Pavilion` (0.50 times the stains of the photo) and the column of `Blank Honors Center` (0.52). More stains made the shaded side of the first look dirty. The column had passed with square pits, which looked like confetti from close by: look at a wall from 2 m too, not only from the camera of the photo
 
 ## Stone and concrete beside photos: `pnpm stone <school> [folder] [--trial]`
