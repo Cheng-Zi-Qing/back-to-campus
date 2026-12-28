@@ -101,6 +101,12 @@ A phone picture with a very wide lens bends the lines at its edges, and `pnpm ph
 
 Before choosing a building look it up in the school's list of building projects and in the news: a razing project that is approved or under way is a question for the user, not a reason to model it or to remove it. In round 98 five buildings of one campus turned out to be on such a list.
 
+### A front seen squarely needs no solved camera
+
+When the photo looks straight at a wall whose length the laser scan gives, pixels divided by meters is the same scale across and up. Check it with two heights the scan knows (ground and parapet); if both agree within 0.2 m, read every window, band and floor from it.
+
+The same scale places what stands before the wall. The lens in pixels divided by the pixels to the meter is the distance of the camera; a foot on level ground, so many pixels under the horizon, is `lens * eye height / pixels` away. Do this for tree trunks: the laser scan sees crowns, and one wide crown becomes three or four trees that hide the front. A tree of ours with no trunk in the photo goes into `felledTrees` with the photo as evidence.
+
 ### Street View can also be measured: edge comparison
 
 For places that show clearly head-on in Street View but where the model is always "slightly off" (entrances, porticos, columns, lamps), use `pnpm sightlines` and do not compare by eye:
