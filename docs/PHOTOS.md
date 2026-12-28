@@ -23,6 +23,8 @@ The University of Iowa is online at <https://ui.back-to-campus.workers.dev>. A s
 
 ## When a side has no photo
 
+- **Look at the photos already on this computer before writing "no photo".** `pnpm inspect` names every downloaded photo whose title has the building's name (`LOOK FIRST at …`). The north side of `Schaeffer Hall` was a guess for a hundred rounds while two sharp photos of it lay in `data/raw/`
+- **One photo shows what the scan alone does not.** A face that steps out by 0.8 m is a few cells in the scan and nothing in the public map. Slice each long wall every 2 m, once per storey: a step in the numbers is a step in the wall
 - A building that won a prize often has a paper by its architects, such as the open proceedings of ACSA. Look for an exploded drawing in it: it shows sides that no photo shows
 - For an old building look through the album pages of the state's digital collections. Even a small copy is enough to count windows and shutters, but not to measure them; write the year into the evidence
 
