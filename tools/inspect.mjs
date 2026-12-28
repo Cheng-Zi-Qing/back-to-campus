@@ -80,7 +80,8 @@ async function savePairs(views) {
     await moveTo(page, [view.x, view.z, view.heading, view.pitch].join(","));
     await page.waitForTimeout(SETTLE_MS);
     const ours = await page.screenshot();
-    shots.push({ label: `${view.name}: photo`, image: photos.get(view.name) }, { label: `${view.name}: ours`, image: ours });
+    const boxesOf = (side) => (view.surfaces ?? []).map((surface) => ({ name: surface.name, box: surface[side] }));
+    shots.push({ label: `${view.name}: photo`, image: photos.get(view.name), boxes: boxesOf("photo") }, { label: `${view.name}: ours`, image: ours, boxes: boxesOf("ours") });
     measured.push(...(await measureSurfaces(view, ours)));
   }
   await saveContactSheet(browser, shots, `${folder}/pairs.jpg`);
