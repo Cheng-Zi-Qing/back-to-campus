@@ -21,15 +21,16 @@ const FIRST = leadIn + frames * loops - frames - 20;
 
 const swung = Object.fromEntries(LAYERS.map((name) => { const file = readFileSync(path.join(folder, `${name}.swung`)); return [name, new Float32Array(file.buffer.slice(file.byteOffset, file.byteOffset + file.length))]; }));
 const cloth = LAYERS.flatMap((name) => { const { held, places } = man.pieces[name]; return held.map((own, index) => ({ name, index, held: own, rest: new Vector3(...[0, 1, 2].map((axis) => places[index * 3 + axis] / man.rounding)) })); });
-const stands = Object.fromEntries(LAYERS.map((name) => [name, JSON.parse(readFileSync(path.join(folder, `${name}.json`), "utf8")).stands]));
-const spotsIn = Object.fromEntries(LAYERS.map((name) => [name, Math.max(...stands[name]) + 1]));
+const own = Object.fromEntries(LAYERS.map((name) => [name, JSON.parse(readFileSync(path.join(folder, `${name}.json`), "utf8"))]));
 const countOf = (name) => man.pieces[name].held.length;
-const restsOf = Object.fromEntries(LAYERS.map((name) => [name, JSON.parse(readFileSync(path.join(folder, `${name}.json`), "utf8")).places.map(([x, y, z]) => new Vector3(x, z, -y))]));
-const swungAt = ({ name, index }, frame) => { const at = ((frame - FIRST) * spotsIn[name] + index) * 3; const flat = swung[name]; return new Vector3(flat[at], flat[at + 2], -flat[at + 1]); };
-
-const firstOf = new Map();
-for (const spot of cloth) { const name = `${spot.name} ${stands[spot.name][spot.index]}`; if (!firstOf.has(name)) firstOf.set(name, { slot: stands[spot.name][spot.index], rest: restsOf[spot.name][stands[spot.name][spot.index]] }); }
-const holders = cloth.map((spot) => firstOf.get(`${spot.name} ${stands[spot.name][spot.index]}`));
+function swungAt({ name, index }, frame) {
+  const { places, stands } = own[name];
+  const [corners, shares] = stands[index];
+  const [flat, from] = [swung[name], (frame - FIRST) * places.length];
+  const place = new Vector3();
+  corners.forEach((corner, slot) => { const at = (from + corner) * 3; place.x += flat[at] * shares[slot]; place.y += flat[at + 2] * shares[slot]; place.z -= flat[at + 1] * shares[slot]; });
+  return place;
+}
 const collar = [...new Set(man.pieces.shirt.faces.rib)].map((corner) => cloth[corner].rest);
 const eased = (share) => share * share * (3 - 2 * share);
 const freed = cloth.map(({ name, rest }) => (name === "shirt" && rest.y > 1.4 ? eased(Math.min(1, Math.min(...collar.map((place) => place.distanceTo(rest))) / COLLAR_FADES)) : 1));
@@ -47,10 +48,9 @@ for (let frame = 0; frame < frames; frame++) {
   cloth.forEach((spot, index) => {
     turn.elements.fill(0);
     for (let slot = 0; slot < spot.held.length; slot += 2) { const own = moves[spot.held[slot]].elements; for (let cell = 0; cell < 16; cell++) turn.elements[cell] += (own[cell] * spot.held[slot + 1]) / man.sharesOf; }
-    const holder = holders[index];
-    const place = swungAt({ name: spot.name, index: holder.slot }, leadIn + frames * (loops - 1) + frame);
-    sizes.push(place.distanceTo(holder.rest.clone().applyMatrix4(turn)));
-    place.applyMatrix4(turn.invert()).sub(holder.rest).multiplyScalar(freed[index]).toArray(row, index * 3);
+    const place = swungAt(spot, leadIn + frames * (loops - 1) + frame);
+    sizes.push(place.distanceTo(spot.rest.clone().applyMatrix4(turn)));
+    place.applyMatrix4(turn.invert()).sub(spot.rest).multiplyScalar(freed[index]).toArray(row, index * 3);
   });
   rows.push(row);
 }

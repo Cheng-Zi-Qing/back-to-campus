@@ -11,10 +11,10 @@ clip = read("clip")
 LAST = clip["leadIn"] + clip["frames"] * clip["loops"]
 WAIST_FROM = 0.93
 PINCHED = {
-    "shirt": lambda x, y, z: 0.13 < abs(x) < 0.215 and abs(y) < 0.07 and 1.22 < z < 1.37,
-    "shorts": lambda x, y, z: z > WAIST_FROM or (abs(x) < 0.035 and z > 0.79 and abs(y) < 0.09),
+    "shirt": lambda x, y, z: False,
+    "shorts": lambda x, y, z: z > WAIST_FROM,
 }
-CLOTH = {"shorts": {"mass": 0.35, "bending": 7, "quality": 12}, "shirt": {"mass": 0.35, "bending": 1.5, "quality": 12}}
+CLOTH = {"shorts": {"mass": 0.35, "bending": 6, "quality": 12}, "shirt": {"mass": 0.35, "bending": 5, "quality": 12}}
 APART = 0.003
 TORN_ABOVE = 1.8
 
@@ -41,7 +41,7 @@ def moving(name):
 def collides(piece, apart):
     piece.modifiers.new("collides", "COLLISION")
     piece.collision.thickness_outer = apart
-    piece.collision.cloth_friction = 6
+    piece.collision.cloth_friction = 2
 
 
 def pinched(own):
@@ -59,6 +59,8 @@ def hangs(piece, pinned):
     own.vertex_group_mass = "pinned"
     cloth.collision_settings.distance_min = APART
     cloth.collision_settings.collision_quality = 5
+    cloth.collision_settings.use_self_collision = piece.name == "shirt"
+    cloth.collision_settings.self_distance_min = 0.004
     cloth.point_cache.frame_start, cloth.point_cache.frame_end = 0, LAST
 
 
@@ -77,6 +79,8 @@ for frame in range(0, LAST + 1):
     top = max(vertex.co.z for vertex in shirt.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.vertices)
     if top > TORN_ABOVE:
         sys.exit(f"the cloth was torn away at frame {frame}")
+    if frame % 20 == 0:
+        print("MADE frame", frame, flush=True)
     if frame < first:
         continue
     graph = bpy.context.evaluated_depsgraph_get()

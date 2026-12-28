@@ -108,10 +108,15 @@ After changing the body, the clothes or `clips/walk.json`, make them again, in t
 1. `node tools/humanBody.mjs <dressed.json> src/figure/bodies <folder>/whole.json`
 2. `node tools/clothPoses.mjs <folder>/whole.json <folder>`: the moving body for Blender
 3. `blender -b --python tools/clothMotion.py -- <folder>`: walks twice, keeps the second round, stops when the cloth is torn away
-4. `node tools/clothPack.mjs <folder> src/figure/clips/walkCloth.json`: 18 shapes, and how far off they are
+4. `blender -b --python tools/clothCrossings.py -- <folder>`: counts where the shirt runs through itself, the body through the shorts and the shorts through the shirt; do not go on unless all three pass. With `still` at the end it looks at the draped clothes only
+5. `node tools/clothPack.mjs <folder> src/figure/clips/walkCloth.json`: 18 shapes, and how far off they are
 
-`swungCloth.test.ts` fails when the cloth belongs to another body, jumps, or lets shorts or arms through the shirt. What went wrong on the way:
+`swungCloth.test.ts` fails when the cloth belongs to another body, jumps, or lets shorts or arms through the shirt or a thigh through the shorts. What went wrong on the way:
 
 - A solver that throws cloth away has points on top of each other (cuts for stripes) or cloth pinched between arm and chest: merge the points, hold the pinched seams
+- Sleeves that stick to the side come from the cut, not from the motion: a shirt cut close to the armpit folds into itself when the arms come down (about 3,000 crossings), and no solver gets it out again. Cut the armholes low and round, start without a crossing, and switch on collision of the shirt with itself
+- Cloth copied from the skin is dense at some spots and puckers there. `evenMesh.py` gives it triangles of one size; stripes are cut only after draping, and end at the sleeve seam
+- Thighs that run into each other in walking crumple the cloth between them. They are pressed flat inside the shorts, in `humanBody.mjs`, so that the simulated and the drawn legs are the same; pressed for the simulation only, the thighs showed through the shorts
+- Hands and forearms are left out of the simulation, because they rubbed the shorts into folds. A hand can therefore touch the cloth without moving it
 - Two layers need more room between them than the packing is off, or the inner one shows
 - Letters are held by the triangle of cloth under them, not by the nearest point

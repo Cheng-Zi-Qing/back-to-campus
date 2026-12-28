@@ -13,6 +13,7 @@ const LEVEL = { left: 0, right: 0 };
 const SPEED = walkClip.meters / walkClip.seconds;
 const LOOKED_AT_WITHIN_MS = 60_000;
 const ARM_FROM = 0.2;
+const THIGH = { from: 0.62, to: 0.76 } as const;
 const SHOWS_AT_MOST = 0.01;
 const POINTS = clothClip.counts.shirt + clothClip.counts.shorts;
 
@@ -50,7 +51,7 @@ describe("the clothes in walking", () => {
     expect(Math.max(...values.map(Math.abs))).toBe(0);
   });
 
-  it.each([SPEED, 1.9])("let no shorts and no arm through the shirt at %d m/s", (speed) => {
+  it.each([SPEED, 1.9])("let no shorts and no arm through the shirt and no thigh through the shorts at %d m/s", (speed) => {
     const body = createBody();
     const { skeleton } = body.mesh;
     const pointsOf = (piece: "skin" | "shorts" | "shirt") => {
@@ -71,26 +72,34 @@ describe("the clothes in walking", () => {
     const [skin, shorts, shirt] = [pointsOf("skin"), pointsOf("shorts"), pointsOf("shirt")];
     const arms = skin.rest.flatMap(({ x, y }, index) => (skeleton.bones[skin.held[index]?.[0] ?? 0]?.name.endsWith("Arm") === true && y > 1.28 && y < 1.42 && Math.abs(x) > ARM_FROM ? [index] : []));
     const covered = shorts.rest.flatMap(({ y }, index) => (y > 0.87 && index % 2 === 0 ? [index] : []));
-    expect(Math.min(arms.length, covered.length)).toBeGreaterThan(40);
+    const thighs = skin.rest.flatMap(({ y }, index) => (y > THIGH.from && y < THIGH.to && skeleton.bones[skin.held[index]?.[0] ?? 0]?.name.endsWith("Thigh") === true ? [index] : []));
+    expect(Math.min(arms.length, covered.length, thighs.length)).toBeGreaterThan(40);
     const bareIn = ({ pose, along }: Readonly<{ pose: Pose; along: number }>, share: number) => {
       body.take(pose);
       body.mesh.updateMatrixWorld(true);
       cloth.swing({ along, share });
-      const sheet = new Mesh(new BufferGeometry().setFromPoints(shirt.rest.map((_, index) => shirt.moved(index))).setIndex(shirt.flat), new MeshBasicMaterial({ side: DoubleSide }));
+      const sheetOf = (of: typeof skin): Mesh => new Mesh(new BufferGeometry().setFromPoints(of.rest.map((_, index) => of.moved(index))).setIndex(of.flat), new MeshBasicMaterial({ side: DoubleSide }));
+      const [sheet, legs] = [sheetOf(shirt), sheetOf(shorts)];
+      const isOutside = (index: number): boolean => {
+        const from = skin.moved(index);
+        return new Raycaster(from, skin.moved(index, 0.1).sub(from).normalize(), 0, 0.35).intersectObject(legs).length === 0;
+      };
       const isBare = (of: typeof skin) => (index: number): boolean => {
         const from = of.moved(index);
         const way = of === shorts ? from.clone().sub(body.bones.hips.getWorldPosition(new Vector3())).setY(0) : of.moved(index, 0.1).sub(from);
         return new Raycaster(from, way.normalize(), 0, 0.35).intersectObject(sheet).length === 0;
       };
-      return { arms: arms.filter(isBare(skin)), shorts: covered.filter(isBare(shorts)) };
+      return { arms: arms.filter(isBare(skin)), shorts: covered.filter(isBare(shorts)), thighs: thighs.filter(isOutside) };
     };
     const still = bareIn({ pose: poseStanding({ seconds: 0, groundUnder: LEVEL }), along: 0 }, 0);
-    const looksOut = { arms: new Set(still.arms), shorts: new Set(still.shorts) };
+    const looksOut = { arms: new Set(still.arms), shorts: new Set(still.shorts), thighs: new Set(still.thighs) };
     const shown = posesOf(speed, 9).map((moment) => {
       const bare = bareIn(moment, 1);
       const through = bare.arms.filter((index) => !looksOut.arms.has(index)).length + bare.shorts.filter((index) => !looksOut.shorts.has(index)).length;
-      return through / (arms.length + covered.length);
+      return { above: through / (arms.length + covered.length), thighs: bare.thighs.filter((index) => !looksOut.thighs.has(index)).length / thighs.length };
     });
-    expect(Math.max(...shown)).toBeLessThan(SHOWS_AT_MOST);
+    expect(Math.max(...shown.map(({ above }) => above))).toBeLessThan(SHOWS_AT_MOST);
+    expect(looksOut.thighs.size / thighs.length).toBeLessThan(SHOWS_AT_MOST);
+    expect(shown.map((one) => one.thighs).filter((share) => share >= SHOWS_AT_MOST)).toEqual([]);
   });
 }, LOOKED_AT_WITHIN_MS);

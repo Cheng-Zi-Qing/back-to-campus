@@ -3,7 +3,7 @@ import path from "node:path";
 import { Matrix4, Quaternion, Vector3 } from "three";
 
 const [source, folder, wholeSkin] = process.argv.slice(2);
-if (folder === undefined) throw new Error("usage: node tools/humanBody.mjs <dressed.json from tools/humanBody.py> <folder for man.json and joints.json> [file for the whole skin, which the cloth bumps into]");
+if (folder === undefined) throw new Error("usage: node tools/humanBody.mjs <dressed.json from tools/humanBody.py> <folder for man.json and joints.json> [file for the whole skin and the clothes without stripes, for walking]");
 const BONES = ["hips", "spine", "chest", "neck", "head", "leftArm", "leftForearm", "leftHand", "rightArm", "rightForearm", "rightHand", "leftThigh", "leftShin", "leftFoot", "rightThigh", "rightShin", "rightFoot", "leftToe", "rightToe"];
 const TALL = 1.78;
 const SOLE = 0.022;
@@ -13,6 +13,7 @@ const LIMBS = { upperarm: "Arm", lowerarm: "Forearm", hand: "Hand", index: "Hand
 const AT_THE_HIPS = { thighsMost: 0.9, thighsFrom: 1.06, thighsWhole: 0.88, middle: 0.07, shirtFrom: 1.12, shirtWhole: 0.99, shortsFrom: 0.74, shortsWhole: 0.83, aside: 0.3 };
 const SHORTS_COVERED_ABOVE = 0.96;
 const HIDDEN = { chestBelow: 1.44, thighsAbove: 0.76, ankleBelow: 0.2, besideNeck: 0.115 };
+const THIGHS_PRESSED = { from: 0.46, whole: 0.58, still: 0.86, to: 0.93, most: 0.5, softly: 0.05 };
 const SKULL_ROWS = [1.778, 1.768, 1.75, 1.728, 1.705, 1.684, 1.667, 1.648, 1.628, 1.608, 1.59, 1.574, 1.558, 1.548, 1.542];
 const OLD_BRIDGE = 1.669;
 const ROUNDS_TO = 1e4;
@@ -30,6 +31,15 @@ const eased = (value, from, to) => {
   const share = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return share * share * (3 - 2 * share);
 };
+
+const pressed = (place) => {
+  const inside = joint.thigh_r.x - Math.abs(place.x);
+  if (inside <= 0) return place;
+  const { from, whole, still, to, most, softly } = THIGHS_PRESSED;
+  const share = most * eased(place.y, from, whole) * (1 - eased(place.y, still, to)) * eased(inside, 0, softly);
+  return place.clone().setX(Math.sign(place.x || 1) * (Math.abs(place.x) + inside * share));
+};
+const placesOf = (name, places) => places.map(ours).map((place) => (name === "skin" ? pressed(place) : place));
 
 const long = (from, to) => joint[from].distanceTo(joint[to]);
 const ankle = joint.foot_r.y;
@@ -100,7 +110,7 @@ const isHiddenSkin = (corners, places, held) => {
   return Math.min(...y) < HIDDEN.ankleBelow || (most.some((bone) => bone.endsWith("Thigh")) && Math.max(...y) > HIDDEN.thighsAbove);
 };
 function packed(name, { places, weights, faces, dyes }) {
-  const at = places.map(ours);
+  const at = placesOf(name, places);
   const centre = at.reduce((sum, place) => sum.add(place), new Vector3()).divideScalar(at.length);
   const facesOut = faces.reduce((sum, [a, b, c]) => sum + at[b].clone().sub(at[a]).cross(at[c].clone().sub(at[a])).dot(at[a].clone().sub(centre).setY(0)), 0) > 0;
   const held = weights.map((own, index) => sharesOf(own, at[index], name));
@@ -141,6 +151,6 @@ writeFileSync(path.join(folder, "joints.json"), `${JSON.stringify({
 writeFileSync(path.join(folder, "man.json"), `${JSON.stringify({ made: { with: "MakeHuman base mesh and targets through MPFB 2.0.18", license: "CC0" }, rounding: ROUNDS_TO, sharesOf: SHARES_OF, pieces: Object.fromEntries(Object.entries(pieces).map(([name, piece]) => [name, packed(name, piece)])) })}\n`);
 process.stdout.write(`hips ${hips.toFixed(3)} (in the body ${joint.thigh_r.y.toFixed(3)}), knee ${knee.toFixed(3)}, ankle ${ankle.toFixed(3)}, upper arm ${(joint.upperarm_r.y - elbow).toFixed(3)}, forearm ${long("lowerarm_r", "hand_r").toFixed(3)}; foot ${(footLong.to - footLong.from).toFixed(3)} long, ${(footWide.to - footWide.from).toFixed(3)} wide, turned out ${(yaw * 57.3).toFixed(0)}; bridge of the nose ${bridge.y.toFixed(3)}, ${bridge.z.toFixed(3)}\n`);
 if (wholeSkin !== undefined) {
-  const at = pieces.skin.places.map(ours);
-  writeFileSync(wholeSkin, JSON.stringify({ places: at.map((place) => place.toArray()), held: pieces.skin.weights.map((own, index) => sharesOf(own, at[index], "skin")), faces: pieces.skin.faces }));
+  const moving = (name, { places, weights, faces }) => { const at = placesOf(name, places); return { places: at.map((place) => place.toArray()), held: weights.map((own, index) => sharesOf(own, at[index], name)), faces }; };
+  writeFileSync(wholeSkin, JSON.stringify({ skin: moving("skin", pieces.skin), shorts: moving("shorts", pieces.shorts.woven), shirt: moving("shirt", pieces.shirt.woven) }));
 }

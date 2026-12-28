@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { Matrix4, Vector3 } from "three";
+import { Matrix4, Triangle, Vector3 } from "three";
 import { startLoader } from "./craftedParts.mjs";
 
 const [skinFile, folder] = process.argv.slice(2);
@@ -13,41 +13,37 @@ const server = await startLoader();
 const load = (name) => server.ssrLoadModule(`/src/figure/${name}.ts`);
 const [{ createBody }, { createRecordedWalk }, { BONES }] = [await load("body"), await load("recordedWalk"), await load("skeleton")];
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));
-const [clip, man, skin] = [read("src/figure/clips/walk.json"), read("src/figure/bodies/man.json"), read(skinFile)];
+const [clip, man, whole] = [read("src/figure/clips/walk.json"), read("src/figure/bodies/man.json"), read(skinFile)];
 const body = createBody();
 await server.close();
 
+const COLLAR_WITHIN = 0.006;
 const pointsOf = ({ places }) => Array.from({ length: places.length / 3 }, (_, index) => new Vector3(places[index * 3], places[index * 3 + 1], places[index * 3 + 2]).divideScalar(man.rounding));
-const trianglesOf = ({ faces }) => Object.values(faces).flatMap((own) => own.flatMap((_, index) => (index % 3 === 0 ? [[own[index], own[index + 1], own[index + 2]]] : [])));
-const TOO_NEAR = 0.006;
-function merged({ rest, held, faces, knit = [] }) {
-  const into = rest.map((_, index) => index);
-  const home = (index) => { let at = index; while (into[at] !== at) at = into[at]; return at; };
-  for (const corners of faces) for (const [from, to] of [[0, 1], [1, 2], [2, 0]]) {
-    const [one, other] = [home(corners[from]), home(corners[to])];
-    if (one !== other && rest[one].distanceTo(rest[other]) < TOO_NEAR) into[other] = one;
-  }
-  const kept = rest.map((_, index) => index).filter((index) => home(index) === index);
-  const slot = new Map(kept.map((index, place) => [index, place]));
-  const stands = rest.map((_, index) => slot.get(home(index)));
-  const seen = new Set();
-  const whole = faces.map((corners) => corners.map((corner) => stands[corner])).filter((corners) => {
-    const name = corners.toSorted((one, other) => one - other).join();
-    if (new Set(corners).size < 3 || seen.has(name)) return false;
-    seen.add(name);
-    return true;
+const meshOf = ({ places, held, faces }) => ({ rest: places.map((place) => new Vector3(...place)), held, faces });
+
+function heldBy({ rest, faces }, places) {
+  const [triangle, spot, share] = [new Triangle(), new Vector3(), new Vector3()];
+  const middles = faces.map((corners) => corners.reduce((sum, corner) => sum.add(rest[corner]), new Vector3()).divideScalar(3));
+  return places.map((place) => {
+    let best = { away: Infinity };
+    faces.forEach((corners, face) => {
+      if (middles[face].distanceToSquared(place) > 0.0016) return;
+      triangle.set(rest[corners[0]], rest[corners[1]], rest[corners[2]]).closestPointToPoint(place, spot);
+      const away = spot.distanceToSquared(place);
+      if (away < best.away) best = { away, corners, shares: triangle.getBarycoord(spot, share)?.toArray() ?? [1, 0, 0] };
+    });
+    if (best.corners === undefined) throw new Error(`no cloth under ${place.toArray().join()}`);
+    return [best.corners, best.shares.map((value) => Number(value.toFixed(4)))];
   });
-  const sewn = [...new Set(whole.flat())].toSorted((one, other) => one - other);
-  const nearest = kept.map((index) => sewn.reduce((best, own, place) => (rest[index].distanceToSquared(rest[kept[own]]) < rest[index].distanceToSquared(rest[kept[sewn[best]]]) ? place : best), 0));
-  return {
-    rest: sewn.map((own) => rest[kept[own]]), held: sewn.map((own) => held[kept[own]]), faces: whole.map((corners) => corners.map((corner) => nearest[corner])),
-    knit: [...new Set(knit.map((corner) => nearest[stands[corner]]))], stands: stands.map((own) => nearest[own]),
-  };
 }
+const woven = Object.fromEntries(["skin", "shorts", "shirt"].map((name) => [name, meshOf(whole[name])]));
+const collar = [...new Set(man.pieces.shirt.faces.rib)].map((corner) => pointsOf(man.pieces.shirt)[corner]);
+const RUBS = ["leftHand", "rightHand", "leftForearm", "rightForearm"].map((bone) => BONES.indexOf(bone));
+const withoutHands = ({ faces, held, ...mesh }) => ({ ...mesh, held, faces: faces.filter((corners) => !corners.every((corner) => RUBS.includes(held[corner][0]))) });
 const meshes = {
-  skin: { rest: skin.places.map((place) => new Vector3(...place)), held: skin.held, faces: skin.faces },
-  shorts: merged({ rest: pointsOf(man.pieces.shorts), held: man.pieces.shorts.held, faces: trianglesOf(man.pieces.shorts) }),
-  shirt: merged({ rest: pointsOf(man.pieces.shirt), held: man.pieces.shirt.held, faces: trianglesOf(man.pieces.shirt), knit: man.pieces.shirt.faces.rib }),
+  skin: withoutHands(woven.skin),
+  shorts: { ...woven.shorts, knit: [], stands: heldBy(woven.shorts, pointsOf(man.pieces.shorts)) },
+  shirt: { ...woven.shirt, knit: woven.shirt.rest.flatMap((place, index) => (collar.some((other) => other.distanceTo(place) < COLLAR_WITHIN) ? [index] : [])), stands: heldBy(woven.shirt, pointsOf(man.pieces.shirt)) },
 };
 const facingOut = (rest, faces) => {
   const middle = rest.reduce((sum, place) => sum.add(place), new Vector3()).divideScalar(rest.length);
