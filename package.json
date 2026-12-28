@@ -60,6 +60,7 @@
     "daylight": "node tools/daylight.mjs",
     "glass": "node tools/glass.mjs",
     "brick": "node tools/brick.mjs",
+    "stone": "node tools/stone.mjs",
     "facades": "node tools/facades.mjs",
     "names": "node tools/names.mjs",
     "signs": "node tools/signs.mjs",
