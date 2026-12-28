@@ -3,9 +3,10 @@ import type { DirectionalLight } from "three";
 import { castFigure } from "../atmosphere/figureShade";
 import type { Limb } from "../atmosphere/figureShade";
 import { createBody } from "./body";
-import type { Clothes } from "./body";
+import type { Clothes, FigureBody } from "./body";
 import { createMovement } from "./movement";
 import type { GroundUnder, Moment, Stance } from "./movement";
+import type { Bird } from "./bird";
 import { createRedTail } from "./redTail";
 import { createPlumes } from "./plumes";
 import { turnBy } from "./poses";
@@ -26,9 +27,8 @@ const BONES_THAT_SHADE: readonly (readonly [Bone, Bone, number])[] = [
   ...SIDES.flatMap((side): (readonly [Bone, Bone, number])[] => [[`${side}Arm`, `${side}Forearm`, 0.055], [`${side}Forearm`, `${side}Hand`, 0.046], [`${side}Thigh`, `${side}Shin`, 0.082], [`${side}Shin`, `${side}Foot`, 0.063]]),
 ];
 
-export function createFigure(groundUnder: GroundUnder, { clothes }: Readonly<{ clothes?: Clothes }> = {}): Figure {
-  const body = createBody(clothes);
-  const [board, bird, plumes] = [createBoard(), createRedTail(), createPlumes()];
+export function createFigure(groundUnder: GroundUnder, { clothes, body = createBody(clothes), bird = createRedTail() }: Readonly<{ clothes?: Clothes; body?: FigureBody; bird?: Bird }> = {}): Figure {
+  const [board, plumes] = [createBoard(), createPlumes()];
   const person = new Group().add(body.mesh, board.group);
   [person.name, bird.group.name] = ["person", "bird"];
   const group = new Group().add(person, bird.group, plumes.mesh);

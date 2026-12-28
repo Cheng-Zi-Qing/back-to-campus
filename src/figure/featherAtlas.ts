@@ -77,23 +77,31 @@ function barbs({ aside, share }: Spot): number {
   return (1 + 0.05 * lines) * (split > 0.93 ? 0.86 : 1) * (Math.abs(aside) < 0.045 ? 0.62 : 1) * (1 - 0.14 * (1 - smoothstep(Math.abs(aside), 0.04, 0.22)));
 }
 
-export function drawFeatherAtlas(): DataTexture {
-  const [wide, long] = [TILE.wide * ACROSS, TILE.long * DOWN];
-  const pixels = new Uint8Array(wide * long * 4).fill(255);
-  for (const kind of KINDS) {
-    for (let variant = 0; variant < VARIANTS; variant++) {
-      const { column, row } = tileOf(kind, variant);
-      for (let y = 0; y < TILE.long; y++) {
-        for (let x = 0; x < TILE.wide; x++) {
-          const part = (at: number, size: number): number => clamp(((at + 0.5) / size - INSET) / (1 - INSET * 2), 0, 1);
-          const spot = { aside: part(x, TILE.wide) * 2 - 1, share: part(y, TILE.long), variant };
-          const { r, g, b } = PAINTS[kind](spot).multiplyScalar(barbs(spot)).convertLinearToSRGB();
-          pixels.set([r * 255, g * 255, b * 255], ((row * TILE.long + y) * wide + column * TILE.wide + x) * 4);
-        }
-      }
+const PIXELS = { wide: TILE.wide * ACROSS, long: TILE.long * DOWN } as const;
+type Tile = Readonly<{ kind: FeatherKind; variant: number; pixels: Uint8Array }>;
+
+function paintTile(kind: FeatherKind, variant: number): Tile {
+  const pixels = new Uint8Array(TILE.wide * TILE.long * 4).fill(255);
+  const part = (at: number, size: number): number => clamp(((at + 0.5) / size - INSET) / (1 - INSET * 2), 0, 1);
+  for (let y = 0; y < TILE.long; y++) {
+    for (let x = 0; x < TILE.wide; x++) {
+      const spot = { aside: part(x, TILE.wide) * 2 - 1, share: part(y, TILE.long), variant };
+      const { r, g, b } = PAINTS[kind](spot).multiplyScalar(barbs(spot)).convertLinearToSRGB();
+      pixels.set([r * 255, g * 255, b * 255], (y * TILE.wide + x) * 4);
     }
   }
-  const atlas = new DataTexture(pixels, wide, long);
+  return { kind, variant, pixels };
+}
+
+export const atlasSteps = (): readonly (() => Tile)[] => KINDS.flatMap((kind) => Array.from({ length: VARIANTS }, (_, variant) => () => paintTile(kind, variant)));
+
+export function drawFeatherAtlas(tiles: readonly Tile[] = atlasSteps().map((paint) => paint())): DataTexture {
+  const pixels = new Uint8Array(PIXELS.wide * PIXELS.long * 4).fill(255);
+  for (const { kind, variant, pixels: painted } of tiles) {
+    const { column, row } = tileOf(kind, variant);
+    for (let y = 0; y < TILE.long; y++) pixels.set(painted.subarray(y * TILE.wide * 4, (y + 1) * TILE.wide * 4), ((row * TILE.long + y) * PIXELS.wide + column * TILE.wide) * 4);
+  }
+  const atlas = new DataTexture(pixels, PIXELS.wide, PIXELS.long);
   atlas.colorSpace = SRGBColorSpace;
   atlas.magFilter = LinearFilter;
   atlas.minFilter = LinearMipmapLinearFilter;

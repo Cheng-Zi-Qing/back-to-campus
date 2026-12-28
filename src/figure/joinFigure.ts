@@ -10,7 +10,11 @@ import type { Viewpoint } from "../walk/viewpoint";
 import type { CampusPlan } from "../world/campusPlan";
 import type { Campus } from "../world/campusScene";
 import type { Random } from "../random";
+import { inSteps } from "../app/breathe";
+import { bodySteps, createBody } from "./body";
+import { atlasSteps, drawFeatherAtlas } from "./featherAtlas";
 import { createFigure } from "./figure";
+import { createRedTail } from "./redTail";
 import { createLoose } from "./flying";
 import { washBelow } from "./downwash";
 import { WING_REACH } from "./soar";
@@ -30,7 +34,10 @@ const HOLDS_WHEELS: ReadonlySet<Underfoot> = new Set(["lawn", "ballast"]);
 const FELT = WING_REACH.spread + 0.35;
 
 export async function joinFigure({ plan, campus, picture: { renderer, scene, camera, composer }, skies, travel, viewpoint, look, random }: Stage): Promise<(seconds: number) => void> {
-  const figure = createFigure(travel.groundUnder);
+  const [parts, tiles] = [await inSteps(bodySteps()), await inSteps(atlasSteps())];
+  const [body] = await inSteps([() => createBody(undefined, parts)]);
+  const [bird] = await inSteps([() => createRedTail(drawFeatherAtlas(tiles))]);
+  const figure = createFigure(travel.groundUnder, { ...(body && { body }), ...(bird && { bird }) });
   const loose = createLoose(random);
   const underfoot = createUnderfoot(plan, campus.ground.cover);
   travel.feelGrass(({ x, y, z }) => HOLDS_WHEELS.has(underfoot(x, z, y)));

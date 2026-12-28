@@ -210,8 +210,11 @@ function shoe(side: Side, clothes: Clothes): readonly BufferGeometry[] {
 
 export type FigureBody = Readonly<{ mesh: SkinnedMesh; bones: Readonly<Record<Bone, ThreeBone>>; take: (pose: Pose) => void }>;
 
-export function createBody(clothes: Clothes = CLOTHES): FigureBody {
-  const shape = joined([...torso(clothes), ...SIDES.flatMap((side) => [...sleeve(side, clothes), ...leg(side, clothes), ...shoe(side, clothes)])]);
+type Parts = readonly (readonly BufferGeometry[])[];
+export const bodySteps = (clothes: Clothes = CLOTHES): readonly (() => readonly BufferGeometry[])[] => [() => torso(clothes), ...SIDES.flatMap((side) => [() => sleeve(side, clothes), () => leg(side, clothes), () => shoe(side, clothes)])];
+
+export function createBody(clothes: Clothes = CLOTHES, parts: Parts = bodySteps(clothes).map((make) => make())): FigureBody {
+  const shape = joined(parts.flat());
   const mesh = new SkinnedMesh(shape, new MeshStandardMaterial({ vertexColors: true, roughness: 0.86 }));
   const bones = Object.fromEntries(BONES.map((name) => {
     const bone = new ThreeBone();

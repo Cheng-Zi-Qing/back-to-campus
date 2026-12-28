@@ -37,3 +37,4 @@ The mean of 4,082 men in the [ANSUR II report](https://tools.openlab.psu.edu/pub
 - The back of the hawk runs into the tail in one width; a body that tapers to a point lies on the tail like a spike and reads as a fault
 - Person and hawk are never shown together. They used to overlap for part of the change, one body inside the other; now one shrinks away before the other opens, under the burst of feathers (`figure.test.ts`)
 - Behind the hawk the camera keeps out of leaves as well as walls; on foot leaves do not push it (`viewpoint.ts`)
+- Shape and feather picture are made in steps with a breath between them (`inSteps`). When something takes long, profile first: more than half of the body's time went into laying IOWA on the shirt, because every point searched the whole shirt
