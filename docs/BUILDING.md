@@ -391,7 +391,8 @@ Do this only for a building whose outside is finished. Worked example: `Main Lib
 8. **Halls from a plan.** Write each hall as a rectangle in the pixels of the plan; `wallLines` in `rooms.ts` gives the outline of all of them together. The same lines carry shopfronts, railings around openings and the rails that stop a walker, so what is drawn and what blocks cannot differ. Worked example: `capitolMallPlan.ts`
 9. **The ground under a floor.** Once the outline no longer blocks, grass grows inside. Give the inside a `terrainCuts` ring below the floor, up to the outer wall, and look at the foot of every door from inside
 10. **Every edge one can fall from needs a rail**, also where the picture already shows a parapet. `pnpm inspect` reports the ends of floors that hang in the air
-11. Do not use the material `ROOM_SURFACE` inside: it is dimmed by day so that windows look dark from outside
+11. **Look up.** A roof made for the view from above has one face only: from inside it is not there, and the sky shows between the ceiling and the wall. Take the ceiling to the wall or to the edge of the skylight, and give a skylight a second pane that faces down (`clearGlass`). `pnpm interiors <school>` looks up along every way and names each roof the sky shows through
+12. Do not use the material `ROOM_SURFACE` inside: it is dimmed by day so that windows look dark from outside
 
 **A stadium** (worked example: `Kinnick Stadium`, `kinnickPlan.ts`):
 
