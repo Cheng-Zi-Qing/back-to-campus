@@ -36,13 +36,29 @@ function strokes(line: Line, thick: number): readonly Shape[] {
   return [...joints, ...bars];
 }
 
+const PATCH = 0.02;
+const patchOf = (place: number): number => Math.floor(place / PATCH);
+type Face = readonly [Vector3, Vector3, Vector3];
+
+function byPatch(faces: readonly Face[]): (x: number, y: number) => readonly Face[] {
+  const patches = new Map<string, Face[]>();
+  for (const face of faces) {
+    const [xs, ys] = [face.map(({ x }) => patchOf(x)), face.map(({ y }) => patchOf(y))];
+    for (let column = Math.min(...xs); column <= Math.max(...xs); column++) {
+      for (let row = Math.min(...ys); row <= Math.max(...ys); row++) patches.set(`${column},${row}`, [...(patches.get(`${column},${row}`) ?? []), face]);
+    }
+  }
+  return (x, y) => patches.get(`${patchOf(x)},${patchOf(y)}`) ?? [];
+}
+
 type Reach = Readonly<{ sign: number; middle: number; high: number }>;
 
 function depthOf(cloth: BufferGeometry, { sign, middle, high }: Reach): (x: number, y: number) => number {
   const [at, index] = [cloth.getAttribute("position"), requirePresent(cloth.getIndex(), "faces of the cloth")];
   const corner = (one: number): Vector3 => new Vector3().fromBufferAttribute(at, index.getX(one));
-  const faces = Array.from({ length: index.count / 3 }, (_, face) => [corner(face * 3), corner(face * 3 + 1), corner(face * 3 + 2)] as const).filter((face) => face.every(({ z }) => z * sign > 0) && face.some(({ y }) => Math.abs(y - middle) < high));
-  return (x, y) => faces.reduce((nearest, [a, b, c]) => {
+  const faces = Array.from({ length: index.count / 3 }, (_, face): Face => [corner(face * 3), corner(face * 3 + 1), corner(face * 3 + 2)]).filter((face) => face.every(({ z }) => z * sign > 0) && face.some(({ y }) => Math.abs(y - middle) < high));
+  const facesNear = byPatch(faces);
+  return (x, y) => facesNear(x, y).reduce((nearest, [a, b, c]) => {
     const area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
     if (Math.abs(area) < 1e-12) return nearest;
     const second = ((x - a.x) * (c.y - a.y) - (c.x - a.x) * (y - a.y)) / area;

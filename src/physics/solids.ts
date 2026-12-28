@@ -8,8 +8,10 @@ import { lampFooting } from "../world/lampFooting";
 import type { MapSummary } from "../world/mapPackage";
 import { retainingWallRings } from "../world/retainingWalls";
 import type { Ring } from "../world/rings";
+import { distanceToPath, nearestOnSegment } from "../world/segments";
 import { planStairs } from "../world/stairs";
 import { createWalkWorld } from "../world/surface";
+import type { Crown } from "../world/crowns";
 import { clearOfBridges } from "../world/treesBesideBridges";
 import { indexRamps, kerbSections, planKerb } from "../world/streets/kerbs";
 import type { KerbSection } from "../world/streets/kerbs";
@@ -23,8 +25,9 @@ export type Wall = Readonly<{ kind: "wall"; ring: Ring; open?: readonly Ring[]; 
 export type Slab = Readonly<{ kind: "slab"; from: DeckPoint; to: DeckPoint; width: number }>;
 export type Fence = Readonly<{ kind: "fence"; from: DeckPoint; to: DeckPoint }>;
 export type Kerb = Readonly<{ kind: "kerb"; sections: readonly KerbSection[] }>;
-export type Solid = Post | Wall | Slab | Fence | Kerb;
-export type SolidSources = CampusGround & Readonly<{ plants: readonly LandmarkPlant[]; lamps: NonNullable<SchoolLandmarks["lamps"]> }>;
+export type Shape = Readonly<{ kind: "shape"; corners: Float32Array }>;
+export type Solid = Post | Wall | Slab | Fence | Kerb | Crown | Shape;
+export type SolidSources = CampusGround & Readonly<{ plants: readonly LandmarkPlant[]; lamps: NonNullable<SchoolLandmarks["lamps"]>; crowns?: readonly Crown[] }>;
 
 export const FENCE_HEIGHT = 1.1;
 const POST_HEIGHT = 3;
@@ -42,14 +45,20 @@ const STAIR_LIFT = 0.1;
 const FENCE_INSET = 0.08;
 const FENCE_PIECE = 1.5;
 const OPENING = 1.5;
+const KEPT_OPEN = 0.9;
+const BESIDE_DECK = 0.3;
+const DECK_CELL = 16;
+const HEADROOM = { under: 0.5, over: 2.2 } as const;
 const KERB_PIECE = 10;
 const LEAST_GAP = 0.3;
 const MOST_GAP = 2.5;
 const APPROACH_SLOPE = 0.5;
 const WALKED: ReadonlySet<string> = new Set(["footway", "path", "steps", "pedestrian", "cycleway"]);
 
+const walksOf = ({ lines }: MapSummary): MapSummary["lines"] => lines.filter(({ kind, tunnel, bridge }) => WALKED.has(kind) && !tunnel && !bridge);
+
 export function campusSolids(summary: MapSummary, sources: SolidSources): Solid[] {
-  const { terrain, plants, lamps, decks, crafted } = sources;
+  const { terrain, plants, lamps, decks, crafted, crowns = [] } = sources;
   const post = (what: Post["what"], { x, z }: Readonly<{ x: number; z: number }>, { radius, footing = terrain }: Readonly<{ radius: number; footing?: Pick<HeightGrid, "heightAt"> }>): Post => {
     const ground = footing.heightAt(x, z);
     return { kind: "post", what, x, z, radius, foot: ground - BURIED, top: ground + POST_HEIGHT };
@@ -57,11 +66,12 @@ export function campusSolids(summary: MapSummary, sources: SolidSources): Solid[
   const { heightAt } = terrain;
   const lampGround = lampFooting(terrain, createWalkWorld(terrain, [], decksUnderfoot(summary, sources)).surfaceAt);
   const stairs = planStairs(summary, heightAt).map(({ spine, width }): Deck => ({ kind: "path", width, points: spine.map(({ x, y, z }) => ({ x, y: y + STAIR_LIFT, z })) }));
-  const walks = summary.lines.filter(({ kind, tunnel, bridge }) => WALKED.has(kind) && !tunnel && !bridge);
+  const walks = walksOf(summary);
   const openings = gridOfSegments(summary.lines.filter(({ tunnel }) => !tunnel).map(({ points }) => points));
   const walkGrid = gridOfSegments(walks.map(({ points }) => points));
   const ramps = indexRamps(summary.ramps);
   return [
+    ...crowns,
     ...summary.kerbs.flatMap((kerb) => kerbsOf(kerbSections(planKerb(kerb, ramps), heightAt))),
     ...clearOfBridges([...summary.trees, ...plants], [...decks, ...crafted.decks], heightAt).map((tree) => post("tree", tree, { radius: Math.max(THINNEST_TRUNK, tree.crownRadius * TRUNK_FOOT) })),
     ...lamps.map((lamp) => post("lamp", lamp, { radius: LAMP_RADIUS, footing: lampGround })),
@@ -73,6 +83,29 @@ export function campusSolids(summary: MapSummary, sources: SolidSources): Solid[
     ...decks.flatMap((deck) => approachesOf(deck, heightAt)),
     ...walks.flatMap(({ points, width }) => easedSlopes(points, heightAt).flatMap((points) => slabsOf({ kind: "path", points, width }))),
   ];
+}
+
+export function onMappedWalk(summary: MapSummary): (x: number, z: number) => boolean {
+  const walks = gridOfSegments(walksOf(summary).map(({ points }) => points));
+  return (x, z) => walks.near([[x, z], [x, z]], KEPT_OPEN).some((walk) => distanceToPath(walk, [x, z]) < KEPT_OPEN);
+}
+
+type Place = Readonly<{ x: number; y: number; z: number }>;
+export function onListedDeck(decks: readonly Deck[]): (place: Place) => boolean {
+  const spans = decks.flatMap(({ points, width }) => points.slice(1).map((to, index) => ({ from: points[index] ?? to, to, reach: width / 2 + BESIDE_DECK })));
+  const cells = new Map<string, typeof spans>();
+  const cellOf = (at: number): number => Math.floor(at / DECK_CELL);
+  for (const span of spans) {
+    const { from, to, reach } = span;
+    for (let column = cellOf(Math.min(from.x, to.x) - reach); column <= cellOf(Math.max(from.x, to.x) + reach); column++) {
+      for (let row = cellOf(Math.min(from.z, to.z) - reach); row <= cellOf(Math.max(from.z, to.z) + reach); row++) cells.set(`${column},${row}`, [...(cells.get(`${column},${row}`) ?? []), span]);
+    }
+  }
+  return ({ x, y, z }) => (cells.get(`${cellOf(x)},${cellOf(z)}`) ?? []).some(({ from, to, reach }) => {
+    const { distance, share } = nearestOnSegment([from.x, from.z], [to.x, to.z], [x, z]);
+    const above = y - (from.y + (to.y - from.y) * share);
+    return distance < reach && above > -HEADROOM.under && above < HEADROOM.over;
+  });
 }
 
 type HeightAt = (x: number, z: number) => number;
@@ -158,10 +191,21 @@ function approachesOf({ points, width }: Deck, heightAt: HeightAt): Slab[] {
 
 export function boundsOf(solid: Solid): Bounds {
   if (solid.kind === "post") return { west: solid.x - solid.radius, east: solid.x + solid.radius, north: solid.z - solid.radius, south: solid.z + solid.radius };
+  if (solid.kind === "shape") return boundsOfShape(solid);
   if (solid.kind === "kerb") return boundsOfSpots(solid.sections.flatMap(({ foot, end }) => [foot, end]));
+  if (solid.kind === "crown") return { west: solid.x - solid.radius, east: solid.x + solid.radius, north: solid.z - solid.radius, south: solid.z + solid.radius };
   const [plan, reach] = solid.kind === "wall" ? [solid.ring, 0] : [[[solid.from.x, solid.from.z], [solid.to.x, solid.to.z]] as const, solid.kind === "slab" ? solid.width / 2 : 0];
   const [across, along] = [plan.map(([x]) => x), plan.map(([, z]) => z)];
   return { west: Math.min(...across) - reach, east: Math.max(...across) + reach, north: Math.min(...along) - reach, south: Math.max(...along) + reach };
+}
+
+function boundsOfShape({ corners }: Shape): Bounds {
+  const bounds = { west: Number.POSITIVE_INFINITY, east: Number.NEGATIVE_INFINITY, north: Number.POSITIVE_INFINITY, south: Number.NEGATIVE_INFINITY };
+  for (let at = 0; at < corners.length; at += 3) {
+    const [x, z] = [corners[at] ?? 0, corners[at + 2] ?? 0];
+    [bounds.west, bounds.east, bounds.north, bounds.south] = [Math.min(bounds.west, x), Math.max(bounds.east, x), Math.min(bounds.north, z), Math.max(bounds.south, z)];
+  }
+  return bounds;
 }
 
 function boundsOfSpots(spots: readonly KerbSection["foot"][]): Bounds {

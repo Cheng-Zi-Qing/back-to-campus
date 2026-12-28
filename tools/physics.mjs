@@ -1,13 +1,15 @@
 import { fork } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { openCampus } from "./physicsCampus.mjs";
-import { fliesInto, measureFall, measureJump, measurePace, physicsFaults, pushAgainst, TICK, walkInto } from "./physicsFaults.mjs";
+import { fliesInto, fliesThroughCrown, measureFall, measureJump, measurePace, physicsFaults, pushAgainst, sinksInto, TICK, walkInto } from "./physicsFaults.mjs";
 
 const [schoolId] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm physics <school>");
 const TREES = 240;
 const SLOPES = 120;
 const BUILDINGS = 300;
+const CROWNS = 300;
+const TREADS = 400;
 const LOWEST_FLOWN_AT = 3;
 const TOO_STEEP = Math.tan((55 * Math.PI) / 180);
 const LOW_EDGE = 0.5;
@@ -19,7 +21,7 @@ const BESIDE_DECK = 1.2;
 const BARE = 0.25;
 
 const walkers = Promise.all(Array.from({ length: WALKERS }, (_, part) => sendWalker(part)));
-const { map, body, terrain, decks, posts, isInside, isWalled, isWithin, flyer, routes, close } = await openCampus(schoolId);
+const { map, body, treads, terrain, decks, posts, crowns, isInside, isWalled, isWithin, flyer, routes, close } = await openCampus(schoolId);
 const area = map.areaMeters;
 const evenly = (all, count) => all.filter((_, index) => index % Math.max(1, Math.floor(all.length / count)) === 0).slice(0, count);
 const isDry = ({ x, z }) => terrain.heightAt(x, z) > map.waterLevel + 0.3;
@@ -89,7 +91,17 @@ const flownAt = evenly(map.buildings.filter(({ type, eaves, ring }) => type === 
 const flownInto = flownAt.filter((building) => fliesInto(flyer, { building, isWithin, isWalled, groundAt: terrain.heightAt }));
 say(`buildings: flown against ${flownAt.length} from four sides and from above, came into ${flownInto.length}`);
 for (const { name, id } of flownInto.slice(0, SHOWN)) say(`  flown into ${name ?? id}`);
+const flownAtCrowns = evenly(crowns.filter(isOpen), CROWNS).map((crown) => fliesThroughCrown(flyer, { crown, groundAt: terrain.heightAt, turn: 0 }) ?? fliesThroughCrown(flyer, { crown, groundAt: terrain.heightAt, turn: 2 })).filter((passed) => passed !== undefined);
+pushes.push({ what: "crowns of trees, flying", tried: flownAtCrowns.length, through: flownAtCrowns.filter(Boolean).length });
+const SIDES = [[0, 2], [2, 0], [0, -2], [-2, 0]];
+const stepped = evenly(treads().filter(isOpen), TREADS).map((tread) => {
+  const open = SIDES.map(([x, z], side) => ({ x: tread.x + x, z: tread.z + z, turn: (side * Math.PI) / 2 })).filter(({ x, z }) => !isWalled(x, z));
+  return { tread, sunk: open.map(({ turn }) => sinksInto(body, tread, turn)).filter((passed) => passed !== undefined) };
+}).filter(({ sunk }) => sunk.length > 0);
+const sunkInto = stepped.filter(({ sunk }) => sunk.some(Boolean));
+pushes.push({ what: "steps and platforms", tried: stepped.length, through: sunkInto.length });
 for (const { what, tried, through } of pushes) say(`${what}: pushed against ${tried}, went through ${through}`);
+for (const { tread: { x, y, z } } of sunkInto.slice(0, SHOWN)) say(`  sank into a step at ${x.toFixed(1)},${z.toFixed(1)}, ${y.toFixed(1)} high`);
 const [pace, jump, fall] = [measurePace(body, flat), measureJump(body, flat), measureFall(body, flat)];
 say(`walks ${pace.speed.toFixed(2)} m/s, stops after ${pace.stop.toFixed(2)} m, jumps ${jump.rise.toFixed(2)} m, falls 3 m in ${fall.toFixed(2)} s`);
 const ledgeWalks = evenly(edgesOfDecks(), SLOPES).map((edge) => ({ ...edge, ...walkInto(body, edge) }));

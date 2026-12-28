@@ -74,8 +74,8 @@ Nothing else is allowed, and a test walks through every pair.
 |---|---|
 | Shift without W | Nothing: a board is for going somewhere |
 | Shift and W | Gets on, kicks. The kicks end at 13 m/s; downhill the slope may go on to 18 |
-| W let go | Rolls on, straight ahead. One may look around without steering |
-| Shift let go | A foot brakes: gently with no key held, firmly with W, which means walking on. Below 2.5 m/s one steps off |
+| W let go, Shift held | Rolls on, straight ahead, and out within 9 s. One may look around without steering |
+| Shift let go | A foot brakes, hardest with no key held: from full speed one stands within 2.5 s, also down a ramp. With W it brakes to walking pace. Below 2.5 m/s one steps off |
 | S | Brakes hard; at a standstill one steps off, and only then walks backward |
 | A, D, or turning the gaze with W | Carves. The turn is as tight as the grip allows, at walking pace at most 4 rad/s |
 | Gaze far to the side or behind, with W | Brakes into the turn first, then kicks again: nobody turns around at 13 m/s |
@@ -99,7 +99,7 @@ A way chosen by the ground, not by a key, lasts at least 0.25 s before the next,
 1. **A jump never becomes a flight by itself.** Flight has its own key
 2. **Speed is continuous.** No change may alter it by more than the strongest push of that way allows; only a wall may
 3. **One ground.** The feet stand within 2 cm of what is drawn. Who draws a surface also hands it over as ground
-4. **One body.** The same solids stop one on foot, on the board and in flight; the hawk is a wider body that folds its wings where there is no room
+4. **One body.** The same solids stop one on foot, on the board and in flight; the hawk is a wider body that folds its wings where there is no room: a ball around its chest, 0.7 m wide in the open, smaller beside a wall it was already close to, and pushed back out from there. The crowns of trees stop only the hawk; whoever turns into one among leaves can leave them freely
 5. **A way lasts at least 0.2 s**, so nothing flickers at an edge
 6. **The pose follows the state.** Feet on the ground do not slide, the lean comes from the sideways push
 7. **The camera follows the body** and never shakes: no jolt between two pictures that the body did not make

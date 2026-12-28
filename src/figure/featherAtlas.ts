@@ -48,12 +48,12 @@ const streaked = (ground: number, streak: number, { wide, from }: Readonly<{ wid
 
 const PAINTS = {
   secondaryOver: flightOver(0x8c6c4e, 0.86), secondaryUnder: flightUnder(0.87), primaryOver: flightOver(0x7d5f45, 0.84), primaryUnder: flightUnder(0.86), fingerOver: flightOver(0x71543c, 0.42), fingerUnder: flightUnder(0.5),
-  covert: edged(0x543c29, 0xa88460, 0.85), covertPale: mottled(edged(0x5b412c, 0xb6946d, 0.85), 0xdcc7a4, 0.8), lesser: edged(0x4d3625, 0x86623f, 0.75),
+  covert: edged(0x543c29, 0xa88460, 0.85), covertPale: mottled(edged(0x5b412c, 0xb6946d, 0.85), 0xc4a47c, 0.4), lesser: edged(0x4d3625, 0x86623f, 0.75),
   lining: streaked(0xe2cfb0, 0xa06f45, { wide: 0.3, from: 0.3 }), patagium: edged(0x4a3122, 0x8a6040, 0.7), comma: ({ aside, share, variant }) => mixed(streaked(0xebe1ce, 0xb08a62, { wide: 0.16, from: 0.4 })({ aside, share, variant }), 0x33261d, 0.92 * smoothstep(share, 0.7, 0.78)),
   tailOver: (spot) => mixed(mixed(mixed(new Color(0x9c4a24), 0x7a3216, 0.5 * (1 - smoothstep(Math.abs(spot.aside), 0.02, 0.4))), 0x2c1a12, 0.92 * between(spot.share, 0.87, 0.915)), 0xe8c9a8, 0.8 * smoothstep(spot.share, 0.95, 0.975)),
   tailUnder: (spot) => mixed(mixed(new Color(0xe6c2a8), 0xcf9a78, 0.5 * smoothstep(spot.share, 0.4, 0.85)), 0x8a5b43, 0.7 * between(spot.share, 0.87, 0.915)),
-  rump: (spot) => mixed(new Color(0xb98d62), 0x6b3f25, 0.85 * barsAt(spot, { times: 3, broad: 0.25 })),
-  mantle: mottled(edged(0x4b3424, 0x9d7a55, 0.85), 0xd8c09c, 0.85), back: edged(0x49321f, 0x93704c, 0.8), crown: streaked(0x9a6a40, 0x402a1a, { wide: 0.45, from: 0.1 }),
+  rump: (spot) => mixed(new Color(0x8f6040), 0x51331f, 0.8 * barsAt(spot, { times: 3, broad: 0.25 })),
+  mantle: mottled(edged(0x4b3424, 0x9d7a55, 0.85), 0xb08d66, 0.4), back: edged(0x49321f, 0x93704c, 0.8), crown: streaked(0x9a6a40, 0x402a1a, { wide: 0.45, from: 0.1 }),
   breast: (spot) => mixed(new Color(0xf2ebdd), 0xd9c4a2, 0.45 * rimAt(spot, 0.88)), streak: streaked(0xf0e7d6, 0x4b3120, { wide: 0.34, from: 0.42 }), throat: streaked(0xe6d3b4, 0x6d452a, { wide: 0.3, from: 0.2 }),
 } as const satisfies Readonly<Record<string, Paint>>;
 export type FeatherKind = keyof typeof PAINTS;
@@ -77,23 +77,31 @@ function barbs({ aside, share }: Spot): number {
   return (1 + 0.05 * lines) * (split > 0.93 ? 0.86 : 1) * (Math.abs(aside) < 0.045 ? 0.62 : 1) * (1 - 0.14 * (1 - smoothstep(Math.abs(aside), 0.04, 0.22)));
 }
 
-export function drawFeatherAtlas(): DataTexture {
-  const [wide, long] = [TILE.wide * ACROSS, TILE.long * DOWN];
-  const pixels = new Uint8Array(wide * long * 4).fill(255);
-  for (const kind of KINDS) {
-    for (let variant = 0; variant < VARIANTS; variant++) {
-      const { column, row } = tileOf(kind, variant);
-      for (let y = 0; y < TILE.long; y++) {
-        for (let x = 0; x < TILE.wide; x++) {
-          const part = (at: number, size: number): number => clamp(((at + 0.5) / size - INSET) / (1 - INSET * 2), 0, 1);
-          const spot = { aside: part(x, TILE.wide) * 2 - 1, share: part(y, TILE.long), variant };
-          const { r, g, b } = PAINTS[kind](spot).multiplyScalar(barbs(spot)).convertLinearToSRGB();
-          pixels.set([r * 255, g * 255, b * 255], ((row * TILE.long + y) * wide + column * TILE.wide + x) * 4);
-        }
-      }
+const PIXELS = { wide: TILE.wide * ACROSS, long: TILE.long * DOWN } as const;
+type Tile = Readonly<{ kind: FeatherKind; variant: number; pixels: Uint8Array }>;
+
+function paintTile(kind: FeatherKind, variant: number): Tile {
+  const pixels = new Uint8Array(TILE.wide * TILE.long * 4).fill(255);
+  const part = (at: number, size: number): number => clamp(((at + 0.5) / size - INSET) / (1 - INSET * 2), 0, 1);
+  for (let y = 0; y < TILE.long; y++) {
+    for (let x = 0; x < TILE.wide; x++) {
+      const spot = { aside: part(x, TILE.wide) * 2 - 1, share: part(y, TILE.long), variant };
+      const { r, g, b } = PAINTS[kind](spot).multiplyScalar(barbs(spot)).convertLinearToSRGB();
+      pixels.set([r * 255, g * 255, b * 255], (y * TILE.wide + x) * 4);
     }
   }
-  const atlas = new DataTexture(pixels, wide, long);
+  return { kind, variant, pixels };
+}
+
+export const atlasSteps = (): readonly (() => Tile)[] => KINDS.flatMap((kind) => Array.from({ length: VARIANTS }, (_, variant) => () => paintTile(kind, variant)));
+
+export function drawFeatherAtlas(tiles: readonly Tile[] = atlasSteps().map((paint) => paint())): DataTexture {
+  const pixels = new Uint8Array(PIXELS.wide * PIXELS.long * 4).fill(255);
+  for (const { kind, variant, pixels: painted } of tiles) {
+    const { column, row } = tileOf(kind, variant);
+    for (let y = 0; y < TILE.long; y++) pixels.set(painted.subarray(y * TILE.wide * 4, (y + 1) * TILE.wide * 4), ((row * TILE.long + y) * PIXELS.wide + column * TILE.wide) * 4);
+  }
+  const atlas = new DataTexture(pixels, PIXELS.wide, PIXELS.long);
   atlas.colorSpace = SRGBColorSpace;
   atlas.magFilter = LinearFilter;
   atlas.minFilter = LinearMipmapLinearFilter;

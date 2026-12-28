@@ -35,6 +35,23 @@ describe("a body on the campus", () => {
     expect(here.y).toBeCloseTo(6 * slope, 0);
   });
 
+  it.each([["walking", false], ["skating", true]])("never stops for nothing while %s over open ground", async (_, isRunning) => {
+    const SETTLED_TICKS = 60;
+    const terrain = groundOf((x, z) => 8 + 0.02 * Math.sin(x * 0.7) + 0.015 * Math.cos(z * 0.9 + x * 0.3));
+    const body = await open(terrain);
+    const stops = Array.from({ length: 12 }, (_unused, turn) => (turn / 12) * Math.PI * 2 + 0.005).flatMap((heading) => {
+      let before = body.place({ x: Math.sin(heading) * 45, y: 9, z: Math.cos(heading) * 45 });
+      const speeds = Array.from({ length: isRunning ? 400 : 1000 }, () => {
+        const here = body.step({ ...STILL, forward: 1, isRunning, heading });
+        const speed = Math.hypot(here.x - before.x, here.z - before.z) / TICK;
+        before = here;
+        return speed;
+      }).slice(SETTLED_TICKS);
+      return speeds.filter((speed, tick) => tick > 0 && speed < (speeds[tick - 1] ?? 0) * 0.6);
+    });
+    expect(stops).toEqual([]);
+  });
+
   it("does not walk up a slope of 60 degrees", async () => {
     const body = await open(groundOf(rampOf(1.73)));
     expect(walkEast(body, { x: -2, y: 0, z: 0 }, { seconds: 8 }).y).toBeLessThan(1);
@@ -194,6 +211,42 @@ describe("a body on the campus", () => {
       for (let tick = 0; tick < 900; tick++) here = body.step({ ...STILL, forward: 1 });
       expect(here.x).toBeGreaterThan(10);
       expect(here.y).toBeCloseTo(0, 1);
+    });
+
+    const CHEST = 1.15;
+    const crownAt = (x: number, { from, to, radius }: Readonly<{ from: number; to: number; radius: number }>): Solid => ({
+      kind: "crown", x, z: 0, radius, corners: () => [from, to].flatMap((y) => Array.from({ length: 12 }, (_, step) => [x + Math.cos((step * Math.PI) / 6) * radius, y, Math.sin((step * Math.PI) / 6) * radius] as const)),
+    });
+    const crown = crownAt(10, { from: 3, to: 9, radius: 3 });
+
+    it("does not fly through the crown of a tree", async () => {
+      const body = await open(flat, [crown]);
+      body.place({ x: 0, y: 0, z: 0 });
+      soar(body, 1.2, { up: 1 });
+      const chests = Array.from({ length: 180 }, () => body.step({ ...STILL, forward: 1, isRunning: true })).map(({ x, y, z }) => ({ out: Math.hypot(x - 10, z), high: y + CHEST }));
+      expect(Math.min(...chests.filter(({ high }) => high > 3 && high < 9).map(({ out }) => out))).toBeGreaterThan(3.4);
+    });
+
+    it("walks under a crown as a person", async () => {
+      const body = await open(flat, [crown]);
+      expect(walkEast(body, { x: 0, y: 0, z: 0 }, { seconds: 10 }).x).toBeGreaterThan(15);
+    });
+
+    it("finds the way out when it turns into a hawk within a crown", async () => {
+      const body = await open(flat, [crownAt(0, { from: 0, to: 6, radius: 2 })]);
+      body.place({ x: 0, y: 0, z: 0 });
+      soar(body, 0.2, { up: 1 });
+      expect(soar(body, 2, { forward: 1 }).x).toBeGreaterThan(4);
+    });
+
+    it("keeps the room of its folded wings beside a wall, also after turning into a hawk close to it", async () => {
+      const wall: Solid = { kind: "wall", ring: [[2, -30], [3, -30], [3, 30], [2, 30]], foot: -1, top: 40 };
+      const body = await open(flat, [wall]);
+      body.place({ x: 1.65, y: 0, z: 0 });
+      soar(body, 1, { up: 1 });
+      expect(body.step(STILL).x).toBeLessThan(1.4);
+      expect(soar(body, 2, { forward: 1, isRunning: true }).x).toBeLessThan(1.4);
+      expect(soar(body, 1.5, { forward: -1 }).x).toBeLessThan(-1);
     });
 
     it("skims over water as a hawk and swims only as a person", async () => {

@@ -1,4 +1,7 @@
 import type { SchoolLandmarks } from "../app/schoolLandmarks";
+import { CAMPUS_SEED, createRandomStreams } from "../random";
+import { crownsOf } from "./crowns";
+import type { Crown } from "./crowns";
 import type { PlanPoint } from "../architecture/parts";
 import type { WalkWorld } from "../walk/walker";
 import { outsideOwned, readDecks } from "./bridges";
@@ -17,7 +20,7 @@ import { clearOfBridges } from "./treesBesideBridges";
 
 export type CampusPlan = Readonly<{
   summary: MapSummary; generated: MapSummary; terrain: HeightGrid; filled: HeightGrid; underfoot: HeightGrid; roofs: HeightGrid; decks: readonly Deck[]; signSpots: readonly Sign[];
-  lampSpots: readonly PlanPoint[]; planted: readonly MapSummary["trees"][number][]; walkWorld: WalkWorld; volumes: Volumes;
+  lampSpots: readonly PlanPoint[]; planted: readonly MapSummary["trees"][number][]; walkWorld: WalkWorld; volumes: Volumes; crowns: readonly Crown[];
 }>;
 
 export function planCampus({ summary, terrain: centimeters, roofs: roofCentimeters }: MapPackage, crafted: SchoolLandmarks): CampusPlan {
@@ -27,11 +30,13 @@ export function planCampus({ summary, terrain: centimeters, roofs: roofCentimete
   const generated = { ...summary, lines: outsideOwned(summary.lines, crafted.ownedAreas) };
   const decks = readDecks(generated, terrain);
   const signSpots = placeSigns(summary);
+  const filled = withFilledGround(terrain, summary.retainingWalls);
+  const planted = clearOfBridges([...summary.trees, ...crafted.plants], [...decks, ...crafted.decks], terrain.heightAt);
   return {
     summary, generated, terrain, roofs, decks, signSpots,
-    filled: withFilledGround(terrain, summary.retainingWalls),
+    filled,
     lampSpots: crafted.lamps ?? [],
-    planted: clearOfBridges([...summary.trees, ...crafted.plants], [...decks, ...crafted.decks], terrain.heightAt),
+    planted, crowns: crownsOf(planted, { terrain: filled, streamOf: createRandomStreams(CAMPUS_SEED) }),
     underfoot, walkWorld: campusWalkWorld(summary, { terrain: underfoot, decks, crafted, signs: signSpots }),
     volumes: createVolumes(summary.buildings, { ...crafted, roofAt: roofs.heightAt, groundAt: terrain.heightAt }),
   };

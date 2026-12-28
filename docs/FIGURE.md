@@ -1,6 +1,6 @@
 # The figure: person, skateboard, hawk
 
-Agreed with the user on 2026-12-26 and 27: a figure made in code, seen from behind (B goes back to the eyes), in a loose fan tee, shorts and helmet in black and gold. Going fast is done on a skateboard, flying as a red-tailed hawk. How one moves and changes between them is in [MOTION.md](MOTION.md); this page is about what one sees.
+Agreed with the user on 2026-12-26 and 27: a figure made in code, seen from behind (B goes back to the eyes), in a loose fan tee, shorts and cap in black and gold. Going fast is done on a skateboard, flying as a red-tailed hawk. How one moves and changes between them is in [MOTION.md](MOTION.md); this page is about what one sees.
 
 ## Rules
 
@@ -23,3 +23,36 @@ Body and figure load right after the first view, before the rest of the campus g
 ## Trying it
 
 `figure.html` on the local server shows the figure alone, with every way of moving, slowly if wanted. The figure only reads `src/walk/travel.ts` and never changes the movement.
+
+## Sizes of the body
+
+The mean of 4,082 men in the [ANSUR II report](https://tools.openlab.psu.edu/publicData/ANSURII-TR15-007.pdf), scaled to 1.78 m, not an eye measure. `src/figure/proportions.test.ts` holds the numbers and measures the posed mesh: lengths of limbs, girth of neck, forearm, calf and ankle, room in the shirt, slope of the shoulders, height of the collar at the nape and at the breastbone.
+
+- The head is measured too: 15.6 cm wide, 20.2 cm long (`src/figure/head.ts`). The first figure wore a full helmet, 25 by 30 cm; the body below was right and the person still looked like a toy. Cap and sunglasses stay, a face need not be perfect behind them
+- The camera stands 4.4 m behind. Nearer, a wide lens looking down makes the head large and the legs short
+- Measure in the pose that is seen. A shoulder that was smooth with the arms straight down had a bump as soon as they hung naturally
+- Cut clothes like a tailor. Two shapes pushed into each other show a dent wherever they meet; a sleeve that starts on the armhole of the shirt and leaves along its surface does not (`src/figure/sleeve.ts`)
+- Blending the two shapes into one surface was tried: 1.5 s to make and ragged at the seam
+- Feathers of a folding wing keep pointing backward while the bones turn (`layBack` in `redTail.ts`). Turned with the bones they opened a gap at the elbow
+- The back of the hawk runs into the tail in one width; a body that tapers to a point lies on the tail like a spike and reads as a fault
+- Person and hawk are never shown together. They used to overlap for part of the change, one body inside the other; now one shrinks away before the other opens, under the burst of feathers (`figure.test.ts`)
+- Behind the hawk the camera keeps out of leaves as well as walls; on foot leaves do not push it (`viewpoint.ts`)
+- Shape and feather picture are made in steps with a breath between them (`inSteps`). When something takes long, profile first: more than half of the body's time went into laying IOWA on the shirt, because every point searched the whole shirt
+- The shadow is cast by rounded limbs as wide as the clothes, not as the bones (`bodyShade.ts`); `bodyShade.test.ts` compares its outline with the mesh from three directions of the sun, at most 10% missing or added
+- Black cloth is not black. Dyed cotton throws back about 3% of the light, white cotton about 75%; the first shirt had 1.4% and swallowed every fold, the first white glowed in the sun. `cloth.test.ts` holds both limits
+- Creases are drawn in the light, not in the shape (`cloth.ts`): a height per point of the resting body, so they stay on the cloth when it moves. The curve of a crease must be smooth at its top; a kink there looks like paper patches
+- Every part says what it is made of (`worn`): skin, knit, shirt, shorts, print, shoe. A new part without it fails the test
+- The face needs points where the mouth is. Points spread evenly round the head stand 5 mm apart and smear the lips; `denserInFront` puts them three times closer there
+- Turn a new check off at the thing it checks. The first check for the arm passed without any muscle, the taper alone was enough
+
+## Walking
+
+`src/figure/gait.ts`; `gait.test.ts` holds it beside measured walkers.
+
+- The first walk took 161 short steps a minute, and in the middle of every step the knee sprang from 9 to 35 degrees while the body fell 2 cm: the height of the body was a wave of its own, cut off wherever a leg did not reach the ground. That is what looked stiff
+- The standing leg carries the body: its knee gives under the weight and straightens, the height follows from it, and three soft waves take out the corners. The free leg swings by joint angles and takes over the speed of thigh and knee at both ends
+- Published hip angles are measured from the pelvis, which leans forward by itself. Against the upright the thigh swings about 25 to 30 degrees ahead and 10 to 20 behind; taking 30 and 10 as they stood made every search fail
+- Shoes bend at the toes. A stiff sole put its tip into the ground at every push-off
+- Elbow, wrist and shoulders follow the arm a little later each; all in one beat reads as a clockwork
+- Numbers that hang together are searched, not turned one by one: let a script try them against the checks and look at the result
+- The seat is one piece over both legs. Two tubes up to the waist show a slit and a shelf under the shirt

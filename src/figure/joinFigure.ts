@@ -10,7 +10,11 @@ import type { Viewpoint } from "../walk/viewpoint";
 import type { CampusPlan } from "../world/campusPlan";
 import type { Campus } from "../world/campusScene";
 import type { Random } from "../random";
+import { inSteps } from "../app/breathe";
+import { bodySteps, createBody } from "./body";
+import { atlasSteps, drawFeatherAtlas } from "./featherAtlas";
 import { createFigure } from "./figure";
+import { createRedTail } from "./redTail";
 import { createLoose } from "./flying";
 import { washBelow } from "./downwash";
 import { WING_REACH } from "./soar";
@@ -25,11 +29,15 @@ const TOO_NEAR_TO_SEE = 0.75;
 const WINGS_AT = 1.15;
 const WING_POWER = 0.4;
 const WINGS_FELT = [0, 1.1] as const;
+const LOOKS_AHEAD_SECONDS = 0.18;
 const HOLDS_WHEELS: ReadonlySet<Underfoot> = new Set(["lawn", "ballast"]);
 const FELT = WING_REACH.spread + 0.35;
 
 export async function joinFigure({ plan, campus, picture: { renderer, scene, camera, composer }, skies, travel, viewpoint, look, random }: Stage): Promise<(seconds: number) => void> {
-  const figure = createFigure(travel.groundUnder);
+  const [parts, tiles] = [await inSteps(bodySteps()), await inSteps(atlasSteps())];
+  const [body] = await inSteps([() => createBody(undefined, parts)]);
+  const [bird] = await inSteps([() => createRedTail(drawFeatherAtlas(tiles))]);
+  const figure = createFigure(travel.groundUnder, { ...(body && { body }), ...(bird && { bird }) });
   const loose = createLoose(random);
   const underfoot = createUnderfoot(plan, campus.ground.cover);
   travel.feelGrass(({ x, y, z }) => HOLDS_WHEELS.has(underfoot(x, z, y)));
@@ -57,13 +65,14 @@ export async function joinFigure({ plan, campus, picture: { renderer, scene, cam
     loose.advance(seconds);
   }
 
-  function roomForWings(heading: number): number {
+  function roomForWings(heading: number, speed: number): number {
     const { x, y, z } = travel.spot();
     const chest = { x, y: y + WINGS_AT, z };
-    return Math.min(...[-1, 1].flatMap((side) => WINGS_FELT.map((ahead) => {
+    return Math.min(...[-1, 1].flatMap((side) => [...WINGS_FELT, speed * LOOKS_AHEAD_SECONDS].map((ahead) => {
       const [out, front] = [side * FELT, ahead];
       const tip = { x: x + Math.cos(heading) * out - Math.sin(heading) * front, y: chest.y, z: z - Math.sin(heading) * out - Math.cos(heading) * front };
-      return travel.clearShare(chest, tip) * Math.hypot(out, front);
+      const beside = { x: x - Math.sin(heading) * front, y: chest.y, z: z - Math.cos(heading) * front };
+      return travel.clearShare(chest, beside, { leaves: true }) < 1 ? travel.clearShare(chest, tip, { leaves: true }) * FELT : travel.clearShare(beside, tip, { leaves: true }) * FELT;
     })));
   }
 
@@ -71,7 +80,7 @@ export async function joinFigure({ plan, campus, picture: { renderer, scene, cam
     showOn(layerNow());
     const { heading } = viewpoint.pose();
     const motion = travel.motion();
-    const { press } = figure.follow({ motion, spot: travel.spot(), heading, seconds, ...(motion.way === "hawk" ? { room: roomForWings(heading) } : {}) }, skies.atmosphere.sun);
+    const { press } = figure.follow({ motion, spot: travel.spot(), heading, seconds, ...(motion.way === "hawk" ? { room: roomForWings(heading, Math.hypot(motion.velocity.x, motion.velocity.z)) } : {}) }, skies.atmosphere.sun);
     stirUp(press, seconds);
   };
 }

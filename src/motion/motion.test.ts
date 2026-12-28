@@ -62,6 +62,15 @@ describe("the board", () => {
     expect(goFor(3, { from: rolling(10), intent: { ...idle, forward: 1 } }).way).toBe("foot");
   });
 
+  it.each([["on the flat", 0], ["down a ramp", -0.1]])("stops soon %s when every key is let go at full speed", (_, rise) => {
+    const SOON_SECONDS = 2.5;
+    expect(speedOf(goFor(SOON_SECONDS, { from: rolling(13), intent: idle, contact: { ...ground, rise } }))).toBe(0);
+  });
+
+  it("does not roll on for ever with only the fast key held", () => {
+    expect(speedOf(goFor(9, { from: rolling(13), intent: { ...idle, isFast: true } }))).toBe(0);
+  });
+
   it("brakes into a sharp turn before the next kick", () => {
     const turning = goFor(0.5, { from: rolling(12), intent: { ...running, heading: Math.PI } });
     expect(speedOf(turning)).toBeLessThan(11);

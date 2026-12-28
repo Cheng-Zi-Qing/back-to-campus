@@ -2,7 +2,7 @@ import RAPIER from "@dimforge/rapier3d-compat";
 import type { Collider } from "@dimforge/rapier3d-compat";
 import type { HeightGrid } from "../world/heightGrid";
 import { createNearbySolids } from "./nearbySolids";
-import { BOARD, CHANGE, FOOT, GRAVITY } from "../motion/limits";
+import { BOARD, CHANGE, FOOT, GRAVITY, HAWK_ROOM } from "../motion/limits";
 import { levelSpeed, nextMotion, RESTING, UNTOUCHED } from "../motion/motion";
 import type { Movement } from "../motion/motion";
 import type { Contact, Intent } from "../motion/ways";
@@ -11,8 +11,9 @@ import type { Solid } from "./solids";
 
 export type BodyInput = Readonly<{ forward: number; right: number; heading: number; isRunning: boolean; isJumping: boolean; isOnGrass?: boolean; up?: number; pitch?: number; transforms?: boolean; seconds: number }>;
 export type Spot = Readonly<{ x: number; y: number; z: number }>;
+export type Sees = Readonly<{ leaves: boolean }>;
 export type Footing = Readonly<{ speed: number; isGrounded: boolean; landedAt: number; depth: number }>;
-export type CampusBody = Readonly<{ place: (spot: Spot) => Spot; step: (input: BodyInput) => Spot; footing: () => Footing; surfaceBelow: (spot: Spot) => number; surfaceUnder: (spot: Spot) => number; clearShare?: (from: Spot, to: Spot) => number; movement: () => Movement }>;
+export type CampusBody = Readonly<{ learn?: (solids: readonly Solid[]) => void; place: (spot: Spot) => Spot; step: (input: BodyInput) => Spot; footing: () => Footing; surfaceBelow: (spot: Spot) => number; surfaceUnder: (spot: Spot) => number; clearShare?: (from: Spot, to: Spot, sees?: Sees) => number; movement: () => Movement }>;
 export type BodyWorld = Readonly<{ terrain: HeightGrid; solids: readonly Solid[]; waterLevel: number; topAt?: (x: number, z: number, feet: number) => number }>;
 
 const RADIUS = 0.28;
@@ -29,12 +30,15 @@ const LONGEST_TICK = 1 / 60;
 const FLOATS_AT = 1.25;
 const FELL_THROUGH = 0.3;
 const HIGHEST = 400;
+const OVER_SEAM = 0.02;
+const LEVEL_FLOOR = 0.9;
 const BLOCKED_SHARE = 0.3;
 const HINDERED_SHARE = 0.7;
 const UPRIGHT = 0.35;
 const HOP = { from: 0.04, steeperThan: 0.85 } as const;
 const NO_BUILDINGS = (): number => Number.NEGATIVE_INFINITY;
 const TO_MIDDLE = HEIGHT / 2 + SKIN;
+const chestOf = ({ x, y, z }: Spot): Spot => ({ x, y: y + HAWK_ROOM.chest, z });
 
 export async function createCampusBody({ terrain, solids, waterLevel, topAt = NO_BUILDINGS }: BodyWorld): Promise<CampusBody> {
   await RAPIER.init();
@@ -42,6 +46,7 @@ export async function createCampusBody({ terrain, solids, waterLevel, topAt = NO
   const near = createNearbySolids(world, terrain, solids);
   const body = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased());
   const capsule = world.createCollider(RAPIER.ColliderDesc.capsule(HEIGHT / 2 - RADIUS, RADIUS), body);
+  const wings = world.createCollider(RAPIER.ColliderDesc.ball(HAWK_ROOM.folded), body);
   const controller = world.createCharacterController(SKIN);
   controller.enableAutostep(STEP_UP, STEP_TREAD, false);
   controller.setMaxSlopeClimbAngle(STEEPEST);
@@ -54,12 +59,14 @@ export async function createCampusBody({ terrain, solids, waterLevel, topAt = NO
   let landedAt = 0;
   let speed = 0;
   let leaving: Collider[] = [];
+  let brushed = new Set<number>();
 
   function moveTo(next: Spot): void {
     spot = next;
     near.gather(next.x, next.z);
     body.setTranslation({ x: next.x, y: next.y + TO_MIDDLE, z: next.z }, false);
     capsule.setTranslation({ x: next.x, y: next.y + TO_MIDDLE, z: next.z });
+    wings.setTranslation(chestOf(next));
   }
 
   function isOnlyOnSteep(): boolean {
@@ -67,11 +74,24 @@ export async function createCampusBody({ terrain, solids, waterLevel, topAt = NO
     return touched.length > 0 && touched.every((up) => up > 0 && up < Math.cos(STEEPEST));
   }
 
+  const isOwn = ({ handle }: Collider): boolean => handle === capsule.handle || handle === wings.handle;
   function moveFrom(from: Spot, by: Spot, ignored: ReadonlySet<number>): Spot {
     capsule.setTranslation({ x: from.x, y: from.y + TO_MIDDLE, z: from.z });
-    controller.computeColliderMovement(capsule, by, undefined, undefined, ({ handle }) => !ignored.has(handle));
+    controller.computeColliderMovement(capsule, by, undefined, undefined, (other) => !isOwn(other) && !near.isCrown(other) && !ignored.has(other.handle));
     const { x, y, z } = controller.computedMovement();
     return { x: from.x + x, y: from.y + y, z: from.z + z };
+  }
+
+  function touchesOnlyFloor(): boolean {
+    const touched = Array.from({ length: controller.numComputedCollisions() }, (_, index) => controller.computedCollision(index)?.normal1.y ?? 0);
+    return touched.length > 0 && touched.every((up) => up > LEVEL_FLOOR);
+  }
+
+  function moveOver(by: Spot, ignored: ReadonlySet<number>): Spot {
+    const slid = moveFrom(spot, by, ignored);
+    const asked = Math.hypot(by.x, by.z);
+    const isCaughtOnSeam = Math.hypot(slid.x - spot.x, slid.z - spot.z) < asked * HINDERED_SHARE && touchesOnlyFloor();
+    return isCaughtOnSeam ? moveFrom({ ...spot, y: spot.y + OVER_SEAM }, by, ignored) : slid;
   }
 
   function stepUp(ahead: Readonly<{ x: number; z: number }>, { ignored, highest }: Readonly<{ ignored: ReadonlySet<number>; highest: number }>): Spot | undefined {
@@ -114,14 +134,47 @@ export async function createCampusBody({ terrain, solids, waterLevel, topAt = NO
     return isUnderRoof ? { ...next, y: roof } : next;
   }
 
+  const isBesideWings = (other: Collider, ignored: ReadonlySet<number>): boolean => !near.isUnderfoot(other) && !isOwn(other) && !ignored.has(other.handle) && !brushed.has(other.handle);
+
+  function roomAround(ignored: ReadonlySet<number>): Readonly<{ meters: number; away: Spot }> {
+    const chest = chestOf(spot);
+    const nearest = () => world.projectPoint(chest, true, undefined, undefined, undefined, body, (other) => isBesideWings(other, ignored));
+    brushed = new Set([...brushed].filter((handle) => isWithinLeaves(handle, chest)));
+    let found = nearest();
+    while (found !== null && found.isInside && near.isCrown(found.collider)) {
+      brushed.add(found.collider.handle);
+      found = nearest();
+    }
+    if (found === null) return { meters: Number.POSITIVE_INFINITY, away: { x: 0, y: 0, z: 0 } };
+    const out = { x: chest.x - found.point.x, y: chest.y - found.point.y, z: chest.z - found.point.z };
+    const meters = Math.hypot(out.x, out.y, out.z);
+    return { meters, away: meters === 0 ? { x: 0, y: 0, z: 0 } : { x: out.x / meters, y: out.y / meters, z: out.z / meters } };
+  }
+
+  function isWithinLeaves(handle: number, chest: Spot): boolean {
+    const leaves = world.getCollider(handle) as Collider | null;
+    return leaves !== null && leaves.containsPoint(chest);
+  }
+
+  function moveOnWings(velocity: Spot, { seconds, ignored }: Readonly<{ seconds: number; ignored: ReadonlySet<number> }>): Readonly<{ slid: Spot; met: Spot; isTouching: boolean }> {
+    const { meters, away } = roomAround(ignored);
+    const radius = Math.min(HAWK_ROOM.folded, Math.max(HAWK_ROOM.least, meters - SKIN));
+    const out = radius < HAWK_ROOM.folded ? HAWK_ROOM.pushedOut * seconds : 0;
+    const by = { x: velocity.x * seconds + away.x * out, y: velocity.y * seconds + away.y * out, z: velocity.z * seconds + away.z * out };
+    wings.setRadius(radius);
+    wings.setTranslation(chestOf(spot));
+    controller.computeColliderMovement(wings, by, undefined, undefined, (other) => isBesideWings(other, ignored));
+    const met = wallsMet(velocity).velocity;
+    const slid = moveFrom(spot, controller.computedMovement(), ignored);
+    return { slid, met: wallsMet(met).velocity, isTouching: controller.computedGrounded() };
+  }
+
   function fly(wanted: Movement, { seconds, ignored }: Readonly<{ seconds: number; ignored: ReadonlySet<number> }>): void {
     const { velocity } = wanted;
     controller.disableSnapToGround();
     controller.disableAutostep();
-    const slid = moveFrom(spot, { x: velocity.x * seconds, y: velocity.y * seconds, z: velocity.z * seconds }, ignored);
-    const met = wallsMet(velocity);
-    const isTouching = controller.computedGrounded();
-    const { position } = keepOutside(spot, { position: slid, isFlying: true }, { groundAt: terrain.heightAt, topAt });
+    const { slid, met, isTouching } = moveOnWings(velocity, { seconds, ignored });
+    const { position } = keepOutside(spot, { position: slid, isFlying: true }, { groundAt: terrain.heightAt, topAt, reach: HAWK_ROOM.folded });
     const isHeldAside = Math.hypot(position.x - slid.x, position.z - slid.z) > SKIN;
     const ground = terrain.heightAt(position.x, position.z);
     const floor = Math.max(ground, waterLevel);
@@ -130,7 +183,7 @@ export async function createCampusBody({ terrain, solids, waterLevel, topAt = NO
     const isGrounded = isTouching || isOnRoof || next.y <= floor;
     contact = { ...UNTOUCHED, isGrounded, isOverWater: waterLevel > ground && next.y <= waterLevel + SKIN };
     const isStoppedDown = isGrounded && velocity.y < 0;
-    const level = isHeldAside ? { x: (position.x - spot.x) / seconds, z: (position.z - spot.z) / seconds } : met.velocity;
+    const level = isHeldAside ? { x: (position.x - spot.x) / seconds, z: (position.z - spot.z) / seconds } : met;
     movement = { ...wanted, velocity: { x: level.x, y: isStoppedDown ? 0 : velocity.y, z: level.z } };
     speed = levelSpeed(movement.velocity);
     moveTo(next);
@@ -153,7 +206,7 @@ export async function createCampusBody({ terrain, solids, waterLevel, topAt = NO
     if (wanted.way === "hawk") return fly(wanted, { seconds, ignored });
     keepFeetDown(wanted);
     const { velocity } = wanted;
-    const slid = moveFrom(spot, { x: velocity.x * seconds, y: velocity.y * seconds, z: velocity.z * seconds }, ignored);
+    const slid = moveOver({ x: velocity.x * seconds, y: velocity.y * seconds, z: velocity.z * seconds }, ignored);
     const isStanding = controller.computedGrounded() && velocity.y <= 0 && !isOnlyOnSteep();
     const met = wallsMet(velocity);
     const asked = levelSpeed(velocity) * seconds;
@@ -205,12 +258,13 @@ export async function createCampusBody({ terrain, solids, waterLevel, topAt = NO
     return Math.max(waterLevel - FLOATS_AT, lookDown(from)?.y ?? terrain.heightAt(from.x, from.z));
   }
 
-  function clearShare(from: Spot, to: Spot): number {
+  function clearShare(from: Spot, to: Spot, sees: Sees = { leaves: false }): number {
     const way = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
-    return world.castRay(new RAPIER.Ray(from, way), 1, true, undefined, undefined, undefined, body, near.hidesView)?.timeOfImpact ?? 1;
+    return world.castRay(new RAPIER.Ray(from, way), 1, true, undefined, undefined, undefined, body, (other) => near.hidesView(other) || (sees.leaves && near.isCrown(other) && !brushed.has(other.handle)))?.timeOfImpact ?? 1;
   }
 
   return {
+    learn: near.learn,
     clearShare,
     surfaceBelow,
     surfaceUnder: (from) => lookDown(from)?.y ?? terrain.heightAt(from.x, from.z),
@@ -219,6 +273,7 @@ export async function createCampusBody({ terrain, solids, waterLevel, topAt = NO
       moveTo({ ...near.clearOf(next, { radius: RADIUS + SKIN * 2, foot: next.y + STEP_UP, head: next.y + HEIGHT }), y: next.y });
       world.step();
       leaving = near.wallsAround(next.x, next.z);
+      brushed = new Set();
       [movement, contact, landedAt, speed, isOnRoof, climbedSteps] = [RESTING, UNTOUCHED, 0, 0, false, 0];
       return spot;
     },

@@ -20,9 +20,9 @@ type Close = keyof typeof CLOSE_UPS;
 const ACT_NAMES: Readonly<Record<Act, Words>> = { stand: ["Stand", "站"], walk: ["Walk", "走"], skate: ["Skate", "滑板"], carve: ["Carve", "转弯"], hover: ["Hover", "悬停"], fly: ["Fly", "前飞"], soar: ["Soar", "滑翔"], jump: ["Jump", "跳"] };
 const CLOSE_UPS = { whole: { words: ["Whole", "全身"], height: 0.95, away: 4.2 }, head: { words: ["Head", "头"], height: 1.63, away: 1.05 }, back: { words: ["Chest", "上身"], height: 1.25, away: 1.9 }, shoes: { words: ["Shoes", "鞋"], height: 0.16, away: 1.2 } } as const;
 const COLOR_NAMES: Readonly<Partial<Record<keyof Clothes, Words>>> = {
-  helmet: ["Helmet", "头盔"], visor: ["Visor", "面罩"], shirt: ["T-shirt", "短袖"], print: ["Lettering", "印字"], shorts: ["Shorts", "短裤"], side: ["Side stripe", "侧条"], stripe: ["Gold accents", "金色点缀"], glove: ["Gloves", "手套"], sock: ["Socks", "袜子"], shoe: ["Shoes", "鞋面"], sole: ["Soles", "鞋底"], skin: ["Skin", "肤色"],
+  cap: ["Cap", "帽子"], shades: ["Sunglasses", "墨镜"], hair: ["Hair", "头发"], shirt: ["T-shirt", "短袖"], print: ["Lettering", "印字"], shorts: ["Shorts", "短裤"], side: ["Side stripe", "侧条"], stripe: ["Gold accents", "金色点缀"], sock: ["Socks", "袜子"], shoe: ["Shoes", "鞋面"], sole: ["Soles", "鞋底"], skin: ["Skin", "肤色"],
 };
-const KEPT = "figureStudioFanShop";
+const KEPT = "figureStudioCap";
 const MOST_SECONDS = 0.05;
 const SLOW = 0.25;
 const TURNS = 0.5;

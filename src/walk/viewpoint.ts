@@ -31,8 +31,9 @@ export function createViewpoint(camera: PerspectiveCamera, { travel, controls }:
   function look({ lift, turn, roll }: Sway, seconds: number): void {
     if (photoSight !== undefined) return lookLikePhoto(camera, photoSight);
     const { heading, pitch } = controls.gaze();
-    const { velocity: { x: east, y: up, z: south }, isGrounded } = travel.motion();
-    const { x, y, z } = boom.place({ spot: travel.spot(), gaze: { heading, pitch }, speed: Math.hypot(east, up, south), seconds, isAirborne: !isGrounded, clearShare: travel.clearShare });
+    const { way, velocity: { x: east, y: up, z: south }, isGrounded } = travel.motion();
+    const sees = { leaves: way === "hawk" };
+    const { x, y, z } = boom.place({ spot: travel.spot(), gaze: { heading, pitch }, speed: Math.hypot(east, up, south), seconds, isAirborne: !isGrounded, clearShare: (from, to) => travel.clearShare(from, to, sees) });
     camera.position.set(x, y, z);
     camera.rotation.set(pitch + lift, heading + turn, roll);
   }

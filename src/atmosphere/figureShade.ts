@@ -3,7 +3,7 @@ import type { DirectionalLight, IUniform } from "three";
 
 export type Limb = Readonly<{ from: Vector3; to: Vector3; radius: number }>;
 
-export const MOST_LIMBS = 20;
+export const MOST_LIMBS = 25;
 const HEAD_ROWS = 2;
 const ROW = 4;
 const SUN_HALF_ANGLE = 0.0047;
