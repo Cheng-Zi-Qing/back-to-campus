@@ -4,6 +4,7 @@ import { saveContactSheet } from "./contactSheet.mjs";
 import { launch, moveTo, openMap, turnTo } from "./openMap.mjs";
 import { areaOfPlace } from "./placeArea.mjs";
 import { QUESTIONS, guesses, openQuestions } from "./photoAnswers.mjs";
+import { namedPhotos, readPhotoIndexes } from "./localPhotos.mjs";
 import { insideViews } from "./insideViews.mjs";
 import { fourSides, streetViewLink } from "./streetView.mjs";
 import { meanColors } from "./measureColor.mjs";
@@ -29,6 +30,10 @@ mkdirSync(folder, { recursive: true });
 
 function inner({ west, east, north, south }) {
   return { west: west + MARGIN, east: east - MARGIN, north: north + MARGIN, south: south - MARGIN };
+}
+
+function nameOf(placeId) {
+  return readJson(`schools/${schoolId}/places.json`).places.find(({ id }) => id === placeId)?.name ?? placeId;
 }
 
 function findPatch() {
@@ -98,6 +103,7 @@ for (const { kind, x, z, detail } of faults) say(`  ${kind} at ${x.toFixed(1)},$
 const open = openQuestions({ views: seen });
 say(`3. Compared with photos${comparison === undefined ? ": NOT CHECKED, a bare spot has no photos; name a place" : seen.length > 0 ? `, side by side in ${folder}/pairs.jpg` : ""}, answers go into ${viewsFile}`);
 for (const view of unseen) say(`  ${view.name}: NO PHOTO. Look for a public one first; else ask the user to open Google Street View and save a screenshot as ${photosAt}/${view.name}.jpg\n    ${streetViewLink(view, center)}`);
+if (unseen.length > 0 && !isSpot) for (const { file, title } of namedPhotos(readPhotoIndexes(), nameOf(target))) say(`  LOOK FIRST at ${file}: ${title}`);
 for (const key of new Set(open.filter(({ state }) => state === "not answered").map((question) => question.key))) say(`  ${key}: ${QUESTIONS[key]}`);
 for (const { view, key, state } of open) say(`  ${view}, ${key}: ${state}`);
 for (const { view, key, state } of guesses({ views: seen })) say(`  ${view}, ${key}: ${state}`);
