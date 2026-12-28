@@ -1,6 +1,6 @@
 # Materials, color and light: the plan
 
-Status on 2026-12-27: steps 1 (light) and 2 (glass) are done and wait to be merged; step 3 is next. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
+Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; for step 3 the brick is measured (see "Brick, measured") and nothing is changed yet. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
 
 ## What is wrong today
 
@@ -115,3 +115,22 @@ The panes of our picture were used as a stencil on the photo taken from the same
 - `schools/<school>/golden/glass.json` holds numbers for 22 views, read with `pnpm glass --photos <school> <folder with photos>`: every third view with a photo and at least six windows
 - It reports when our middle value leaves the middle half of the photos: light of a window, differences from window to window, upper beside lower windows. The differences within one window are shown and not judged
 - On the glass before this change it reported all three; now it passes: 0.057, 0.72 and 2.1 beside 0.084, 0.63 and 1.7
+
+## Brick, measured (2026-12-27)
+
+Even stretches of wall in our picture beside the photo from the same camera, under the new light. Spread of the light divided by its middle value, in the band of about 1.5 to 4 pixels:
+
+| Wall | Photo | Ours |
+|---|---|---|
+| `Lindquist Center`, south block | 0.030 | 0.072 |
+| `Lindquist Center`, northwest wing | 0.024 | 0.058 |
+| `Campus Recreation and Wellness Center`, northwest corner | 0.024 | 0.030 |
+
+- **Bricks differ too much from each other**: from the street the photo shows one even wall, ours a patchwork
+- **The pattern repeats**: on `Chemistry Building` a grid can be seen from the street. Most red brick is one picture of 1 m by 1 m (`mallBrick`), only tinted per building
+- `Campus Recreation and Wellness Center` lays its own brick and is already close to its photo: a model for the others
+- Ours also looks darker and redder on `Lindquist Center` and `Chemistry Building`, but there the sun is on the wall in the photo and not in our picture. Not settled: measure again with both in the sun
+- Rough numbers from one patch per view. The patch on `Chemistry Building` had leaves in it and does not count. A first try at measuring the repeat did not report the grid that the eye sees, so the check needs another measure
+- Stone and concrete are not measured yet
+
+What to do, not started: first a check that fails on these walls (differences between bricks, repeat); then the shade of each brick computed from its place on the wall, spread as in the photos, in a new file; then old and new switched on `Lindquist Center` and `Chemistry Building` for the user to judge. The brick is wired in the school's `landmarks/index.ts`, which the buildings session edits all the time: that change is a few lines and comes last.
