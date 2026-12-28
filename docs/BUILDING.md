@@ -72,6 +72,35 @@ For a photo from a directory, an architect's page or a drone use `pnpm photo:sta
 - **To read the ground, mark the ground.** With marks on the building only, the same camera floated 1.9 m too high and a wall in front of the door came out 5 m from its place, again with small misses. Give `standsOn`, the ground height at the pin, and the tool doubts an eye that is not a person's; take two or three marks from low walls and curbs near the camera. The laser scan shows them: `pnpm scan:slice` with 0.5 m cells prints a low wall as a column of equal heights, and a curb as a step of 0.1 to 0.2 m
 - `flat` lays the picture on the ground as a plan: read steps, curbs, beds and painted lines from it. Things that stand up are smeared away from the camera, only their feet are true. When it is off by a meter or two add `"anchors": [{ "pixel": [..], "at": [x, z] }]`, ground points that the aerial shows too
 
+### When the camera cannot be solved
+
+A phone picture with a very wide lens bends the lines at its edges, and `pnpm photo:stand` then misses by 30 pixels and more. Leave the camera alone and take the walls one by one with `pnpm photo:plane <json>`:
+
+```json
+{
+  "walls": [{
+    "name": "west wall",
+    "marks": [
+      { "pixel": [1152, 178], "at": [465.6, 14.85] },
+      { "pixel": [1172, 650], "at": [465.6, 4.2] },
+      { "pixel": [562, 253], "at": [451.5, 14.85] },
+      { "pixel": [556, 628], "at": [451.5, 4.4] },
+      { "pixel": [72, 322], "at": [432, 14.85] }
+    ],
+    "read": { "window": [[595, 344], [677, 339], [677, 420]] }
+  }]
+}
+```
+
+- `at` is the place along the wall and the height; use x or z when the wall runs along the grid, and the answers come in the same numbers. Corners and the wall top come from `pnpm scan:slice`
+- Give at least five marks: four always fit, only the fifth shows a mistake. The tool prints how far the marks disagree; a mark that is 1 m wrong shows as about 0.35 m, good ones as 0.1 m. Keep the wall foot apart from the wall top, both at the left and at the right
+- It is true for one plane only. A dormer or a tower in front of the wall or behind it comes out shifted; take those from the scan
+- At `Gerdin Athletic Learning Center` sixteen windows read this way came out equally wide and equally spaced within 5 cm
+
+### Is the building still there?
+
+Before choosing a building look it up in the school's list of building projects and in the news: a razing project that is approved or under way is a question for the user, not a reason to model it or to remove it. In round 98 five buildings of one campus turned out to be on such a list.
+
 ### Street View can also be measured: edge comparison
 
 For places that show clearly head-on in Street View but where the model is always "slightly off" (entrances, porticos, columns, lamps), use `pnpm sightlines` and do not compare by eye:

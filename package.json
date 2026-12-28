@@ -62,6 +62,7 @@
     "proportions": "node tools/proportions.mjs",
     "photo:camera": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/street_camera.py",
     "photo:stand": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/free_camera.py",
+    "photo:plane": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt python factory/wall_plane.py",
     "photo:sheet": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python 3.12 --with-requirements factory/requirements.txt --with pypdfium2 python factory/photo_sheet.py",
     "heights": "node tools/heights.mjs",
     "photo:wall": "node tools/photoWall.mjs",
