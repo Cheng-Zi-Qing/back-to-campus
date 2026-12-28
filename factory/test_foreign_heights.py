@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from foreign_heights import capped_roof, without_crane_arms
+from foreign_heights import capped_roof, capped_single_roof, without_crane_arms
 
 
 EVERYWHERE = np.ones((80, 80), bool)
@@ -43,3 +43,19 @@ class RoofCaps(unittest.TestCase):
     def test_what_is_lower_than_the_cap_stays_low(self):
         heights, tower = roof(20.0), np.ones((80, 80), bool)
         self.assertTrue((capped_roof(heights, [(tower, 32.0)]) == 20).all())
+
+
+class SingleRoofTest(unittest.TestCase):
+    def test_a_cap_takes_the_smear_of_a_tall_neighbor_off_one_roof_and_leaves_the_neighbor(self):
+        inside = np.zeros((6, 6), bool)
+        inside[1:5, 2:4] = True
+        measured = np.full((6, 6), 1.0)
+        measured[1] = 29.0
+        kept = capped_single_roof(np.full((6, 6), np.nan), measured, {"inside": inside, "caps": [(np.ones((6, 6), bool), 1.2)]})
+        self.assertTrue((kept[1, 2:4] == 1.2).all())
+        self.assertTrue((kept[2:5, 2:4] == 1.0).all())
+        self.assertTrue(np.isnan(kept[~inside]).all())
+
+    def test_without_a_cap_nothing_is_settled(self):
+        settled = np.full((3, 3), np.nan)
+        self.assertTrue(np.isnan(capped_single_roof(settled, np.ones((3, 3)), {"inside": np.ones((3, 3), bool), "caps": []})).all())
