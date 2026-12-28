@@ -1,6 +1,6 @@
 # Materials, color and light: the plan
 
-Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; for step 3 the brick is measured (see "Brick, measured") and nothing is changed yet. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
+Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; of step 3 the brick is done on crafted buildings (see "The new brick"); stone and concrete are next. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
 
 ## What is wrong today
 
@@ -118,19 +118,28 @@ The panes of our picture were used as a stencil on the photo taken from the same
 
 ## Brick, measured (2026-12-27)
 
-Even stretches of wall in our picture beside the photo from the same camera, under the new light. Spread of the light divided by its middle value, in the band of about 1.5 to 4 pixels:
+Walls in our picture beside the photo from the same camera. Three causes, on different buildings:
 
-| Wall | Photo | Ours |
-|---|---|---|
-| `Lindquist Center`, south block | 0.030 | 0.072 |
-| `Lindquist Center`, northwest wing | 0.024 | 0.058 |
-| `Campus Recreation and Wellness Center`, northwest corner | 0.024 | 0.030 |
+- **Our bricks are too big.** On `English-Philosophy Building` a course is about 7 pixels high and a brick 20 long in the photo, ours about 9.5 and 32. Ours are drawn 0.08 m by 0.27 to 0.32 m there, which makes the real ones about 0.06 m by 0.18 m; on `Lindquist Center` the same comparison gives 0.068 m for a course. The common American modular brick is 0.0677 m by 0.2032 m with its joints (from memory, not looked up) and has the same proportion, so that size is used for all; whether `English-Philosophy Building` has a smaller one is not settled. Six kinds of brick in the campus are drawn 0.1 m by 0.28 to 0.42 m
+- **The joints cannot be seen.** In the photos the mortar is lighter than the brick, upright as well as level, and every course is shifted by half a brick. Ours has mortar nearly as dark as the brick, bricks of random length and joints at random places, so that bricks of one shade run together into long dashes
+- **The pattern repeats** on `Chemistry Building`: its red brick is one picture of 1 m by 1 m (`mallBrick`), tinted per building, as on most red brick buildings. `Lindquist Center` has its own colors on a sheet of 8 m and does not repeat visibly
 
-- **Bricks differ too much from each other**: from the street the photo shows one even wall, ours a patchwork
-- **The pattern repeats**: on `Chemistry Building` a grid can be seen from the street. Most red brick is one picture of 1 m by 1 m (`mallBrick`), only tinted per building
-- `Campus Recreation and Wellness Center` lays its own brick and is already close to its photo: a model for the others
-- Ours also looks darker and redder on `Lindquist Center` and `Chemistry Building`, but there the sun is on the wall in the photo and not in our picture. Not settled: measure again with both in the sun
-- Rough numbers from one patch per view. The patch on `Chemistry Building` had leaves in it and does not count. A first try at measuring the repeat did not report the grid that the eye sees, so the check needs another measure
-- Stone and concrete are not measured yet
+Color is not settled: in most of these photos the sun is on the wall and in our picture it is not. Stone and concrete are not measured yet.
 
-What to do, not started: first a check that fails on these walls (differences between bricks, repeat); then the shade of each brick computed from its place on the wall, spread as in the photos, in a new file; then old and new switched on `Lindquist Center` and `Chemistry Building` for the user to judge. The brick is wired in the school's `landmarks/index.ts`, which the buildings session edits all the time: that change is a few lines and comes last.
+## Brick beside photos: `pnpm brick <school> [folder]`
+
+- `schools/<school>/golden/brick.json` holds ten stretches of wall without leaves, windows or gaps: `photoBox` and, where needed, `ourBox` are left, top, right, bottom in percent of the picture. `pnpm brick --photos <school> <folder with photos>` reads the photos again
+- **Patchy**: spread of the light between 1.5 and 6 pixels, divided by the mean. At most 1.8 times the photo of the same wall, and not less than its 1.8th part
+- **Repeats**: the wall is moved over itself; how much alike it is at the best place. Photos reach 0.40, a picture laid side by side 0.95 and more; at most 0.75
+- **Upright joints**: steps in light across beside steps down. At least 0.7 times the photo
+- The limits 1.8, 0.75 and 0.7 are chosen by us so that walls which look right pass and walls which look wrong do not. On the walls as they were it reports nine faults on `Lindquist Center` and `Chemistry Building`, and none on `Campus Recreation and Wellness Center`
+
+## The new brick: `src/architecture/brickWork.ts`
+
+- `BrickWork` is a material without pictures: the shade of every brick is picked by its place on the wall, out of up to six tones with their shares, so nothing repeats. A building may tint its own copy with `clone()` like any other material
+- Every course is shifted by half a brick. Joints are averaged over the size of a pixel, so they fade out with distance and do not flicker. Tones are averaged over neighboring courses and run into their mean far away
+- Tones and mortar of a building are in the school, `landmarks/brickLooks.ts`. They were set by eye beside the photos, with the mean color of the wall kept about as it was
+- The user saw it on three buildings beside the old one and accepted it on 2026-12-27. In the school it replaces the shared red brick with all its tints, the buff and the taupe brick, and the brick of `Lindquist Center` and `English-Philosophy Building`. Colors were compared on 24 buildings before and after. Not changed yet: brick of ordinary houses (`src/world/buildings/surfaces.ts`), and buildings with a brick of their own such as `Campus Recreation and Wellness Center`. Brick paving on the ground keeps its picture
+- Before a new look is accepted, wire it behind `trial=materials` (key M); `pnpm brick <school> [folder] --trial` then measures the new one
+- Nine faults became two, both on `Lindquist Center` and close to the limit: one wall in the sun a little too even (0.53, at least 0.56), one with upright joints a little too weak (0.68, at least 0.7). Making the first better makes its far walls too patchy. The limits were not changed
+- Cost on this Mac at 1.5 times sharpness: 0.1 to 0.8 ms a picture less than the old brick in four views full of brick

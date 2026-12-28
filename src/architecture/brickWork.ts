@@ -1,0 +1,139 @@
+import { Color, DoubleSide, MeshStandardMaterial, Vector2, Vector4 } from "three";
+import type { WebGLProgramParametersWithUniforms } from "three";
+
+export type BrickTone = Readonly<{ color: number; share: number }>;
+export type BrickLook = Readonly<{ tones: readonly BrickTone[]; mortar: number; brick?: Readonly<{ length: number; course: number }>; joint?: number }>;
+
+export const MODULAR_BRICK = { length: 0.2032, course: 0.0677 } as const;
+export const MOST_TONES = 6;
+const JOINT_METERS = 0.01;
+const JOINT_DEPTH_METERS = 0.004;
+const ROUGHNESS = 0.92;
+const EVENED_OUT_OVER = 5;
+
+const DECLARED = /* glsl */ `#include <common>
+uniform vec4 brickTones[${MOST_TONES}];
+uniform vec3 brickMean;
+uniform vec3 brickMortar;
+uniform vec2 brickSize;
+uniform vec2 brickJoint;
+float brickHash(vec2 cell) {
+  uint mixed = uint(int(cell.x)) * 0x9E3779B1u ^ uint(int(cell.y)) * 0x85EBCA77u;
+  mixed = (mixed ^ (mixed >> 15)) * 0x2C1B3C6Du;
+  mixed = (mixed ^ (mixed >> 12)) * 0x297A2D39u;
+  return float((mixed ^ (mixed >> 15)) >> 8) / 16777216.0;
+}
+float brickNoise(vec2 at) {
+  vec2 cell = floor(at), part = smoothstep(0.0, 1.0, fract(at));
+  return mix(mix(brickHash(cell), brickHash(cell + vec2(1.0, 0.0)), part.x), mix(brickHash(cell + vec2(0.0, 1.0)), brickHash(cell + 1.0), part.x), part.y);
+}
+vec3 brickToneIn(float along, float course) {
+  float pick = brickHash(vec2(floor(along + 0.5 * mod(course, 2.0)), course));
+  vec3 tone = brickTones[0].rgb;
+  for (int i = 1; i < ${MOST_TONES}; i++) if (pick > brickTones[i].a) tone = brickTones[i].rgb;
+  return tone;
+}
+vec3 brickToneAt(vec2 wall, float seen) {
+  float evened = seen * ${EVENED_OUT_OVER.toFixed(1)};
+  float high = clamp(evened, 0.02, 2.0);
+  float course = floor(wall.y), part = wall.y - course;
+  float below = max(0.0, 0.5 * high - part), above = max(0.0, 0.5 * high - (1.0 - part));
+  vec3 tone = brickToneIn(wall.x, course) * (high - below - above);
+  if (below > 0.0) tone += brickToneIn(wall.x, course - 1.0) * below;
+  if (above > 0.0) tone += brickToneIn(wall.x, course + 1.0) * above;
+  return mix(brickMean, tone / high, min(1.0, 2.0 / evened));
+}
+float jointsUpTo(float at, float wide) { return floor(at) * wide + min(fract(at), wide); }
+float jointShare(float at, float wide, float seen) {
+  float from = at + 0.5 * wide - 0.5 * seen;
+  return (jointsUpTo(from + seen, wide) - jointsUpTo(from, wide)) / seen;
+}
+`;
+
+const LAID = /* glsl */ `
+vec2 brickWall = vUv / brickSize;
+vec2 brickSeen = max(fwidth(brickWall), vec2(1e-3));
+float brickShift = 0.5 * mod(floor(brickWall.y), 2.0);
+float uprightHere = jointShare(brickWall.x + brickShift, brickJoint.x, brickSeen.x);
+float uprightBoth = 0.5 * (jointShare(brickWall.x, brickJoint.x, brickSeen.x) + jointShare(brickWall.x + 0.5, brickJoint.x, brickSeen.x));
+float brickUpright = mix(uprightHere, uprightBoth, smoothstep(0.4, 1.4, brickSeen.y));
+float brickMortarShare = 1.0 - (1.0 - brickUpright) * (1.0 - jointShare(brickWall.y, brickJoint.y, brickSeen.y));
+vec3 brickTone = brickToneAt(brickWall, max(brickSeen.x, brickSeen.y));
+float brickNear = 1.0 - smoothstep(0.03, 0.2, brickSeen.x);
+brickTone *= 1.0 + brickNear * (0.16 * (brickNoise(vUv * 90.0) - 0.5) + 0.14 * (brickNoise(vUv * vec2(260.0, 340.0)) - 0.5));
+vec3 brickLaid = mix(brickTone, brickMortar, brickMortarShare);
+brickLaid *= 1.0 + 0.05 * (brickNoise(vUv * vec2(0.7, 0.35)) - 0.5);
+diffuseColor.rgb *= brickLaid;
+`;
+
+const RECESSED = /* glsl */ `#include <normal_fragment_maps>
+{
+  float recessed = -${JOINT_DEPTH_METERS} * brickMortarShare * (1.0 - smoothstep(0.02, 0.09, brickSeen.x));
+  vec3 across = dFdx(-vViewPosition), up = dFdy(-vViewPosition);
+  vec3 one = cross(up, normal), other = cross(normal, across);
+  float turned = dot(across, one) * faceDirection;
+  vec3 slope = sign(turned) * (dFdx(recessed) * one + dFdy(recessed) * other);
+  normal = normalize(abs(turned) * normal - slope);
+}
+`;
+
+const linear = (color: number): readonly [number, number, number] => {
+  const { r, g, b } = new Color(color);
+  return [r, g, b];
+};
+
+export function tonesOf(tones: readonly BrickTone[]): Readonly<{ steps: readonly Vector4[]; mean: Color }> {
+  if (tones.length === 0 || tones.length > MOST_TONES) throw new Error(`brickWork.tones: one to ${MOST_TONES} tones, not ${tones.length}`);
+  const total = tones.reduce((sum, { share }) => sum + share, 0);
+  const startOf = (index: number): number => tones.slice(0, index).reduce((sum, { share }) => sum + share, 0) / total;
+  const steps = Array.from({ length: MOST_TONES }, (_, index) => {
+    const tone = tones[index];
+    return tone === undefined ? new Vector4(0, 0, 0, 2) : new Vector4(...linear(tone.color), startOf(index));
+  });
+  const mean = tones.reduce((sum, { color, share }) => {
+    const [r, g, b] = linear(color);
+    return sum.add(new Color(r, g, b).multiplyScalar(share / total));
+  }, new Color(0, 0, 0));
+  return { steps, mean };
+}
+
+export class BrickWork extends MeshStandardMaterial {
+  look: BrickLook;
+
+  constructor(look: BrickLook) {
+    super({ roughness: ROUGHNESS, side: DoubleSide });
+    this.look = look;
+    this.defines = { ...this.defines, USE_UV: "" };
+  }
+
+  override copy(source: this): this {
+    super.copy(source);
+    this.look = source.look;
+    this.defines = { ...this.defines, USE_UV: "" };
+    return this;
+  }
+
+  override clone(): this {
+    return new BrickWork(this.look).copy(this) as this;
+  }
+
+  override onBeforeCompile(shader: WebGLProgramParametersWithUniforms): void {
+    const { tones, mortar, brick = MODULAR_BRICK, joint = JOINT_METERS } = this.look;
+    const { steps, mean } = tonesOf(tones);
+    Object.assign(shader.uniforms, {
+      brickTones: { value: steps },
+      brickMean: { value: mean },
+      brickMortar: { value: new Color(mortar) },
+      brickSize: { value: new Vector2(brick.length, brick.course) },
+      brickJoint: { value: new Vector2(joint / brick.length, joint / brick.course) },
+    });
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", DECLARED)
+      .replace("#include <map_fragment>", LAID)
+      .replace("#include <normal_fragment_maps>", RECESSED);
+  }
+
+  override customProgramCacheKey(): string {
+    return "brick-work";
+  }
+}

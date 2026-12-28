@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { photoName } from "./besideViews.mjs";
 import { FEWEST_WINDOWS, glassFaults, glassOf, spreadOver, stencilOf, windowsOf } from "./glassFaults.mjs";
 import { launch, moveTo, openMap, turnTo } from "./openMap.mjs";
+import { pixelsIn } from "./pixelsIn.mjs";
 
 const args = process.argv.slice(2);
 const isReadingPhotos = args[0] === "--photos";
@@ -41,20 +42,10 @@ await page.waitForFunction(() => window.campusInspector !== undefined);
 await page.addStyleTag({ content: ONLY_THE_CAMPUS });
 await turnTo(page, "day");
 
-const pixelsIn = async (bytes, { width, height }) => Uint8ClampedArray.from(Buffer.from(await page.evaluate(async ([data, wide, high]) => {
-  const image = await createImageBitmap(await (await fetch(`data:;base64,${data}`)).blob());
-  const context = new OffscreenCanvas(wide, high).getContext("2d");
-  context.drawImage(image, 0, 0, wide, high);
-  const { data: raw } = context.getImageData(0, 0, wide, high);
-  let text = "";
-  for (let start = 0; start < raw.length; start += 32768) text += String.fromCharCode(...raw.subarray(start, start + 32768));
-  return btoa(text);
-}, [bytes.toString("base64"), width, height]), "base64"));
-
 async function pictureWith(mark, size, path) {
   await page.evaluate((wanted) => window.campusInspector.markPanes(wanted), mark);
   await page.waitForTimeout(REDRAW_MS);
-  return pixelsIn(await page.screenshot({ path }), size);
+  return pixelsIn(page, await page.screenshot({ path }), size);
 }
 
 const measured = [];
@@ -73,7 +64,7 @@ for (const wanted of views) {
     if (!isReadingPhotos) say(`  only ${windows.length} windows, left out: ${place}, ${view}`);
     continue;
   }
-  measured.push({ place, view, month: wanted.month, ...glassOf(photo === undefined ? asItIs : await pixelsIn(readFileSync(photo), size), windows, size) });
+  measured.push({ place, view, month: wanted.month, ...glassOf(photo === undefined ? asItIs : await pixelsIn(page, readFileSync(photo), size), windows, size) });
 }
 await browser.close();
 
