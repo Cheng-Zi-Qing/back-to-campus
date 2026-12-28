@@ -38,3 +38,4 @@ The mean of 4,082 men in the [ANSUR II report](https://tools.openlab.psu.edu/pub
 - Person and hawk are never shown together. They used to overlap for part of the change, one body inside the other; now one shrinks away before the other opens, under the burst of feathers (`figure.test.ts`)
 - Behind the hawk the camera keeps out of leaves as well as walls; on foot leaves do not push it (`viewpoint.ts`)
 - Shape and feather picture are made in steps with a breath between them (`inSteps`). When something takes long, profile first: more than half of the body's time went into laying IOWA on the shirt, because every point searched the whole shirt
+- The shadow is cast by rounded limbs as wide as the clothes, not as the bones (`bodyShade.ts`); `bodyShade.test.ts` compares its outline with the mesh from three directions of the sun, at most 10% missing or added
