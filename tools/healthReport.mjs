@@ -1,7 +1,7 @@
 const FAULT_LINE = /^\s*((?:FAULT|BROKEN) .+)$/gm;
 const SEEN = /\bin (\d+) buildings\b/;
 const LINES_EACH = 5;
-export const HEALTH_CHECKS = ["walkways", "earth", "flicker", "physics", "interiors", "paper", "decks", "names", "links", "signs", "bridges"];
+export const HEALTH_CHECKS = ["walkways", "earth", "flicker", "physics", "interiors", "paper", "decks", "names", "links", "signs", "bridges", "parked"];
 
 export function readingOf(name, { answer, isPassed }) {
   const faults = [...answer.matchAll(FAULT_LINE)].map(([, line]) => line.trim());
