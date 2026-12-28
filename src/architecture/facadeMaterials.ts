@@ -69,6 +69,7 @@ export function facadeMaterials({ coursedLimestone, steelSheet, mirrorSteel, cop
     awning: new MeshStandardMaterial({ color: 0x9c2438, roughness: 0.85, side: DoubleSide }),
     lightMetal: new MeshStandardMaterial({ color: 0x9aa3a6, roughness: 0.55, metalness: 0.15, side: DoubleSide }),
     redBrick: brick,
+    chainLink: new MeshStandardMaterial({ color: 0x24272a, roughness: 0.6, transparent: true, opacity: 0.3, depthWrite: false, side: DoubleSide }),
     concrete: new MeshStandardMaterial({ color: 0x9c978c, roughness: 0.95, side: DoubleSide }),
   };
 }
