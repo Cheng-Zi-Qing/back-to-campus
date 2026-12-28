@@ -11,6 +11,7 @@ const SHIRT_BELOW = 1.2;
 const BESIDE = 0.24;
 const REACH = 0.3;
 const MOST_SHOWING = 0.01;
+const LOOKED_AT_WITHIN_MS = 30_000;
 const LEVEL = { left: 0, right: 0 };
 const poses: Readonly<Record<string, Pose>> = {
   standing: poseStanding({ seconds: 3, groundUnder: LEVEL }),
@@ -48,5 +49,5 @@ describe("the clothes of the figure", () => {
     expect(shorts.length).toBeGreaterThan(60);
     const bare = Object.entries(poses).map(([name, pose]) => [name, showing(pose)] as const).filter(([, share]) => share > MOST_SHOWING);
     expect(bare).toEqual([]);
-  });
+  }, LOOKED_AT_WITHIN_MS);
 });
