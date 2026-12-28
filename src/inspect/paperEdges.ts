@@ -4,6 +4,7 @@ import type { PaintedPart } from "./doubleFaces";
 
 export type PaperEdge = Readonly<{ material: string; open: number; x: number; y: number; z: number; view: readonly [number, number, number] }>;
 type GroundHeight = (x: number, z: number) => number;
+type Close = Readonly<{ spots: readonly (readonly [x: number, z: number])[]; reach: number }>;
 type Near = (at: Vector3) => readonly Face[];
 type Surroundings = Readonly<{ near: Near; groundAt: GroundHeight }>;
 type Face = Readonly<{ material: string; triangle: Triangle; corners: readonly [string, string, string]; isFlat: boolean }>;
@@ -27,12 +28,12 @@ const FEWEST_VIEWS = 2;
 const EYE_SLOPE = 0.3;
 const VIEWS = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => new Vector3(x + 0.13 * z, y + 0.07 * x, z + 0.11 * y)))).filter((view) => view.length() > 0.5).map((view) => view.normalize());
 
-export function paperEdges(parts: readonly PaintedPart[], groundAt: GroundHeight, { nextDoor = [] }: Readonly<{ nextDoor?: readonly PaintedPart[] }> = {}): PaperEdge[] {
+export function paperEdges(parts: readonly PaintedPart[], groundAt: GroundHeight, { nextDoor = [], close }: Readonly<{ nextDoor?: readonly PaintedPart[]; close?: Close }> = {}): PaperEdge[] {
   const faces = parts.flatMap(facesOf);
   const around = { near: neighbourhood(faces), groundAt };
   const touching = nextDoor.length === 0 ? around.near : neighbourhood([...faces, ...nextDoor.flatMap(facesOf)]);
   const flat = faces.filter(({ isFlat, material }) => isFlat && !TRULY_ONE_SHEET.test(material));
-  return sheetsOf(flat).filter((sheet) => widthOf(sheet) > NARROWEST).flatMap(({ faces: own, sides }): PaperEdge[] => {
+  return sheetsOf(flat).filter((sheet) => close === undefined || isClose(sheet, close)).filter((sheet) => widthOf(sheet) > NARROWEST).flatMap(({ faces: own, sides }): PaperEdge[] => {
     const open = sides.flatMap(samplesOn).filter(({ at }) => at.y - groundAt(at.x, at.z) > ON_THE_GROUND && !touching(at).some((face) => !own.has(face) && touches(face, at))).filter(({ at }) => viewsFrom(at, around).length >= FEWEST_VIEWS);
     const length = open.reduce((sum, sample) => sum + sample.length, 0);
     if (length < SHORTEST) return [];
@@ -41,6 +42,13 @@ export function paperEdges(parts: readonly PaintedPart[], groundAt: GroundHeight
     const view = viewsFrom(at, around).toSorted((a, b) => Math.abs(a.y - EYE_SLOPE) - Math.abs(b.y - EYE_SLOPE))[0];
     return [{ view: requirePresent(view, "open view").toArray(), material: requirePresent([...own][0], "face of the sheet").material, open: length, x: at.x, y: at.y, z: at.z }];
   }).toSorted((a, b) => b.open - a.open);
+}
+
+function isClose({ sides }: Sheet, { spots, reach }: Close): boolean {
+  const corners = sides.flatMap(({ from, to }) => [from, to]);
+  const [xs, zs] = [corners.map(({ x }) => x), corners.map(({ z }) => z)];
+  const [west, east, north, south] = [xs.reduce((a, b) => Math.min(a, b), Infinity), xs.reduce((a, b) => Math.max(a, b), -Infinity), zs.reduce((a, b) => Math.min(a, b), Infinity), zs.reduce((a, b) => Math.max(a, b), -Infinity)];
+  return spots.some(([x, z]) => x > west - reach && x < east + reach && z > north - reach && z < south + reach);
 }
 
 function widthOf({ faces, sides }: Sheet): number {

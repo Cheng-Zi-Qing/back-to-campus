@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { HEAVY_WORK, takeTurn } from "./browserTurn.mjs";
 
 const CHECKS = [
   { name: "types", command: ["pnpm", "-s", "typecheck"] },
@@ -18,6 +19,7 @@ const run = ({ name, command: [program, ...args] }) =>
     child.on("close", (code) => resolve({ name, code: code ?? 1, output: Buffer.concat(chunks).toString().replace(COLORS, "") }));
   });
 
+await takeTurn(HEAVY_WORK.check);
 const results = await Promise.all(CHECKS.map(run));
 for (const { name, code, output } of results) {
   const counts = (output.match(COUNTS) ?? []).map((line) => line.trim()).join("  ");
