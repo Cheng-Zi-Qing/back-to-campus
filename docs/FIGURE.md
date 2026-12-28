@@ -44,3 +44,15 @@ The mean of 4,082 men in the [ANSUR II report](https://tools.openlab.psu.edu/pub
 - Every part says what it is made of (`worn`): skin, knit, shirt, shorts, print, shoe. A new part without it fails the test
 - The face needs points where the mouth is. Points spread evenly round the head stand 5 mm apart and smear the lips; `denserInFront` puts them three times closer there
 - Turn a new check off at the thing it checks. The first check for the arm passed without any muscle, the taper alone was enough
+
+## Walking
+
+`src/figure/gait.ts`; `gait.test.ts` holds it beside measured walkers.
+
+- The first walk took 161 short steps a minute, and in the middle of every step the knee sprang from 9 to 35 degrees while the body fell 2 cm: the height of the body was a wave of its own, cut off wherever a leg did not reach the ground. That is what looked stiff
+- The standing leg carries the body: its knee gives under the weight and straightens, the height follows from it, and three soft waves take out the corners. The free leg swings by joint angles and takes over the speed of thigh and knee at both ends
+- Published hip angles are measured from the pelvis, which leans forward by itself. Against the upright the thigh swings about 25 to 30 degrees ahead and 10 to 20 behind; taking 30 and 10 as they stood made every search fail
+- Shoes bend at the toes. A stiff sole put its tip into the ground at every push-off
+- Elbow, wrist and shoulders follow the arm a little later each; all in one beat reads as a clockwork
+- Numbers that hang together are searched, not turned one by one: let a script try them against the checks and look at the result
+- The seat is one piece over both legs. Two tubes up to the waist show a slit and a shelf under the shirt

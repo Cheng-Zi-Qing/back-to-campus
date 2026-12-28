@@ -27,7 +27,7 @@ describe("the clothes", () => {
 describe("the arm", () => {
   const FROM_SHOULDER = { biceps: 0.19, crook: 0.262 } as const;
   it("has a biceps in front and an elbow behind, it is no pipe", () => {
-    const arm = bodySteps()[4]?.()[1];
+    const arm = bodySteps()[5]?.()[1];
     if (arm === undefined) throw new Error("no arm");
     const place = arm.getAttribute("position");
     const [shoulder, down] = [new Vector3(0.2, 1.4, 0), new Vector3(Math.sin(0.62), -Math.cos(0.62), 0)];

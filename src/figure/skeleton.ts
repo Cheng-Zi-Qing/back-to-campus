@@ -1,6 +1,6 @@
-import { Quaternion, Vector3 } from "three";
+import { Euler, Quaternion, Vector3 } from "three";
 
-export const BONES = ["hips", "spine", "chest", "neck", "head", "leftArm", "leftForearm", "leftHand", "rightArm", "rightForearm", "rightHand", "leftThigh", "leftShin", "leftFoot", "rightThigh", "rightShin", "rightFoot"] as const;
+export const BONES = ["hips", "spine", "chest", "neck", "head", "leftArm", "leftForearm", "leftHand", "rightArm", "rightForearm", "rightHand", "leftThigh", "leftShin", "leftFoot", "rightThigh", "rightShin", "rightFoot", "leftToe", "rightToe"] as const;
 export type Bone = (typeof BONES)[number];
 export type Side = "left" | "right";
 export const SIDES: readonly Side[] = ["left", "right"];
@@ -10,7 +10,12 @@ export const TALL = 1.78;
 export const JOINT = { hips: 0.937, spine: 1.06, chest: 1.22, neck: 1.495, head: 1.565, shoulder: 1.428, elbow: 1.118, wrist: 0.85, knee: 0.497, ankle: 0.09 } as const;
 export const ASIDE = { shoulder: 0.194, hip: 0.092 } as const;
 export const LEG = { thigh: JOINT.hips - JOINT.knee, shin: JOINT.knee - JOINT.ankle } as const;
-export const FOOT = { heel: 0.075, ball: 0.115, middle: 0.05 } as const;
+export const FOOT = { heel: 0.075, ball: 0.14, middle: 0.05 } as const;
+
+const TOE_HEIGHT = 0.012;
+
+export const turnBy = (x = 0, y = 0, z = 0): Quaternion => new Quaternion().setFromEuler(new Euler(x, y, z, "YXZ"));
+export const hipJoint = (side: Side, hipsTurn: Quaternion): Vector3 => new Vector3(signOf(side) * ASIDE.hip, 0, 0).applyQuaternion(hipsTurn);
 
 type Joint = Readonly<{ parent: Bone | undefined; at: readonly [number, number, number] }>;
 const limb = (side: Side): Readonly<Partial<Record<Bone, Joint>>> => {
@@ -22,6 +27,7 @@ const limb = (side: Side): Readonly<Partial<Record<Bone, Joint>>> => {
     [`${side}Thigh`]: { parent: "hips", at: [out * ASIDE.hip, JOINT.hips, 0] },
     [`${side}Shin`]: { parent: `${side}Thigh`, at: [out * ASIDE.hip, JOINT.knee, 0] },
     [`${side}Foot`]: { parent: `${side}Shin`, at: [out * ASIDE.hip, JOINT.ankle, 0] },
+    [`${side}Toe`]: { parent: `${side}Foot`, at: [out * ASIDE.hip, TOE_HEIGHT, -FOOT.ball] },
   };
 };
 export const JOINTS = {
