@@ -1,14 +1,16 @@
 import { Color, DoubleSide, MeshStandardMaterial, Vector2, Vector4 } from "three";
 import type { WebGLProgramParametersWithUniforms } from "three";
+import { brickFaces, FACES_DECLARED } from "./brickFaces";
 
 export type BrickTone = Readonly<{ color: number; share: number }>;
-export type BrickLook = Readonly<{ tones: readonly BrickTone[]; mortar: number; brick?: Readonly<{ length: number; course: number }>; joint?: number }>;
+export type BrickLook = Readonly<{ tones: readonly BrickTone[]; mortar: number; brick?: Readonly<{ length: number; course: number }>; joint?: number; oddFaces?: number; faceDepth?: number }>;
 
 export const MODULAR_BRICK = { length: 0.2032, course: 0.0677 } as const;
 export const MOST_TONES = 6;
 const JOINT_METERS = 0.01;
 const DRAWN_HINT = 0.3;
 const JOINT_DEPTH_METERS = 0.004;
+const RAGGED_METERS = 0.0035;
 const ROUGHNESS = 0.92;
 const EVENED_OUT_OVER = 5;
 
@@ -49,11 +51,17 @@ float jointShare(float at, float wide, float seen) {
   float from = at + 0.5 * wide - 0.5 * seen;
   return (jointsUpTo(from + seen, wide) - jointsUpTo(from, wide)) / seen;
 }
-`;
+${FACES_DECLARED}`;
 
 const LAID = /* glsl */ `
 vec2 brickWall = vUv / brickSize;
 vec2 brickSeen = max(fwidth(brickWall), vec2(1e-3));
+vec2 brickSlope = vec2(0.0);
+#ifndef DRAWN
+float brickNear = 1.0 - smoothstep(0.03, 0.2, brickSeen.x);
+vec2 brickRagged = vec2(brickNoise(vUv * 70.0), brickNoise(vUv * 70.0 + 57.0)) - 0.5 + 0.6 * (vec2(brickNoise(vUv * 190.0), brickNoise(vUv * 190.0 + 23.0)) - 0.5);
+brickWall += brickNear * ${RAGGED_METERS} * brickRagged / brickSize;
+#endif
 float brickShift = 0.5 * mod(floor(brickWall.y), 2.0);
 float uprightHere = jointShare(brickWall.x + brickShift, brickJoint.x, brickSeen.x);
 float uprightBoth = 0.5 * (jointShare(brickWall.x, brickJoint.x, brickSeen.x) + jointShare(brickWall.x + 0.5, brickJoint.x, brickSeen.x));
@@ -64,9 +72,18 @@ vec3 brickTone = brickToneAt(brickWall, max(brickSeen.x, brickSeen.y));
 vec3 brickFlat = mix(brickMean, brickMortar, brickJoint.x + brickJoint.y);
 vec3 brickLaid = mix(brickFlat, mix(brickTone, brickMortar, brickMortarShare), ${DRAWN_HINT});
 #else
-float brickNear = 1.0 - smoothstep(0.03, 0.2, brickSeen.x);
-brickTone *= 1.0 + brickNear * (0.16 * (brickNoise(vUv * 90.0) - 0.5) + 0.14 * (brickNoise(vUv * vec2(260.0, 340.0)) - 0.5));
-vec3 brickLaid = mix(brickTone, brickMortar, brickMortarShare);
+vec3 brickPaste = brickMortar;
+vec2 brickAcross = dFdx(vUv), brickUp = dFdy(vUv);
+if (brickNear > 0.0) {
+  float along = brickWall.x + brickShift;
+  vec2 cell = vec2(floor(along), floor(brickWall.y));
+  vec2 spot = clamp((vec2(fract(along), fract(brickWall.y)) - 0.5 * brickJoint) / (1.0 - brickJoint), 0.0, 1.0);
+  BrickFace face = brickFaceAt(cell, spot, brickAcross, brickUp);
+  brickTone *= mix(vec3(1.0), face.shade, brickNear);
+  brickSlope = face.slope * brickNear * (1.0 - brickMortarShare);
+  brickPaste *= 1.0 + brickNear * (0.3 * (brickNoise(vUv * 330.0) - 0.5) + 0.25 * (brickNoise(vUv * 120.0) - 0.5));
+}
+vec3 brickLaid = mix(brickTone, brickPaste, brickMortarShare);
 brickLaid *= 1.0 + 0.05 * (brickNoise(vUv * vec2(0.7, 0.35)) - 0.5);
 #endif
 diffuseColor.rgb *= brickLaid;
@@ -79,7 +96,7 @@ const RECESSED = /* glsl */ `#include <normal_fragment_maps>
   vec3 across = dFdx(-vViewPosition), up = dFdy(-vViewPosition);
   vec3 one = cross(up, normal), other = cross(normal, across);
   float turned = dot(across, one) * faceDirection;
-  vec3 slope = sign(turned) * (dFdx(recessed) * one + dFdy(recessed) * other);
+  vec3 slope = sign(turned) * ((dFdx(recessed) + dot(brickSlope, dFdx(vUv))) * one + (dFdy(recessed) + dot(brickSlope, dFdy(vUv))) * other);
   normal = normalize(abs(turned) * normal - slope);
 }
 #endif
@@ -131,10 +148,12 @@ export class BrickWork extends MeshStandardMaterial {
   }
 
   override onBeforeCompile(shader: WebGLProgramParametersWithUniforms): void {
-    const { tones, mortar, brick = MODULAR_BRICK, joint = JOINT_METERS } = this.look;
+    const { tones, mortar, brick = MODULAR_BRICK, joint = JOINT_METERS, oddFaces = 1, faceDepth = 1 } = this.look;
     const { steps, mean } = tonesOf(tones);
-    Object.assign(shader.uniforms, {
+    Object.assign(shader.uniforms, brickFaces, {
       brickTones: { value: steps },
+      brickOddFaces: { value: oddFaces },
+      brickFaceDepth: { value: faceDepth },
       brickMean: { value: mean },
       brickMortar: { value: new Color(mortar) },
       brickSize: { value: new Vector2(brick.length, brick.course) },

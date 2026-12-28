@@ -163,4 +163,13 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 ## Ordinary brick houses (2026-12-28)
 
 - They shared one picture of 1 m, so every wall showed the same waves from afar. `createTintedBrick` lays the new brick in shades whose mean, mortar included, is white, so each house keeps the tint it had
-- From 2 m the picture had more relief and more odd bricks than the new brick has. No photo was measured for these houses; the shades are those of the crafted red brick, `guessed` for them
+- No photo was measured for these houses; the shades are those of the crafted red brick, `guessed` for them
+
+## The faces of real bricks (2026-12-28)
+
+- The user saw that the old picture was better from close by: it is a scan of a real wall, with chipped edges, dents and scorched bricks, and brick laid by numbers was as flat as paint (a third of the unevenness of real brick)
+- `src/architecture/brickFaces.ts` takes the best of both. The scan (`red_brick_03`, already loaded for paving) holds 14 courses of 5 bricks of nearly our size. Every brick on a wall takes one of these 70 faces by its place, so nothing repeats; color and relief come from the scan, the joints stay ours with ragged edges
+- It fades out between 6 mm and 4 cm of wall to a pixel, so from afar the brick is as it was
+- `oddFaces` says how much of the color of the scanned bricks comes along: 1 for red brick, 0.2 for buildings whose tones were set beside photos. With all of it the buff brick of `Lindquist Center` turned green and red. `faceDepth` makes the faces shallower: 0.45 on `English-Philosophy Building`, which is patchy by itself
+- Tried and dropped: a duller orange on `English-Philosophy Building` makes its far walls too even. The roughness of the scan differs by a tenth only and is left out
+- Five faults of `pnpm brick` became one, the old one of the upright joints on `Lindquist Center` (0.68, at least 0.7). Cost: 0 to 1 ms a picture on this Mac in four views full of brick, on a busy computer

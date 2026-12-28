@@ -3,6 +3,7 @@ import type { MeshStandardMaterialParameters, Texture } from "three";
 import { SURFACES } from "../../assets/materials/catalog";
 import type { Rgb, SurfaceName } from "../../assets/materials/catalog";
 import { loadSurface } from "../../assets/materials/loadSurface";
+import { showBrickFaces } from "../../architecture/brickFaces";
 import { createRubbleTextures } from "../../architecture/rubble";
 import { createTintedBrick } from "../../architecture/tintedBrick";
 import { createWindowGlass } from "../../architecture/windowGlass";
@@ -24,7 +25,8 @@ const STONE_COURSES = 4;
 const STONES_PER_COURSE = 2;
 
 export async function createSurfaceMaterials(random: Random): Promise<SurfaceMaterials> {
-  const concrete = await photographed("sidewalk", 0.3);
+  const [concrete, realBrick] = await Promise.all([photographed("sidewalk", 0.3), loadSurface("mallBrick")]);
+  showBrickFaces(realBrick);
   const rubble = createRubbleTextures(random);
   return {
     brick: createTintedBrick(),
