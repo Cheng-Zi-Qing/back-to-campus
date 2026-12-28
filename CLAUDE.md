@@ -18,6 +18,7 @@
 - When you find a fault, build the tool before the fix: first make a check report it on the unfixed version, then fix it, see `docs/FEATURE.md`
 - After making or changing anything, run `pnpm inspect <school> <place> <folder>`: compare with the laser scan, check for floating and clipping, and answer its questions with the photos side by side; for a side with no photo, first open the Google Street View link it gives with the Chrome extension and look yourself, and ask the user for a screenshot only if you cannot see it
 - Polish any feature by the steps in `docs/FEATURE.md`; at the end of every round, put repeatable lessons, parts and scripts where its "Filing what was learned" table says, then report to the user
+- For anything put together from parts, settle the one base and the check that catches misfits before modelling, and accept the work yourself before showing it: "One base before the parts" and "Before the user sees it" in `docs/FEATURE.md`
 - During long automatic polishing, manage sessions, screenshots and temporary files by `docs/SESSIONS.md`
 - Always check with `pnpm check`, and do not filter its output to judge whether it passed
 - Techniques and lessons from failures are in `docs/DETAIL_PLAYBOOK.md`; add to it after every round
