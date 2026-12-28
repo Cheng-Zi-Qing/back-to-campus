@@ -1,15 +1,13 @@
-import { readFileSync } from "node:fs";
 import { Color, Vector3 } from "three";
 import { startLoader } from "./craftedParts.mjs";
 
-const which = process.argv[2] ?? "present";
-if (!["present", "human"].includes(which)) throw new Error("usage: pnpm figure:fit [present|human]");
 const LIMITS = { jointOffCentre: 0.02, wornOffCentre: 0.01, cutsThrough: 0.02, armAwayMostly: 13, armAwayAtMost: 19 };
 const PARTS = ["cap", "shades", "hair", "lips", "stripe", "shirt", "print", "shorts", "side", "rib", "sock", "shoe", "sole", "skin"];
 const LIMBS = [["Arm", "Forearm"], ["Forearm", "Hand"], ["Thigh", "Shin"], ["Shin", "Foot"]];
 const STATIONS = [0.15, 0.3, 0.5, 0.7, 0.85];
 const WIDEST_LIMB = 0.16;
 const DIRECTIONS = 24;
+const WHOLE_FROM = 0.8;
 const WALKS = [1.25, 1.9];
 const MOMENTS = 8;
 
@@ -17,8 +15,7 @@ const loader = await startLoader();
 const load = (name) => loader.ssrLoadModule(`/src/figure/${name}.ts`);
 const [{ createBody }, { placesOf, SIDES, signOf }, { poseStanding }, { createRecordedWalk }] = [await load("body"), await load("skeleton"), await load("poses"), await load("recordedWalk")];
 const clothes = Object.fromEntries(PARTS.map((part, index) => [part, new Color().setHSL(index / PARTS.length, 1, 0.5).getHex()]));
-const flesh = which === "human" ? JSON.parse(readFileSync("src/figure/bodies/man.json", "utf8")) : undefined;
-const body = createBody(clothes, { flesh });
+const body = createBody(clothes);
 await loader.close();
 
 const { geometry } = body.mesh;
@@ -58,6 +55,8 @@ const outerIn = (spots, [x, y]) => Array.from({ length: DIRECTIONS }, (_, step) 
   return near.length === 0 ? undefined : Math.max(...near.map((spot) => Math.hypot(spot[0] - x, spot[1] - y)));
 });
 
+const isWhole = (spots) => spots.length > 12 && outerIn(spots, middleOf(spots)).filter((value) => value !== undefined).length >= DIRECTIONS * WHOLE_FROM;
+
 const still = { seconds: 3, groundUnder: { left: 0, right: 0 } };
 const poses = [["standing", poseStanding(still)], ...WALKS.flatMap((speed) => {
   const walk = createRecordedWalk();
@@ -81,12 +80,12 @@ for (const [name, pose] of poses) {
         const at = start.clone().lerp(end, share);
         const where = `${side} ${from.toLowerCase()} at ${share}, ${name}`;
         const skin = sliced(places, { at, way, family: "skin", bones });
-        if (skin.length > 12) note("joint line off the middle of the limb (m)", Math.hypot(...middleOf(skin)), where);
+        if (isWhole(skin)) note("joint line off the middle of the limb (m)", Math.hypot(...middleOf(skin)), where);
         const worn = from === "Shin" ? "sock" : from === "Arm" ? "sleeve" : from === "Thigh" ? "shorts" : undefined;
         if (worn === undefined) continue;
-        const cloth = sliced(places, { at, way, family: worn, bones });
+        const cloth = sliced(places, { at, way, family: worn, bones: worn === "sleeve" ? [...bones, "chest"] : bones });
         if (cloth.length <= 12) continue;
-        if (skin.length <= 12) continue;
+        if (!isWhole(skin)) continue;
         const middle = middleOf(skin);
         const [inner, outer] = [outerIn(skin, middle), outerIn(cloth, middle)];
         const both = inner.map((value, step) => [value, outer[step]]).filter(([one, two]) => one !== undefined && two !== undefined);

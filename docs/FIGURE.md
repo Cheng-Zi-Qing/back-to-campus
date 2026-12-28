@@ -76,7 +76,7 @@ A computed walk repeats one step for ever and stays a machine, however well it i
 
 Rings can be measured and still look like pipes: they do not know what a neck or a shoulder is. The base is one [MakeHuman](https://static.makehumancommunity.org/about/license.html) body (CC0), made through the MPFB add-on for Blender, which stays on the maker's computer.
 
-**State on 2026-12-28: designed, not built.** `figure.html?human` still shows the first try, which `pnpm figure:fit human` refuses: its joints were those of another build, and it wore clothes made for the old body.
+**State on 2026-12-28: a first whole version is in the studio (`figure.html`), not yet accepted and not live.** A full-face helmet, built around the measured skull (`src/figure/helmet.ts`), replaces cap, shades and face. Two layers of cloth that lie on each other must follow the bones by one rule (`swaysAsOne` in `tools/humanBody.mjs`), or the inner one comes through the outer one in walking.
 
 | Part | Worked out from the body how | Thrown away |
 |---|---|---|
@@ -95,6 +95,6 @@ Order, each step only after the one before passes: joints and resting pose, walk
 Checks:
 
 - `tools/humanBody.py` stops when a bone is not at its mark in the body
-- `pnpm figure:fit [present|human]` slices the limbs, standing and in 16 moments of walking. The limits for the arms are what the recorded person does: 12 degrees out as a rule, 19 at most
+- `pnpm figure:fit` slices the limbs, standing and in 16 moments of walking. The limits for the arms are what the recorded person does: 12 degrees out as a rule, 19 at most
 - `src/figure/proportions.test.ts` compares with 4,082 measured men, as before
 - Not measured yet, to be added with the step they belong to: cloth against the trunk, shoe against foot, cap against skull, skating and flying. Until then they are looked at large, from the front, the side and the back
