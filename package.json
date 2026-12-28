@@ -74,6 +74,7 @@
     "sightlines": "node tools/sightlines.mjs",
     "closeup": "node tools/closeUp.mjs",
     "parked": "node tools/parked.mjs",
+    "overgrown": "node tools/overgrown.mjs",
     "map:pack": "node tools/shareMap.mjs",
     "site": "node tools/site.mjs",
     "wind": "node tools/wind.mjs",

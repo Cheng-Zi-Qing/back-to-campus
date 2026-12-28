@@ -1647,7 +1647,7 @@ College of Nursing Building at `ui`, checked with `pnpm walkways`, `pnpm buildin
 - A checklist row can be wrong about what is there. Print the laser ground as a table first: a strip two meters wide that falls 0.9 m is a flight of steps, a slow fall beside it is a ramp
 - Parts: `addWaveWall` (a low wall whose top rises and falls; with `clear` it is the seat of a curved bench), `addCurvedSteps`, `addDrapedBed` and `spotsInBed` (bark that lies on uneven ground exactly, because it is cut along the triangles of the drawn terrain). Builders in `landmarks/` take `heightAt`, never the whole terrain: the checks can call only those
 - The drawn ground has a point every 2 m. Ground lowered under a flight must start 1.2 m behind the head, and the landing must reach 4 m back, or the slope between two points shows through the steps. A test compares both
-- Make beds of bark `pavedAreas`, or blades of lawn grow through them
+- Make beds of bark `pavedAreas`, or blades of lawn grow through them; `pnpm overgrown <school>` lists every floor where they do, with its extent
 
 ## A round tower with glass, from an architect's project sheet
 
