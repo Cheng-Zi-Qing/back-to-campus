@@ -1,5 +1,6 @@
 import { BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, LOD, Mesh, MeshStandardMaterial, RedFormat, Vector4 } from "three";
 import type { Texture } from "three";
+import { GROUND_NAME } from "../architecture/groundCover";
 import type { IndoorCells } from "./buildings/volumes";
 import { createGrassBlades, GRASS_DISTANCE_GLSL, GRASS_REACH_METERS } from "../assets/grass/grassBlades";
 import type { GrassBlades } from "../assets/grass/grassBlades";
@@ -188,7 +189,7 @@ export async function createGround(map: MapPackage, { terrain, aerial, indoors }
   const [sidewalk, asphalt] = await Promise.all([loadSurface("sidewalk"), loadSurface("asphalt")]);
   for (const texture of [coverMap, roadsMap]) texture.anisotropy = 16;
   const area = asRectangle(map.summary.areaMeters);
-  const material = new MeshStandardMaterial({ roughness: 0.93, side: DoubleSide });
+  const material = new MeshStandardMaterial({ name: GROUND_NAME, roughness: 0.93, side: DoubleSide });
   const uniforms = madeOnce(() => ({
     uAerialMap: { value: aerial },
     uCoverMap: { value: coverMap },

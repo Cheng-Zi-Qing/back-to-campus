@@ -12,6 +12,7 @@ import type { WindowLights } from "../architecture/windowLights";
 import { pictureSoon } from "../assets/loadPicture";
 import { loadSurface } from "../assets/materials/loadSurface";
 import { tiledMaterial } from "../assets/materials/tiledMaterial";
+import { coverWithGround } from "../architecture/groundCover";
 import { dressIn } from "../look/dressing";
 import type { Look } from "../look/look";
 import type { RandomStreams } from "../random";
@@ -125,6 +126,7 @@ function growing({ plan }: Source, { raised, landmarkPieces, grown, look, settle
   const streets = createStreets(plan.summary, { terrain: plan.terrain, groundMaterial: ground.material, concrete: ground.concrete });
   return createGrowth([...piecesOf("crafted buildings", landmarkPieces), ...buildings.pieces, ...piecesOf("streets", streets)], { now: () => performance.now(), place: (built) => {
     for (const part of built) {
+      coverWithGround(part, ground.material);
       settle(part);
       windowLights.addToBuildings(part);
       floodlights.addLamps(part);
