@@ -20,3 +20,9 @@ def capped_roof(heights, caps):
     for inside, height in caps:
         heights = np.where(inside, np.minimum(heights, height), heights)
     return heights
+
+
+def capped_single_roof(settled, measured, one_roof):
+    if not one_roof["caps"]:
+        return settled
+    return np.where(one_roof["inside"], capped_roof(measured, one_roof["caps"]), settled)
