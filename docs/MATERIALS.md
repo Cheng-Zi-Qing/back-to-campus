@@ -1,6 +1,6 @@
 # Materials, color and light: the plan
 
-Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; of step 3 the brick is done on crafted buildings (see "The new brick"); stone and concrete are next. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
+Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; of step 3 the brick is done on crafted buildings (see "The new brick"); stone and concrete are on trial (see "Stone and concrete"). By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
 
 ## What is wrong today
 
@@ -77,6 +77,7 @@ Two other sessions are at work: one on buildings, one on the figure, flight and 
 - The stronger sun made `pnpm shadows` report 7 of 480 looks. Far shadows are drawn finer since (`src/atmosphere/sunShadows.ts`), it passes; `pnpm sky` keeps one fault of the drawn sunset that was there before
 - `pnpm daylight` rests on nine pairs, one fewer than planned: a tenth lay in the broken shade of a tree. The hour of each photo is not known, so the angle of the sun on the wall differs from ours
 - Which way of mirroring the surroundings is cheap enough for the glass is not known; see "Glass, measured"
+- **The drawn look stays simple** (the user, 2026-12-28): it lives on flat areas of color, outlines and light. New materials are for the real look; in the drawn look the stone skin does nothing and the brick keeps a faint hint of its bricks. It is not measured beside photos
 - The drawn look keeps its own light (`drawn.ownLight` in `src/atmosphere/weather.ts`) and is not part of this plan
 
 ## Light beside photos: `pnpm daylight <school> [folder]`
@@ -143,3 +144,17 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 - Before a new look is accepted, wire it behind `trial=materials` (key M); `pnpm brick <school> [folder] --trial` then measures the new one
 - Nine faults became two, both on `Lindquist Center` and close to the limit: one wall in the sun a little too even (0.53, at least 0.56), one with upright joints a little too weak (0.68, at least 0.7). Making the first better makes its far walls too patchy. The limits were not changed
 - Cost on this Mac at 1.5 times sharpness: 0.1 to 0.8 ms a picture less than the old brick in four views full of brick
+
+## Stone and concrete (2026-12-28)
+
+- **Too yellow.** Ten walls of five buildings, each beside the paving of the same photo (red to blue of the wall, divided by the same of the paving): photos 0.95 in the middle, 0.87 to 1.03 for half of them, ours 1.17. Never compare the color of a wall with a photo by itself: paving is 1.0 in the photos of 2015 and up to 1.7 in those of 2024. A first look at two photos of 2015 seemed to say that our light is yellow; it is not. `Pomerantz Family Pavilion` has one material on all sides, and only its shaded side showed the fault, because strong light washes color out
+- **Too clean.** Poured concrete in the photos has pits, runs of water and clouds; ours was one flat color. Precast panels and dressed stone are nearly clean in the photos too
+- **Joints break into dashes** from 30 m on: they are strips 3.5 cm wide built as geometry, thinner than a pixel. Not changed, belongs to the buildings session
+- `src/architecture/stoneSkin.ts` puts a skin over the material a building already has: less yellow at the same lightness, stains by the place on the wall, more for poured concrete than for dressed stone. Color and pictures of the building stay below it. How strong the stains are was set by eye and by the check; where on a wall they are is `guessed`
+- On trial with `trial=materials` and key M in the school's `landmarks/materialRenewal.ts`, by the name of the material. Left out: materials that glow, that are transparent, or that have a weathering of their own, such as the limestone of the Pentacrest
+- Four faults became two, both close to the limit of 0.56: the sunny south side of `Pomerantz Family Pavilion` (0.50 times the stains of the photo) and the column of `Blank Honors Center` (0.52). More stains made the shaded side of the first look dirty. The column had passed with square pits, which looked like confetti from close by: look at a wall from 2 m too, not only from the camera of the photo
+
+## Stone and concrete beside photos: `pnpm stone <school> [folder] [--trial]`
+
+- `schools/<school>/golden/stone.json` holds the walls and, for each, a patch of paving in the same picture, for the photo and for ours. `pnpm stone --photos <school> <folder with photos>` reads the photos again
+- It reports when our middle wall is yellower or bluer beside the paving than the middle half of the photos, and when a wall marked `isStained` has less than 1 / 1.8 or more than 1.8 times the stains of its photo. Walls with leaves, shadows or joints that differ from the photo are not judged for stains
