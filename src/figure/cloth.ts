@@ -1,17 +1,26 @@
 import { Float32BufferAttribute, MeshStandardMaterial } from "three";
-import type { BufferGeometry } from "three";
+import type { BufferGeometry, DataTexture } from "three";
+import { CLOTH_ROW } from "./swungCloth";
 
 export const WORN = "aWorn";
-const KINDS = { skin: [0, 0], shoe: [0.25, 0], print: [0.4, 0], draped: [1, 0], shorts: [0.85, 0], knit: [1, 0] } as const satisfies Readonly<Record<string, readonly [weave: number, creases: number]>>;
+const HUNG = { on: "aHungOn", by: "aHungBy" } as const;
+const KINDS = { skin: 0, shoe: 0.25, print: 0.4, draped: 1, shorts: 0.85, knit: 1 } as const satisfies Readonly<Record<string, number>>;
 export type Kind = keyof typeof KINDS;
 
-export function worn(kind: Kind, part: BufferGeometry): BufferGeometry {
+export function worn(kind: Kind, part: BufferGeometry, looks: "out" | "in" = "out"): BufferGeometry {
   const { count } = part.getAttribute("position");
-  return part.setAttribute(WORN, new Float32BufferAttribute(Array.from({ length: count }, () => KINDS[kind]).flat(), 2));
+  if (!part.hasAttribute(HUNG.on)) for (const name of [HUNG.on, HUNG.by]) part.setAttribute(name, new Float32BufferAttribute(new Float32Array(count * 3), 3));
+  return part.setAttribute(WORN, new Float32BufferAttribute(Array.from({ length: count }, () => (looks === "in" ? -KINDS[kind] : KINDS[kind])), 1));
 }
 
-const PASSED_ON = "varying vec3 vRest;\nvarying vec2 vWorn;";
-const CREASES = /* glsl */ `
+export type Held = readonly (readonly [point: number, share: number])[];
+export function hungOn(part: BufferGeometry, held: readonly Held[]): BufferGeometry {
+  const three = (pick: 0 | 1): readonly number[] => held.flatMap((own) => [0, 1, 2].map((slot) => own[slot]?.[pick] ?? 0));
+  return part.setAttribute(HUNG.on, new Float32BufferAttribute(three(0), 3)).setAttribute(HUNG.by, new Float32BufferAttribute(three(1), 3));
+}
+
+const PASSED_ON = "varying vec3 vRest;\nvarying float vWorn;";
+const NOISE = /* glsl */ `
 float wornHash(vec3 cell) {
   vec3 spread = fract(cell * 0.1031);
   spread += dot(spread, spread.zyx + 31.32);
@@ -24,51 +33,41 @@ float wornNoise(vec3 at) {
   return mix(
     mix(mix(wornHash(cell), wornHash(cell + vec3(1, 0, 0)), part.x), mix(wornHash(cell + vec3(0, 1, 0)), wornHash(cell + vec3(1, 1, 0)), part.x), part.y),
     mix(mix(wornHash(cell + vec3(0, 0, 1)), wornHash(cell + vec3(1, 0, 1)), part.x), mix(wornHash(cell + vec3(0, 1, 1)), wornHash(cell + vec3(1, 1, 1)), part.x), part.y), part.z);
-}
-float creaseOf(float noise) {
-  float off = (noise - 0.5) / 0.17;
-  return exp(-off * off);
-}
-float creasesAt(vec3 rest) {
-  vec3 at = rest + 0.035 * vec3(wornNoise(rest * 8.0), wornNoise(rest * 8.0 + 17.0), wornNoise(rest * 8.0 + 41.0));
-  float hanging = creaseOf(wornNoise(vec3(at.x * 13.0, at.y * 4.0, at.z * 13.0)));
-  float pulled = creaseOf(wornNoise(vec3(at.x * 7.0 + at.y * 15.0, at.y * 5.0 - at.x * 9.0, at.z * 9.0) + 7.0));
-  float small = wornNoise(at * vec3(34.0, 20.0, 34.0) + 3.0);
-  return 0.0075 * hanging + 0.006 * pulled + 0.0016 * small;
-}`;
-const TILTED = /* glsl */ `
-if (vWorn.y > 0.0) {
-  vec3 besideX = dFdx(vRest);
-  vec3 besideY = dFdy(vRest);
-  vec2 rises = vec2(creasesAt(vRest + besideX), creasesAt(vRest + besideY)) - depthOfCreases;
-  vec3 alongX = dFdx(-vViewPosition);
-  vec3 alongY = dFdy(-vViewPosition);
-  vec3 acrossX = cross(alongY, normal);
-  vec3 acrossY = cross(normal, alongX);
-  float area = dot(alongX, acrossX) * faceDirection;
-  normal = normalize(abs(area) * normal - vWorn.y * sign(area) * (rises.x * acrossX + rises.y * acrossY));
 }`;
 const COLORED = /* glsl */ `
-float depthOfCreases = vWorn.y > 0.0 ? creasesAt(vRest) : 0.0;
 float threadSeen = 1.0 - smoothstep(0.0004, 0.0016, length(fwidth(vRest)));
 float thread = sin(vRest.y * 3900.0) * sin((vRest.x + vRest.z) * 3100.0);
 float blotches = wornNoise(vRest * 55.0) - 0.5;
-diffuseColor.rgb *= 1.0 + 0.09 * thread * threadSeen * vWorn.x;
-diffuseColor.rgb *= mix(vec3(1.0) + blotches * vec3(0.05, 0.1, 0.1), vec3(1.0), step(0.1, vWorn.x));
-diffuseColor.rgb *= mix(1.0, 0.74 + 0.26 * smoothstep(0.001, 0.009, depthOfCreases), vWorn.y);`;
+diffuseColor.rgb *= 1.0 + 0.09 * thread * threadSeen * vWorn;
+diffuseColor.rgb *= mix(vec3(1.0) + blotches * vec3(0.05, 0.1, 0.1), vec3(1.0), step(0.1, vWorn));`;
 const FUZZ = /* glsl */ `
 float turnedAway = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
-diffuseColor.rgb += vWorn.x * 0.05 * pow(turnedAway, 3.0) * (vec3(0.35) + diffuseColor.rgb);`;
+diffuseColor.rgb += vWorn * 0.05 * pow(turnedAway, 3.0) * (vec3(0.35) + diffuseColor.rgb);`;
 
-export function wornMaterial(): MeshStandardMaterial {
+const SWUNG = /* glsl */ `
+vec3 swungAway = vec3(0.0);
+vec3 swungTilt = vec3(0.0);
+int tiltsFrom = textureSize(swungCloth, 0).y / 2;
+for (int slot = 0; slot < 3; slot++) {
+  if (${HUNG.by}[slot] <= 0.0) continue;
+  int point = int(${HUNG.on}[slot] + 0.5);
+  ivec2 cell = ivec2(point % ${CLOTH_ROW}, point / ${CLOTH_ROW});
+  swungAway += texelFetch(swungCloth, cell, 0).xyz * ${HUNG.by}[slot];
+  swungTilt += texelFetch(swungCloth, cell + ivec2(0, tiltsFrom), 0).xyz * ${HUNG.by}[slot];
+}
+objectNormal = normalize(objectNormal + swungTilt * (${WORN} < 0.0 ? -1.0 : 1.0));`;
+
+export function wornMaterial(swungCloth: DataTexture): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 1 });
   material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>\nattribute vec2 ${WORN};\n${PASSED_ON}`)
-      .replace("#include <begin_vertex>", `#include <begin_vertex>\nvRest = position;\nvWorn = ${WORN};`);
-    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${PASSED_ON}\n${CREASES}`)
+    shader.uniforms["swungCloth"] = { value: swungCloth };
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>\nattribute float ${WORN};\nattribute vec3 ${HUNG.on};\nattribute vec3 ${HUNG.by};\nuniform highp sampler2D swungCloth;\n${PASSED_ON}`)
+      .replace("#include <begin_vertex>", `#include <begin_vertex>\ntransformed += swungAway;\nvRest = position;\nvWorn = abs(${WORN});`)
+      .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>\n${SWUNG}`);
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${PASSED_ON}\n${NOISE}`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${COLORED}`)
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(0.56, 0.94, vWorn.x);")
-      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${TILTED}\n${FUZZ}`);
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(0.56, 0.94, vWorn);")
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${FUZZ}`);
   };
   return material;
 }

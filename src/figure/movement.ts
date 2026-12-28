@@ -8,11 +8,12 @@ import { createRecordedWalk } from "./recordedWalk";
 import { blendPoses } from "./skeleton";
 import type { Pose } from "./skeleton";
 import { WHEELS_AT } from "./skateboard";
+import type { Swing } from "./swungCloth";
 
 type Place = Readonly<{ x: number; y: number; z: number }>;
 export type Moment = Readonly<{ motion: Motion; spot: Place; heading: number; seconds: number; room?: number }>;
 export type GroundUnder = (x: number, z: number, fromY: number) => number;
-export type Stance = Readonly<{ pose: Pose; place: Vector3; turn: Quaternion; riding: number; flying: number; deckRoll: number; wheelRoll: number }>;
+export type Stance = Readonly<{ pose: Pose; place: Vector3; turn: Quaternion; riding: number; flying: number; deckRoll: number; wheelRoll: number; swing: Swing }>;
 type Shares = Readonly<{ walk: number; ride: number; fly: number; leap: number; sideways: number }>;
 
 const { clamp, damp, lerp, smoothstep } = MathUtils;
@@ -111,6 +112,7 @@ export function createMovement(groundUnder: GroundUnder, walk: Walk = "computed"
     const leaping = shares.leap > 0.002 ? blendPoses(riding, poseLeaping(motion.velocity.y / 3), shares.leap * (1 - shares.ride)) : riding;
     const swing = 0.1 + 0.32 * clamp(speed / FASTEST_FLIGHT, 0, 1);
     const pose = shares.fly > 0.002 ? blendPoses(leaping, poseFlying({ seconds: clock, swing, sideSwing: 0 }), shares.fly) : leaping;
-    return { pose, place, turn, riding: shares.ride, flying: shares.fly, deckRoll: boardRollOf(lean) + across, wheelRoll: leaning + across };
+    const swinging = walk === "recorded" ? shares.walk * (1 - shares.ride) * (1 - shares.leap) * (1 - shares.fly) : 0;
+    return { swing: { along: recorded.along(), share: swinging }, pose, place, turn, riding: shares.ride, flying: shares.fly, deckRoll: boardRollOf(lean) + across, wheelRoll: leaning + across };
   };
 }

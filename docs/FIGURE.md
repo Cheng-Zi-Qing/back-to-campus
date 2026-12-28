@@ -98,3 +98,20 @@ Checks:
 - `pnpm figure:fit` slices the limbs, standing and in 16 moments of walking. The limits for the arms are what the recorded person does: 12 degrees out as a rule, 19 at most
 - `src/figure/proportions.test.ts` compares with 4,082 measured men, as before
 - Not measured yet, to be added with the step they belong to: cloth against the trunk, shoe against foot, cap against skull, skating and flying. Until then they are looked at large, from the front, the side and the back
+
+## Cloth in walking
+
+Springs were tried twice and refused by the user: cloth that swings back looks like rubber. Cotton hardly stretches, hangs straight from the shoulders and stops at once; what looks alive are its folds, and those come only from a real solver. So the clothes are simulated once in Blender on the recorded walk and played back.
+
+After changing the body, the clothes or `clips/walk.json`, make them again, in this order, with a folder for the work outside the repository:
+
+1. `node tools/humanBody.mjs <dressed.json> src/figure/bodies <folder>/whole.json`
+2. `node tools/clothPoses.mjs <folder>/whole.json <folder>`: the moving body for Blender
+3. `blender -b --python tools/clothMotion.py -- <folder>`: walks twice, keeps the second round, stops when the cloth is torn away
+4. `node tools/clothPack.mjs <folder> src/figure/clips/walkCloth.json`: 18 shapes, and how far off they are
+
+`swungCloth.test.ts` fails when the cloth belongs to another body, jumps, or lets shorts or arms through the shirt. What went wrong on the way:
+
+- A solver that throws cloth away has points on top of each other (cuts for stripes) or cloth pinched between arm and chest: merge the points, hold the pinched seams
+- Two layers need more room between them than the packing is off, or the inner one shows
+- Letters are held by the triangle of cloth under them, not by the nearest point

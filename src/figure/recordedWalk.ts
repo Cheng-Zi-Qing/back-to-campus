@@ -37,7 +37,9 @@ const footBetween = (feet: Four<Foot>, share: number): Foot => {
   return { ankle: placeBetween(feet.map(({ ankle }) => ankle) as unknown as Four<Vector3>, share), turn: from.turn.clone().slerp(to.turn, share), toes: MathUtils.lerp(from.toes ?? 0, to.toes ?? 0, share) };
 };
 
-export function createRecordedWalk(): (step: Step) => Pose {
+export type RecordedWalk = ((step: Step) => Pose) & Readonly<{ along: () => number }>;
+
+export function createRecordedWalk(): RecordedWalk {
   const frames = clip.frames.map(frameOf);
   const frameAt = (index: number): Frame => requirePresent(frames[((index % frames.length) + frames.length) % frames.length], "recorded pose");
   const sunkBy = new Map<number, readonly number[]>();
@@ -65,7 +67,7 @@ export function createRecordedWalk(): (step: Step) => Pose {
     return soft;
   }
 
-  return ({ moved, speed, groundUnder, crouch = 0 }) => {
+  const step = ({ moved, speed, groundUnder, crouch = 0 }: Step): Pose => {
     const stride = Math.round(clamp(Math.sqrt(speed / OWN_SPEED), STRIDE.least, STRIDE.most) * FINENESS) / FINENESS;
     along = (along + (moved / (clip.meters * stride)) * frames.length) % frames.length;
     const [index, share] = [Math.floor(along), along % 1];
@@ -81,4 +83,5 @@ export function createRecordedWalk(): (step: Step) => Pose {
     const upper = Object.fromEntries(UPPER.map((bone) => [bone, from.upper[bone].clone().slerp(to.upper[bone], share)])) as UpperBody;
     return standOn({ hips, feet, upper });
   };
+  return Object.assign(step, { along: () => along });
 }

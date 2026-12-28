@@ -9,6 +9,8 @@ import { joined, loft } from "./loft";
 import type { Ring, Weights } from "./loft";
 import { ASIDE, BINDS, BONES, FOOT, JOINT, JOINTS, OWN_FOOT, SIDES, signOf } from "./skeleton";
 import type { Bone, Pose, Side } from "./skeleton";
+import { createSwungCloth } from "./swungCloth";
+import type { Swing } from "./swungCloth";
 
 const { smoothstep } = MathUtils;
 export const CLOTHES = { cap: 0x292a2e, shades: 0xd89c28, hair: 0x2b1d14, lips: 0xa8685a, stripe: 0xdfa011, shirt: 0x303136, print: 0xdfa011, shorts: 0xd6980f, side: 0x2e2f34, rib: 0x2a2b2f, sock: 0xdedbd3, shoe: 0xdcd8ce, sole: 0xe0dcd2, skin: 0xc68e6c } as const;
@@ -68,7 +70,7 @@ function shoe(side: Side, clothes: Clothes): readonly BufferGeometry[] {
   return [worn("shoe", sole), worn("shoe", upper), worn("knit", collar)].map((part) => part.applyMatrix4(onFoot(side)));
 }
 
-export type FigureBody = Readonly<{ mesh: SkinnedMesh; bones: Readonly<Record<Bone, ThreeBone>>; take: (pose: Pose) => void }>;
+export type FigureBody = Readonly<{ mesh: SkinnedMesh; bones: Readonly<Record<Bone, ThreeBone>>; take: (pose: Pose, swing?: Swing) => void }>;
 
 type Parts = readonly (readonly BufferGeometry[])[];
 export const bodySteps = (clothes: Clothes = CLOTHES): readonly (() => readonly BufferGeometry[])[] => [() => dressed(manBody, clothes), ...SIDES.map((side) => () => shoe(side, clothes))];
@@ -79,7 +81,8 @@ function restingAt(bone: Bone): Matrix4 {
 }
 
 export function createBody(clothes: Clothes = CLOTHES, parts: Parts = bodySteps(clothes).map((make) => make())): FigureBody {
-  const mesh = new SkinnedMesh(joined(parts.flat()), wornMaterial());
+  const cloth = createSwungCloth(manBody);
+  const mesh = new SkinnedMesh(joined(parts.flat()), wornMaterial(cloth.texture));
   const bones = Object.fromEntries(BONES.map((name) => [name, Object.assign(new ThreeBone(), { name })])) as Record<Bone, ThreeBone>;
   for (const name of BONES) {
     const { parent, at: [x, y, z] } = JOINTS[name];
@@ -96,7 +99,8 @@ export function createBody(clothes: Clothes = CLOTHES, parts: Parts = bodySteps(
   return {
     mesh,
     bones,
-    take: ({ hips, turns }) => {
+    take: ({ hips, turns }, swing = { along: 0, share: 0 }) => {
+      cloth.swing(swing);
       bones.hips.position.copy(hips);
       for (const name of BONES) bones[name].quaternion.copy(turns[name]);
     },

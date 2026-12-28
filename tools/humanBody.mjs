@@ -2,8 +2,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Matrix4, Quaternion, Vector3 } from "three";
 
-const [source, folder] = process.argv.slice(2);
-if (folder === undefined) throw new Error("usage: node tools/humanBody.mjs <dressed.json from tools/humanBody.py> <folder for man.json and joints.json>");
+const [source, folder, wholeSkin] = process.argv.slice(2);
+if (folder === undefined) throw new Error("usage: node tools/humanBody.mjs <dressed.json from tools/humanBody.py> <folder for man.json and joints.json> [file for the whole skin, which the cloth bumps into]");
 const BONES = ["hips", "spine", "chest", "neck", "head", "leftArm", "leftForearm", "leftHand", "rightArm", "rightForearm", "rightHand", "leftThigh", "leftShin", "leftFoot", "rightThigh", "rightShin", "rightFoot", "leftToe", "rightToe"];
 const TALL = 1.78;
 const SOLE = 0.022;
@@ -140,3 +140,7 @@ writeFileSync(path.join(folder, "joints.json"), `${JSON.stringify({
 }, (_, value) => (typeof value === "number" ? round(value) : value), 1)}\n`);
 writeFileSync(path.join(folder, "man.json"), `${JSON.stringify({ made: { with: "MakeHuman base mesh and targets through MPFB 2.0.18", license: "CC0" }, rounding: ROUNDS_TO, sharesOf: SHARES_OF, pieces: Object.fromEntries(Object.entries(pieces).map(([name, piece]) => [name, packed(name, piece)])) })}\n`);
 process.stdout.write(`hips ${hips.toFixed(3)} (in the body ${joint.thigh_r.y.toFixed(3)}), knee ${knee.toFixed(3)}, ankle ${ankle.toFixed(3)}, upper arm ${(joint.upperarm_r.y - elbow).toFixed(3)}, forearm ${long("lowerarm_r", "hand_r").toFixed(3)}; foot ${(footLong.to - footLong.from).toFixed(3)} long, ${(footWide.to - footWide.from).toFixed(3)} wide, turned out ${(yaw * 57.3).toFixed(0)}; bridge of the nose ${bridge.y.toFixed(3)}, ${bridge.z.toFixed(3)}\n`);
+if (wholeSkin !== undefined) {
+  const at = pieces.skin.places.map(ours);
+  writeFileSync(wholeSkin, JSON.stringify({ places: at.map((place) => place.toArray()), held: pieces.skin.weights.map((own, index) => sharesOf(own, at[index], "skin")), faces: pieces.skin.faces }));
+}

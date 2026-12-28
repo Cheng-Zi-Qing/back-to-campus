@@ -71,7 +71,7 @@ export function createFigure(groundUnder: GroundUnder, { clothes, body = createB
     group,
     follow: (moment, sun) => {
       const stance = move(moment);
-      body.take(stance.pose);
+      body.take(stance.pose, stance.swing);
       const press = becomeBird(moment, stance);
       placeBoard(stance);
       group.updateMatrixWorld(true);
