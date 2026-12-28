@@ -5,10 +5,11 @@ import { brickFaults, brickOf, lightIn } from "./brickFaults.mjs";
 import { launch, moveTo, openMap, turnTo } from "./openMap.mjs";
 import { pixelsIn } from "./pixelsIn.mjs";
 
-const args = process.argv.slice(2);
+const isTrial = process.argv.includes("--trial");
+const args = process.argv.slice(2).filter((arg) => arg !== "--trial");
 const isReadingPhotos = args[0] === "--photos";
 const [schoolId, folder] = isReadingPhotos ? args.slice(1) : args;
-if (!schoolId || (isReadingPhotos && !folder)) throw new Error("usage: pnpm brick <school> [folder for the pictures], or pnpm brick --photos <school> <folder with photos>");
+if (!schoolId || (isReadingPhotos && !folder)) throw new Error("usage: pnpm brick <school> [folder for the pictures] [--trial], or pnpm brick --photos <school> <folder with photos>");
 const SETTLE_MS = 3000;
 const ONLY_THE_CAMPUS = "body>*:not(#stage):not(canvas){visibility:hidden!important}#stage,#stage *{visibility:visible!important}";
 const golden = (name) => `schools/${schoolId}/golden/${name}.json`;
@@ -61,7 +62,7 @@ async function lookAtOurs(page) {
 
 const startOf = ({ eye, compass }) => `${eye[0]},${eye[2]},${(-compass * Math.PI) / 180},0`;
 const browser = await launch();
-const page = await openMap(browser, { schoolId, pose: startOf(sightOf(walls[0])), isInspected: true });
+const page = await openMap(browser, { schoolId, pose: startOf(sightOf(walls[0])), isInspected: true, isTrial });
 await page.waitForFunction(() => window.campusInspector !== undefined);
 await page.addStyleTag({ content: ONLY_THE_CAMPUS });
 await turnTo(page, "day");

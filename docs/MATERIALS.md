@@ -120,7 +120,7 @@ The panes of our picture were used as a stencil on the photo taken from the same
 
 Walls in our picture beside the photo from the same camera. Three causes, on different buildings:
 
-- **Our bricks are too big.** On `English-Philosophy Building` a course is about 7 pixels high and a brick 20 long in the photo, ours about 10 and 32. Ours are drawn 0.1 m by 0.3 m, so the real ones are near 0.068 m by 0.2 m: the common American modular brick (three courses in 8 inches, 8 inches long, joints included; the rule is from memory, the pixels agree with it). Six kinds of brick in the campus are drawn 0.1 m by 0.28 to 0.42 m
+- **Our bricks are too big.** On `English-Philosophy Building` a course is about 7 pixels high and a brick 20 long in the photo, ours about 9.5 and 32. Ours are drawn 0.08 m by 0.27 to 0.32 m there, which makes the real ones about 0.06 m by 0.18 m; on `Lindquist Center` the same comparison gives 0.068 m for a course. The common American modular brick is 0.0677 m by 0.2032 m with its joints (from memory, not looked up) and has the same proportion, so that size is used for all; whether `English-Philosophy Building` has a smaller one is not settled. Six kinds of brick in the campus are drawn 0.1 m by 0.28 to 0.42 m
 - **The joints cannot be seen.** In the photos the mortar is lighter than the brick, upright as well as level, and every course is shifted by half a brick. Ours has mortar nearly as dark as the brick, bricks of random length and joints at random places, so that bricks of one shade run together into long dashes
 - **The pattern repeats** on `Chemistry Building`: its red brick is one picture of 1 m by 1 m (`mallBrick`), tinted per building, as on most red brick buildings. `Lindquist Center` has its own colors on a sheet of 8 m and does not repeat visibly
 
@@ -133,3 +133,12 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 - **Repeats**: the wall is moved over itself; how much alike it is at the best place. Photos reach 0.40, a picture laid side by side 0.95 and more; at most 0.75
 - **Upright joints**: steps in light across beside steps down. At least 0.7 times the photo
 - The limits 1.8, 0.75 and 0.7 are chosen by us so that walls which look right pass and walls which look wrong do not. On the walls as they were it reports nine faults on `Lindquist Center` and `Chemistry Building`, and none on `Campus Recreation and Wellness Center`
+
+## The new brick: `src/architecture/brickWork.ts`
+
+- `BrickWork` is a material without pictures: the shade of every brick is picked by its place on the wall, out of up to six tones with their shares, so nothing repeats. A building may tint its own copy with `clone()` like any other material
+- Every course is shifted by half a brick. Joints are averaged over the size of a pixel, so they fade out with distance and do not flicker. Tones are averaged over neighboring courses and run into their mean far away
+- Tones and mortar of a building are in the school, `landmarks/brickLooks.ts`. They were set by eye beside the photos, with the mean color of the wall kept about as it was
+- Trial on `Lindquist Center`, `Chemistry Building` and `English-Philosophy Building`: `trial=materials` in the address, key M; `pnpm brick <school> [folder] --trial` measures the new one
+- Nine faults became two, both on `Lindquist Center` and close to the limit: one wall in the sun a little too even (0.53, at least 0.56), one with upright joints a little too weak (0.68, at least 0.7). Making the first better makes its far walls too patchy. The limits were not changed
+- Cost on this Mac at 1.5 times sharpness: 0.1 to 0.8 ms a picture less than the old brick in four views full of brick
