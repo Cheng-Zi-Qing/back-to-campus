@@ -61,6 +61,11 @@ SLOPE_REACHES = (2, 1)
 FEWEST_SLOPES = 6
 LEVEL_SLOPE = 0.12
 LEVEL_SHARE = 0.4
+LARGE_KINDS = ("campus", "shop", "block", "apartment", "industrial")
+MOST_LEVELS = 2
+SAME_LEVEL = 0.2
+SHARE_ON_LEVELS = 0.6
+FEWEST_HEIGHTS = 12
 SHEER = 1.6
 LEAST_ROOF_SHARE = 0.12
 SAME_MIDDLE = 1.0
@@ -199,6 +204,18 @@ def is_pitched(heights, inside):
     return slopes is not None and bool(np.mean(slopes < LEVEL_SLOPE) < LEVEL_SHARE)
 
 
+def has_level_roofs(kind, heights, inside):
+    core = ndimage.binary_erosion(inside, np.ones((3, 3)))
+    left = np.sort(heights[core])
+    if kind not in LARGE_KINDS or len(left) < FEWEST_HEIGHTS:
+        return False
+    for _ in range(MOST_LEVELS):
+        crowd = np.searchsorted(left, left + SAME_LEVEL, side="right") - np.arange(len(left))
+        lowest = int(crowd.argmax()) if len(left) else 0
+        left = np.concatenate([left[:lowest], left[lowest + (crowd[lowest] if len(left) else 0) :]])
+    return bool(1 - len(left) / core.sum() >= SHARE_ON_LEVELS)
+
+
 def has_one_roof(kind, heights, inside):
     return kind in ("house", "skywalk") or (kind == "apartment" and is_pitched(heights, inside))
 
@@ -266,7 +283,7 @@ def describe(summary, tags, school, layers):
         photo, covered = window_of(building["ring"], summary["aerialMeters"], layers["aerial"].shape[:2])
         corner = (summary["areaMeters"]["west"] + spot[1].start, summary["areaMeters"]["north"] + spot[0].start)
         name = public_name(building["name"], school, building["id"])
-        pitched = is_sloped(name, is_pitched(layers["roofs"][spot], inside), school)
+        pitched = is_sloped(name, is_pitched(layers["roofs"][spot], inside) and not has_level_roofs(kind, layers["roofs"][spot], inside), school)
         street = school.get("frontsToward", {}).get(building["name"]) or nearest_street(building, summary["lines"], alleys if kind == "garage" else streets)
         year = re.match(r"\d{4}", own_tags.get("start_date", ""))
         described.append({
