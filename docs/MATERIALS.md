@@ -1,6 +1,6 @@
 # Materials, color and light: the plan
 
-Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; step 3 has begun with the brick (see "Brick, measured"). By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
+Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; of step 3 the brick is done on crafted buildings (see "The new brick"); stone and concrete are next. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
 
 ## What is wrong today
 
@@ -139,6 +139,7 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 - `BrickWork` is a material without pictures: the shade of every brick is picked by its place on the wall, out of up to six tones with their shares, so nothing repeats. A building may tint its own copy with `clone()` like any other material
 - Every course is shifted by half a brick. Joints are averaged over the size of a pixel, so they fade out with distance and do not flicker. Tones are averaged over neighboring courses and run into their mean far away
 - Tones and mortar of a building are in the school, `landmarks/brickLooks.ts`. They were set by eye beside the photos, with the mean color of the wall kept about as it was
-- Trial on `Lindquist Center`, `Chemistry Building` and `English-Philosophy Building`: `trial=materials` in the address, key M; `pnpm brick <school> [folder] --trial` measures the new one
+- The user saw it on three buildings beside the old one and accepted it on 2026-12-27. In the school it replaces the shared red brick with all its tints, the buff and the taupe brick, and the brick of `Lindquist Center` and `English-Philosophy Building`. Colors were compared on 24 buildings before and after. Not changed yet: brick of ordinary houses (`src/world/buildings/surfaces.ts`), and buildings with a brick of their own such as `Campus Recreation and Wellness Center`. Brick paving on the ground keeps its picture
+- Before a new look is accepted, wire it behind `trial=materials` (key M); `pnpm brick <school> [folder] --trial` then measures the new one
 - Nine faults became two, both on `Lindquist Center` and close to the limit: one wall in the sun a little too even (0.53, at least 0.56), one with upright joints a little too weak (0.68, at least 0.7). Making the first better makes its far walls too patchy. The limits were not changed
 - Cost on this Mac at 1.5 times sharpness: 0.1 to 0.8 ms a picture less than the old brick in four views full of brick
