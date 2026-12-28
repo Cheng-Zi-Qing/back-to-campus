@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { besideStoneFaults, measureBesideStone } from "./brickBesideStone.mjs";
 import { brickFaults, brickOf, closeFaults, faceOf, lightIn } from "./brickFaults.mjs";
 import { pixelsIn } from "./pixelsIn.mjs";
 import { compareWalls, pairOf } from "./wallsBeside.mjs";
@@ -21,5 +22,12 @@ await compareWalls({
   heading: "ours (photo): patchy, alike when moved, upright beside level joints",
   lineOf: (wall) => `${pairOf(wall, "uneven")}  ${pairOf(wall, "repeat")}  ${pairOf(wall, "joints")}  ${wall.place}, ${wall.view}`,
   faultsOf: brickFaults,
+  stone: {
+    measurePhoto: (pixels, size, { photoBox, photoStone }) => measureBesideStone(pixels, size, { wall: photoBox, stone: photoStone }),
+    measureOurs: (pixels, size, { ourBox, ourStone }) => measureBesideStone(pixels, size, { wall: ourBox, stone: ourStone }),
+    heading: "ours (photo), beside the stone of the same picture: red, light of the joints beside the bricks",
+    lineOf: (wall) => `${pairOf(wall, "red")}  ${wall.areJointsSeen ? pairOf(wall, "joints") : "not judged   "}  ${wall.place}, ${wall.view}`,
+    faultsOf: besideStoneFaults,
+  },
   closeBy,
 });
