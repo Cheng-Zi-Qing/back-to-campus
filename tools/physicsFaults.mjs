@@ -7,6 +7,7 @@ const STILL = { forward: 0, right: 0, heading: 0, isRunning: false, isJumping: f
 const DROP = 3;
 const ARRIVED = 0.9;
 const GETS_OFF_AFTER = 1.5;
+const SETTLES_SECONDS = 0.2;
 const PATIENCE = 5.25;
 const SEARCH = { cell: 0.8, turns: 8, seconds: 0.75, most: 900, reach: 45 };
 const PROGRESS = 0.25;
@@ -29,6 +30,34 @@ export function pushAgainst(body, { x, z, radius, turn = 0 }) {
     nearest = Math.min(nearest, apart(here, { x, z }));
   }
   return nearest < radius;
+}
+
+const TREAD = { least: 0.15, most: 1.5, area: 0.08, level: 0.97, sunk: 0.12, from: 2, seconds: 1.6 };
+const sideOf = ([ax, az], [bx, bz], { x, z }) => (bx - ax) * (z - az) - (bz - az) * (x - ax);
+const isOnTread = ({ corners: [a, b, c] }, spot) => {
+  const sides = [sideOf(a, b, spot), sideOf(b, c, spot), sideOf(c, a, spot)];
+  return sides.every((side) => side >= 0) || sides.every((side) => side <= 0);
+};
+
+export function treadsOf({ corners }, groundAt) {
+  return Array.from({ length: corners.length / 9 }, (_, face) => [0, 3, 6].map((at) => corners.slice(face * 9 + at, face * 9 + at + 3))).flatMap(([a, b, c]) => {
+    const [u, v] = [b.map((value, axis) => value - a[axis]), c.map((value, axis) => value - a[axis])];
+    const normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const long = Math.hypot(...normal);
+    const [x, y, z] = [0, 1, 2].map((axis) => (a[axis] + b[axis] + c[axis]) / 3);
+    const above = y - groundAt(x, z);
+    return long / 2 >= TREAD.area && normal[1] / long > TREAD.level && above > TREAD.least && above < TREAD.most ? [{ x, y, z, slope: { x: -normal[0] / normal[1], z: -normal[2] / normal[1] }, corners: [a, b, c].map(([atX, , atZ]) => [atX, atZ]) }] : [];
+  });
+}
+
+export function sinksInto(body, tread, turn) {
+  const start = { x: tread.x + Math.sin(turn) * TREAD.from, z: tread.z + Math.cos(turn) * TREAD.from };
+  if (apart(body.place(start), start) > 0.5) return undefined;
+  return ticks(TREAD.seconds).some(() => {
+    const here = body.step({ ...STILL, forward: 1, heading: turn });
+    const top = tread.y + tread.slope.x * (here.x - tread.x) + tread.slope.z * (here.z - tread.z);
+    return here.y < top - TREAD.sunk && isOnTread(tread, here);
+  });
 }
 
 const FLY_TICKS = 100;
@@ -127,6 +156,7 @@ export function measureFall(body, spot) {
 
 export function walkInto(body, { from, to }) {
   let here = body.place(from);
+  for (const _ of ticks(SETTLES_SECONDS)) here = body.step(STILL);
   const start = here;
   let jump = 0;
   for (const _ of ticks(HILL_SECONDS)) {

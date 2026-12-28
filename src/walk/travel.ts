@@ -1,6 +1,7 @@
 import { HOVERING } from "../motion/hawk";
 import type { Velocity } from "../motion/hawk";
 import type { Way } from "../motion/ways";
+import type { Solid } from "../physics/solids";
 import type { CampusBody, Footing, Sees, Spot } from "../physics/campusBody";
 import { stepWalker } from "./walker";
 import type { WalkWorld } from "./walker";
@@ -15,6 +16,7 @@ export type Travel = Readonly<{
   groundUnder: (x: number, z: number, fromY: number) => number;
   goTo: (place: Readonly<{ x: number; z: number }>) => void;
   embody: (body: CampusBody) => void;
+  learn: (solids: readonly Solid[]) => void;
   feelGrass: (isGrassAt: (spot: Spot) => boolean) => void;
   step: (input: TravelInput) => Spot;
 }>;
@@ -29,6 +31,7 @@ export function createTravel(world: WalkWorld, topAt: (x: number, z: number, fee
   let spot: Spot = { x: 0, y: 0, z: 0 };
   let body: CampusBody | undefined;
   let isGrassAt = (_: Spot): boolean => false;
+  let unlearned: readonly Solid[] = [];
   let isUpHeld = false;
   let isHawkAwaited = false;
   let velocity = HOVERING;
@@ -73,7 +76,13 @@ export function createTravel(world: WalkWorld, topAt: (x: number, z: number, fee
     feelGrass: (asked) => { isGrassAt = asked; },
     embody: (arrived) => {
       body = arrived;
+      body.learn?.(unlearned);
+      unlearned = [];
       spot = standAt({ ...spot, y: spot.y + FROM_ABOVE });
+    },
+    learn: (solids) => {
+      if (body === undefined) unlearned = [...unlearned, ...solids];
+      else body.learn?.(solids);
     },
     step: (input) => {
       const before = spot;

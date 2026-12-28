@@ -13,7 +13,7 @@ export type BodyInput = Readonly<{ forward: number; right: number; heading: numb
 export type Spot = Readonly<{ x: number; y: number; z: number }>;
 export type Sees = Readonly<{ leaves: boolean }>;
 export type Footing = Readonly<{ speed: number; isGrounded: boolean; landedAt: number; depth: number }>;
-export type CampusBody = Readonly<{ place: (spot: Spot) => Spot; step: (input: BodyInput) => Spot; footing: () => Footing; surfaceBelow: (spot: Spot) => number; surfaceUnder: (spot: Spot) => number; clearShare?: (from: Spot, to: Spot, sees?: Sees) => number; movement: () => Movement }>;
+export type CampusBody = Readonly<{ learn?: (solids: readonly Solid[]) => void; place: (spot: Spot) => Spot; step: (input: BodyInput) => Spot; footing: () => Footing; surfaceBelow: (spot: Spot) => number; surfaceUnder: (spot: Spot) => number; clearShare?: (from: Spot, to: Spot, sees?: Sees) => number; movement: () => Movement }>;
 export type BodyWorld = Readonly<{ terrain: HeightGrid; solids: readonly Solid[]; waterLevel: number; topAt?: (x: number, z: number, feet: number) => number }>;
 
 const RADIUS = 0.28;
@@ -250,6 +250,7 @@ export async function createCampusBody({ terrain, solids, waterLevel, topAt = NO
   }
 
   return {
+    learn: near.learn,
     clearShare,
     surfaceBelow,
     surfaceUnder: (from) => lookDown(from)?.y ?? terrain.heightAt(from.x, from.z),

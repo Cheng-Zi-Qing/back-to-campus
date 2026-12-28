@@ -19,7 +19,7 @@ import type { Ring } from "../world/rings";
 import { placeSigns } from "../world/signs/placeSigns";
 
 type Placed = Readonly<{ x: number; z: number; y?: number }>;
-export type CampusWalk = Readonly<{ body: Readonly<{ place: (spot: Placed) => Spot; step: (input: BodyInput) => Spot; movement: CampusBody["movement"]; footing: CampusBody["footing"]; surfaceUnder: CampusBody["surfaceUnder"] }>; terrain: HeightGrid; decks: readonly Deck[]; posts: readonly Post[]; walls: readonly Ring[]; crowns: readonly Crown[] }>;
+export type CampusWalk = Readonly<{ body: Readonly<{ place: (spot: Placed) => Spot; step: (input: BodyInput) => Spot; movement: CampusBody["movement"]; footing: CampusBody["footing"]; surfaceUnder: CampusBody["surfaceUnder"]; learn: CampusBody["learn"] }>; terrain: HeightGrid; decks: readonly Deck[]; posts: readonly Post[]; walls: readonly Ring[]; crowns: readonly Crown[] }>;
 
 export async function openCampusWalk(map: MapSummary, { heights, crafted, topAt }: Readonly<{ heights: Int16Array; crafted: SchoolLandmarks; topAt?: NonNullable<BodyWorld["topAt"]> }>): Promise<CampusWalk> {
   const measured = createHeightGrid(map.areaMeters, heights);
@@ -29,13 +29,13 @@ export async function openCampusWalk(map: MapSummary, { heights, crafted, topAt 
   const planted = clearOfBridges([...summary.trees, ...crafted.plants], [...ground.decks, ...crafted.decks], measured.heightAt);
   const crowns = crownsOf(planted, { terrain: withFilledGround(measured, summary.retainingWalls), streamOf: createRandomStreams(CAMPUS_SEED) });
   const solids = campusSolids(summary, { ...ground, plants: crafted.plants, lamps: crafted.lamps ?? [], crowns });
-  const { place, step, movement, footing, surfaceBelow, surfaceUnder } = await createCampusBody({ terrain, solids, waterLevel: map.waterLevel, ...(topAt === undefined ? {} : { topAt }) });
+  const { place, step, movement, footing, surfaceBelow, surfaceUnder, learn } = await createCampusBody({ terrain, solids, waterLevel: map.waterLevel, ...(topAt === undefined ? {} : { topAt }) });
   return {
     terrain,
     crowns,
     posts: solids.filter((solid) => solid.kind === "post"),
     decks: decksUnderfoot(map, ground),
     walls: solids.flatMap((solid) => (solid.kind === "wall" ? [solid.ring] : [])),
-    body: { step, movement, footing, surfaceUnder, place: ({ x, z, y }) => place({ x, y: y ?? surfaceBelow({ x, y: Number.POSITIVE_INFINITY, z }), z }) },
+    body: { learn, step, movement, footing, surfaceUnder, place: ({ x, z, y }) => place({ x, y: y ?? surfaceBelow({ x, y: Number.POSITIVE_INFINITY, z }), z }) },
   };
 }

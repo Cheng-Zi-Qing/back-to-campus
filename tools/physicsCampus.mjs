@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { readSchool, startLoader } from "./craftedParts.mjs";
+import { loadCrafted, readSchool, startLoader } from "./craftedParts.mjs";
+import { treadsOf } from "./physicsFaults.mjs";
 import { stretchesTo, walksFrom } from "./walkRoutes.mjs";
 
 const EDGE_OF_MAP = 5;
@@ -34,6 +35,13 @@ export async function openCampus(schoolId) {
   const { topAt } = createVolumes(map.buildings, { ...crafted, roofAt: roofs.heightAt });
   const walk = await openCampusWalk(map, { heights, crafted, topAt });
   const { walls, decks, terrain } = walk;
+  const { drawnSolids } = await load("physics/drawnSolids");
+  const { onMappedWalk } = await load("physics/solids");
+  const around = { groundAt: terrain.heightAt, isOnWalk: onMappedWalk(map) };
+  const { built } = await loadCrafted((path) => server.ssrLoadModule(path), schoolId, terrain.heightAt);
+  const drawn = built.flatMap(({ parts }) => (parts === undefined ? [] : [...parts].flatMap(([name, geometry]) => drawnSolids({ name, geometry }, around))));
+  walk.body.learn(drawn);
+  const treads = () => drawn.flatMap((shape) => treadsOf(shape, terrain.heightAt));
   const flyer = flyerOf(walk.body);
   const { west, east, north, south } = map.areaMeters;
   const isInside = ({ x, z }) => x > west + EDGE_OF_MAP && x < east - EDGE_OF_MAP && z > north + EDGE_OF_MAP && z < south - EDGE_OF_MAP;
@@ -67,5 +75,5 @@ export async function openCampus(schoolId) {
   }
 
   const { createMovement, wheelsOf } = await server.ssrLoadModule("/src/figure/movement.ts");
-  return { map, topAt, createMovement, wheelsOf, isInside, isWalled, routes, describe, buildingAcross, isWithin, flyer, ...walk, close: () => server.close() };
+  return { map, topAt, treads, createMovement, wheelsOf, isInside, isWalled, routes, describe, buildingAcross, isWithin, flyer, ...walk, close: () => server.close() };
 }

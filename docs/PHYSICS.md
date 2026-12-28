@@ -30,7 +30,8 @@ What you see must also be what you feel: a trunk stops you, a kerb is a step, a 
 3. Walks against the edges of decks 0.5 to 1.4 m high, and up slopes over 55 degrees
 4. Runs all the walks that lead to the named places, going around what is in the way, and reports where it gets stuck
 5. Flies against 300 buildings from four sides and from above, at half their height; without solid buildings it came into 300 of 300
-6. Measures the time of one tick
+6. Walks onto 400 drawn steps and platforms of crafted buildings from four sides; feet lower than the step they are in are a fault
+7. Measures the time of one tick
 
 The first run, on a point that slid over the ground, failed in ten ways: 235 of 235 trees and 27 of 27 lamps walked through, 57 of 120 edges climbed at once, 104 of 120 slopes walked up, 15 places to get stuck.
 
@@ -42,7 +43,9 @@ A walk that the public map draws through a building is named in the report but i
 - The engine is loaded after the first view; until then the plain walker in `src/walk/walker.ts` is used
 - Where a mapped walk is steeper in the terrain than one can climb, `src/physics/easedSlopes.ts` lays an unseen slope over it; where a mapped walk crosses a railing or a thin kerb wall, there is an opening
 
-Still missing: benches, bollards and columns that are drawn but not in the landmark walls, the sound and sway of steps, things that move.
+- **What a crafted building draws low over the ground is felt as it is drawn.** `src/physics/drawnSolids.ts` takes the faces up to 3.2 m over the ground from the finished meshes, without plants and small ornaments, and `src/world/whatStands.ts` hands them over a few milliseconds a frame. No building lists its stairs by hand; mapped walks stay open through railings
+
+Still missing: the sound and sway of steps, things that move.
 
 ## Lessons
 

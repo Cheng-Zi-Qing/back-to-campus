@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { followStretch, measureFall, measureJump, measurePace, physicsFaults, pushAgainst, walkInto, crownWidthAt, fliesThroughCrown } from "./physicsFaults.mjs";
+import { sinksInto, treadsOf, followStretch, measureFall, measureJump, measurePace, physicsFaults, pushAgainst, walkInto, crownWidthAt, fliesThroughCrown } from "./physicsFaults.mjs";
 
 const SPEED = 1.6;
 
@@ -72,5 +72,28 @@ describe("a body that walks the campus", () => {
     };
     expect(fliesThroughCrown(flyerAt(3), { crown, groundAt: () => 0, turn: 0 })).toBe(true);
     expect(fliesThroughCrown(flyerAt(12), { crown, groundAt: () => 0, turn: 0 })).toBe(false);
+  });
+});
+
+describe("standing on what is drawn", () => {
+  const face = Float32Array.from([-1, 0.5, -1, -1, 0.5, 1, 1, 0.5, 1, 1, 0.5, 1, 1, 0.5, -1, -1, 0.5, -1]);
+  const treads = treadsOf({ corners: face }, () => 0);
+
+  it("finds level faces low over the ground", () => {
+    expect(treads.map(({ y }) => y)).toEqual([0.5, 0.5]);
+    expect(treadsOf({ corners: face }, () => -5)).toEqual([]);
+  });
+
+  it("follows a sloping platform instead of the height of its middle", () => {
+    const ramp = Float32Array.from([-1, 0.2, -4, -1, 0.8, 4, 1, 0.8, 4]);
+    const [tread] = treadsOf({ corners: ramp }, () => 0);
+    expect(sinksInto(bodyIn({ heightAt: (_, z) => 0.5 + z * 0.075 }), tread, 0)).toBe(false);
+  });
+
+  it("reports feet inside a step, and not feet on it or in front of it", () => {
+    const isUnder = (x, z) => Math.abs(x) < 1 && Math.abs(z) < 1;
+    expect(sinksInto(bodyIn(), treads[0], 0)).toBe(true);
+    expect(sinksInto(bodyIn({ heightAt: (x, z) => (isUnder(x, z) ? 0.5 : 0) }), treads[0], 0)).toBe(false);
+    expect(sinksInto(bodyIn({ isSolid: isUnder }), treads[0], 0)).toBe(false);
   });
 });
