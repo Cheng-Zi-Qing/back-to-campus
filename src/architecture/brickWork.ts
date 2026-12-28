@@ -105,6 +105,11 @@ export function tonesOf(tones: readonly BrickTone[]): Readonly<{ steps: readonly
   return { steps, mean };
 }
 
+export function evenColorOf({ tones, mortar, brick = MODULAR_BRICK, joint = JOINT_METERS }: BrickLook): Color {
+  const bricks = (1 - joint / brick.length) * (1 - joint / brick.course);
+  return tonesOf(tones).mean.lerp(new Color(mortar), 1 - bricks);
+}
+
 export class BrickWork extends MeshStandardMaterial {
   look: BrickLook;
 

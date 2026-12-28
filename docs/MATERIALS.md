@@ -1,6 +1,6 @@
 # Materials, color and light: the plan
 
-Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; of step 3 the brick is done on crafted buildings (see "The new brick"); stone and concrete are done (see "Stone and concrete"); ordinary brick houses are next. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
+Status on 2026-12-27: steps 1 (light) and 2 (glass) are merged; of step 3 the brick is done on crafted buildings (see "The new brick"); stone and concrete are done (see "Stone and concrete"); ordinary brick houses are laid by numbers too (`src/architecture/tintedBrick.ts`), waiting for the user. By day (`pnpm daylight` passes: 5.0 times brighter, 1.24 times warmer; the user has seen and accepted the day). The sunset is set as well: walls in the evening sun are 3.8 times as bright as without it, before 1.9. It stands close to two limits of `pnpm sky`, ground 0.40 of the sky (at most 0.4) and 29% nearly black (at most 30%): brighter breaks the one, darker the other. The user asked for materials, color and light that look real; shapes, windows and doors only have to be about right.
 
 ## What is wrong today
 
@@ -158,3 +158,8 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 
 - `schools/<school>/golden/stone.json` holds the walls and, for each, a patch of paving in the same picture, for the photo and for ours. `pnpm stone --photos <school> <folder with photos>` reads the photos again
 - It reports when our middle wall is yellower or bluer beside the paving than the middle half of the photos, and when a wall marked `isStained` has less than 1 / 1.8 or more than 1.8 times the stains of its photo. Walls with leaves, shadows or joints that differ from the photo are not judged for stains
+
+## Ordinary brick houses (2026-12-28)
+
+- They shared one picture of 1 m, so every wall showed the same waves from afar. `createTintedBrick` lays the new brick in shades whose mean, mortar included, is white, so each house keeps the tint it had
+- From 2 m the picture had more relief and more odd bricks than the new brick has. No photo was measured for these houses; the shades are those of the crafted red brick, `guessed` for them
