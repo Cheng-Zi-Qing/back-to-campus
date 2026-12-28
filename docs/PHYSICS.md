@@ -57,3 +57,4 @@ Still missing: the sound and sway of steps, things that move.
 - **Start every walk of the check from the same clean state.** The order in which solids were loaded changes the last digits, and where a walk begins against a wall those digits decide
 - **Test a step at walking pace.** The step of the physics engine lifted a runner over an edge of 0.29 m, but a walker over nothing higher than 0.1 m, and every check ran. The body now lifts its own foot: only when something built stands in the way, only onto a level foothold, never up bare ground
 - **A search must step further than its cells are wide**, or the walker in the check believes it has already been everywhere
+- **Flat ground can stop a body too.** The engine now and then reports the seam between two ground triangles as a hit and takes the whole step away: a rider at 12 m/s stood still for one tick, about once in 1200 m. When only floor was touched, the step is tried again 2 cm higher (`moveOver`)

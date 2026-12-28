@@ -35,6 +35,23 @@ describe("a body on the campus", () => {
     expect(here.y).toBeCloseTo(6 * slope, 0);
   });
 
+  it.each([["walking", false], ["skating", true]])("never stops for nothing while %s over open ground", async (_, isRunning) => {
+    const SETTLED_TICKS = 60;
+    const terrain = groundOf((x, z) => 8 + 0.02 * Math.sin(x * 0.7) + 0.015 * Math.cos(z * 0.9 + x * 0.3));
+    const body = await open(terrain);
+    const stops = Array.from({ length: 12 }, (_unused, turn) => (turn / 12) * Math.PI * 2 + 0.005).flatMap((heading) => {
+      let before = body.place({ x: Math.sin(heading) * 45, y: 9, z: Math.cos(heading) * 45 });
+      const speeds = Array.from({ length: isRunning ? 400 : 1000 }, () => {
+        const here = body.step({ ...STILL, forward: 1, isRunning, heading });
+        const speed = Math.hypot(here.x - before.x, here.z - before.z) / TICK;
+        before = here;
+        return speed;
+      }).slice(SETTLED_TICKS);
+      return speeds.filter((speed, tick) => tick > 0 && speed < (speeds[tick - 1] ?? 0) * 0.6);
+    });
+    expect(stops).toEqual([]);
+  });
+
   it("does not walk up a slope of 60 degrees", async () => {
     const body = await open(groundOf(rampOf(1.73)));
     expect(walkEast(body, { x: -2, y: 0, z: 0 }, { seconds: 8 }).y).toBeLessThan(1);

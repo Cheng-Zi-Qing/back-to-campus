@@ -30,6 +30,8 @@ const LONGEST_TICK = 1 / 60;
 const FLOATS_AT = 1.25;
 const FELL_THROUGH = 0.3;
 const HIGHEST = 400;
+const OVER_SEAM = 0.02;
+const LEVEL_FLOOR = 0.9;
 const BLOCKED_SHARE = 0.3;
 const HINDERED_SHARE = 0.7;
 const UPRIGHT = 0.35;
@@ -78,6 +80,18 @@ export async function createCampusBody({ terrain, solids, waterLevel, topAt = NO
     controller.computeColliderMovement(capsule, by, undefined, undefined, (other) => !isOwn(other) && !near.isCrown(other) && !ignored.has(other.handle));
     const { x, y, z } = controller.computedMovement();
     return { x: from.x + x, y: from.y + y, z: from.z + z };
+  }
+
+  function touchesOnlyFloor(): boolean {
+    const touched = Array.from({ length: controller.numComputedCollisions() }, (_, index) => controller.computedCollision(index)?.normal1.y ?? 0);
+    return touched.length > 0 && touched.every((up) => up > LEVEL_FLOOR);
+  }
+
+  function moveOver(by: Spot, ignored: ReadonlySet<number>): Spot {
+    const slid = moveFrom(spot, by, ignored);
+    const asked = Math.hypot(by.x, by.z);
+    const isCaughtOnSeam = Math.hypot(slid.x - spot.x, slid.z - spot.z) < asked * HINDERED_SHARE && touchesOnlyFloor();
+    return isCaughtOnSeam ? moveFrom({ ...spot, y: spot.y + OVER_SEAM }, by, ignored) : slid;
   }
 
   function stepUp(ahead: Readonly<{ x: number; z: number }>, { ignored, highest }: Readonly<{ ignored: ReadonlySet<number>; highest: number }>): Spot | undefined {
@@ -192,7 +206,7 @@ export async function createCampusBody({ terrain, solids, waterLevel, topAt = NO
     if (wanted.way === "hawk") return fly(wanted, { seconds, ignored });
     keepFeetDown(wanted);
     const { velocity } = wanted;
-    const slid = moveFrom(spot, { x: velocity.x * seconds, y: velocity.y * seconds, z: velocity.z * seconds }, ignored);
+    const slid = moveOver({ x: velocity.x * seconds, y: velocity.y * seconds, z: velocity.z * seconds }, ignored);
     const isStanding = controller.computedGrounded() && velocity.y <= 0 && !isOnlyOnSteep();
     const met = wallsMet(velocity);
     const asked = levelSpeed(velocity) * seconds;
