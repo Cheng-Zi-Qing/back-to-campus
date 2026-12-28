@@ -65,3 +65,9 @@ A computed walk repeats one step for ever and stays a machine, however well it i
 - A foot stands when it moves back with the ground, not when it is low: recordings have a sloping floor
 - `recordedWalk.ts` plays it by the distance covered and lengthens the stride with speed. `figure.html?beside` shows the computed and the recorded walk side by side
 - Listen to the name of a file less than to its numbers: "quickwalk" was a slow, bent walk at 0.65 m/s
+
+### Hands and joined surfaces
+
+- A hand is one skin grown over finger bones (`flesh.ts`, `hand.ts`), not tubes stuck to a block. Bones of the same finger are joined without melting: melting adds flesh, so every joint swells
+- Where two surfaces meet, the edge of one is laid on the other by calculation. Making one a little thicker or thinner only trades bumps for a seam
+- The seat of the shorts is one surface with both legs (`shorts.ts`). A straight stripe is drawn in the shader, not by the corners of the mesh, which make it jagged

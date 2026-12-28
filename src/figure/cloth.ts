@@ -1,16 +1,17 @@
-import { Float32BufferAttribute, MeshStandardMaterial } from "three";
+import { Color, Float32BufferAttribute, MeshStandardMaterial } from "three";
 import type { BufferGeometry } from "three";
 
 export const WORN = "aWorn";
-const KINDS = { skin: [0, 0], shoe: [0.25, 0], print: [0.4, 1], shirt: [1, 1], sleeve: [1, 0.8], shorts: [0.85, 0.75], knit: [1, 0] } as const satisfies Readonly<Record<string, readonly [weave: number, creases: number]>>;
+const KINDS = { skin: [0, 0, 0], shoe: [0.25, 0, 0], print: [0.4, 1, 0], shirt: [1, 1, 0], sleeve: [1, 0.8, 0], shorts: [0.85, 0.75, 1], knit: [1, 0, 0] } as const satisfies Readonly<Record<string, readonly [weave: number, creases: number, striped: number]>>;
 export type Kind = keyof typeof KINDS;
 
 export function worn(kind: Kind, part: BufferGeometry): BufferGeometry {
   const { count } = part.getAttribute("position");
-  return part.setAttribute(WORN, new Float32BufferAttribute(Array.from({ length: count }, () => KINDS[kind]).flat(), 2));
+  return part.setAttribute(WORN, new Float32BufferAttribute(Array.from({ length: count }, () => KINDS[kind]).flat(), 3));
 }
 
-const PASSED_ON = "varying vec3 vRest;\nvarying vec2 vWorn;";
+const STRIPE = { half: 0.034, beyond: 0.15 } as const;
+const PASSED_ON = "varying vec3 vRest;\nvarying vec3 vWorn;";
 const CREASES = /* glsl */ `
 float wornHash(vec3 cell) {
   vec3 spread = fract(cell * 0.1031);
@@ -56,17 +57,24 @@ float blotches = wornNoise(vRest * 55.0) - 0.5;
 diffuseColor.rgb *= 1.0 + 0.09 * thread * threadSeen * vWorn.x;
 diffuseColor.rgb *= mix(vec3(1.0) + blotches * vec3(0.05, 0.1, 0.1), vec3(1.0), step(0.1, vWorn.x));
 diffuseColor.rgb *= mix(1.0, 0.74 + 0.26 * smoothstep(0.001, 0.009, depthOfCreases), vWorn.y);`;
+const STRIPED = /* glsl */ `
+float beyondStripe = abs(vRest.z) - ${STRIPE.half.toFixed(4)};
+float stripeEdge = max(fwidth(vRest.z), 0.0004);
+diffuseColor.rgb *= mix(vec3(1.0), stripeDye, step(0.5, vWorn.z) * step(${STRIPE.beyond.toFixed(4)}, abs(vRest.x)) * (1.0 - smoothstep(-stripeEdge, stripeEdge, beyondStripe)));`;
 const FUZZ = /* glsl */ `
 float turnedAway = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
 diffuseColor.rgb += vWorn.x * 0.05 * pow(turnedAway, 3.0) * (vec3(0.35) + diffuseColor.rgb);`;
 
-export function wornMaterial(): MeshStandardMaterial {
+export function wornMaterial({ shorts, side }: Readonly<{ shorts: number; side: number }>): MeshStandardMaterial {
+  const [ground, dyed] = [new Color(shorts), new Color(side)];
+  const stripeDye = new Color(dyed.r / Math.max(ground.r, 1e-3), dyed.g / Math.max(ground.g, 1e-3), dyed.b / Math.max(ground.b, 1e-3));
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 1 });
   material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>\nattribute vec2 ${WORN};\n${PASSED_ON}`)
+    shader.uniforms["stripeDye"] = { value: stripeDye };
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>\nattribute vec3 ${WORN};\n${PASSED_ON}`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>\nvRest = position;\nvWorn = ${WORN};`);
-    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${PASSED_ON}\n${CREASES}`)
-      .replace("#include <color_fragment>", `#include <color_fragment>\n${COLORED}`)
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\nuniform vec3 stripeDye;\n${PASSED_ON}\n${CREASES}`)
+      .replace("#include <color_fragment>", `#include <color_fragment>\n${STRIPED}\n${COLORED}`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(0.56, 0.94, vWorn.x);")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${TILTED}\n${FUZZ}`);
   };

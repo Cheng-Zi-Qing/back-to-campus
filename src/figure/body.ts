@@ -1,10 +1,12 @@
 import { Bone as ThreeBone, MathUtils, Matrix4, Skeleton, SkinnedMesh, Vector3 } from "three";
 import type { BufferGeometry } from "three";
 import { worn, wornMaterial } from "./cloth";
+import { hand } from "./hand";
 import { createHead } from "./head";
-import { joined, loft } from "./loft";
+import { joined, loft, pointOn, refined, ringAt } from "./loft";
 import type { Ring, Weights } from "./loft";
 import { letteringOn } from "./lettering";
+import { legRings, LEG_SMOOTH, MEETS, seatOfShorts } from "./shorts";
 import { ASIDE, BONES, FOOT, JOINT, JOINTS, SIDES, signOf } from "./skeleton";
 import type { Bone, Pose, Side } from "./skeleton";
 import { CUT_WITH_ARMS_OUT, isUnderSleeve, sleeveOn, surfaceOf } from "./sleeve";
@@ -102,21 +104,25 @@ const sleeveDye = (y: number, clothes: Clothes): number => clothes[SLEEVE_STRIPE
 
 const sleeveFold = (angle: number, down: number): number => 0.006 * ridge(angle * 2.5 + 0.5 + down * 5) * smoothstep(down, 0.05, 0.2) + 0.005 * ridge(down * 20 + Math.cos(angle) * 1.4) * near(down, 0.13, 0.05);
 
-function palmRings(side: Side): readonly Ring[] {
-  const [out, x] = [signOf(side), signOf(side) * ASIDE.shoulder];
-  return [{ at: [x, 0.8108, -0.002], wide: 0.0255, deep: 0.041 }, { at: [x - out * 0.003, 0.7716, -0.002], wide: 0.0235, deep: 0.0455 }, { at: [x - out * 0.006, 0.7436, -0.002], wide: 0.0195, deep: 0.0445 }, { at: [x - out * 0.007, 0.7346, -0.002], wide: 0.01, deep: 0.036 }];
-}
-
 const MUSCLES = [
   { grows: 0.0075, y: 1.215, high: 0.045, faces: FRONT, wide: 0.75 }, { grows: 0.006, y: 1.25, high: 0.055, faces: BACK, wide: 0.8 },
-  { grows: 0.0055, y: 1.134, high: 0.016, faces: BACK, wide: 0.4 }, { grows: -0.004, y: 1.138, high: 0.014, faces: FRONT, wide: 0.7 },
+  { grows: 0.0055, y: 1.134, high: 0.016, faces: BACK, wide: 0.4 }, { grows: -0.003, y: 1.138, high: 0.014, faces: FRONT, wide: 0.7 },
   { grows: 0.003, y: 0.862, high: 0.012, faces: BACK, wide: 0.5 },
 ] as const;
-const FOREARM = { grows: 0.0055, y: 1.075, high: 0.038, wide: 0.7, turnsOut: 0.8 } as const;
+const FOREARM = { grows: 0.003, y: 1.06, high: 0.045, wide: 0.7, turnsOut: 0.8 } as const;
 
 function muscle(angle: number, y: number, side: Side): number {
   const outerFront = side === "left" ? FRONT + FOREARM.turnsOut : FRONT - FOREARM.turnsOut;
   return MUSCLES.reduce((sum, { grows, y: middle, high, faces, wide }) => sum + grows * near(y, middle, high) * facing(angle, faces, wide), FOREARM.grows * near(y, FOREARM.y, FOREARM.high) * facing(angle, outerFront, FOREARM.wide));
+}
+
+const ARM_SMOOTH = 8;
+const UNDER_HAND = { deep: 0.004, from: 0.862, until: 0.876 } as const;
+function armRings(side: Side): readonly Ring[] {
+  const x = signOf(side) * ASIDE.shoulder;
+  return [
+    { at: [x, 1.36, 0], wide: 0.05, deep: 0.056 }, { at: [x, 1.27, -0.003], wide: 0.052, deep: 0.059 }, { at: [x, 1.18, 0], wide: 0.046, deep: 0.05 }, { at: [x, 1.13, 0.002], wide: 0.044, deep: 0.046 }, { at: [x + signOf(side) * 0.003, 1.065, -0.002], wide: 0.048, deep: 0.0475 }, { at: [x, 0.975, -0.001], wide: 0.0375, deep: 0.0385 }, { at: [x, 0.92, 0], wide: 0.0285, deep: 0.0345 }, { at: [x, 0.885, 0], wide: 0.0232, deep: 0.0315 }, { at: [x, 0.868, 0], wide: 0.0222, deep: 0.0308 }, { at: [x, 0.845, 0], wide: 0.017, deep: 0.025 },
+  ];
 }
 
 function sleeve(side: Side, clothes: Clothes): readonly BufferGeometry[] {
@@ -126,75 +132,41 @@ function sleeve(side: Side, clothes: Clothes): readonly BufferGeometry[] {
     side, trunk: SHIRT_BONES,
     look: { dye: (down) => sleeveDye(JOINT.shoulder - down, clothes), fold: sleeveFold, shade: (angle, down) => dusk(down, 0.226, 0.004, 0.3) * dusk(down, 0.002, 0.004, 0.25) * shadeOfFold(sleeveFold(angle, down)) * (1 - 0.3 * near(down, 0.12, 0.1) * facing(angle, BACK, 0.7)) },
   });
-  const arm = loft([
-    { at: [x, 1.36, 0], wide: 0.05, deep: 0.056 }, { at: [x, 1.27, -0.003], wide: 0.052, deep: 0.059 }, { at: [x, 1.18, 0], wide: 0.046, deep: 0.05 }, { at: [x, 1.13, 0.002], wide: 0.044, deep: 0.046 }, { at: [x + signOf(side) * 0.003, 1.065, -0.002], wide: 0.048, deep: 0.0475 }, { at: [x, 0.97, -0.001], wide: 0.038, deep: 0.038 }, { at: [x, 0.89, 0], wide: 0.029, deep: 0.032 }, { at: [x, 0.85, 0], wide: 0.0265, deep: 0.0325 }, ...palmRings(side),
-  ], { color: clothes.skin, smooth: 8, round: 44, bones, shape: (angle, _, { y }) => muscle(angle, y, side) });
-  return [worn("sleeve", cloth), ...[arm, ...hand(side, clothes)].map((part) => worn("skin", raised(side, part)))];
+  const rings = armRings(side);
+  const fine = refined(rings, ARM_SMOOTH);
+  const onArm = ({ x: aside, y, z }: Vector3): Vector3 => {
+    const ring = ringAt(fine, y);
+    const angle = Math.atan2((ring.at[2] - z) / ring.deep, (aside - ring.at[0]) / ring.wide);
+    return pointOn(ring, { angle, along: "up", out: muscle(angle, y, side) });
+  };
+  const arm = loft(rings, { color: clothes.skin, smooth: ARM_SMOOTH, round: 44, bones, shape: (angle, _, { y }) => muscle(angle, y, side) - UNDER_HAND.deep * (1 - smoothstep(y, UNDER_HAND.from, UNDER_HAND.until)) });
+  return [worn("sleeve", cloth), ...[arm, hand(side, { skin: clothes.skin, onArm }, bones)].map((part) => worn("skin", raised(side, part)))];
 }
 
-const FINGERS = [{ z: -0.037, long: 0.085, curls: 0.022 }, { z: -0.013, long: 0.096, curls: 0.028 }, { z: 0.011, long: 0.089, curls: 0.034 }, { z: 0.033, long: 0.07, curls: 0.036 }] as const;
-
-const PALM_END = JOINT.wrist - 0.1;
-
-function hand(side: Side, clothes: Clothes): readonly BufferGeometry[] {
-  const [out, x] = [signOf(side), signOf(side) * ASIDE.shoulder];
-  const bones = only(`${side}Hand`);
-  const color = clothes.skin;
-  const fingers = FINGERS.map(({ z, long, curls }) => loft([
-    { at: [x - out * 0.005, 0.7548, z], wide: 0.0135, deep: 0.0118 }, { at: [x - out * (0.007 + curls * 0.12), PALM_END - long * 0.35, z], wide: 0.0128, deep: 0.0115 }, { at: [x - out * (0.007 + curls * 0.5), PALM_END - long * 0.7, z * 0.96], wide: 0.0118, deep: 0.0108 }, { at: [x - out * (0.007 + curls * 0.95), PALM_END - long * 0.96, z * 0.92], wide: 0.0095, deep: 0.009 }, { at: [x - out * (0.007 + curls), PALM_END - long, z * 0.92], wide: 0.003, deep: 0.003 },
-  ], { color, round: 14, smooth: 4, bones }));
-  const thumb = loft([{ at: [x - out * 0.004, 0.822, -0.028], wide: 0.017, deep: 0.018 }, { at: [x - out * 0.016, 0.7828, -0.056], wide: 0.017, deep: 0.018 }, { at: [x - out * 0.026, 0.747, -0.066], wide: 0.0145, deep: 0.0155 }, { at: [x - out * 0.03, 0.7335, -0.067], wide: 0.006, deep: 0.006 }], { color, round: 14, smooth: 4, bones });
-  return [...fingers, thumb];
-}
-
-const SEAT = { y: 0.872, above: 0.055, below: 0.1, deep: 0.03, aside: 0.082, wide: 0.055, cleft: 0.009 } as const;
-const STRIPE_HALF = 0.034;
-const PANTS = { crotch: 0.7, covers: 0.75, under: 0.012 } as const;
-const PANTS_RINGS: readonly Ring[] = [
-  { at: [0, 0.94, 0.005], wide: 0.179, deep: 0.114, square: 0.92 }, { at: [0, 0.89, 0.005], wide: 0.193, deep: 0.122, square: 0.88 }, { at: [0, 0.84, 0.003], wide: 0.1995, deep: 0.1245, square: 0.84 },
-  { at: [0, 0.79, 0.001], wide: 0.2, deep: 0.1235, square: 0.8 }, { at: [0, 0.755, 0], wide: 0.196, deep: 0.118, square: 0.8 }, { at: [0, 0.725, 0], wide: 0.165, deep: 0.095, square: 0.85 }, { at: [0, PANTS.crotch, 0], wide: 0.1, deep: 0.05 },
-];
-
-function cheeks(angle: number, { x, y }: Vector3): number {
-  const high = near(y, SEAT.y, y > SEAT.y ? SEAT.above : SEAT.below);
-  return Math.max(0, -Math.sin(angle)) ** 0.6 * high * (SEAT.deep * near(Math.abs(x), SEAT.aside, SEAT.wide) - SEAT.cleft * near(x, 0, 0.018));
-}
-
-function pants(clothes: Clothes): BufferGeometry {
-  const drape = (angle: number, y: number): number => 0.004 * ridge((y - 0.79) * 17 + Math.cos(angle * 2) * 1.8) * near(y, 0.78, 0.05) * facing(angle, FRONT, 0.9);
-  return worn("shorts", loft(PANTS_RINGS, {
-    color: clothes.shorts, round: 84, smooth: 5,
-    shape: (angle, _, place) => cheeks(angle, place) + drape(angle, place.y),
-    dye: (_, { x, z }) => (Math.abs(x) > 0.1 && Math.abs(z) < STRIPE_HALF ? clothes.side : clothes.shorts),
-    shade: (angle, _, { x, y }) => (1 - 0.22 * near(x, 0, 0.012) * facing(angle, BACK, 1) * near(y, 0.85, 0.09)) * (1 - 0.3 * near(x, 0, 0.03) * smoothstep(0.78 - y, 0, 0.05)),
-    bones: underShirt(({ x, y }) => {
-      const [follows, right] = [1 - smoothstep(y, JOINT.hips - 0.03 - JOINT_BLEND, JOINT.hips - 0.03 + JOINT_BLEND), smoothstep(x, -0.07, 0.07)];
-      return [["hips", 1 - follows], ["leftThigh", follows * (1 - right)], ["rightThigh", follows * right]];
-    }),
-  }));
-}
-
-
-function shortsRings(side: Side): readonly Ring[] {
-  const out = signOf(side);
-  const x = out * ASIDE.hip;
-  return [
-    { at: [x * 0.98, 0.85, 0.003], wide: 0.09, deep: 0.108 }, { at: [x, 0.82, 0.002], wide: 0.1, deep: 0.119 }, { at: [x * 1.06, 0.77, 0], wide: 0.103, deep: 0.119 }, { at: [x * 1.11, 0.66, -0.004], wide: 0.104, deep: 0.115 }, { at: [x * 1.14, 0.54, -0.005], wide: 0.106, deep: 0.117 },
-    { at: [x * 1.14, 0.517, -0.005], wide: 0.106, deep: 0.117 }, { at: [x * 1.14, 0.519, -0.005], wide: 0.097, deep: 0.108 }, { at: [x * 1.05, 0.62, -0.002], wide: 0.072, deep: 0.078 },
-  ];
-}
 const SHORTS_BONES = Object.fromEntries(SIDES.map((side) => [side, underShirt(chain([["hips", 0], [`${side}Thigh`, JOINT.hips - 0.03], [`${side}Shin`, 0.45]]))])) as Readonly<Record<Side, (place: Vector3) => Weights>>;
+
+const LEG_LOOKS = Object.fromEntries(SIDES.map((side) => {
+  const drape = (angle: number, y: number): number => 0.008 * ridge(angle * 3 + signOf(side) + (y - 0.6) * 3) * (1 - smoothstep(y, 0.56, 0.78)) + 0.004 * ridge((y - 0.79) * 17 + Math.cos(angle - inside(side)) * 1.8) * near(y, 0.77, 0.06) * facing(angle, FRONT, 1.1);
+  return [side, { drape, shade: (angle: number, y: number): number => dusk(y, 0.54, 0.004, 0.3) * shadeOfFold(drape(angle, y)) * (1 - 0.3 * near(y, 0.7, 0.12) * facing(angle, inside(side), 0.6)) }];
+})) as Readonly<Record<Side, Readonly<{ drape: (angle: number, y: number) => number; shade: (angle: number, y: number) => number }>>>;
+
+const seat = ({ shorts: color }: Clothes): BufferGeometry => worn("shorts", seatOfShorts({
+  color, look: LEG_LOOKS,
+  bones: underShirt(({ x, y }) => {
+    const [follows, right] = [1 - smoothstep(y, JOINT.hips - 0.03 - JOINT_BLEND, JOINT.hips - 0.03 + JOINT_BLEND), smoothstep(x, -0.07, 0.07)];
+    return [["hips", 1 - follows], ["leftThigh", follows * (1 - right)], ["rightThigh", follows * right]];
+  }),
+}));
 
 function leg(side: Side, clothes: Clothes): readonly BufferGeometry[] {
   const out = signOf(side);
   const x = out * ASIDE.hip;
   const bones = chain([["hips", 0], [`${side}Thigh`, JOINT.hips - 0.03], [`${side}Shin`, JOINT.knee]]);
-  const drape = (angle: number, y: number): number => 0.008 * ridge(angle * 3 + out + (y - 0.6) * 3) * (1 - smoothstep(y, 0.56, 0.78)) + 0.004 * ridge((y - 0.79) * 17 + Math.cos(angle - inside(side)) * 1.8) * near(y, 0.77, 0.06) * facing(angle, FRONT, 1.1);
-  const shorts = loft(shortsRings(side), {
-    color: clothes.shorts, round: 72, smooth: 14, bones: SHORTS_BONES[side],
-    shape: (angle, along, { y }) => (along < 0.86 ? drape(angle, y) - PANTS.under * smoothstep(y, PANTS.covers, PANTS.covers + 0.04) : 0),
-    dye: (angle, { z }) => (facing(angle, outside(side), 1) > 0.5 && Math.abs(z) < STRIPE_HALF ? clothes.side : clothes.shorts),
-    shade: (angle, along, { y }) => (along > 0.88 ? 0.4 : dusk(y, 0.54, 0.004, 0.3) * shadeOfFold(drape(angle, y))) * (1 - 0.3 * near(y, 0.75, 0.12) * facing(angle, inside(side), 0.6)),
+  const { drape, shade } = LEG_LOOKS[side];
+  const shorts = loft(legRings(side), {
+    color: clothes.shorts, round: 72, smooth: LEG_SMOOTH, bones: SHORTS_BONES[side],
+    shape: (angle, along, { y }) => (along < 0.86 ? drape(angle, y) - MEETS.under * smoothstep(y, MEETS.at, MEETS.until) : 0),
+    shade: (angle, along, { y }) => (along > 0.88 ? 0.4 : shade(angle, y)),
   });
   const inwards = -out;
   const skin = loft([
@@ -252,11 +224,11 @@ function shoe(side: Side, clothes: Clothes): readonly BufferGeometry[] {
 export type FigureBody = Readonly<{ mesh: SkinnedMesh; bones: Readonly<Record<Bone, ThreeBone>>; take: (pose: Pose) => void }>;
 
 type Parts = readonly (readonly BufferGeometry[])[];
-export const bodySteps = (clothes: Clothes = CLOTHES): readonly (() => readonly BufferGeometry[])[] => [() => torso(clothes), () => [pants(clothes)], ...SIDES.flatMap((side) => [() => sleeve(side, clothes), () => leg(side, clothes), () => shoe(side, clothes)])];
+export const bodySteps = (clothes: Clothes = CLOTHES): readonly (() => readonly BufferGeometry[])[] => [() => torso(clothes), () => [seat(clothes)], ...SIDES.flatMap((side) => [() => sleeve(side, clothes), () => leg(side, clothes), () => shoe(side, clothes)])];
 
 export function createBody(clothes: Clothes = CLOTHES, parts: Parts = bodySteps(clothes).map((make) => make())): FigureBody {
   const shape = joined(parts.flat());
-  const mesh = new SkinnedMesh(shape, wornMaterial());
+  const mesh = new SkinnedMesh(shape, wornMaterial({ shorts: clothes.shorts, side: clothes.side }));
   const bones = Object.fromEntries(BONES.map((name) => {
     const bone = new ThreeBone();
     bone.name = name;
