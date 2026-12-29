@@ -87,7 +87,7 @@ For a crafted building with its own decks, write one test in `schools/<school>/t
 | a wall across the walk | the outline is too large, the passage under a building is closed, the map draws the walk a meter too close to the wall (`path` in `streetFixes`), or the map has an indoor walk: look at Street View to tell which |
 | a walk under water | the scan put the bank below the river; `factory/dry_walks.py` raises it when the map is built, so rebuild the map |
 | a sudden drop | two pieces of ground of different height meet without a stair or a wall |
-| free in one direction only | the ground before a stair lies lower than its lowest step, often because a lowered court next to it (`terrainGrades`) pulls it down; or a deck ends above the ground that follows |
+| free in one direction only | the ground before a stair lies lower than its lowest step, often because a lowered court next to it (`terrainGrades`) pulls it down; or a deck ends above the ground that follows. A deck that ends over water, such as a floating dock, ends there |
 
 Service drives are walked too, so a ramp into parking that ends at a wall or falls off an edge is reported. Every open place counts in `pnpm score` as worth a round of its own.
 

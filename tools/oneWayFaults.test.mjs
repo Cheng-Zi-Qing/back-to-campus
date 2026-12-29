@@ -54,6 +54,11 @@ describe("a route walked both ways", () => {
     expect(oneWayFaults(await worldOf(flat, [platform(0.3, 6.5), face]), [route])).toEqual([]);
   });
 
+  it("does not begin inside a bed beside the way, from which the step could be reached", async () => {
+    const bed = { kind: "slab", from: { x: -20, y: 0.7, z: 1.6 }, to: { x: 20, y: 0.7, z: 1.6 }, width: 2.4 };
+    expect(oneWayFaults(await worldOf(flat, [platform(0.6), bed]), [{ ...route, width: 3 }])).toHaveLength(1);
+  });
+
   it("leaves a wall that stops both ways to the check of walls", async () => {
     const wall = { kind: "wall", ring: [[1, -6], [1.4, -6], [1.4, 6], [1, 6]], foot: -1, top: 4 };
     expect(oneWayFaults(await worldOf(flat, [platform(0.6), wall]), [route])).toEqual([]);
@@ -138,5 +143,14 @@ describe("the routes of a campus", () => {
     const routes = bothWays({ lines: [], decks: [deck] });
     const faults = oneWayFaults(await worldOf(flat, [platform(0.6)]), routes);
     expect(faults).toHaveLength(1);
+  });
+
+  it("ends where a floating dock ends over the water, but not over dry ground", async () => {
+    const river = () => -0.4;
+    const dock = { kind: "path", width: 3, points: [{ x: 0, y: 0.3, z: 0 }, { x: 10, y: 0.3, z: 0 }] };
+    const world = await worldOf(river, [{ kind: "slab", from: dock.points[0], to: dock.points[1], width: 3 }]);
+    const routes = bothWays({ lines: [], decks: [dock] });
+    expect(oneWayFaults(world, routes)).not.toEqual([]);
+    expect(oneWayFaults({ ...world, waterLevel: 0 }, routes)).toEqual([]);
   });
 });
