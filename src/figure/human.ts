@@ -2,6 +2,7 @@ import { BufferGeometry, Color, Float32BufferAttribute, Vector3 } from "three";
 import { requirePresent } from "../invariant";
 import { hungOn, worn } from "./cloth";
 import type { Held, Kind } from "./cloth";
+import { evenedNormals } from "./clothNormals";
 import { letteringOn } from "./lettering";
 import { skinned } from "./loft";
 import type { Weights } from "./loft";
@@ -25,12 +26,15 @@ const SEEN_INSIDE = { shorts: ({ y }: Vector3): boolean => y < 0.7, shirt: ({ x,
 
 export const weightsOf = (own: readonly number[], sharesOf: number): Weights => Array.from({ length: own.length / 2 }, (_, slot) => [requirePresent(BONES[own[slot * 2] ?? 0], "bone"), (own[slot * 2 + 1] ?? 0) / sharesOf] as const);
 
-export function pointsOf({ rounding, sharesOf }: DressedBody, { places, held, faces }: Piece): Points {
+export function pointsOf({ rounding, sharesOf }: DressedBody, { places, held, faces }: Piece, isCloth = true): Points {
   const at = held.map((_, index) => new Vector3(...[0, 1, 2].map((axis) => (places[index * 3 + axis] ?? 0) / rounding)));
   const bones = held.map((own) => weightsOf(own, sharesOf));
-  const whole = new BufferGeometry().setAttribute("position", new Float32BufferAttribute(at.flatMap((place) => place.toArray()), 3)).setIndex(Object.values(faces).flatMap((own) => own ?? []));
+  const every = Object.values(faces).flatMap((own) => own ?? []);
+  const whole = new BufferGeometry().setAttribute("position", new Float32BufferAttribute(at.flatMap((place) => place.toArray()), 3)).setIndex(every);
   whole.computeVertexNormals();
-  return { places: at, bones, normals: at.map((_, index) => new Vector3().fromBufferAttribute(whole.getAttribute("normal"), index)) };
+  const own = Float32Array.from(whole.getAttribute("normal").array);
+  const normals = isCloth ? evenedNormals(own, every) : own;
+  return { places: at, bones, normals: at.map((_, index) => new Vector3().fromArray(normals, index * 3)) };
 }
 
 type Cut = Readonly<{ faces: readonly number[]; dyeOf: (corner: number) => Color; inside?: number; from?: number | undefined }>;
@@ -72,7 +76,7 @@ function lettered(points: Points, { faces }: Piece, { print, sock }: Dyes): read
 
 export function dressed(body: DressedBody, dyes: Dyes): readonly BufferGeometry[] {
   const { skin, socks, shorts, shirt } = body.pieces;
-  const [flesh, cloth] = [pointsOf(body, skin), pointsOf(body, shirt)];
+  const [flesh, cloth] = [pointsOf(body, skin, false), pointsOf(body, shirt)];
   const skinFaces = Object.values(skin.faces).flatMap((corners) => corners ?? []);
   const cornersAt = (index: number): readonly Vector3[] => [0, 1, 2].map((corner) => requirePresent(flesh.places[skinFaces[index - (index % 3) + corner] ?? 0], "corner"));
   const seen = skinFaces.filter((_, index) => cornersAt(index).every(({ y }) => y < IN_HELMET) && !cornersAt(index).every(isDeepUnderShirt));

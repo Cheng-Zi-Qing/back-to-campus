@@ -1,3 +1,4 @@
+import { evenedNormals } from "./clothNormals";
 import { DataTexture, FloatType, MathUtils, NearestFilter, RGBAFormat } from "three";
 import { CROUCHES, LEANS, LOWEST } from "./clothMarks";
 import clip from "./clips/cloth.json";
@@ -63,7 +64,7 @@ function normalsOf(places: Float32Array, faces: readonly number[]): Float32Array
     const long = Math.hypot(normals[corner] ?? 0, normals[corner + 1] ?? 0, normals[corner + 2] ?? 0) || 1;
     for (let axis = 0; axis < 3; axis++) normals[corner + axis] = (normals[corner + axis] ?? 0) / long;
   }
-  return normals;
+  return evenedNormals(normals, faces);
 }
 
 export function createSwungCloth({ rounding, pieces }: Readonly<{ rounding: number; pieces: Readonly<Record<"shirt" | "shorts", Piece>> }>): SwungCloth {
