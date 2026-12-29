@@ -43,7 +43,7 @@ The limits come from the user's sunset photos, and `pnpm sky` checks them one by
 - Lightness below 18 (CIELAB) counts as too dark to make out: at most 30% of a view in the drawn look, 40% in the realistic one
 - The middle view must reach a lightness of 40 by day and, at sunset, 25 in the drawn look and 18 in the realistic one. The 25 comes from the user, who found the drawn sunset too dark on 2026-12-28 when it stood at 23.8
 - The fill light of the drawn sunset was then turned toward walls and shade, and lawns and sky were raised together (`weather.ts`)
-- Open: 14 views of the realistic sunset fail, mostly unlit lawn close to the camera
+- 14 views of the realistic sunset failed on 2026-12-28, mostly lawn without lamps close to the camera. The lamps and the sky were not the cause but the grass, see "Light through the blades" in `GROUND.md`; none fail since
 
 ## Cloud shapes may vary, the laws may not
 

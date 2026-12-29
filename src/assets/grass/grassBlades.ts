@@ -7,6 +7,7 @@ import type { Random } from "../../random";
 import { LAWN_COLORS, linearColor } from "../materials/catalog";
 import { isTileInSight, tileOf } from "./grassTiles";
 import type { Lawn, LawnView } from "./grassTiles";
+import { skyThroughBlades } from "../../world/thinBlades";
 import { LAWN_TONE_GLSL, NOISE_GLSL } from "../../world/groundRelief";
 
 type Layer = Lawn & Readonly<{ tuftsPerSquareMeter: number; bladeWidth: number }>;
@@ -154,7 +155,8 @@ function createLayer(layer: Layer, shared: Readonly<Record<string, IUniform>>, r
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying float vRise;\nvarying float vTint;\nvarying vec3 vTone;\nvarying float vGust;\nvarying float vWash;\nuniform vec3 uShade, uBody, uSunlit, uDry;")
       .replace("#include <map_fragment>", `vec3 tip = vTint > ${(1 - LAWN_COLORS.dryShare).toFixed(2)} ? uDry : mix(uBody, uSunlit, vTint * 0.8);\ndiffuseColor.rgb = mix(uShade * ${BLADE_ROOT_LIGHT}, tip * 1.1, smoothstep(0.0, 0.7, vRise)) * vTone;\n` + "#ifdef DRAWN\ndiffuseColor.rgb = mix(mix(vec3(0.17, 0.34, 0.1), vec3(0.3, 0.46, 0.12), smoothstep(0.4, 0.62, vWash)), mix(vec3(0.4, 0.58, 0.16), vec3(0.72, 0.82, 0.36), vGust), vRise * vRise * 0.85);\n#endif")
-      .replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;");
+      .replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;")
+      .replace("#include <lights_fragment_end>", skyThroughBlades("1.0"));
   };
   return createTufts(layer, random).map((tufts, tile) => {
     const mesh = new Mesh(tufts, material);

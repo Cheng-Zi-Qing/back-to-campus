@@ -274,3 +274,9 @@ Pointed out by the user on South Clinton Street beside the mall: the public map 
 
 - Blades stand only around the viewer. From the air their edge was a circle that travelled along, and looked like a huge body of one's own. They now thin out with height too, from about 5 m up, and are gone at 10 m, where a blade is thinner than a pixel
 - No blades grow inside a building (`indoorCells` in `src/world/buildings/volumes.ts`), while what one can walk under keeps its ground
+
+## Light through the blades (2026-12-29)
+
+- A blade is thin and the sky lights it from both sides. Counting one side only hardly shows by day, but without direct sun the realistic lawn went nearly black
+- `src/world/thinBlades.ts` adds the light of the sky from the other side, for the blades and for the lawn under and beyond them, so that no ring shows around the viewer. Paving, walls and sky keep their light; the drawn look is left alone
+- The amount, as much again as from the first side, is `guessed`: chosen by eye and by `pnpm visibility`, not measured in a photo of a lawn at sunset
