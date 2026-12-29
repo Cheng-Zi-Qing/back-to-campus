@@ -36,6 +36,15 @@ The limits come from the user's sunset photos, and `pnpm sky` checks them one by
 | Clouds over the sunset (realistic) | Streaks lit from below: orange red low down, rose higher up, blue sky between them | 15% to 50% of the sky within 55 degrees of the sun and 5 to 35 degrees up is redder than blue (18% to 40% in seven of eight photos, 10% in one) |
 | Clouds with their backs to the sun | Cloud bodies darker than the sky, blue violet; only the edge toward the sun burns | No brighter than the sky behind (judges the drawn look only) |
 
+## Everything must be made out: `pnpm visibility <school> [folder]`
+
+`pnpm sky` looks at one spot. This check stands at places 320 m apart, looks north, west, south and east in both looks, by day and at sunset, and judges what stands under the sky. `LOOK=drawn TIME=sunset` looks at one kind only; with a folder it keeps the darkest pictures.
+
+- Lightness below 18 (CIELAB) counts as too dark to make out: at most 30% of a view in the drawn look, 40% in the realistic one
+- The middle view must reach a lightness of 40 by day and, at sunset, 25 in the drawn look and 18 in the realistic one. The 25 comes from the user, who found the drawn sunset too dark on 2026-12-28 when it stood at 23.8
+- The light of the drawn sunset was then moved from the ground to walls and shade (`fill` in `weather.ts`): lightness 26.7, from 12% to 5% too dark. More light on the ground would break the rule that the ground stays below 0.45 of the sky
+- Open: 14 views of the realistic sunset fail, mostly unlit lawn close to the camera
+
 ## Cloud shapes may vary, the laws may not
 
 - Cloud positions differ on each visit, computed from the visit time, and do not jump within one visit
