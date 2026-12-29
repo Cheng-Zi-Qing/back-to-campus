@@ -19,6 +19,8 @@ import { requirePresent } from "../invariant";
 import { createSeededRandom, randomBetween } from "../random";
 import type { Random, RandomStreams } from "../random";
 import { shadeAsRealLeaves } from "./leafShading";
+import { barkOfTree, createBarkMaterial, wearingBark } from "./barkOnTrees";
+import type { TreeBark } from "./barkOnTrees";
 import { createTreeFoot, standFeet } from "./treeFeet";
 import { groupIntoChunks } from "./chunks";
 import type { HeightGrid } from "./heightGrid";
@@ -79,7 +81,7 @@ const SWAY_GLSL = /* glsl */ `
 
 export async function createTrees(trees: readonly Tree[], { look, terrain, streamOf, leafLight }: Planting): Promise<Group> {
   const [{ color, normal, rough }, photos] = await Promise.all([loadSurface("bark"), loadLeafPhotos()]);
-  const bark = new MeshStandardMaterial({ map: color, normalMap: normal, roughnessMap: rough });
+  const bark = look === "drawn" ? new MeshStandardMaterial({ map: color, normalMap: normal, roughnessMap: rough }) : createBarkMaterial({ color, normal, rough });
   const planted = trees.map((tree) => plantTree(tree, terrain, streamOf));
   const assets = new Map(
     (Object.keys(TREE_RECIPES) as TreeSpecies[]).map((species) => [species, createAsset(species, { look, bark, leaves: createLeafMaterial(species, { look, leafLight, photos, random: streamOf(`leaves of ${species}`) }), random: streamOf(`shape of ${species}`), greens: streamOf(`greens of ${species}`) })]),
@@ -98,7 +100,7 @@ export async function createTrees(trees: readonly Tree[], { look, terrain, strea
       addAll(middle, asset.middle === undefined ? [] : stand(members, asset.middle, { x, z }));
       addAll(far, stand(members, asset.far, { x, z }));
     }
-    if (look !== "drawn") addAll(near, standFeet(items.map(({ foot }) => foot), { shape: footShape, bark }, { x, z }));
+    if (look !== "drawn") addAll(near, standFeet(items, { shape: footShape, bark }, { x, z }));
     for (const { isConifer, form } of distantForms) {
       addAll(distant, stand(items.filter(({ species }) => CONIFERS.includes(species) === isConifer), form, { x, z }).slice(1));
     }
@@ -121,7 +123,7 @@ function addAll(group: Group, meshes: readonly InstancedMesh[]): void {
   for (const mesh of meshes) group.add(mesh);
 }
 
-type Planted = Readonly<{ x: number; z: number; species: TreeSpecies; variant: number; isLarge: boolean; matrix: Matrix4; foot: Matrix4; color: Color }>;
+type Planted = Readonly<{ x: number; z: number; species: TreeSpecies; variant: number; isLarge: boolean; matrix: Matrix4; foot: Matrix4; treeBark: TreeBark; color: Color }>;
 const formNumber = ({ variant, isLarge }: Planted, forms: number): number => (isLarge && forms > VARIANTS ? variant + VARIANTS : variant);
 type Form = Readonly<{ wood: BufferGeometry; crown: BufferGeometry; bark: Material; leaves: Material }>;
 type Asset = Readonly<{ near: readonly Form[]; middle?: Form; far: Form }>;
@@ -160,6 +162,7 @@ export function plantTree({ x, z, height, crownRadius, crownBase, species: obser
     isLarge: crownRadius > LARGE_CROWN_METERS,
     matrix,
     foot: new Matrix4().compose(new Vector3(0, riseOfGround, 0).applyMatrix4(matrix), new Quaternion().setFromEuler(turn), new Vector3(thick, thick, thick)),
+    treeBark: barkOfTree({ girth: Math.PI * (spread.x + spread.z) * TRUNK_FOOT, random: streamOf(`bark ${x},${z}`) }),
     color: new Color(pick(TREE_RECIPES[species].colors, random)).offsetHSL(randomBetween(random, -0.012, 0.012), 0, randomBetween(random, -0.035, 0.035)),
   };
 }
@@ -190,7 +193,7 @@ const simplified = (recipe: TreeRecipe): TreeRecipe => ({
 
 function stand(trees: readonly Planted[], { wood, crown, bark, leaves }: Form, center: Readonly<{ x: number; z: number }>): InstancedMesh[] {
   if (trees.length === 0) return [];
-  const [trunks, crowns] = [new InstancedMesh(wood, bark, trees.length), new InstancedMesh(crown, leaves, trees.length)];
+  const [trunks, crowns] = [new InstancedMesh(wearingBark(wood, trees.map(({ treeBark }) => treeBark)), bark, trees.length), new InstancedMesh(crown, leaves, trees.length)];
   const recenter = new Matrix4().makeTranslation(-center.x, 0, -center.z);
   trees.forEach(({ matrix, color }, index) => {
     const placed = recenter.clone().multiply(matrix);

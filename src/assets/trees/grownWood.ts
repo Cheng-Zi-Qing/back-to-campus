@@ -6,7 +6,7 @@ import type { Random } from "../../random";
 import type { TreeRecipe } from "./recipes";
 import { spreadAt, TRUNK_BOTTOM, TRUNK_FOOT, TYPICAL_RADIUS_TO_HEIGHT } from "./treeGeometry";
 
-type Stem = Readonly<{ path: (along: number) => Vector3; radius: (along: number) => number; rings: number; sides: number; unevenness: number }>;
+type Stem = Readonly<{ path: (along: number) => Vector3; radius: (along: number) => number; rings: number; sides: number; unevenness: number; isTrunk?: boolean }>;
 
 const TURN = Math.PI * 2;
 const { lerp } = MathUtils;
@@ -28,8 +28,9 @@ function bow(from: Vector3, over: Vector3, to: Vector3): (along: number) => Vect
   return (along) => from.clone().multiplyScalar((1 - along) ** 2).addScaledVector(over, 2 * along * (1 - along)).addScaledVector(to, along ** 2);
 }
 
-function createStem({ path, radius, rings, sides, unevenness }: Stem, random: Random): BufferGeometry {
-  const [positions, normals, uvs, index]: [number[], number[], number[], number[]] = [[], [], [], []];
+function createStem({ path, radius, rings, sides, unevenness, isTrunk = false }: Stem, random: Random): BufferGeometry {
+  const [positions, normals, uvs, stems, index]: [number[], number[], number[], number[], number[]] = [[], [], [], [], []];
+  const girthShare = isTrunk ? 1 : radius(0) / TRUNK_FOOT;
   const [first, second] = [random() * TURN, random() * TURN];
   const step = 1 / rings;
   let length = 0;
@@ -48,6 +49,7 @@ function createStem({ path, radius, rings, sides, unevenness }: Stem, random: Ra
       positions.push(spot.x, spot.y * TYPICAL_RADIUS_TO_HEIGHT, spot.z);
       normals.push(outward.x, outward.y, outward.z);
       uvs.push(side / sides, length / BARK_ROUND);
+      stems.push(girthShare, isTrunk ? 1 : 0);
       if (ring === rings || side === sides) continue;
       const corner = ring * (sides + 1) + side;
       index.push(corner, corner + 1, corner + sides + 1, corner + 1, corner + sides + 2, corner + sides + 1);
@@ -57,6 +59,7 @@ function createStem({ path, radius, rings, sides, unevenness }: Stem, random: Ra
     .setAttribute("position", new Float32BufferAttribute(positions, 3))
     .setAttribute("normal", new Float32BufferAttribute(normals, 3))
     .setAttribute("uv", new Float32BufferAttribute(uvs, 2))
+    .setAttribute("stem", new Float32BufferAttribute(stems, 2))
     .setIndex(index);
 }
 
@@ -72,7 +75,7 @@ function createTrunk(isConifer: boolean, random: Random): Readonly<{ wood: Buffe
   const risesFrom = -BELOW.until;
   const riseAt = (along: number): number => (along < DEEP_RING ? lerp(-BELOW.reaches, risesFrom, along / DEEP_RING) : lerp(risesFrom, top, ((along - DEEP_RING) / (1 - DEEP_RING)) ** 1.3));
   const radius = (along: number): number => TRUNK_FOOT * trunkShareAt(riseAt(along), isConifer);
-  return { wood: createStem({ path: (along) => at(riseAt(along)), radius, rings: TRUNK_RINGS, sides: 10, unevenness: 0.09 }, random), at };
+  return { wood: createStem({ path: (along) => at(riseAt(along)), radius, rings: TRUNK_RINGS, sides: 10, unevenness: 0.09, isTrunk: true }, random), at };
 }
 
 function createLimb({ profile }: TreeRecipe, { from, heading, tip }: Readonly<{ from: Vector3; heading: number; tip: number }>, random: Random): BufferGeometry[] {
