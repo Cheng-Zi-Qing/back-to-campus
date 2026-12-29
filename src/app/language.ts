@@ -27,6 +27,8 @@ export const WORDS = {
   switchLanguage: { en: "Switch language", zh: "切换语言" },
   otherView: { en: "From behind / through the eyes", zh: "身后 / 第一人称" },
   openMap: { en: "Open the campus map", zh: "打开校园地图" },
+  zoomIn: { en: "Zoom in", zh: "放大" },
+  zoomOut: { en: "Zoom out", zh: "缩小" },
   campusMap: { en: "Campus map", zh: "校园地图" },
   searchBuildings: { en: "Search buildings", zh: "搜楼名" },
   places: { en: "Places", zh: "地点" },
