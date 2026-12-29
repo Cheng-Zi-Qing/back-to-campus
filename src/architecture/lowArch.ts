@@ -4,9 +4,10 @@ import type { FacadeMaterial, Kit } from "./facade";
 import { placedIn } from "./parts";
 import type { FacadeFrame } from "./parts";
 
-export type ArchCrown = "low" | "round" | "point";
+export type ArchCrown = "low" | "round" | "point" | "tudor";
 export type LowArch = Readonly<{ x: number; width: number; sill: number; springing: number; rise: number; panes: readonly [columns: number, rows: number]; crown?: ArchCrown; isOpen?: boolean; isCrossed?: boolean; surround?: number; trim?: FacadeMaterial; bars?: FacadeMaterial }>;
 export type LowArchWall = Readonly<{ bottom: number; top: number; depth: number; wall: FacadeMaterial; trim: FacadeMaterial; arches: readonly LowArch[] }>;
+const TUDOR_SHOULDER = 0.72;
 const SURROUND = { wide: 0.24, front: 0.07 } as const;
 const BAR = 0.07;
 const GLASS_THICK = 0.03;
@@ -15,6 +16,7 @@ function trace<Line extends Path>(line: Line, { x, width, sill, springing, rise,
   line.moveTo(x - width / 2, sill).lineTo(x + width / 2, sill).lineTo(x + width / 2, springing);
   if (crown === "round") line.absellipse(x, springing, width / 2, rise, 0, Math.PI, false);
   else if (crown === "point") line.lineTo(x, springing + rise).lineTo(x - width / 2, springing);
+  else if (crown === "tudor") line.quadraticCurveTo(x + width / 2, springing + TUDOR_SHOULDER * rise, x, springing + rise).quadraticCurveTo(x - width / 2, springing + TUDOR_SHOULDER * rise, x - width / 2, springing);
   else line.quadraticCurveTo(x, springing + 2 * rise, x - width / 2, springing);
   line.lineTo(x - width / 2, sill);
   return line;
@@ -24,6 +26,10 @@ const CROWN_SHARE: Readonly<Record<ArchCrown, (across: number) => number>> = {
   low: (across) => 1 - across ** 2,
   round: (across) => Math.sqrt(Math.max(0, 1 - across ** 2)),
   point: (across) => 1 - Math.abs(across),
+  tudor: (across) => {
+    const step = Math.sqrt(1 - Math.min(1, Math.abs(across)));
+    return 2 * step * (1 - step) * TUDOR_SHOULDER + step ** 2;
+  },
 };
 
 export function addLowArchWall(kit: Kit, frame: FacadeFrame, { bottom, top, depth, wall, trim, arches }: LowArchWall): void {

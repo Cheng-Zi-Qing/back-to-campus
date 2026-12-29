@@ -27,3 +27,13 @@ describe("crossed bars in a round window", () => {
     for (const [x, y] of bars) expect(Math.hypot(x - 2, y - 3)).toBeLessThan(0.56);
   });
 });
+
+describe("a Tudor arch", () => {
+  it("rises steeply at the sides and ends in a point at the crown", () => {
+    const topOver = (x: number): number => Math.max(...barsAboveSpringing({ ...ARCH, crown: "tudor", panes: [8, 2] }).filter(([across]) => Math.abs(across - x) < 0.05).map(([, y]) => y));
+    expect(topOver(2)).toBeCloseTo(3.5);
+    expect(topOver(1.65)).toBeGreaterThan(3.25);
+    expect(topOver(1.65)).toBeLessThan(topOver(1.87));
+    expect(topOver(1.87)).toBeLessThan(topOver(2));
+  });
+});
