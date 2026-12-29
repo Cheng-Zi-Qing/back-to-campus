@@ -170,3 +170,10 @@ From the day the depth buffer was reversed, the river mirrored the sky and nothi
 ## A connection that breaks
 
 Data files come through `src/assets/fetchSteadily.ts`, parts of the program loaded later through `src/assets/importSteadily.ts`; both ask again. Never write a bare `await import(...)` for something every visitor needs: on 2026-12-28 one lost file of 3 KB stopped the whole page with "The connection stopped", after everything else had arrived. To try it, let playwright abort the first requests for that file (`page.route`)
+
+## The ground before the sharp picture (2026-12-29)
+
+- The first view uses pictures a quarter as wide (`*-small.webp`), and the sharp ones follow. On a slow line that lasts for seconds, so the small ones must be right, only softer
+- `ground.png` is no photo: each channel holds the distance to the edge of a walk, a road or a track, and 128 is the edge. As a lossy picture its colors are stored at half size, and the walk to Old Capitol, 143 in the middle, came back as 120: lawn. 6.9% of the walks and 25.7% of the rails were lost
+- The small one is now lossless and holds only what is drawn from it: distances up to 2 m, in steps of 25 cm (`near_edges` in `factory/pack_pictures.py`). 2.0% of the walks and 1.0% of the rails are lost, and it is smaller than before (425 KB, 462 KB before)
+- `factory/lost_ways.py` compares it with the whole picture, and `pnpm site` stops when more than 4% of the walks, roads or rails turn to lawn
