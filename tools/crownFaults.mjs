@@ -7,7 +7,7 @@ const FEWEST_CROWNS = 8;
 const LEAF = { leastYellow: 1, mostRed: 6 };
 const SPRAY = { leastYellow: 3, mostRed: 3 };
 const GLARE = { leastLight: 40, leastYellow: 2, mostColor: 12 };
-const MOST_GLARE = 0.01;
+const MOST_GLARE = 0.02;
 const spanOf = (values) => shareAt(values, 0.9) - shareAt(values, 0.1);
 const isOf = (kind) => ({ red, yellow }) => yellow > kind.leastYellow && red < kind.mostRed;
 const isGlare = ({ light, red, yellow }) => light > GLARE.leastLight && yellow > GLARE.leastYellow && Math.hypot(red, yellow) < GLARE.mostColor;

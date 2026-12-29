@@ -4,8 +4,8 @@ type LeafShare = Readonly<{ through: number; scattered: number }>;
 
 const EDGE_ON = { gone: 0.08, whole: 0.32 } as const;
 const THROUGH_TINT = [1.12, 1.05, 0.7] as const;
-const BACKLIT = 0.5;
-const SKY_FROM_BOTH_SIDES = 1.8;
+const BACKLIT = 0.35;
+const SKY_FROM_BOTH_SIDES = 2.2;
 const DULL_SHEEN = 0.022;
 const glsl = (value: number): string => value.toFixed(4);
 

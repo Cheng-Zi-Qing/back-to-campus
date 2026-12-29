@@ -14,21 +14,23 @@ const BLADE_COUNT = 8;
 const FROND_STEM_ANGLES = [0, 0, Math.PI] as const;
 const GOLDEN_ANGLE = 2.39996;
 const TWIG_LENGTH = [80, 150] as const;
-const LEAF_TO_LEAF = [0.5, 1.3] as const;
+const SPRIG_LENGTH = [210, 400] as const;
+const SPRIG_HEART = 40;
+const LEAF_TO_LEAF = [0.6, 1.25] as const;
 const BRIGHTNESS_STEP = 0.04;
 const TWIG_COLOR = "hsl(32 18% 42%)";
 
 export type LeafPhotos = Readonly<{ blades: readonly HTMLImageElement[]; fronds: readonly HTMLImageElement[] }>;
-type Twigs = Readonly<{ count: number; spacing: number; leafLength: readonly [number, number]; spread: number }>;
+type Twigs = Readonly<{ count: number; spacing: number; leafLength: readonly [number, number]; spread: number; isSprig: boolean }>;
 type LeafSource = Readonly<{ photos: LeafPhotos; random: Random; brightness: number }>;
 type LeafPainter = (context: CanvasRenderingContext2D, length: number, source: LeafSource) => void;
 
 const TWIGS: Readonly<Record<LeafShape, Twigs>> = {
-  oval: { count: 125, spacing: 13, leafLength: [24, 37], spread: 0.95 },
-  lobed: { count: 115, spacing: 15, leafLength: [28, 43], spread: 1 },
-  fan: { count: 110, spacing: 14, leafLength: [23, 34], spread: 1.1 },
-  leaflet: { count: 30, spacing: 40, leafLength: [100, 140], spread: 0.8 },
-  needle: { count: 95, spacing: 3.6, leafLength: [26, 44], spread: 0.6 },
+  oval: { count: 13, spacing: 30, leafLength: [78, 112], spread: 0.95, isSprig: true },
+  lobed: { count: 12, spacing: 36, leafLength: [84, 122], spread: 1, isSprig: true },
+  fan: { count: 13, spacing: 30, leafLength: [64, 92], spread: 1.1, isSprig: true },
+  leaflet: { count: 11, spacing: 52, leafLength: [140, 190], spread: 0.8, isSprig: true },
+  needle: { count: 95, spacing: 3.6, leafLength: [26, 44], spread: 0.6, isSprig: false },
 };
 
 let leafPhotos: Promise<LeafPhotos> | undefined;
@@ -44,15 +46,15 @@ async function fetchLeafPhotos(): Promise<LeafPhotos> {
 }
 
 export function createLeafTexture(shape: LeafShape, photos: LeafPhotos, random: Random): Texture {
-  const { count, spacing, leafLength, spread } = TWIGS[shape];
+  const { count, spacing, leafLength, spread, isSprig } = TWIGS[shape];
   return drawTexture(LEAF_TEXTURE_SIZE, LEAF_TEXTURE_SIZE, (context) => {
     for (let twig = 0; twig < count; twig++) {
       context.save();
       const heading = twig * GOLDEN_ANGLE;
-      const length = randomBetween(random, ...TWIG_LENGTH);
-      const start = Math.sqrt((twig + 0.5) / count) * (REACH - length - leafLength[1]) * randomBetween(random, 0.85, 1);
+      const length = isSprig ? randomBetween(random, ...SPRIG_LENGTH) : randomBetween(random, ...TWIG_LENGTH);
+      const start = isSprig ? randomBetween(random, 0, SPRIG_HEART) : Math.sqrt((twig + 0.5) / count) * (REACH - length - leafLength[1]) * randomBetween(random, 0.85, 1);
       context.translate(LEAF_TEXTURE_SIZE / 2 + Math.cos(heading) * start, LEAF_TEXTURE_SIZE / 2 + Math.sin(heading) * start);
-      context.rotate(heading + randomBetween(random, -0.9, 0.9));
+      context.rotate(heading + randomBetween(random, -0.9, 0.9) * (isSprig ? 0.4 : 1));
       const bend = randomBetween(random, -0.16, 0.16);
       const sag = (along: number): number => bend * along * (along / length);
       context.strokeStyle = TWIG_COLOR;

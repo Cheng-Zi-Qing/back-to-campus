@@ -6,7 +6,7 @@ import { TREE_RECIPES } from "./recipes";
 import { createCrownGeometry } from "./treeGeometry";
 
 const crown = createCrownGeometry(TREE_RECIPES.maple, createSeededRandom(3));
-const varied = varySprays(crown, { random: createSeededRandom(5), share: 1 });
+const varied = varySprays(crown, { random: createSeededRandom(5), share: 1, spraysPerClump: TREE_RECIPES.maple.spraysPerClump });
 const colorsOf = (geometry: typeof crown): number[][] => {
   const color = geometry.getAttribute("color");
   return Array.from({ length: color.count / 6 }, (_, spray) => [color.getX(spray * 6), color.getY(spray * 6), color.getZ(spray * 6)]);
@@ -33,7 +33,7 @@ describe("sprays of one crown", () => {
 
   it("changes no color without a share, and always keeps normals of length one", () => {
     fc.assert(fc.property(fc.integer({ min: 1, max: 9999 }), (seed) => {
-      const plain = varySprays(crown, { random: createSeededRandom(seed), share: 0 });
+      const plain = varySprays(crown, { random: createSeededRandom(seed), share: 0, spraysPerClump: TREE_RECIPES.maple.spraysPerClump });
       expect(plain.getAttribute("color").array).toEqual(crown.getAttribute("color").array);
       const normal = plain.getAttribute("normal");
       expect(Math.hypot(normal.getX(7), normal.getY(7), normal.getZ(7))).toBeCloseTo(1, 4);

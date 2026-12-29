@@ -167,14 +167,16 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 - **No light came through.** Crowns in the sun were half as light as in the photos (lightness 21.5, photos 34 to 46). `src/world/leafShading.ts` lets the sun through a leaf from behind, gives it sky light from both sides, and scatters light within the crown
 - **Pale patches without color** were a fault of the glare: the normals of a crown point outward, so leaves turned away from the eye were taken for a mirror seen edge on. Leaves now have a dull sheen only
 - **One green in a crown.** `src/assets/trees/livelySprays.ts` makes the tips yellower and lighter and the inside deeper and bluer. Strong tints turned the crown into a patchwork of acid yellow; the change has to run evenly from inside to outside
-- **Leaves on flat sheets.** The light bends over each sheet, sheets seen edge on fade out, and the leaves are smaller and differ more in lightness
-- Four faults of `pnpm crowns` became one: greens within one crown span 10.5 degrees, sunny photos 20 to 27. Overcast photos have 8 to 11; the rest is blue haze and blue shade in the photos, and painting it onto the leaves would be wrong
+- **Blocks of plastic.** The user found the first version still false: every spray was a nearly full sheet, leaves grew with the tree, and the whole crown was equally light. Now a spray is a sprig with gaps between its leaves, there are more and smaller ones (`SPRIGS` in `src/world/trees.ts`), large trees get still smaller ones, and every clump is lit above and dark below. Repeating one full picture over a sheet was tried and dropped: it blurs into a board with holes
+- Beyond 110 m a tree has fewer, larger sprigs, beyond 170 m the old far form. Measured by turns with the old trees, a picture takes 0 to 1 ms longer
+- **Trunks were cylinders** with one picture of bark stretched over their height. `src/assets/trees/grownWood.ts` grows a trunk with roots, a slight bend and an uneven outline, five boughs with twigs, or whorls on conifers, and lays the bark at one size. The form is `guessed`, not measured tree by tree; the solid one bumps into is unchanged
+- `pnpm crowns` still reports two things: crowns in the sun reach 33.6 in lightness, just below the 34.1 of the photos, and the greens within one crown: sunny photos span 20 to 27 degrees, overcast ones 8 to 11, ours about 10. The rest is blue haze and blue shade in the photos, and painting it onto the leaves would be wrong
 - The drawn look keeps its old leaves. Shape, place and number of trees are unchanged
 
 ## Crowns beside photos: `pnpm crowns <school> [folder] [--trial]`
 
 - `schools/<school>/golden/crowns.json` holds the crowns, one box in the photo and one in ours; it need not be the same tree. `pnpm crowns --photos <school> <folder with photos>` reads the photos again. `pnpm trees` judges shape and season, this judges light and color
-- Only sunny crowns are judged, because ours is always a sunny day; those from overcast photos are shown. It reports when our middle crown leaves the middle half of the photos in lightness, in the span of greens within one crown, or in light and dark from leaf to leaf, and when a crown has pale spots without color
+- Only sunny crowns are judged, because ours is always a sunny day; those from overcast photos are shown. It reports when our middle crown leaves the middle half of the photos in lightness, in the span of greens within one crown, or in light and dark from leaf to leaf, and when more than 2% of a crown is pale without color (the old fault had 3%; walls and paving seen through the gaps give about 1%)
 - The boxes are drawn by hand and the hour of the photos is unknown, so the numbers give a direction
 
 ## Ordinary brick houses (2026-12-28)

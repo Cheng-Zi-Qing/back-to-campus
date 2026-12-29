@@ -6,6 +6,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { chooseSpecies, pick } from "../assets/trees/chooseSpecies";
 import { createLeafTexture, LEAF_TEXTURE_SIZE, loadLeafPhotos } from "../assets/trees/leafTextures";
 import type { LeafPhotos } from "../assets/trees/leafTextures";
+import { createGrownWood } from "../assets/trees/grownWood";
 import { varySprays } from "../assets/trees/livelySprays";
 import { TREE_RECIPES } from "../assets/trees/recipes";
 import type { TreeRecipe, TreeSpecies } from "../assets/trees/recipes";
@@ -29,15 +30,20 @@ type Planting = Readonly<{ look: Look; terrain: HeightGrid; streamOf: RandomStre
 export const CROWN_NAME = "crown";
 const VARIANTS = 3;
 const CHUNK_METERS = 120;
+const MIDDLE_METERS = 110;
 const FAR_METERS = 170;
 const DISTANT_METERS = 420;
 const DISTANT_FORM = { clumps: 16, spraysPerClump: 2, spraySize: 0.42 } as const;
 const CONIFERS: readonly TreeSpecies[] = ["pine", "spruce"];
 const kindOf = (species: TreeSpecies): "conifer" | "broadleaf" => (CONIFERS.includes(species) ? "conifer" : "broadleaf");
 const GREENS_APART = { broadleaf: 1, conifer: 0.35 } as const;
-const LIGHT_IN_LEAVES = { broadleaf: { through: 1, scattered: 0.38 }, conifer: { through: 0.3, scattered: 0.2 } } as const;
+const LIGHT_IN_LEAVES = { broadleaf: { through: 0.9, scattered: 0.52 }, conifer: { through: 0.3, scattered: 0.2 } } as const;
 const FAR_SPRAY_SHARE = 0.22;
 const FAR_SPRAY_GROWTH = 1.7;
+const SIZES = 2;
+const LARGE_CROWN_METERS = 4;
+const CLUMPS_APART = 0.88;
+const SPRIGS = { small: { more: 1.6, size: 0.7 }, large: { more: 2.6, size: 0.54 }, middle: { more: 0.9, size: 0.95 } } as const;
 const MAX_LEAN = 0.035;
 const ROOT_DEPTH = 0.1;
 const FOOT_SPOTS = 12;
@@ -50,12 +56,13 @@ const LEAF_LIGHT_GLSL = /* glsl */ `
   totalEmissiveRadiance += diffuseColor.rgb * uSunColor * (0.13 + 0.45 * backlit);
   #include <emissivemap_fragment>
 `;
-const LEAF_COVERAGE_GLSL = /* glsl */ `
+const FULLER_FAR_OFF = { real: 0.1, drawn: 0.16 } as const;
+const leafCoverage = (look: Look): string => /* glsl */ `
   vec4 leafSample = texture2D(map, vMapUv);
   vec2 leafTexels = fwidth(vMapUv) * ${LEAF_TEXTURE_SIZE}.0;
   float leafMip = max(0.0, log2(max(leafTexels.x, leafTexels.y)));
   diffuseColor.rgb *= leafSample.rgb / max(leafSample.a, 0.06);
-  diffuseColor.a = min(1.0, leafSample.a * (1.0 + leafMip * 0.16));
+  diffuseColor.a = min(1.0, leafSample.a * (1.0 + leafMip * ${FULLER_FAR_OFF[look]}));
 `;
 const LEAVES_TOWARD = WIND_TOWARD;
 const GUSTS_TOWARD = WIND_TOWARD;
@@ -82,35 +89,39 @@ export async function createTrees(trees: readonly Tree[], { look, terrain, strea
   }));
   const group = new Group();
   for (const { x, z, items } of groupIntoChunks(planted, CHUNK_METERS, (tree) => tree)) {
-    const [near, far, distant] = [new Group(), new Group(), new Group()];
+    const [near, middle, far, distant] = [new Group(), new Group(), new Group(), new Group()];
     for (const [species, asset] of assets) {
       const members = items.filter((tree) => tree.species === species);
-      asset.near.forEach((form, variant) => addAll(near, stand(members.filter((tree) => tree.variant === variant), form, { x, z })));
+      asset.near.forEach((form, variant) => addAll(near, stand(members.filter((tree) => formNumber(tree, asset.near.length) === variant), form, { x, z })));
+      addAll(middle, asset.middle === undefined ? [] : stand(members, asset.middle, { x, z }));
       addAll(far, stand(members, asset.far, { x, z }));
     }
     for (const { isConifer, form } of distantForms) {
       addAll(distant, stand(items.filter(({ species }) => CONIFERS.includes(species) === isConifer), form, { x, z }).slice(1));
     }
-    for (const mesh of [near, far, distant].flatMap(({ children }) => children)) mesh.castShadow = true;
+    for (const mesh of [near, middle, far, distant].flatMap(({ children }) => children)) mesh.castShadow = true;
     const levels = new LOD();
     levels.position.set(x, 0, z);
-    group.add(levels.addLevel(near, 0).addLevel(far, FAR_METERS).addLevel(distant, DISTANT_METERS));
+    levels.addLevel(near, 0);
+    if (middle.children.length > 0) levels.addLevel(middle, MIDDLE_METERS);
+    group.add(levels.addLevel(far, FAR_METERS).addLevel(distant, DISTANT_METERS));
   }
   return group;
 }
 
 function distantCrown(species: TreeSpecies, { look, streamOf }: Pick<Planting, "look" | "streamOf">): BufferGeometry {
   const crown = createCrownGeometry({ ...TREE_RECIPES[species], ...DISTANT_FORM }, streamOf(`distant ${species}`));
-  return look === "drawn" ? crown : varySprays(crown, { random: streamOf(`distant greens of ${species}`), share: GREENS_APART[kindOf(species)] });
+  return look === "drawn" ? crown : varySprays(crown, { random: streamOf(`distant greens of ${species}`), share: GREENS_APART[kindOf(species)], spraysPerClump: DISTANT_FORM.spraysPerClump });
 }
 
 function addAll(group: Group, meshes: readonly InstancedMesh[]): void {
   for (const mesh of meshes) group.add(mesh);
 }
 
-type Planted = Readonly<{ x: number; z: number; species: TreeSpecies; variant: number; matrix: Matrix4; color: Color }>;
+type Planted = Readonly<{ x: number; z: number; species: TreeSpecies; variant: number; isLarge: boolean; matrix: Matrix4; color: Color }>;
+const formNumber = ({ variant, isLarge }: Planted, forms: number): number => (isLarge && forms > VARIANTS ? variant + VARIANTS : variant);
 type Form = Readonly<{ wood: BufferGeometry; crown: BufferGeometry; bark: Material; leaves: Material }>;
-type Asset = Readonly<{ near: readonly Form[]; far: Form }>;
+type Asset = Readonly<{ near: readonly Form[]; middle?: Form; far: Form }>;
 
 function lowestAround({ x, z, reach }: Readonly<{ x: number; z: number; reach: number }>, terrain: HeightGrid): number {
   const rim = Array.from({ length: FOOT_SPOTS }, (_, spot) => {
@@ -138,6 +149,7 @@ export function plantTree({ x, z, height, crownRadius, crownBase, species: obser
     z,
     species,
     variant: Math.floor(random() * VARIANTS),
+    isLarge: crownRadius > LARGE_CROWN_METERS,
     matrix: new Matrix4().compose(new Vector3(x, lowestAround({ x, z, reach: Math.max(spread.x, spread.z) * TRUNK_FOOT }, terrain) - ROOT_DEPTH + lift, z), new Quaternion().setFromEuler(turn), spread),
     color: new Color(pick(TREE_RECIPES[species].colors, random)).offsetHSL(randomBetween(random, -0.012, 0.012), 0, randomBetween(random, -0.035, 0.035)),
   };
@@ -149,11 +161,17 @@ function createAsset(species: TreeSpecies, { look, bark, leaves, random, greens 
   const recipe: TreeRecipe = TREE_RECIPES[species];
   const crownOf = (shape: TreeRecipe): BufferGeometry => {
     const crown = createCrownGeometry(shape, random);
-    return look === "drawn" ? crown : varySprays(crown, { random: greens, share: GREENS_APART[kindOf(species)] });
+    return look === "drawn" ? crown : varySprays(crown, { random: greens, share: GREENS_APART[kindOf(species)], spraysPerClump: shape.spraysPerClump });
   };
   const formOf = (shape: TreeRecipe): Form => ({ wood: requirePresent(mergeGeometries([createWoodGeometry(shape, random), createBuriedTrunk()]), "rooted wood"), crown: crownOf(shape), bark, leaves });
-  return { near: Array.from({ length: VARIANTS }, () => formOf(look === "drawn" ? inSmallerSprays(recipe) : recipe)), far: formOf(simplified(recipe)) };
+  const isConifer = kindOf(species) === "conifer";
+  const grownForm = (_: unknown, variant: number): Form => ({ wood: createGrownWood(recipe, { random, isConifer }), crown: crownOf(isConifer ? recipe : inSprigs(recipe, variant < VARIANTS ? SPRIGS.small : SPRIGS.large)), bark, leaves });
+  const near = look === "drawn" ? Array.from({ length: VARIANTS }, () => formOf(inSmallerSprays(recipe))) : Array.from({ length: VARIANTS * SIZES }, grownForm);
+  const far = formOf(simplified(recipe));
+  return look === "drawn" ? { near, far } : { near, middle: formOf(isConifer ? recipe : inSprigs(recipe, SPRIGS.middle)), far };
 }
+
+const inSprigs = (recipe: TreeRecipe, { more, size }: Readonly<{ more: number; size: number }>): TreeRecipe => ({ ...recipe, clumpSize: recipe.clumpSize * CLUMPS_APART, spraysPerClump: Math.round(recipe.spraysPerClump * more), spraySize: recipe.spraySize * size });
 
 const simplified = (recipe: TreeRecipe): TreeRecipe => ({
   ...recipe,
@@ -184,7 +202,7 @@ function createLeafMaterial(species: TreeSpecies, { look, leafLight, photos, ran
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nuniform float uWind;\nuniform float uBreeze;").replace("#include <begin_vertex>", SWAY_GLSL);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform vec3 uSunDirection;\nuniform vec3 uSunColor;")
-      .replace("#include <map_fragment>", LEAF_COVERAGE_GLSL)
+      .replace("#include <map_fragment>", leafCoverage(look))
       .replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;")
       .replace("#include <emissivemap_fragment>", look === "drawn" ? LEAF_LIGHT_GLSL : "#include <emissivemap_fragment>");
     if (look !== "drawn") shadeAsRealLeaves(shader, LIGHT_IN_LEAVES[kindOf(species)]);
