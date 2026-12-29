@@ -10,11 +10,12 @@ const SOLE = 0.022;
 const SHOE_BEHIND_HEEL = 0.008;
 const TRUNK = { pelvis: "hips", spine_01: "hips", spine_02: "spine", spine_03: "chest", clavicle: "chest", neck_01: "neck", head: "head" };
 const LIMBS = { upperarm: "Arm", lowerarm: "Forearm", hand: "Hand", index: "Hand", middle: "Hand", ring: "Hand", pinky: "Hand", thumb: "Hand", thigh: "Thigh", calf: "Shin", foot: "Foot", ball: "Toe" };
-const AT_THE_HIPS = { thighsMost: 0.9, thighsFrom: 1.06, thighsWhole: 0.88, middle: 0.07, front: -0.09, back: 0.06, seatLower: 0.12, shirtFrom: 1.12, shirtWhole: 0.99, shortsFrom: 0.74, shortsWhole: 0.83, aside: 0.3 };
-const SHIRT_FRONT = { thighsFrom: 1.02, thighsWhole: 0.85, beside: 0.13, whollyBeside: 0.18 };
+const AT_THE_HIPS = { thighsMost: 0.9, middle: 0.07, front: -0.09, back: 0.06, seatLower: 0.12, shirtFrom: 1.12, shirtWhole: 0.99, shortsFrom: 0.74, shortsWhole: 0.83, aside: 0.3 };
+const WITH_THE_THIGHS = { from: 1.06, whole: 0.88 };
+const SHIRT_HEM = { front: { from: 1.02, whole: 0.85 }, side: { from: 1.03, whole: 0.87 }, beside: 0.13, whollyBeside: 0.18 };
 const SHORTS_COVERED_ABOVE = 0.96;
 const HIDDEN = { chestBelow: 1.44, thighsAbove: 0.76, ankleBelow: 0.2, besideNeck: 0.115 };
-const THIGHS_PRESSED = { from: 0.46, whole: 0.58, still: 0.86, to: 0.93, most: 0.5, softly: 0.05 };
+const THIGHS_PRESSED = { from: 0.6, whole: 0.72, still: 0.86, to: 0.93, most: 0.5, softly: 0.05 };
 const SKULL_ROWS = [1.778, 1.768, 1.75, 1.728, 1.705, 1.684, 1.667, 1.648, 1.628, 1.608, 1.59, 1.574, 1.558, 1.548, 1.542];
 const OLD_BRIDGE = 1.669;
 const ROUNDS_TO = 1e4;
@@ -84,8 +85,9 @@ const swaysAsOne = (name, { x, y }) => {
   return name === "shorts" ? eased(y, AT_THE_HIPS.shortsFrom, AT_THE_HIPS.shortsWhole) : 0;
 };
 const atTheHips = ({ x, y, z }, name) => {
-  const beside = name === "shirt" ? eased(Math.abs(x), SHIRT_FRONT.beside, SHIRT_FRONT.whollyBeside) : 1;
-  const [from, whole] = [SHIRT_FRONT.thighsFrom + (AT_THE_HIPS.thighsFrom - SHIRT_FRONT.thighsFrom) * beside, SHIRT_FRONT.thighsWhole + (AT_THE_HIPS.thighsWhole - SHIRT_FRONT.thighsWhole) * beside];
+  const { front, side } = name === "shirt" ? SHIRT_HEM : { front: WITH_THE_THIGHS, side: WITH_THE_THIGHS };
+  const beside = eased(Math.abs(x), SHIRT_HEM.beside, SHIRT_HEM.whollyBeside);
+  const [from, whole] = [front.from + (side.from - front.from) * beside, front.whole + (side.whole - front.whole) * beside];
   const behind = eased(z, AT_THE_HIPS.front, AT_THE_HIPS.back);
   const lower = AT_THE_HIPS.seatLower * behind;
   const thighs = AT_THE_HIPS.thighsMost * (1 - eased(y, whole - lower, from - lower));
@@ -134,7 +136,11 @@ const up = bridge.y - OLD_BRIDGE;
 const topWide = Math.max(...face.filter(({ y }) => Math.abs(y - up - 1.705) < 0.012).map(({ x }) => x));
 const top = TALL + SOLE - up;
 const DOME_FROM = 1.705;
-const measured = SKULL_ROWS.filter((row) => row + up < TALL + SOLE - 0.001 && row + up > joint.neck_01.y + 0.03).map((row) => {
+const CHIN_AHEAD_OF_NECK = 0.03;
+const frontAt = (y) => Math.min(...face.filter((one) => Math.abs(one.x) < 0.015 && Math.abs(one.y - y) < 0.006).map(({ z }) => z));
+const underFace = Array.from({ length: 40 }, (_, step) => bridge.y - 0.05 - step * 0.002);
+const chin = underFace.find((y) => frontAt(y) > frontAt(bridge.y - 0.09) + CHIN_AHEAD_OF_NECK);
+const measured = SKULL_ROWS.filter((row) => row + up < TALL + SOLE - 0.001 && row + up > chin).map((row) => {
   const near = face.filter(({ y }) => Math.abs(y - up - row) < 0.009);
   const front = near.filter(({ x }) => Math.abs(x) < (row > 1.66 ? 0.02 : 0.05) && (row > 1.66 || Math.abs(x) > 0.03));
   return [row, Math.min(...front.map(({ z }) => z)), Math.max(...near.map(({ z }) => z)), Math.min(topWide, Math.max(...near.map(({ x }) => x)))];

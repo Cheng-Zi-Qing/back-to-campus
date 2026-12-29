@@ -4,7 +4,7 @@ from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt, intersect_point_line
 
 FLAT = {
-    "half_chest": 0.28, "long": 0.685, "half_neck": 0.084, "neck_front": 0.08, "neck_back": 0.02, "shoulder_falls": 0.066,
+    "half_chest": 0.28, "long": 0.685, "half_neck": 0.084, "neck_front": 0.08, "neck_back": 0.01, "shoulder_falls": 0.066,
     "armhole": 0.25, "sleeve": 0.23, "sleeve_falls": math.radians(25), "cuff": 0.18, "rib": 0.017,
 }
 STRIPES = ((0.045, 0.031, "stripe"), (0.031, 0.022, "sock"), (0.022, 0.009, "stripe"))

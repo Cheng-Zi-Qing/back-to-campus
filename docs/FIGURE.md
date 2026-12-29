@@ -99,6 +99,10 @@ Checks:
 - `src/figure/proportions.test.ts` compares with 4,082 measured men, as before
 - Not measured yet, to be added with the step they belong to: cloth against the trunk, shoe against foot, cap against skull, skating and flying. Until then they are looked at large, from the front, the side and the back
 
+## Girths
+
+Lengths alone do not make a body: with the right lengths the leg above the knee was 33.5 cm around, where 4,082 men have 41.5 at this height, and the user saw sticks under wide shorts. `proportions.test.ts` now measures it. The thighs were also pressed flat down to the knee; they are pressed only from 0.6 m up. When the legs grow, the shorts must grow with them (ease at the hip, leg opening 63.5 cm as sold), or the cloth knots.
+
 ## Riding
 
 `src/figure/ridingPosture.test.ts` keeps the person sitting back over the feet, folded at the hips with a straight back, palms neither up nor ahead. Before, the hips were 9 to 19 cm ahead of the ankles and the bend was in the waist. `src/figure/standingShirt.test.ts` asks for a gap one can see between cuff and side; that the sleeve is not joined to the side is not enough.

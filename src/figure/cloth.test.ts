@@ -2,6 +2,9 @@ import { Color, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { bodySteps, CLOTHES } from "./body";
 import { WORN } from "./cloth";
+import { requirePresent } from "../invariant";
+import { BINDS } from "./skeleton";
+import type { Bone } from "./skeleton";
 
 const BLACK_COTTON = 0.022;
 const WHITE_COTTON = 0.76;
@@ -27,11 +30,12 @@ describe("the clothes", () => {
 describe("the arm", () => {
   const FROM_SHOULDER = { biceps: 0.19, crook: 0.262 } as const;
   it("has a biceps in front and an elbow behind, it is no pipe", () => {
-    const arm = bodySteps()[5]?.()[1];
-    if (arm === undefined) throw new Error("no arm");
-    const place = arm.getAttribute("position");
-    const [shoulder, down] = [new Vector3(0.2, 1.4, 0), new Vector3(Math.sin(0.62), -Math.cos(0.62), 0)];
-    const spots = Array.from({ length: place.count }, (_, index) => new Vector3().fromBufferAttribute(place, index)).map((spot) => ({ along: spot.clone().sub(shoulder).dot(down), z: spot.z }));
+    const place = requirePresent(bodySteps()[0]?.()[0], "skin").getAttribute("position");
+    const jointOf = (bone: Bone): Vector3 => new Vector3(...(requirePresent(BINDS[bone], "resting joint").slice(0, 3) as [number, number, number]));
+    const [shoulder, elbow] = [jointOf("rightArm"), jointOf("rightForearm")];
+    const down = elbow.sub(shoulder).normalize();
+    const behind = new Vector3(0, 0, 1).addScaledVector(down, -down.z).normalize();
+    const spots = Array.from({ length: place.count }, (_, index) => new Vector3().fromBufferAttribute(place, index).sub(shoulder)).map((spot) => ({ along: spot.dot(down), z: spot.dot(behind), off: spot.clone().addScaledVector(down, -spot.dot(down)).length() })).filter(({ off }) => off < 0.1);
     const reach = (at: number, way: 1 | -1): number => Math.max(...spots.filter(({ along }) => Math.abs(along - at) < 0.012).map(({ z }) => z * way));
     expect(reach(FROM_SHOULDER.biceps, -1)).toBeGreaterThan(reach(FROM_SHOULDER.crook, -1) + 0.017);
     expect(reach(FROM_SHOULDER.crook, 1)).toBeGreaterThan(reach(FROM_SHOULDER.crook, -1) + 0.009);

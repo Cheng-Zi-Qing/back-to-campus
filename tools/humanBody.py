@@ -9,7 +9,7 @@ import numpy
 from bl_ext.blender_org.mpfb.services.humanservice import HumanService
 from bl_ext.blender_org.mpfb.services.targetservice import TargetService
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from clothStuff import collides, is_cloth, is_cut_as, with_groups
+from clothStuff import IN_MOTION, collides, is_cloth, is_cut_as, with_groups
 from shirtPattern import cut_shirt, edging_at, seam_lines
 from shortsPattern import cut_shorts, is_turned_up
 from mathutils import Matrix, Quaternion, Vector
@@ -17,8 +17,8 @@ from mathutils.bvhtree import BVHTree
 
 BUILD = {"gender": 1.0, "age": 0.5, "muscle": 0.62, "weight": 0.5, "proportions": 0.6, "height": 0.55}
 LENGTHS = {"measure-upperarm-length-incr": 0.58, "measure-lowerleg-height-decr": 0.5, "measure-neck-height-incr": 0.4}
-BOTH_SIDES = {"lowerarm-muscle-incr": 0.7, "lowerarm-fat-incr": 0.2}
-GIRTHS = {"measure-calf-circ-incr": 0.22, "head-scale-horiz-incr": 0.22, "measure-neck-circ-incr": 0.7, **{f"{side}-{name}": share for side in ("l", "r") for name, share in BOTH_SIDES.items()}}
+BOTH_SIDES = {"upperarm-muscle-incr": 0.1, "upperleg-muscle-incr": 0.4, "upperleg-fat-incr": 0.35, "lowerarm-muscle-incr": 0.7, "lowerarm-fat-incr": 0.2}
+GIRTHS = {"measure-knee-circ-incr": 0.6, "measure-calf-circ-incr": 0.27, "measure-ankle-circ-incr": 0.25, "head-scale-horiz-incr": 0.22, "measure-neck-circ-incr": 0.7, **{f"{side}-{name}": share for side in ("l", "r") for name, share in BOTH_SIDES.items()}}
 FACE = {
     "mouth-lowerlip-middle-up": 0.45, "mouth-upperlip-middle-down": 0.3, "mouth-lowerlip-volume-decr": 0.5, "mouth-upperlip-volume-decr": 0.35, "mouth-trans-backward": 0.35,
     "head-rectangular": 0.3, "chin-prominent-incr": 0.35, "chin-width-incr": 0.25, "l-cheek-bones-incr": 0.35, "r-cheek-bones-incr": 0.35, "l-cheek-volume-decr": 0.3, "r-cheek-volume-decr": 0.3,
@@ -396,8 +396,8 @@ take_pose(shortest(standing, raised), (POSED_AT,))
 scene.frame_set(1)
 collides(body)
 shorts.modifiers.new("follows", "ARMATURE").object = rig
-for piece in (shorts, shirt):
-    is_cloth(piece, (1, SETTLED_AT))
+is_cloth(shorts, (1, SETTLED_AT), IN_MOTION)
+is_cloth(shirt, (1, SETTLED_AT))
 collides(shorts)
 for frame in range(1, SETTLED_AT + 1):
     scene.frame_set(frame)

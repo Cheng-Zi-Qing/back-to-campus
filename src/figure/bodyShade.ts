@@ -26,6 +26,7 @@ const DRESSED: readonly Rounded[] = [
   ...SIDES.flatMap(sideOfBody),
   { bone: "spine", from: [0, 1.296, -0.024], to: [0, 1.045, -0.03], radius: 0.126 },
   { bone: "hips", from: [0, 0.986, -0.082], to: [0, 0.995, 0.02], radius: 0.123 },
+  { bone: "hips", from: [-0.06, 0.93, 0.025], to: [0.06, 0.93, 0.025], radius: 0.08 },
   { bone: "chest", from: [-0.13, 1.444, -0.002], to: [0.13, 1.432, -0.02], radius: 0.082 },
   { bone: "neck", from: [0, 1.476, 0.008], to: [0, 1.574, -0.02], radius: 0.082 },
   { bone: "head", from: [0, 1.708, -0.068], to: [0, 1.69, -0.028], radius: 0.122 },

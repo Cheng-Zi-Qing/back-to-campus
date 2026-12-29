@@ -1,8 +1,8 @@
 import math
 
 CUT = {
-    "waist_front": 0.215, "waist_back": 0.225, "hip_front": 0.252, "hip_back": 0.268, "hip_at": 0.08, "crotch": 0.17, "inseam": 0.26,
-    "point_front": 0.035, "point_back": 0.075, "curve_front": 0.055, "curve_back": 0.08, "back_higher": 0.025, "back_leans": 0.025, "hem_front": 0.275, "hem_back": 0.285, "splay": 0.02,
+    "waist_front": 0.215, "waist_back": 0.225, "hip_front": 0.262, "hip_back": 0.278, "hip_at": 0.08, "crotch": 0.17, "inseam": 0.26,
+    "point_front": 0.035, "point_back": 0.075, "curve_front": 0.055, "curve_back": 0.08, "back_higher": 0.025, "back_leans": 0.025, "hem_front": 0.312, "hem_back": 0.323, "splay": 0.02,
 }
 STRIPE = 0.03
 WOVEN = 0.0125
