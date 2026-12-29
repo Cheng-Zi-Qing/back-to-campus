@@ -1,8 +1,10 @@
-import { DataTexture, FloatType, NearestFilter, RGBAFormat } from "three";
-import clip from "./clips/walkCloth.json";
+import { DataTexture, FloatType, MathUtils, NearestFilter, RGBAFormat } from "three";
+import { CROUCHES, LEANS, LOWEST } from "./clothMarks";
+import clip from "./clips/cloth.json";
 import { requirePresent } from "../invariant";
 
-export type Swing = Readonly<{ along: number; share: number }>;
+export type Swing = readonly (readonly [row: number, share: number])[];
+type Clip = keyof typeof clip.clips;
 type Packed = Readonly<{ most: number; bytes: string }>;
 type Piece = Readonly<{ places: readonly number[]; faces: Readonly<Partial<Record<string, readonly number[]>>> }>;
 export type SwungCloth = Readonly<{ texture: DataTexture; swing: (swing: Swing) => void }>;
@@ -13,6 +15,35 @@ const HOLDS = 4;
 const POINTS = clip.counts.shirt + clip.counts.shorts;
 const HIGH = Math.ceil(POINTS / CLOTH_ROW);
 const NEARLY_STILL = 0.001;
+const ROWS_FROM = { walk: 0, kick: clip.clips.walk, holds: clip.clips.walk + clip.clips.kick } as const satisfies Readonly<Record<Clip, number>>;
+const HOLDS_FROM = { rolling: ROWS_FROM.holds, leaping: ROWS_FROM.holds + CROUCHES.length * LEANS.length, low: ROWS_FROM.holds + CROUCHES.length * LEANS.length + 2 } as const;
+
+const { clamp } = MathUtils;
+const shared = (swing: Swing, share: number): Swing => swing.map(([row, own]) => [row, own * share] as const);
+function roundAt(name: "walk" | "kick", along: number): Swing {
+  const [frame, part] = [Math.floor(along), along % 1];
+  return [[ROWS_FROM[name] + (frame % clip.clips[name]), 1 - part], [ROWS_FROM[name] + ((frame + 1) % clip.clips[name]), part]];
+}
+function betweenMarks(marks: readonly number[], value: number): readonly (readonly [mark: number, share: number])[] {
+  const next = Math.max(1, marks.findIndex((mark, index) => index === marks.length - 1 || value <= mark));
+  const [low, high] = [marks[next - 1] ?? 0, marks[next] ?? 1];
+  const part = clamp((value - low) / (high - low), 0, 1);
+  return [[next - 1, 1 - part], [next, part]];
+}
+
+export type Worn = Readonly<{ share: number; walk?: Readonly<{ along: number }>; kick?: number; roll?: Readonly<{ lean: number; crouch: number }>; leap?: number; low?: number }>;
+export function clothIn({ share, walk, kick, roll, leap, low }: Worn): Swing {
+  if (share < NEARLY_STILL) return [];
+  const has = (name: Clip): boolean => clip.clips[name] > 0;
+  const rows: Swing = [
+    ...(walk === undefined || !has("walk") ? [] : roundAt("walk", walk.along)),
+    ...(kick === undefined || !has("kick") ? [] : roundAt("kick", kick * clip.clips.kick)),
+    ...(roll === undefined || !has("holds") ? [] : betweenMarks(CROUCHES, roll.crouch).flatMap(([row, high]) => betweenMarks(LEANS, roll.lean).map(([column, wide]) => [HOLDS_FROM.rolling + row * LEANS.length + column, high * wide] as const))),
+    ...(leap === undefined || !has("holds") ? [] : betweenMarks([0, 1], leap).map(([row, own]) => [HOLDS_FROM.leaping + row, own] as const)),
+    ...(low === undefined || !has("holds") ? [] : [[HOLDS_FROM.low, clamp(low / LOWEST, 0, 1)] as const]),
+  ];
+  return shared(rows, share);
+}
 
 function unpacked({ most, bytes }: Packed): Float32Array {
   const text = atob(bytes);
@@ -45,7 +76,7 @@ export function createSwungCloth({ rounding, pieces }: Readonly<{ rounding: numb
   const wornNormals = normalsOf(worn, faces);
   const shapes = clip.shapes.map((packed, shape) => {
     const away = unpacked(packed);
-    const usual = Math.sqrt(clip.shares.reduce((sum, row) => sum + (row[shape] ?? 0) ** 2, 0) / clip.frames);
+    const usual = Math.sqrt(clip.shares.reduce((sum, row) => sum + (row[shape] ?? 0) ** 2, 0) / clip.shares.length);
     const tilted = normalsOf(worn.map((value, index) => value + (away[index] ?? 0) * usual), faces);
     return { away, tilt: tilted.map((value, index) => (value - (wornNormals[index] ?? 0)) / usual) };
   });
@@ -62,24 +93,25 @@ export function createSwungCloth({ rounding, pieces }: Readonly<{ rounding: numb
     for (let index = 0; index < into.length; index++) into[index]! += shape[index]! * amount;
   }
 
-  function fill(share: number, amounts: readonly number[]): void {
-    away.set(mean);
-    tilt.set(leans);
-    shapes.forEach((shape, index) => { add(away, shape.away, amounts[index] ?? 0); add(tilt, shape.tilt, amounts[index] ?? 0); });
-    for (let from = 0, to = 0; from < away.length; from += 3, to += HOLDS) for (let axis = 0; axis < 3; axis++) {
-      values[to + axis] = away[from + axis]! * share;
-      values[tilts + to + axis] = tilt[from + axis]! * share;
-    }
+  function fill(swing: Swing): void {
+    const whole = swing.reduce((sum, [, share]) => sum + share, 0);
+    const rows = swing.map(([row, share]) => [requirePresent(clip.shares[row], "shares of a row"), share] as const);
+    for (let index = 0; index < away.length; index++) [away[index], tilt[index]] = [mean[index]! * whole, leans[index]! * whole];
+    shapes.forEach((shape, index) => {
+      const amount = rows.reduce((sum, [row, share]) => sum + (row[index] ?? 0) * share, 0);
+      add(away, shape.away, amount);
+      add(tilt, shape.tilt, amount);
+    });
+    for (let from = 0, to = 0; from < away.length; from += 3, to += HOLDS) for (let axis = 0; axis < 3; axis++) [values[to + axis], values[tilts + to + axis]] = [away[from + axis]!, tilt[from + axis]!];
   }
 
   return {
     texture,
-    swing: ({ along, share }) => {
-      if (share < NEARLY_STILL && isStill) return;
-      isStill = share < NEARLY_STILL;
-      const [frame, part] = [Math.floor(along), along % 1];
-      const [from, to] = [frame, frame + 1].map((index) => requirePresent(clip.shares[index % clip.frames], "shares of a frame")) as [number[], number[]];
-      fill(isStill ? 0 : share, from.map((value, shape) => value + ((to[shape] ?? 0) - value) * part));
+    swing: (swing) => {
+      const seen = swing.filter(([, share]) => share >= NEARLY_STILL);
+      if (seen.length === 0 && isStill) return;
+      isStill = seen.length === 0;
+      fill(seen);
       texture.needsUpdate = true;
     },
   };

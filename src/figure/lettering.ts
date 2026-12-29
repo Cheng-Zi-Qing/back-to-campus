@@ -22,8 +22,8 @@ const LETTERS = {
   A: { wide: 5, lines: [[[0.7, 0], [2.1, 6], [2.9, 6], [4.3, 0]], [[1.3, 2], [3.7, 2]], [[-0.2, 0], [1.6, 0]], [[3.4, 0], [5.2, 0]]] },
 } as const satisfies Readonly<Record<string, Letter>>;
 export type Lettering = readonly (keyof typeof LETTERS)[];
-const LONGEST_EDGE = 0.009;
-const ABOVE_CLOTH = { edge: 0.0032, letter: 0.005 } as const;
+const LONGEST_EDGE = 0.006;
+const ABOVE_CLOTH = { edge: 0.0035, letter: 0.006 } as const;
 
 function strokes(line: Line, thick: number): readonly Shape[] {
   const half = thick / 2;

@@ -10,7 +10,8 @@ const SOLE = 0.022;
 const SHOE_BEHIND_HEEL = 0.008;
 const TRUNK = { pelvis: "hips", spine_01: "hips", spine_02: "spine", spine_03: "chest", clavicle: "chest", neck_01: "neck", head: "head" };
 const LIMBS = { upperarm: "Arm", lowerarm: "Forearm", hand: "Hand", index: "Hand", middle: "Hand", ring: "Hand", pinky: "Hand", thumb: "Hand", thigh: "Thigh", calf: "Shin", foot: "Foot", ball: "Toe" };
-const AT_THE_HIPS = { thighsMost: 0.9, thighsFrom: 1.06, thighsWhole: 0.88, middle: 0.07, shirtFrom: 1.12, shirtWhole: 0.99, shortsFrom: 0.74, shortsWhole: 0.83, aside: 0.3 };
+const AT_THE_HIPS = { thighsMost: 0.9, thighsFrom: 1.06, thighsWhole: 0.88, middle: 0.07, front: -0.09, back: 0.06, seatLower: 0.12, shirtFrom: 1.12, shirtWhole: 0.99, shortsFrom: 0.74, shortsWhole: 0.83, aside: 0.3 };
+const SHIRT_FRONT = { thighsFrom: 1.02, thighsWhole: 0.85, beside: 0.13, whollyBeside: 0.18 };
 const SHORTS_COVERED_ABOVE = 0.96;
 const HIDDEN = { chestBelow: 1.44, thighsAbove: 0.76, ankleBelow: 0.2, besideNeck: 0.115 };
 const THIGHS_PRESSED = { from: 0.46, whole: 0.58, still: 0.86, to: 0.93, most: 0.5, softly: 0.05 };
@@ -82,8 +83,12 @@ const swaysAsOne = (name, { x, y }) => {
   if (name === "shirt") return 1 - eased(y, AT_THE_HIPS.shirtWhole, AT_THE_HIPS.shirtFrom);
   return name === "shorts" ? eased(y, AT_THE_HIPS.shortsFrom, AT_THE_HIPS.shortsWhole) : 0;
 };
-const atTheHips = ({ x, y }) => {
-  const thighs = AT_THE_HIPS.thighsMost * (1 - eased(y, AT_THE_HIPS.thighsWhole, AT_THE_HIPS.thighsFrom));
+const atTheHips = ({ x, y, z }, name) => {
+  const beside = name === "shirt" ? eased(Math.abs(x), SHIRT_FRONT.beside, SHIRT_FRONT.whollyBeside) : 1;
+  const [from, whole] = [SHIRT_FRONT.thighsFrom + (AT_THE_HIPS.thighsFrom - SHIRT_FRONT.thighsFrom) * beside, SHIRT_FRONT.thighsWhole + (AT_THE_HIPS.thighsWhole - SHIRT_FRONT.thighsWhole) * beside];
+  const behind = eased(z, AT_THE_HIPS.front, AT_THE_HIPS.back);
+  const lower = AT_THE_HIPS.seatLower * behind;
+  const thighs = AT_THE_HIPS.thighsMost * (1 - eased(y, whole - lower, from - lower));
   const right = eased(x, -AT_THE_HIPS.middle, AT_THE_HIPS.middle);
   return [["hips", 1 - thighs], ["leftThigh", thighs * (1 - right)], ["rightThigh", thighs * right]];
 };
@@ -97,7 +102,7 @@ function sharesOf(weights, place, name) {
     const kind = group.replace(/_[lr]$/, "").replace(/^(index|middle|ring|pinky|thumb)_\d+$/, "$1");
     give(TRUNK[kind] ?? `${group.endsWith("_l") ? "left" : "right"}${LIMBS[kind]}`, (share / whole) * (1 - together));
   }
-  for (const [bone, share] of atTheHips(place)) give(bone, share * together);
+  for (const [bone, share] of atTheHips(place, name)) give(bone, share * together);
   const four = [...shares].filter(([, share]) => share > SMALLEST).toSorted(([, one], [, other]) => other - one).slice(0, 4);
   const sum = four.reduce((total, [, share]) => total + share, 0);
   return four.flatMap(([bone, share]) => [BONES.indexOf(bone), Math.round((share / sum) * SHARES_OF)]);
@@ -151,6 +156,6 @@ writeFileSync(path.join(folder, "joints.json"), `${JSON.stringify({
 writeFileSync(path.join(folder, "man.json"), `${JSON.stringify({ made: { with: "MakeHuman base mesh and targets through MPFB 2.0.18", license: "CC0" }, rounding: ROUNDS_TO, sharesOf: SHARES_OF, pieces: Object.fromEntries(Object.entries(pieces).map(([name, piece]) => [name, packed(name, piece)])) })}\n`);
 process.stdout.write(`hips ${hips.toFixed(3)} (in the body ${joint.thigh_r.y.toFixed(3)}), knee ${knee.toFixed(3)}, ankle ${ankle.toFixed(3)}, upper arm ${(joint.upperarm_r.y - elbow).toFixed(3)}, forearm ${long("lowerarm_r", "hand_r").toFixed(3)}; foot ${(footLong.to - footLong.from).toFixed(3)} long, ${(footWide.to - footWide.from).toFixed(3)} wide, turned out ${(yaw * 57.3).toFixed(0)}; bridge of the nose ${bridge.y.toFixed(3)}, ${bridge.z.toFixed(3)}\n`);
 if (wholeSkin !== undefined) {
-  const moving = (name, { places, weights, faces }) => { const at = placesOf(name, places); return { places: at.map((place) => place.toArray()), held: weights.map((own, index) => sharesOf(own, at[index], name)), faces }; };
-  writeFileSync(wholeSkin, JSON.stringify({ skin: moving("skin", pieces.skin), shorts: moving("shorts", pieces.shorts.woven), shirt: moving("shirt", pieces.shirt.woven) }));
+  const moving = (name, { places, weights, faces, cut = [], groups = {} }) => { const at = placesOf(name, places); return { places: at.map((place) => place.toArray()), held: weights.map((own, index) => sharesOf(own, at[index], name)), faces, cut: cut.map((place) => ours(place).toArray()), groups }; };
+  writeFileSync(wholeSkin, JSON.stringify(Object.fromEntries(["skin", "shorts", "shirt"].map((name) => [name, moving(name, pieces[name])]))));
 }

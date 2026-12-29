@@ -8,6 +8,7 @@ import { createRecordedWalk } from "./recordedWalk";
 import { blendPoses } from "./skeleton";
 import type { Pose } from "./skeleton";
 import { WHEELS_AT } from "./skateboard";
+import { clothIn } from "./swungCloth";
 import type { Swing } from "./swungCloth";
 
 type Place = Readonly<{ x: number; y: number; z: number }>;
@@ -110,9 +111,15 @@ export function createMovement(groundUnder: GroundUnder, walk: Walk = "computed"
     const onFoot = blendPoses(poseStanding({ seconds: clock, groundUnder: level, crouch: low }), walk === "recorded" ? recorded({ moved: motion.way === "foot" && motion.isGrounded ? speed * seconds : 0, speed: paced, groundUnder: level, crouch: low }) : poseWalking({ phase, speed: paced, groundUnder: level, crouch: low }), shares.walk);
     const riding = shares.ride > 0.002 ? blendPoses(onFoot, poseRiding({ kick: motion.kick, speed: speed * BOARD.kickSeconds, sideways: shares.sideways, crouch: low, lean, across, pushesOn, seconds: clock }, BOARD.kickShare), shares.ride) : onFoot;
     const leaping = shares.leap > 0.002 ? blendPoses(riding, poseLeaping(motion.velocity.y / 3), shares.leap * (1 - shares.ride)) : riding;
-    const swing = 0.1 + 0.32 * clamp(speed / FASTEST_FLIGHT, 0, 1);
-    const pose = shares.fly > 0.002 ? blendPoses(leaping, poseFlying({ seconds: clock, swing, sideSwing: 0 }), shares.fly) : leaping;
-    const swinging = walk === "recorded" ? shares.walk * (1 - shares.ride) * (1 - shares.leap) * (1 - shares.fly) : 0;
-    return { swing: { along: recorded.along(), share: swinging }, pose, place, turn, riding: shares.ride, flying: shares.fly, deckRoll: boardRollOf(lean) + across, wheelRoll: leaning + across };
+    const legsSwing = 0.1 + 0.32 * clamp(speed / FASTEST_FLIGHT, 0, 1);
+    const pose = shares.fly > 0.002 ? blendPoses(leaping, poseFlying({ seconds: clock, swing: legsSwing, sideSwing: 0 }), shares.fly) : leaping;
+    const leaped = shares.leap * (1 - shares.ride);
+    const inRest = (1 - leaped) * (1 - shares.fly);
+    const [footed, ridden] = [(1 - shares.ride) * inRest, shares.ride * inRest];
+    const cloth: Swing = [
+      ...(walk === "recorded" ? clothIn({ share: footed * shares.walk, walk: { along: recorded.along() } }) : []), ...clothIn({ share: footed * (1 - shares.walk), low }),
+      ...clothIn({ share: ridden * (1 - shares.sideways), kick: motion.kick }), ...clothIn({ share: ridden * shares.sideways, roll: { lean, crouch: low } }), ...clothIn({ share: leaped * (1 - shares.fly), leap: motion.velocity.y / 3 }),
+    ];
+    return { swing: cloth, pose, place, turn, riding: shares.ride, flying: shares.fly, deckRoll: boardRollOf(lean) + across, wheelRoll: leaning + across };
   };
 }

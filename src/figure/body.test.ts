@@ -4,7 +4,7 @@ import { createBody } from "./body";
 import { poseRiding, poseStanding, poseWalking } from "./poses";
 import type { Pose } from "./skeleton";
 
-const COVERED_FROM = 0.905;
+const COVERED_FROM = 0.925;
 const SHIRT = 0xff0000;
 const SHORTS = 0x00ff00;
 const SHIRT_BELOW = 1.2;

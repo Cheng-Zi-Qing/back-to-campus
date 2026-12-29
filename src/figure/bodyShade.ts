@@ -11,12 +11,12 @@ const sideOfBody = (side: Side): readonly Rounded[] => {
   const [arm, leg] = [signOf(side) * ASIDE.shoulder, signOf(side) * ASIDE.hip];
   const own = signOf(side);
   return [
-    { bone: "chest", from: [own * 0.085, 1.381, -0.01], to: [own * 0.08, 1.134, -0.022], radius: 0.106 },
+    { bone: "chest", from: [own * 0.085, 1.381, -0.01], to: [own * 0.08, 1.134, -0.022], radius: 0.103 },
     { bone: "hips", from: [own * 0.075, 1.102, -0.024], to: [own * 0.075, 0.978, -0.014], radius: 0.138 },
     { bone: `${side}Arm`, from: [arm, 1.395, -0.032], to: [arm, 1.211, -0.047], radius: 0.074 },
     { bone: `${side}Forearm`, from: [arm, 1.13, -0.032], to: [arm, 0.905, -0.035], radius: 0.043 },
     { bone: `${side}Hand`, from: [arm, 0.811, -0.018], to: [arm, 0.709, -0.03], radius: 0.041 },
-    { bone: `${side}Thigh`, from: [leg, 0.889, 0.012], to: [leg * 1.05, 0.609, -0.037], radius: 0.12 },
+    { bone: `${side}Thigh`, from: [leg, 0.889, 0.012], to: [leg * 1.05, 0.625, -0.037], radius: 0.108 },
     { bone: `${side}Shin`, from: [leg, 0.506, 0.033], to: [leg, 0.136, 0.008], radius: 0.055 },
     { bone: `${side}Foot`, from: [leg, 0.05, 0.038], to: [leg, 0.021, -0.156], radius: 0.052 },
   ];

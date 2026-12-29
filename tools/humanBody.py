@@ -5,15 +5,20 @@ import sys
 
 import bmesh
 import bpy
+import numpy
 from bl_ext.blender_org.mpfb.services.humanservice import HumanService
 from bl_ext.blender_org.mpfb.services.targetservice import TargetService
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from evenMesh import even_out, weld_to_cut
+from clothStuff import collides, is_cloth, is_cut_as, with_groups
+from shirtPattern import cut_shirt, edging_at, seam_lines
+from shortsPattern import cut_shorts, is_turned_up
 from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
 BUILD = {"gender": 1.0, "age": 0.5, "muscle": 0.62, "weight": 0.5, "proportions": 0.6, "height": 0.55}
 LENGTHS = {"measure-upperarm-length-incr": 0.58, "measure-lowerleg-height-decr": 0.5, "measure-neck-height-incr": 0.4}
+BOTH_SIDES = {"lowerarm-muscle-incr": 0.7, "lowerarm-fat-incr": 0.2}
+GIRTHS = {"measure-calf-circ-incr": 0.22, "head-scale-horiz-incr": 0.22, "measure-neck-circ-incr": 0.7, **{f"{side}-{name}": share for side in ("l", "r") for name, share in BOTH_SIDES.items()}}
 FACE = {
     "mouth-lowerlip-middle-up": 0.45, "mouth-upperlip-middle-down": 0.3, "mouth-lowerlip-volume-decr": 0.5, "mouth-upperlip-volume-decr": 0.35, "mouth-trans-backward": 0.35,
     "head-rectangular": 0.3, "chin-prominent-incr": 0.35, "chin-width-incr": 0.25, "l-cheek-bones-incr": 0.35, "r-cheek-bones-incr": 0.35, "l-cheek-volume-decr": 0.3, "r-cheek-volume-decr": 0.3,
@@ -21,19 +26,22 @@ FACE = {
 RIG = "game_engine"
 JOINTS = {"upperarm": "shoulder", "lowerarm": "elbow", "hand": "hand", "thigh": "upper-leg", "calf": "knee", "foot": "ankle"}
 AT_MOST_APART = 0.005
-POSED_AT = 90
-SETTLED_AT = 150
-UNTANGLES = 60
-STANCE = {"arm_out": 12, "arm_ahead": 2, "elbow": 16, "forearm_out": 5, "palm_back": 12, "hand_follows": 0.6, "foot_out": 7, "ankle_aside": 0.108}
+POSED_AT = 140
+SETTLED_AT = 210
+STANCE = {"arm_out": 20, "arm_ahead": 5, "elbow": 16, "forearm_out": 5, "palm_back": 12, "hand_follows": 0.6, "foot_out": 7, "ankle_aside": 0.108}
 CURLS = {"index": (14, 24, 12), "middle": (18, 28, 14), "ring": (22, 30, 16), "pinky": (24, 32, 18), "thumb": (0, 8, 10)}
 GATHERS = {"index": 0.75, "middle": 0.0, "ring": 0.75, "pinky": 0.8, "thumb": 0.45}
-SHIRT = {"seam_from": 1.12, "sleeve_seam": 0.25, "collar_from": 1.47, "hem": 0.785, "from_waist": 1.01, "rows": 7, "sleeve": 0.74, "chest": 1.29, "looser": 1.27, "gap": 0.028, "collar_gap": 0.008, "flare": 0.06, "rib": 0.017, "sleeve_wide": 1.78, "nape": 1.55, "breastbone": 1.482}
-WOVEN = 0.0125
-SLIVER = 0.0055
-ARMHOLE = {"round": 0.11, "sleeve": 0.09, "smooths": 12}
-SHORTS = {"crotch_lower": 0.075, "legs_apart": 0.02, "waist": 0.98, "hem": 0.512, "gap": 0.014, "leg_wide": 1.35, "leg_least": 0.122, "leg_outwards": 0.018, "clear_of_middle": 0.006}
-SLEEVE_STRIPES = ((0.8, 0.86, "stripe"), (0.86, 0.9, "sock"), (0.9, 0.96, "stripe"))
-SIDE_STRIPE = 0.03
+PUT_ON = {"neck": 1.55, "middle": -0.022, "trunk": (0.15, 0.16), "sleeve": (0.075, 0.105), "trunk_to": 0.24, "sleeve_from": 0.34}
+DRAWS_IN = {"turns": 1500, "share": 1.0, "looks_every": 10, "looks_within": 0.05, "off_skin": 0.006}
+ARMS_UP = 25
+HELD_UNTIL = 40
+WEIGHTS_SPREAD = 12
+GROUPS = ("edging", "ribbed", "pinned")
+WORN_ABOVE = 1.4
+COLLAR_SMOOTHED = 14
+WORN = {"waist": 0.98, "trunk": (0.172, 0.128), "trunk_middle": -0.022, "leg_aside": 0.113, "leg": (0.107, 0.12), "leg_middle": -0.018, "legs_part": (0.08, 0.22), "held_down_to": 0.03}
+HEMMED = 0.4
+SAME_PLACE = 1e-6
 SOCK = {"top": 0.285, "thick": 0.0035, "stripes": ((0.253, 0.265, "side"), (0.233, 0.245, "stripe")), "bottom": 0.03}
 DYES = ("own", "stripe", "sock", "side", "rib")
 
@@ -43,7 +51,7 @@ target = sys.argv[sys.argv.index("--") + 1]
 def make_body():
     macro = {**TargetService.get_default_macro_info_dict(), **BUILD}
     body = HumanService.create_human(mask_helpers=False, detailed_helpers=True, extra_vertex_groups=False, feet_on_ground=False, macro_detail_dict=macro)
-    for name, value in {**LENGTHS, **FACE}.items():
+    for name, value in {**LENGTHS, **GIRTHS, **FACE}.items():
         TargetService.load_target(body, TargetService.target_full_path(name), weight=value)
     TargetService.bake_targets(body)
     rig = HumanService.add_builtin_rig(body, RIG)
@@ -169,17 +177,6 @@ def piece_of(body, name, kinds):
     return piece, shape
 
 
-def profile(points, bins=48):
-    found = [0.0] * bins
-    for x, y in points:
-        slot = int((math.atan2(y, x) / math.tau + 1) * bins) % bins
-        found[slot] = max(found[slot], math.hypot(x, y))
-    for slot in range(bins):
-        if found[slot] == 0:
-            found[slot] = max(found[slot - 1], found[(slot + 1) % bins])
-    return lambda x, y: (lambda place: found[int(place) % bins] * (1 - place % 1) + found[(int(place) + 1) % bins] * (place % 1))((math.atan2(y, x) / math.tau + 1) * bins - 0.5)
-
-
 def face_outwards(shape):
     bmesh.ops.recalc_face_normals(shape, faces=list(shape.faces))
     centre = sum((vertex.co for vertex in shape.verts), Vector()) / len(shape.verts)
@@ -188,18 +185,9 @@ def face_outwards(shape):
         bmesh.ops.reverse_faces(shape, faces=list(shape.faces))
 
 
-def neckline():
-    return Vector((0, SHIRT["breastbone"] - SHIRT["nape"], 0.17)).normalized(), Vector((0, 0.02, SHIRT["nape"] * 0.62 + SHIRT["breastbone"] * 0.38))
-
-
-def is_collar(place):
-    lean, collar = neckline()
-    return abs(place.x) < 0.19 and place.z > 1.42 and (place - collar).dot(lean) > -SHIRT["rib"] * 1.6
-
-
 def crossing(places, faces):
     tree = BVHTree.FromPolygons(places, faces)
-    return [(one, other) for one, other in tree.overlap(tree) if one < other and not set(faces[one]) & set(faces[other]) and places[faces[one][0]].z < SHIRT["collar_from"]]
+    return [(one, other) for one, other in tree.overlap(tree) if one < other and not set(faces[one]) & set(faces[other])]
 
 
 def ramp(value, low, high):
@@ -207,191 +195,122 @@ def ramp(value, low, high):
     return share * share * (3 - 2 * share)
 
 
-def lower_armholes(shape, arms, chest):
-    def outside(place, sign):
-        start, way, long = arms[sign]
-        along = max(0.0, (place - start).dot(way))
-        flat = Vector((place.x, place.y))
-        trunk = flat.length - chest(flat.x, flat.y) * SHIRT["looser"]
-        sleeve = (place - start - way * along).length - ARMHOLE["sleeve"]
-        near = max(ARMHOLE["round"] - abs(trunk - sleeve), 0) / ARMHOLE["round"]
-        return min(trunk, sleeve) - near * near * ARMHOLE["round"] / 4
-
-    moved = set()
-    for vertex in shape.verts:
-        sign = 1 if vertex.co.x > 0 else -1
-        start, way, long = arms[sign]
-        from_axis = vertex.co - start - way * (vertex.co - start).dot(way)
-        share = ramp(abs(vertex.co.x), 0.09, 0.14) * ramp(-from_axis.z, 0, 0.04) * ramp(vertex.co.z, 1.08, 1.16) * (1 - ramp((vertex.co - start).dot(way) / (long * SHIRT["sleeve"]), 0.7, 0.95))
-        if share == 0:
-            continue
-        place = vertex.co.copy()
-        for _ in range(12):
-            deep = outside(place, sign)
-            if deep >= -0.0005:
-                break
-            slope = Vector([(outside(place + step, sign) - outside(place - step, sign)) / 0.002 for step in (Vector((0.001, 0, 0)), Vector((0, 0.001, 0)), Vector((0, 0, 0.001)))])
-            if slope.length < 1e-3:
-                break
-            place -= slope * (deep / slope.length_squared) * 0.7
-        if (place - vertex.co).length > 1e-4:
-            vertex.co = vertex.co.lerp(place, share)
-            moved.add(vertex)
-    for _ in range(ARMHOLE["smooths"]):
-        means = {vertex: sum((edge.other_vert(vertex).co for edge in vertex.link_edges), Vector()) / len(vertex.link_edges) for vertex in moved if vertex.link_edges}
-        for vertex, mean in means.items():
-            vertex.co = vertex.co.lerp(mean, 0.5)
-    print("MADE armholes: moved", len(moved), "points")
+def full_at(place, seams):
+    share = ramp(abs(place.x), PUT_ON["trunk_to"], PUT_ON["sleeve_from"])
+    thick, over = (PUT_ON["trunk"][at] * (1 - share) + PUT_ON["sleeve"][at] * share for at in (0, 1))
+    near = min((place - one.lerp(other, min(1, max(0, (place - one).dot(other - one) / (other - one).length_squared)))).length for one, other in seams)
+    return thick * math.sqrt(1 - (1 - min(1, near / over)) ** 2)
 
 
-def untangle(shape, close):
-    shape.verts.index_update()
-    wide = [vertex.co.copy() for vertex in shape.verts]
-    beside = [[edge.other_vert(vertex).index for edge in vertex.link_edges] for vertex in shape.verts]
-    faces = [tuple(vertex.index for vertex in face.verts) for face in shape.faces]
-    shares = [1.0] * len(wide)
-    for _ in range(UNTANGLES):
-        places = [near.lerp(far, share) for near, far, share in zip(close, wide, shares)]
-        pairs = crossing([place for place in places], faces)
-        if not pairs:
-            break
-        tight = {corner for pair in pairs for face in pair for corner in faces[face]}
-        for _ in range(3):
-            tight |= {other for corner in tight for other in beside[corner]}
-        for corner in tight:
-            shares[corner] *= 0.85
-        for _ in range(4):
-            shares = [min(share, 0.5 * share + 0.5 * sum(shares[other] for other in beside[index]) / len(beside[index])) if beside[index] else share for index, share in enumerate(shares)]
-    else:
-        sys.exit(f"the shirt still crosses itself {len(pairs)} times as cut, at " + "; ".join(sorted({" ".join(f"{value:.2f}" for value in places[faces[one][0]]) for one, _ in pairs})))
-    for vertex, place in zip(shape.verts, places):
-        vertex.co = place
+def outer_side(pieces):
+    places, faces = [], []
+    for piece in pieces:
+        shown = piece.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        faces += [tuple(corner + len(places) for corner in polygon.vertices) for polygon in shown.data.polygons]
+        places += [vertex.co.copy() for vertex in shown.data.vertices]
+    return BVHTree.FromPolygons(places, faces)
 
 
-def make_shirt(body, rig):
-    bones = {bone.name: bone.head_local.copy() for bone in rig.data.bones}
-    piece, shape = piece_of(body, "shirt", {"pelvis", "spine_01", "spine_02", "spine_03", "clavicle", "upperarm", "thigh", "neck_01", "lowerarm"})
-    cut(shape, (0, 0, SHIRT["from_waist"]), (0, 0, -1), faces=[face for face in shape.faces if abs(face.calc_center_median().x) < 0.3])
-    rim = [edge for edge in shape.edges if edge.is_boundary and all(abs(vertex.co.z - SHIRT["from_waist"]) < 1e-4 and abs(vertex.co.x) < 0.3 for vertex in edge.verts)]
-    for _ in range(SHIRT["rows"]):
-        grown = bmesh.ops.extrude_edge_only(shape, edges=rim)["geom"]
-        for vertex in (one for one in grown if isinstance(one, bmesh.types.BMVert)):
-            vertex.co.z -= (SHIRT["from_waist"] - SHIRT["hem"]) / SHIRT["rows"]
-        rim = [one for one in grown if isinstance(one, bmesh.types.BMEdge)]
-    face_outwards(shape)
-    lean, collar = neckline()
-    cut(shape, collar, lean, faces=[face for face in shape.faces if abs(face.calc_center_median().x) < 0.19 and face.calc_center_median().z > 1.42])
-    arms = {}
-    for side in ("l", "r"):
-        start, end = bones[f"upperarm_{side}"], bones[f"lowerarm_{side}"]
-        way = (end - start).normalized()
-        arms[1 if start.x > 0 else -1] = (start, way, (end - start).length)
-        reach = (end - start).length * SHIRT["sleeve"]
-        outer = [face for face in shape.faces if face.calc_center_median().x * start.x > 0 and abs(face.calc_center_median().x) > 0.2]
-        cut(shape, start + way * reach, way, faces=outer)
-    bmesh.ops.subdivide_edges(shape, edges=list(shape.edges), cuts=1, use_grid_fill=True, smooth=0.6)
-    by_neck = lambda place, reach: abs(place.x) < 0.19 and place.z > 1.42 and (place - collar).dot(lean) > -reach
-    chest = profile([(vertex.co.x, vertex.co.y) for vertex in shape.verts if abs(vertex.co.z - SHIRT["chest"]) < 0.02 and abs(vertex.co.x) < 0.2])
-    shape.normal_update()
-    close = [vertex.co + vertex.normal * SHIRT["collar_gap"] for vertex in shape.verts]
-    for vertex in shape.verts:
-        start, way, long = arms[1 if vertex.co.x > 0 else -1]
-        along = (vertex.co - start).dot(way)
-        on_arm = min(1, max(0, (along / (long * SHIRT["sleeve"]) - 0.12) / 0.3)) if abs(vertex.co.x) > 0.17 else 0
-        middle = start + way * along
-        sleeve = middle + (vertex.co - middle) * SHIRT["sleeve_wide"]
-        flat = Vector((vertex.co.x, vertex.co.y))
-        eased = min(1, max(0, (SHIRT["chest"] + 0.04 - vertex.co.z) / 0.12))
-        wide = flat.length + max(SHIRT["collar_gap"], SHIRT["gap"] * min(1, max(0, (1.5 - vertex.co.z) / 0.06)))
-        flare = 1 + SHIRT["flare"] * min(1, max(0, (SHIRT["chest"] - vertex.co.z) / (SHIRT["chest"] - SHIRT["hem"])))
-        wide = max(wide, chest(flat.x, flat.y) * SHIRT["looser"] * eased * flare)
-        flat = flat.normalized() * wide
-        trunk = Vector((flat.x, flat.y, vertex.co.z + 0.006))
-        on_shoulder = min(1, max(0, (vertex.co.z - 1.4) / 0.06))
-        trunk = trunk.lerp(vertex.co + vertex.normal * SHIRT["collar_gap"], on_shoulder)
-        vertex.co = trunk.lerp(sleeve, on_arm)
-    lower_armholes(shape, arms, chest)
-    untangle(shape, close)
-    even_out(shape, WOVEN)
-    finish(piece, shape)
-
-    def stripes(shape):
-        for sign, (start, way, long) in arms.items():
-            for share in sorted({edge for low, high, _ in SLEEVE_STRIPES for edge in (low, high)}):
-                at = start + way * long * SHIRT["sleeve"] * share
-                cut(shape, at, way, clears=False, faces=[face for face in shape.faces if face.calc_center_median().x * sign > 0.2])
-                weld_to_cut(shape, at, way, SLIVER)
-            seam = Vector((SHIRT["sleeve_seam"] * sign, 0, 0))
-            cut(shape, seam, (1, 0, 0), clears=False, faces=[face for face in shape.faces if face.calc_center_median().x * sign > 0.2 and face.calc_center_median().z > SHIRT["seam_from"]])
-        cut(shape, collar - lean * SHIRT["rib"], lean, clears=False, faces=[face for face in shape.faces if by_neck(face.calc_center_median(), 0.05)])
-        weld_to_cut(shape, collar - lean * SHIRT["rib"], lean, SLIVER)
-        dyes = shape.faces.layers.int.new("dye")
-        for face in shape.faces:
-            middle = face.calc_center_median()
-            start, way, long = arms[1 if middle.x > 0 else -1]
-            along = (middle - start).dot(way) / (long * SHIRT["sleeve"])
-            if abs(middle.x) > SHIRT["sleeve_seam"]:
-                face[dyes] = next((DYES.index(dye) for low, high, dye in SLEEVE_STRIPES if low < along < high), 0)
-            if by_neck(middle, SHIRT["rib"]):
-                face[dyes] = DYES.index("rib")
-
-    return piece, stripes
+def drawn_in(places, lengths, over):
+    edges = numpy.array(sorted(lengths))
+    one, other = edges[:, 0], edges[:, 1]
+    long = numpy.array([lengths[tuple(edge)] for edge in edges.tolist()])
+    at = numpy.array([list(place) for place in places])
+    met = numpy.bincount(edges.ravel(), minlength=len(at))[:, None]
+    tree = outer_side(over)
+    for turn_at in range(DRAWS_IN["turns"]):
+        way = at[other] - at[one]
+        now = numpy.maximum(numpy.linalg.norm(way, axis=1), SAME_PLACE)
+        pull = way * ((now - long) / now / 2)[:, None]
+        moved = numpy.zeros_like(at)
+        numpy.add.at(moved, one, pull)
+        numpy.add.at(moved, other, -pull)
+        at = at + moved / met * DRAWS_IN["share"]
+        if turn_at % DRAWS_IN["looks_every"] == 0 or turn_at == DRAWS_IN["turns"] - 1:
+            for index, place in enumerate(at):
+                spot, normal, _, away = tree.find_nearest(Vector(place), DRAWS_IN["looks_within"])
+                if spot is not None and (Vector(place) - spot).dot(normal) < DRAWS_IN["off_skin"]:
+                    at[index] = spot + normal * DRAWS_IN["off_skin"]
+    off = numpy.abs(numpy.linalg.norm(at[other] - at[one], axis=1) / long - 1)
+    print(f"MADE drawn in: half of the threads within {numpy.median(off):.1%} of the pattern, nine in ten within {numpy.quantile(off, 0.9):.1%}")
+    return [Vector(place) for place in at]
 
 
-def make_shorts(body, rig):
-    bones = {bone.name: bone.head_local.copy() for bone in rig.data.bones}
-    piece, shape = piece_of(body, "shorts", {"pelvis", "spine_01", "spine_02", "thigh", "calf"})
-    cut(shape, (0, 0, SHORTS["waist"]), (0, 0, 1))
-    cut(shape, (0, 0, SHORTS["hem"]), (0, 0, -1))
-    crotch = [vertex for vertex in shape.verts if abs(vertex.co.x) < 0.09 and vertex.co.z > 0.72]
-    for _ in range(30):
-        bmesh.ops.smooth_vert(shape, verts=crotch, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
-    bmesh.ops.subdivide_edges(shape, edges=list(shape.edges), cuts=1, use_grid_fill=True, smooth=0.6)
-    low = min(vertex.co.z for vertex in shape.verts if abs(vertex.co.x) < 0.01)
-    legs = {}
-    for side in ("l", "r"):
-        start, end = bones[f"thigh_{side}"], bones[f"calf_{side}"]
-        legs[1 if start.x > 0 else -1] = (start, (end - start).normalized())
-    for vertex in shape.verts:
-        sign = 1 if vertex.co.x > 0 else -1
-        start, way = legs[sign]
-        middle = start + way * ((vertex.co.z - start.z) / way.z)
-        on_leg = min(1, max(0, (low + 0.09 - vertex.co.z) / 0.14))
-        off = vertex.co - middle
-        off.z = 0
-        leg = middle + off.normalized() * max(off.length * SHORTS["leg_wide"], SHORTS["leg_least"]) + Vector((sign * SHORTS["leg_outwards"], 0, 0))
-        leg.z = vertex.co.z
-        if abs(vertex.co.x) > SHORTS["clear_of_middle"]:
-            leg.x = sign * max(SHORTS["clear_of_middle"], abs(leg.x))
-        else:
-            leg.x = vertex.co.x
-        flat = Vector((vertex.co.x, vertex.co.y))
-        gap = SHORTS["gap"] + 0.016 * min(1, max(0, (SHORTS["waist"] - vertex.co.z) / 0.1))
-        flat = flat.normalized() * (flat.length + gap)
-        trunk = Vector((flat.x, flat.y, vertex.co.z))
-        vertex.co = trunk.lerp(leg, on_leg)
-    for vertex in shape.verts:
-        near = 1 - ramp(abs(vertex.co.x), 0.012, 0.115)
-        level = ramp(vertex.co.z, SHORTS["hem"], low) * (1 - ramp(vertex.co.z, low + 0.02, low + 0.17))
-        vertex.co.z -= SHORTS["crotch_lower"] * near * level
-        opens = SHORTS["legs_apart"] * ramp(low - SHORTS["crotch_lower"] - vertex.co.z, 0, 0.09)
-        if vertex.co.z < low and abs(vertex.co.x) < 0.012 + opens and not vertex.is_boundary or vertex.co.z < low - SHORTS["crotch_lower"]:
-            vertex.co.x = math.copysign(max(abs(vertex.co.x), 0.004 + opens), vertex.co.x)
-    even_out(shape, WOVEN * 1.2)
-    finish(piece, shape)
+def sewn_piece(name, mesh, faces):
+    dyes = mesh.attributes.new("dye", "INT", "FACE")
+    for face, (_, dye) in zip(dyes.data, faces):
+        face.value = DYES.index(dye)
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+    piece = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(piece)
+    return piece
 
-    def stripes(shape):
-        for edge in (-SIDE_STRIPE, SIDE_STRIPE):
-            cut(shape, (0, edge, 0), (0, 1, 0), clears=False, faces=[face for face in shape.faces if abs(face.calc_center_median().x) > 0.12])
-            weld_to_cut(shape, (0, edge, 0), (0, 1, 0), SLIVER)
-        dyes = shape.faces.layers.int.new("dye")
-        for face in shape.faces:
-            middle = face.calc_center_median()
-            start, way = legs[1 if middle.x > 0 else -1]
-            axis = start + way * ((middle.z - start.z) / way.z)
-            face[dyes] = DYES.index("side") if abs(middle.y) < SIDE_STRIPE and abs(middle.x) > max(0.1, abs(axis.x)) else 0
 
-    return piece, stripes
+def make_shirt(body, shorts):
+    pattern = cut_shirt()
+    seams = seam_lines()
+    around = [(Vector((abs(place.x), place.y)), side) for place, side in pattern["places"]]
+    put_on = [Vector((place.x, PUT_ON["middle"] - side * full_at(near, seams) * (index not in pattern["seams"]), PUT_ON["neck"] + place.y)) for index, ((place, side), (near, _)) in enumerate(zip(pattern["places"], around))]
+    edges = {tuple(sorted((corners[at], corners[(at + 1) % 3]))) for corners, _ in pattern["faces"] for at in range(3)}
+    put_on = drawn_in(put_on, {(one, other): (pattern["places"][one][0] - pattern["places"][other][0]).length for one, other in edges}, [body, shorts])
+    mesh = bpy.data.meshes.new("shirt")
+    mesh.from_pydata(put_on, [], [corners for corners, _ in pattern["faces"]])
+    piece = sewn_piece("shirt", mesh, pattern["faces"])
+    is_cut_as(piece, [Vector((place.x, 0, place.y)) for place, _ in pattern["places"]])
+    give_weights(piece, body)
+    shares = [edging_at(place, side) for place, side in pattern["places"]]
+    with_groups(piece, {"edging": [(index, share) for index, share in enumerate(shares) if share > 0], "ribbed": [(index, 1) for index, share in enumerate(shares) if share == 1]})
+    return piece
+
+
+def give_weights(piece, body):
+    shown = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    places, faces = [vertex.co.copy() for vertex in shown.data.vertices], [tuple(polygon.vertices) for polygon in shown.data.polygons]
+    tree, held = BVHTree.FromPolygons(places, faces), own_weights(body)
+    own = []
+    for vertex in piece.data.vertices:
+        spot, _, face, _ = tree.find_nearest(vertex.co)
+        near = [(corner, 1 / ((places[corner] - spot).length + 1e-4)) for corner in faces[face]]
+        shares = {}
+        for corner, share in near:
+            for name, weight in held[corner].items():
+                shares[name] = shares.get(name, 0) + weight * share
+        own.append({name: weight / sum(shares.values()) for name, weight in shares.items()})
+    beside = [[] for _ in own]
+    for edge in piece.data.edges:
+        one, other = edge.vertices
+        beside[one].append(other)
+        beside[other].append(one)
+    for _ in range(WEIGHTS_SPREAD):
+        own = [{name: 0.5 * own[index].get(name, 0) + 0.5 * sum(own[other].get(name, 0) for other in near) / len(near) for name in set(own[index]).union(*(own[other] for other in near))} for index, near in enumerate(beside)]
+    for index, shares in enumerate(own):
+        for name, share in shares.items():
+            if share > 0.002:
+                (piece.vertex_groups.get(name) or piece.vertex_groups.new(name=name)).add([index], share, "REPLACE")
+
+
+def worn_at(point):
+    front = -1 if point["panel"] == "front" else 1
+    turn = math.pi / 2 * point["share"]
+    trunk = Vector((WORN["trunk"][0] * math.cos(turn), WORN["trunk_middle"] + front * WORN["trunk"][1] * math.sin(turn)))
+    leg = Vector((WORN["leg_aside"] + WORN["leg"][0] * math.cos(2 * turn), WORN["leg_middle"] + front * WORN["leg"][1] * math.sin(2 * turn)))
+    flat = trunk.lerp(leg, ramp(point["down"], *WORN["legs_part"]))
+    if point["seam"] == "middle":
+        flat.x = 0
+    return Vector((point["side"] * flat.x, flat.y, WORN["waist"] - point["down"]))
+
+
+def make_shorts(body):
+    pattern = cut_shorts()
+    worn = drawn_in([worn_at(point) for point in pattern["points"]], pattern["lengths"], [body])
+    mesh = bpy.data.meshes.new("shorts")
+    mesh.from_pydata(worn, [], [corners for corners, _ in pattern["faces"]])
+    piece = sewn_piece("shorts", mesh, pattern["faces"])
+    give_weights(piece, body)
+    points = list(enumerate(pattern["points"]))
+    with_groups(piece, {"edging": [(index, HEMMED) for index, point in points if is_turned_up(point)], "ribbed": [], "pinned": [(index, 1) for index, point in points if point["down"] < WORN["held_down_to"]]})
+    return piece
 
 
 def make_socks(body):
@@ -423,40 +342,6 @@ def finish(piece, shape):
         polygon.use_smooth = True
 
 
-def pin(piece, chosen):
-    group = piece.vertex_groups.new(name="pinned")
-    for vertex in piece.data.vertices:
-        share = chosen(vertex.co)
-        if share > 0:
-            group.add([vertex.index], share, "REPLACE")
-
-
-def hang(piece, rig, stiff, folds_on_itself=False):
-    follows = piece.modifiers.new("follows", "ARMATURE")
-    follows.object = rig
-    cloth = piece.modifiers.new("cloth", "CLOTH")
-    settings = cloth.settings
-    settings.quality = 10
-    settings.mass = 0.35
-    settings.tension_stiffness = settings.compression_stiffness = 40
-    settings.shear_stiffness = 8
-    settings.bending_stiffness = stiff
-    settings.air_damping = 2.5
-    settings.vertex_group_mass = "pinned"
-    cloth.collision_settings.distance_min = 0.004
-    cloth.collision_settings.collision_quality = 5
-    cloth.collision_settings.use_self_collision = folds_on_itself
-    cloth.collision_settings.self_distance_min = 0.004
-    cloth.point_cache.frame_start = 1
-    cloth.point_cache.frame_end = SETTLED_AT
-
-
-def collides(one, thick):
-    one.modifiers.new("collides", "COLLISION")
-    one.collision.thickness_outer = thick
-    one.collision.cloth_friction = 4
-
-
 def settled(piece):
     shown = piece.evaluated_get(bpy.context.evaluated_depsgraph_get())
     mesh = shown.to_mesh()
@@ -472,31 +357,56 @@ for one in list(bpy.data.objects):
     bpy.data.objects.remove(one)
 body, rig = make_body()
 bones = rig.pose.bones
-(shirt, shirt_stripes), (shorts, shorts_stripes), socks = make_shirt(body, rig), make_shorts(body, rig), make_socks(body)
+shorts, socks = make_shorts(body), make_socks(body)
 socks.modifiers.new("follows", "ARMATURE").object = rig
 rig.animation_data_clear()
 scene = bpy.context.scene
 scene.frame_start, scene.frame_end = 1, SETTLED_AT
-scene.frame_set(1)
+
+
+def pose_now():
+    return {bone.name: (bone.rotation_quaternion.copy(), bone.location.copy()) for bone in bones}
+
+
+def take_pose(pose, frames=()):
+    for bone in bones:
+        bone.rotation_quaternion, bone.location = pose[bone.name]
+        for frame in frames:
+            bone.keyframe_insert("rotation_quaternion", frame=frame)
+            bone.keyframe_insert("location", frame=frame)
+    bpy.context.view_layer.update()
+
+
+def shortest(pose, start):
+    return {name: (turned if turned.dot(start[name][0]) >= 0 else -turned, place) for name, (turned, place) in pose.items()}
+
+
 for bone in bones:
     bone.rotation_mode = "QUATERNION"
-    bone.keyframe_insert("rotation_quaternion", frame=1)
-    bone.keyframe_insert("location", frame=1)
-scene.frame_set(POSED_AT)
+unposed = pose_now()
 stand(rig)
-for bone in bones:
-    bone.keyframe_insert("rotation_quaternion", frame=POSED_AT)
-    bone.keyframe_insert("location", frame=POSED_AT)
-pin(shorts, lambda place: 1.0 if place.z > SHORTS["waist"] - 0.03 else 0)
-pin(shirt, lambda place: 1.0 if is_collar(place) else 0)
-collides(body, 0.004)
-hang(shorts, rig, 6)
-collides(shorts, 0.004)
-hang(shirt, rig, 4, folds_on_itself=True)
+standing = pose_now()
+take_pose(unposed)
+for side, sign in (("l", 1), ("r", -1)):
+    aim(rig, f"upperarm_{side}", f"lowerarm_{side}", Vector((sign * math.cos(math.radians(ARMS_UP)), 0, -math.sin(math.radians(ARMS_UP)))))
+raised = pose_now()
+shirt = make_shirt(body, shorts)
+take_pose(raised, (1, HELD_UNTIL))
+take_pose(shortest(standing, raised), (POSED_AT,))
+scene.frame_set(1)
+collides(body)
+shorts.modifiers.new("follows", "ARMATURE").object = rig
+for piece in (shorts, shirt):
+    is_cloth(piece, (1, SETTLED_AT))
+collides(shorts)
 for frame in range(1, SETTLED_AT + 1):
     scene.frame_set(frame)
     if frame == 1 or frame % 10 == 0:
-        print("MADE at frame", frame, "the shirt crosses itself", crosses_itself(shirt), "times", flush=True)
+        through = len(BVHTree.FromPolygons(settled(shirt), [tuple(polygon.vertices) for polygon in shirt.data.polygons]).overlap(BVHTree.FromPolygons(settled(body), [tuple(polygon.vertices) for polygon in body.data.polygons])))
+        heights = [place.z for place in settled(shirt)]
+        if max(heights) < WORN_ABOVE:
+            sys.exit(f"the shirt has come off at frame {frame}")
+        print("MADE at frame", frame, f"from {min(heights):.2f} to {max(heights):.2f} m the shirt crosses itself", crosses_itself(shirt), "times and the body", through, "times", flush=True)
 
 
 def described(piece, places):
@@ -510,25 +420,44 @@ def described(piece, places):
     }
 
 
-def striped(piece, stripes):
-    places = settled(piece)
-    shape = bmesh.new()
-    shape.from_mesh(piece.data)
-    hangs = shape.verts.layers.float_vector.new("hangs")
-    for vertex, place in zip(shape.verts, places):
-        vertex[hangs] = place
-    stripes(shape)
-    shape.verts.ensure_lookup_table()
-    hung = [vertex[hangs].copy() for vertex in shape.verts]
-    cut_piece = piece.copy()
-    cut_piece.data = piece.data.copy()
-    shape.to_mesh(cut_piece.data)
-    shape.free()
-    return {**described(cut_piece, hung), "woven": described(piece, places)}
+def smoothed_collar(piece, places):
+    ribbed = piece.vertex_groups["ribbed"].index
+    rib = {vertex.index for vertex in piece.data.vertices if any(held.group == ribbed for held in vertex.groups)}
+    faces_on = {}
+    for polygon in piece.data.polygons:
+        for edge in polygon.edge_keys:
+            faces_on[edge] = faces_on.get(edge, 0) + 1
+    beside, rim = {index: [] for index in rib}, {index: [] for index in rib}
+    for (one, other), count in faces_on.items():
+        for own, near in ((one, other), (other, one)):
+            if own in rib:
+                (rim if count == 1 else beside)[own].append(near)
+    places = [place.copy() for place in places]
+    for _ in range(COLLAR_SMOOTHED):
+        means = {index: sum((places[near] for near in rim[index] or beside[index]), Vector()) / len(rim[index] or beside[index]) for index in rib}
+        for index, mean in means.items():
+            places[index] = places[index].lerp(mean, 0.5)
+    return places
 
 
+def grouped(piece):
+    names = {group.index: group.name for group in piece.vertex_groups if group.name in GROUPS}
+    found = {name: [] for name in names.values()}
+    for vertex in piece.data.vertices:
+        for held in vertex.groups:
+            if held.group in names:
+                found[names[held.group]].append([vertex.index, held.weight])
+    return found
+
+
+def woven(piece, places, cut):
+    return {**described(piece, places), "cut": [list(place) for place in cut], "groups": grouped(piece)}
+
+
+hanging = smoothed_collar(shirt, settled(shirt))
 result = {"dyes": DYES, "bones": {bone.name: list(bone.head) for bone in bones}, "pieces": {
-    "skin": described(body, settled(body)), "socks": described(socks, settled(socks)), "shorts": striped(shorts, shorts_stripes), "shirt": striped(shirt, shirt_stripes),
+    "skin": described(body, settled(body)), "socks": described(socks, settled(socks)), "shorts": woven(shorts, settled(shorts), [vertex.co for vertex in shorts.data.vertices]),
+    "shirt": woven(shirt, hanging, [point.co for point in shirt.data.shape_keys.key_blocks["cut"].data]),
 }}
 with open(target, "w") as file:
     json.dump(result, file)

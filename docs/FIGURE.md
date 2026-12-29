@@ -99,6 +99,10 @@ Checks:
 - `src/figure/proportions.test.ts` compares with 4,082 measured men, as before
 - Not measured yet, to be added with the step they belong to: cloth against the trunk, shoe against foot, cap against skull, skating and flying. Until then they are looked at large, from the front, the side and the back
 
+## Riding
+
+`src/figure/ridingPosture.test.ts` keeps the person sitting back over the feet, folded at the hips with a straight back, palms neither up nor ahead. Before, the hips were 9 to 19 cm ahead of the ankles and the bend was in the waist. `src/figure/standingShirt.test.ts` asks for a gap one can see between cuff and side; that the sleeve is not joined to the side is not enough.
+
 ## Cloth in walking
 
 Springs were tried twice and refused by the user: cloth that swings back looks like rubber. Cotton hardly stretches, hangs straight from the shoulders and stops at once; what looks alive are its folds, and those come only from a real solver. So the clothes are simulated once in Blender on the recorded walk and played back.
@@ -106,16 +110,21 @@ Springs were tried twice and refused by the user: cloth that swings back looks l
 After changing the body, the clothes or `clips/walk.json`, make them again, in this order, with a folder for the work outside the repository:
 
 1. `node tools/humanBody.mjs <dressed.json> src/figure/bodies <folder>/whole.json`
-2. `node tools/clothPoses.mjs <folder>/whole.json <folder>`: the moving body for Blender
-3. `blender -b --python tools/clothMotion.py -- <folder>`: walks twice, keeps the second round, stops when the cloth is torn away
-4. `blender -b --python tools/clothCrossings.py -- <folder>`: counts where the shirt runs through itself, the body through the shorts and the shorts through the shirt; do not go on unless all three pass. With `still` at the end it looks at the draped clothes only
-5. `node tools/clothPack.mjs <folder> src/figure/clips/walkCloth.json`: 18 shapes, and how far off they are
+2. `node tools/clothPoses.mjs <folder>/whole.json <folder>`: the moving body for Blender, one folder each for `walk`, `kick` and `holds` (`src/figure/clothMoments.ts`)
+3. `blender -b --python tools/clothMotion.py -- <folder>/walk`: walks twice, keeps the second round, stops when the cloth is torn away
+4. `blender -b --python tools/clothCrossings.py -- <folder> walk`: counts what runs through what, and folds sharper than 60 degrees. With `still` at the end it looks at the draped clothes only
+5. `node tools/clothPack.mjs <folder> src/figure/clips/cloth.json`: 30 shapes, and how far off they are. A clip without cloth is packed empty, and the clothes then follow the bones only
+
+Only walking is simulated so far. In kicking the back of the shirt rolled up to the shoulder blades; `kick` and `holds` stay empty until that is solved.
 
 `swungCloth.test.ts` fails when the cloth belongs to another body, jumps, or lets shorts or arms through the shirt or a thigh through the shorts. What went wrong on the way:
 
 - A solver that throws cloth away has points on top of each other (cuts for stripes) or cloth pinched between arm and chest: merge the points, hold the pinched seams
-- Sleeves that stick to the side come from the cut, not from the motion: a shirt cut close to the armpit folds into itself when the arms come down (about 3,000 crossings), and no solver gets it out again. Cut the armholes low and round, start without a crossing, and switch on collision of the shirt with itself
-- Cloth copied from the skin is dense at some spots and puckers there. `evenMesh.py` gives it triangles of one size; stripes are cut only after draping, and end at the sleeve seam
+- Clothes are cut from flat panels with sizes from shops (`tools/shirtPattern.py`, `tools/shortsPattern.py`), sewn on the body and hung by the solver. The flat cut stays the shape at rest, in motion too (`tools/clothStuff.py`). Clothes grown from the skin have no room for the seat and stick at the armpit
+- Shorts size: [Urban Outfitters](https://www.urbanoutfitters.com/shop/standard-cloth-luxe-mesh-basketball-short) (inseam, leg opening), [Blue Ocean](https://www.walmart.com/ip/1126644372) (front and back rise). Shirt size: [Gildan](https://www.sanmar.com/p/60673/specSheetMeasurements), [about:blank](https://about---blank.com/products/box-t-shirt-white-sage). The curves of the seams are estimated
+- Behind, cloth at the seat follows the pelvis, in front the thigh. Following the thigh all around flattened the seat on the board
+- Where the body presses on itself (belly on thigh, arm on chest) the cloth has no place to be and knots. Those faces stop no cloth in the simulation; the waistband is held to the skin under it, not by its own bone shares
+- Small zigzags all over the cloth come from too few steps of the solver, not from soft cloth: 30 steps instead of 10, then a stiffer bend and a softer push made real folds
 - Thighs that run into each other in walking crumple the cloth between them. They are pressed flat inside the shorts, in `humanBody.mjs`, so that the simulated and the drawn legs are the same; pressed for the simulation only, the thighs showed through the shorts
 - Hands and forearms are left out of the simulation, because they rubbed the shorts into folds. A hand can therefore touch the cloth without moving it
 - Two layers need more room between them than the packing is off, or the inner one shows

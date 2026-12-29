@@ -18,6 +18,8 @@ const PRINT = ["I", "O", "W", "A"] as const;
 const PRINT_HIGH = 0.07;
 const PRINT_AT = { chest: 1.32, back: 1.35 } as const;
 const IN_HELMET = 1.62 + SKULL.up;
+const IN_THE_ARMPIT = { from: 1.24, to: 1.4, inner: 0.13, outer: 0.225 } as const;
+export const isDeepUnderShirt = ({ x, y }: Vector3): boolean => y > IN_THE_ARMPIT.from && y < IN_THE_ARMPIT.to && Math.abs(x) > IN_THE_ARMPIT.inner && Math.abs(x) < IN_THE_ARMPIT.outer;
 const LINING = { inside: 0.0025, light: 0.42 } as const;
 const SEEN_INSIDE = { shorts: ({ y }: Vector3): boolean => y < 0.7, shirt: ({ x, y }: Vector3): boolean => y < 0.97 || y > 1.48 || Math.abs(x) > 0.235 } as const;
 
@@ -72,7 +74,8 @@ export function dressed(body: DressedBody, dyes: Dyes): readonly BufferGeometry[
   const { skin, socks, shorts, shirt } = body.pieces;
   const [flesh, cloth] = [pointsOf(body, skin), pointsOf(body, shirt)];
   const skinFaces = Object.values(skin.faces).flatMap((corners) => corners ?? []);
-  const seen = skinFaces.filter((_, index) => [0, 1, 2].every((corner) => requirePresent(flesh.places[skinFaces[index - (index % 3) + corner] ?? 0], "corner").y < IN_HELMET));
+  const cornersAt = (index: number): readonly Vector3[] => [0, 1, 2].map((corner) => requirePresent(flesh.places[skinFaces[index - (index % 3) + corner] ?? 0], "corner"));
+  const seen = skinFaces.filter((_, index) => cornersAt(index).every(({ y }) => y < IN_HELMET) && !cornersAt(index).every(isDeepUnderShirt));
   const bare = new Color(dyes.skin);
   return [
     worn("skin", cutOut(flesh, { faces: seen, dyeOf: () => bare })),

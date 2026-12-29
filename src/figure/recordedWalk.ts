@@ -15,7 +15,7 @@ const UPPER = ["hips", "spine", "chest", "neck", "head", "leftArm", "leftForearm
 const TURNS_FROM = 11;
 const OWN_SPEED = clip.meters / clip.seconds;
 const STRIDE = { least: 0.45, most: 1.13 } as const;
-const EASED_OVER = 2;
+const EASED_OVER = 3;
 const FINENESS = 50;
 
 function frameOf(numbers: readonly number[]): Frame {

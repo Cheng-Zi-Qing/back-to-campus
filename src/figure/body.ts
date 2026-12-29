@@ -99,7 +99,7 @@ export function createBody(clothes: Clothes = CLOTHES, parts: Parts = bodySteps(
   return {
     mesh,
     bones,
-    take: ({ hips, turns }, swing = { along: 0, share: 0 }) => {
+    take: ({ hips, turns }, swing = []) => {
       cloth.swing(swing);
       bones.hips.position.copy(hips);
       for (const name of BONES) bones[name].quaternion.copy(turns[name]);
