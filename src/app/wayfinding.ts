@@ -14,6 +14,7 @@ import { goldBuildings } from "./goldBuildings";
 import type { Speaker } from "./language";
 import { MAP_STYLES } from "./mapStyle";
 import { createMinimap } from "./minimap";
+import { createMinimapZoom } from "./minimapZoom";
 import { elementOn } from "./pageElements";
 
 type Campus = Readonly<{ map: MapPackage; plan: CampusPlan; memories: readonly Memory[] }>;
@@ -44,7 +45,7 @@ export function createWayfinding({ map, plan, memories }: Campus, { viewpoint, l
 
   const atlas = createAtlas(elementOn<HTMLDialogElement>("#atlas"), { speaker, area: summary.areaMeters, drawingNow, destinations, gold: goldBuildings(summary.buildings) }, { goToDestination, goToSpot: (spot) => walkUpTo(spot, spot) });
   const minimapButton = elementOn("#minimap");
-  const updateMinimap = createMinimap(minimapButton, drawingNow, { destinations, grounds: summary.grounds });
+  const updateMinimap = createMinimap(minimapButton, drawingNow, { destinations, grounds: summary.grounds, reachNow: createMinimapZoom(minimapButton) });
   const openAtlas = (): void => {
     letGo();
     minimapButton.blur();
