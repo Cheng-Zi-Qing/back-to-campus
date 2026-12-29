@@ -22,22 +22,22 @@ function wantedFrom(argv, name) {
   return { isTrial, isReadingPhotos, schoolId, folder };
 }
 
-function wallsOf(schoolId, name) {
+function wallsOf(schoolId, { name, things }) {
   const golden = `schools/${schoolId}/golden/${name}.json`;
   if (!existsSync(golden)) throw new Error(`no ${golden}, see docs/MATERIALS.md`);
   const { views } = JSON.parse(readFileSync(`schools/${schoolId}/golden/sightlines.json`, "utf8"));
-  const { walls, besideStone = [], close = [] } = JSON.parse(readFileSync(golden, "utf8"));
+  const { [things]: walls, besideStone = [], close = [] } = JSON.parse(readFileSync(golden, "utf8"));
   const sightOf = ({ place, view }) => {
     const found = views.find((solved) => solved.place === place && solved.name === view);
     if (found === undefined) throw new Error(`no solved camera for ${place}, ${view}`);
     return found.sight;
   };
-  return { golden, walls, besideStone, close, sightOf };
+  return { golden, things, walls, besideStone, close, sightOf };
 }
 
 const linesOf = (name, walls) => (walls.length === 0 ? [] : [`  "${name}": [\n${walls.map((wall) => `    ${JSON.stringify(wall)}`).join(",\n")}\n  ]`]);
 
-async function readPhotos(page, { golden, walls, besideStone, close, sightOf }, { folder, measurePhoto, stone }) {
+async function readPhotos(page, { golden, things, walls, besideStone, close, sightOf }, { folder, measurePhoto, stone }) {
   const readWith = async (wanted, measure) => {
     const read = [];
     for (const wall of wanted) {
@@ -51,8 +51,8 @@ async function readPhotos(page, { golden, walls, besideStone, close, sightOf }, 
   };
   const read = await readWith(walls, measurePhoto);
   const readBesideStone = besideStone.length === 0 ? [] : await readWith(besideStone, stone.measurePhoto);
-  await writeFile(golden, `{\n${[...linesOf("walls", read), ...linesOf("besideStone", readBesideStone), ...linesOf("close", close)].join(",\n")}\n}\n`);
-  say(`${read.length + readBesideStone.length} walls read from photos: ${golden}`);
+  await writeFile(golden, `{\n${[...linesOf(things, read), ...linesOf("besideStone", readBesideStone), ...linesOf("close", close)].join(",\n")}\n}\n`);
+  say(`${read.length + readBesideStone.length} ${things} read from photos: ${golden}`);
 }
 
 async function pictureFrom(page, sight, path) {
@@ -91,9 +91,9 @@ async function lookAtOurs(page, { walls, besideStone, close, sightOf }, { folder
   if (faults.length > 0) process.exitCode = 1;
 }
 
-export async function compareWalls(check) {
+export async function compareWalls({ things = "walls", ...check }) {
   const { isTrial, isReadingPhotos, schoolId, folder } = wantedFrom(process.argv.slice(2), check.name);
-  const wanted = wallsOf(schoolId, check.name);
+  const wanted = wallsOf(schoolId, { name: check.name, things });
   const browser = await launch();
   const page = await openMap(browser, { schoolId, pose: startOf(wanted.sightOf(wanted.walls[0])), isInspected: true, isTrial });
   await page.waitForFunction(() => window.campusInspector !== undefined);

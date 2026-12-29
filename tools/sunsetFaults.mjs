@@ -1,4 +1,4 @@
-const GROUND_SHARE = { real: { darkest: 0.09, brightest: 0.4 }, drawn: { darkest: 0.12, brightest: 0.45 } };
+const GROUND_SHARE = { real: { darkest: 0.09, brightest: 0.4 }, drawn: { darkest: 0.12, brightest: 0.6 } };
 const NEARLY_BLACK = 45;
 const MOST_BLACK = { real: 0.3, drawn: 0.2 };
 const BURNING_SKY = { nearSunDegrees: 55, lowest: 5, highest: 35 };

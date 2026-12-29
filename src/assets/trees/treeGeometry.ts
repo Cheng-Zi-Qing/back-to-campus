@@ -6,7 +6,7 @@ import type { Random } from "../../random";
 import type { ProfilePoint, TreeRecipe } from "./recipes";
 
 export const TRUNK_FOOT = 0.05;
-const TYPICAL_RADIUS_TO_HEIGHT = 0.42;
+export const TYPICAL_RADIUS_TO_HEIGHT = 0.42;
 const TRUNK_TOP = 0.9;
 export const TRUNK_BOTTOM = -2.4;
 const LIMB_COUNT = 11;

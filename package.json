@@ -61,6 +61,8 @@
     "glass": "node tools/glass.mjs",
     "brick": "node tools/brick.mjs",
     "stone": "node tools/stone.mjs",
+    "crowns": "node tools/crowns.mjs",
+    "visibility": "node tools/visibility.mjs",
     "facades": "node tools/facades.mjs",
     "names": "node tools/names.mjs",
     "signs": "node tools/signs.mjs",

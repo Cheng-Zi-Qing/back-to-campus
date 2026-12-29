@@ -32,9 +32,9 @@ function withoutSlope({ light, width, height }) {
   return light.map((value, index) => value - middle - across * fromLeft(index) - down * fromTop(index));
 }
 
-function blurred(light, { width, height }) {
-  const reach = Math.ceil(GRAIN_BLUR * 3);
-  const weights = Array.from({ length: reach * 2 + 1 }, (_, step) => Math.exp(-((step - reach) ** 2) / (2 * GRAIN_BLUR ** 2)));
+export function blurred(light, { width, height, blur }) {
+  const reach = Math.ceil(blur * 3);
+  const weights = Array.from({ length: reach * 2 + 1 }, (_, step) => Math.exp(-((step - reach) ** 2) / (2 * blur ** 2)));
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   const within = (value, count) => Math.min(count - 1, Math.max(0, value));
   const pass = (source, at) => source.map((_, index) => weights.reduce((sum, weight, step) => sum + weight * source[at(index % width, Math.floor(index / width), step - reach)], 0) / total);
@@ -43,7 +43,7 @@ function blurred(light, { width, height }) {
 
 function stainsOf(patch) {
   const light = patch.colors.map((color) => color.reduce((sum, value, channel) => sum + value * LUMINANCE[channel], 0));
-  const soft = blurred(withoutSlope({ ...patch, light }), patch);
+  const soft = blurred(withoutSlope({ ...patch, light }), { ...patch, blur: GRAIN_BLUR });
   return Math.sqrt(mean(soft.map((value) => value ** 2))) / mean(light);
 }
 
