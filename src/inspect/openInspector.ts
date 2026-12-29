@@ -22,12 +22,12 @@ type Open = Readonly<{ plan: CampusPlan; crafted: SchoolLandmarks; campus: Campu
 export function openInspector({ plan, crafted, campus, picture, skies, rest, viewpoint }: Open): Inspector {
   const { summary } = plan;
   const { atmosphere } = skies;
-  const { ground, growth, grown, builtOnce, planner, water, trees } = campus;
+  const { ground, growth, grown, builtOnce, planner, water, trees, signs } = campus;
   const { renderer, scene, camera, composer, occlusion, withoutOcclusion, shafts, bloom, smoothEdges, drawnGrade } = picture;
   const standing = summary.buildings.filter(blocksWalkers);
   return withFreshShadows(createInspector({
     renderer, scene, camera, terrain: plan.filled, underfoot: plan.underfoot, world: plan.walkWorld, growAround: growth.growWithin,
-    solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), covers: [trees], decks: [...plan.decks, ...crafted.decks],
+    solids: new Set<Object3D>([...builtOnce, grown, water.mesh]), boards: [signs.group], covers: [trees], decks: [...plan.decks, ...crafted.decks],
     walls: [...standing.filter(({ id }) => !crafted.withOwnWalls.has(id)).map(({ ring }) => ring), ...crafted.walls],
     buildings: standing.map(({ ring }) => ring), trees: plan.planted, lamps: plan.lampSpots, signs: plan.signSpots, waterLevel: summary.waterLevel,
     walks: plan.generated.lines.filter(({ kind, tunnel }) => TRIED_WAYS.has(kind) && !tunnel),

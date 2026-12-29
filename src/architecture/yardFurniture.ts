@@ -104,21 +104,21 @@ export function bedRims(outline: readonly PlanPoint[]): Ring[] {
 
 const WAVE = { wide: 0.26, high: 0.86, tube: 0.03, low: 0.09, bend: 0.12 } as const;
 
-export function addWaveRack(kit: Kit, spot: YardSpot & Readonly<{ hoops: number; pitch: number }>): void {
-  const { hoops, pitch, ground } = spot;
+export function addWaveRack(kit: Kit, spot: YardSpot & Readonly<{ hoops: number; pitch: number; metal?: FacadeMaterial }>): void {
+  const { hoops, pitch, ground, metal = METAL } = spot;
   const { wide, high, tube, low, bend } = WAVE;
   const frame = frameAt(spot, { wide: (hoops - 1) * pitch + wide, deep: 0 });
   const shoulder = high - wide / 2;
-  const upright = (x: number, bottom: number): void => kit.add(METAL, new CylinderGeometry(tube, tube, shoulder - bottom, 8), placedIn(frame, x, ground + (shoulder + bottom) / 2, 0));
+  const upright = (x: number, bottom: number): void => kit.add(metal, new CylinderGeometry(tube, tube, shoulder - bottom, 8), placedIn(frame, x, ground + (shoulder + bottom) / 2, 0));
   for (let hoop = 0; hoop < hoops; hoop++) {
     const left = hoop * pitch;
-    kit.add(METAL, new TorusGeometry(wide / 2, tube, 6, 12, Math.PI), placedIn(frame, left + wide / 2, ground + shoulder, 0));
+    kit.add(metal, new TorusGeometry(wide / 2, tube, 6, 12, Math.PI), placedIn(frame, left + wide / 2, ground + shoulder, 0));
     upright(left, hoop === 0 ? -SUNK : low + bend);
     upright(left + wide, hoop === hoops - 1 ? -SUNK : low + bend);
     if (hoop === hoops - 1) continue;
     const [from, to] = [left + wide, left + pitch];
-    kit.add(METAL, new CylinderGeometry(tube, tube, to - from - 2 * bend, 8).rotateZ(Math.PI / 2), placedIn(frame, (from + to) / 2, ground + low, 0));
-    for (const [x, turn] of [[from + bend, Math.PI], [to - bend, 1.5 * Math.PI]] as const) kit.add(METAL, new TorusGeometry(bend, tube, 6, 6, Math.PI / 2).rotateZ(turn), placedIn(frame, x, ground + low + bend, 0));
+    kit.add(metal, new CylinderGeometry(tube, tube, to - from - 2 * bend, 8).rotateZ(Math.PI / 2), placedIn(frame, (from + to) / 2, ground + low, 0));
+    for (const [x, turn] of [[from + bend, Math.PI], [to - bend, 1.5 * Math.PI]] as const) kit.add(metal, new TorusGeometry(bend, tube, 6, 6, Math.PI / 2).rotateZ(turn), placedIn(frame, x, ground + low + bend, 0));
   }
 }
 
