@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { saveContactSheet } from "./contactSheet.mjs";
+import { loadingDocksOf, withoutLoadingDocks } from "./loadingDocks.mjs";
 import { launch, moveTo, openMap, turnTo } from "./openMap.mjs";
 import { areaOfPlace } from "./placeArea.mjs";
 import { QUESTIONS, guesses, openQuestions } from "./photoAnswers.mjs";
@@ -100,7 +101,7 @@ say(`1. Compared with the laser scan${scan.skipped ? `: NOT CHECKED, ${scan.skip
 const differences = scan.differences ?? [];
 for (const [index, { kind, x, z, area, scanned, modelled, reason }] of differences.entries()) say(`  ${index + 1}. ${kind === "missing" ? "MISSING in ours" : "ONLY in ours"} at ${x},${z}: ${area} m2, scan ${scanned} m, ours ${modelled} m${reason ? `  (known: ${reason})` : ""}`);
 say("2. Floating, poking through, standing inside walls");
-for (const { kind, x, z, detail } of faults) say(`  ${kind} at ${x.toFixed(1)},${z.toFixed(1)}: ${detail}`);
+for (const { kind, x, z, detail } of withoutLoadingDocks(faults, loadingDocksOf(schoolId))) say(`  ${kind} at ${x.toFixed(1)},${z.toFixed(1)}: ${detail}`);
 const open = openQuestions({ views: seen });
 say(`3. Compared with photos${comparison === undefined ? ": NOT CHECKED, a bare spot has no photos; name a place" : seen.length > 0 ? `, side by side in ${folder}/pairs.jpg` : ""}, answers go into ${viewsFile}`);
 for (const view of unseen) say(`  ${view.name}: NO PHOTO. Look for a public one first; else ask the user to open Google Street View and save a screenshot as ${photosAt}/${view.name}.jpg\n    ${streetViewLink(view, center)}`);
