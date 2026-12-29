@@ -29,7 +29,8 @@ AT_MOST_APART = 0.005
 POSED_AT = 140
 SETTLED_AT = 210
 STANCE = {"arm_out": 20, "arm_ahead": 5, "elbow": 16, "forearm_out": 5, "palm_back": 12, "hand_follows": 0.6, "foot_out": 7, "ankle_aside": 0.108}
-CURLS = {"index": (14, 24, 12), "middle": (18, 28, 14), "ring": (22, 30, 16), "pinky": (24, 32, 18), "thumb": (0, 8, 10)}
+BENDS = {"index": (18, 24, 10), "middle": (22, 27, 12), "ring": (25, 29, 14), "pinky": (27, 30, 15)}
+THUMB_CURLS = (0, 8, 10)
 GATHERS = {"index": 0.75, "middle": 0.0, "ring": 0.75, "pinky": 0.8, "thumb": 0.45}
 PUT_ON = {"neck": 1.55, "middle": -0.022, "trunk": (0.15, 0.16), "sleeve": (0.075, 0.105), "trunk_to": 0.24, "sleeve_from": 0.34}
 DRAWS_IN = {"turns": 1500, "share": 1.0, "looks_every": 10, "looks_within": 0.05, "off_skin": 0.006}
@@ -126,14 +127,17 @@ def stand(rig):
         aim(rig, f"hand_{side}", f"middle_01_{side}", way, STANCE["hand_follows"])
         palm = palm_of(rig, side)
         middle = (head_of(rig, f"middle_02_{side}") - head_of(rig, f"middle_01_{side}")).normalized()
-        for finger, curls in CURLS.items():
+        for finger in GATHERS:
             own = (head_of(rig, f"{finger}_02_{side}") - head_of(rig, f"{finger}_01_{side}")).normalized()
             flat = [(one - palm * one.dot(palm)).normalized() for one in (own, middle)]
             apart = math.atan2(flat[0].cross(flat[1]).dot(palm), flat[0].dot(flat[1]))
             turn(rig, f"{finger}_01_{side}", Quaternion(palm, apart * GATHERS[finger]))
-            for joint, curl in enumerate(curls, 1):
+            for joint in (1, 2, 3):
                 tail = rig.pose.bones[f"{finger}_0{joint}_{side}"]
                 along = (tail.tail - tail.head).normalized()
+                bent = math.degrees(math.asin(along.dot(palm)))
+                curl = THUMB_CURLS[joint - 1] if finger == "thumb" else sum(BENDS[finger][:joint]) - bent
+                print(f"MADE {finger} {joint} on the {side}: bent {bent:.0f} by the model, turned {curl:.0f}")
                 turn(rig, f"{finger}_0{joint}_{side}", Quaternion(along.cross(palm).normalized(), around(curl)))
         hip, long = head_of(rig, f"thigh_{side}"), sum((head_of(rig, f"{a}_{side}") - head_of(rig, f"{b}_{side}")).length for a, b in (("thigh", "calf"), ("calf", "foot")))
         foot_way = (head_of(rig, f"ball_{side}") - head_of(rig, f"foot_{side}")).normalized()

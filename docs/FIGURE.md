@@ -99,6 +99,10 @@ Checks:
 - `src/figure/proportions.test.ts` compares with 4,082 measured men, as before
 - Not measured yet, to be added with the step they belong to: cloth against the trunk, shoe against foot, cap against skull, skating and flying. Until then they are looked at large, from the front, the side and the back
 
+## Fingers
+
+The fingers of the body are already bent by 16 to 56 degrees when it comes out of the generator. Bends added on top doubled at the knuckles, and from the front the hand was a stump. `BENDS` in `tools/humanBody.py` says how far each joint is bent in the end (estimated, not measured), and `proportions.test.ts` asks that the fingers hang. The skin of 2026-12-29 was joined with the clothes hung before it: hung again, the hands moved the shirt and tore its side. The next hanging has to leave the hands out.
+
 ## Girths
 
 Lengths alone do not make a body: with the right lengths the leg above the knee was 33.5 cm around, where 4,082 men have 41.5 at this height, and the user saw sticks under wide shorts. `proportions.test.ts` now measures it. The thighs were also pressed flat down to the knee; they are pressed only from 0.6 m up. When the legs grow, the shorts must grow with them (ease at the hip, leg opening 63.5 cm as sold), or the cloth knots.
