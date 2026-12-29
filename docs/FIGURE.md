@@ -76,7 +76,7 @@ A computed walk repeats one step for ever and stays a machine, however well it i
 
 Rings can be measured and still look like pipes: they do not know what a neck or a shoulder is. The base is one [MakeHuman](https://static.makehumancommunity.org/about/license.html) body (CC0), made through the MPFB add-on for Blender, which stays on the maker's computer.
 
-**State on 2026-12-28: a first whole version is in the studio (`figure.html`), not yet accepted and not live.** A full-face helmet, built around the measured skull (`src/figure/helmet.ts`), replaces cap, shades and face. Two layers of cloth that lie on each other must follow the bones by one rule (`swaysAsOne` in `tools/humanBody.mjs`), or the inner one comes through the outer one in walking.
+**State on 2026-12-28: a first whole version is in the studio (`figure.html`), not yet accepted and not live.** A full-face helmet, built around the measured skull (`src/figure/futureHelmet.ts`, settings in `helmetStyle.ts`, sliders in the studio; what the user set there and copied is the style `campus`), replaces cap, shades and face. Two layers of cloth that lie on each other must follow the bones by one rule (`swaysAsOne` in `tools/humanBody.mjs`), or the inner one comes through the outer one in walking.
 
 | Part | Worked out from the body how | Thrown away |
 |---|---|---|
