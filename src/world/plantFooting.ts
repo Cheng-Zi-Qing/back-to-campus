@@ -1,5 +1,6 @@
 import { heightOnDeck } from "./bridges";
 import type { Deck } from "./bridges";
+import { createCellIndex } from "./cellIndex";
 import type { HeightGrid } from "./heightGrid";
 
 type Ground = Pick<HeightGrid, "heightAt">;
@@ -9,12 +10,12 @@ const DEEPEST_SOIL = 1.2;
 export const isSoilOver = (ground: number, floor: number): boolean => floor < ground + DEEPEST_SOIL;
 
 export function plantFooting<Kind extends Ground>(terrain: Kind, decks: readonly Deck[]): Kind {
-  const beds = decks.filter(({ isFloor }) => isFloor === true).map(boundsOf);
+  const bedsNear = createCellIndex(decks.filter(({ isFloor }) => isFloor === true).map(boundsOf), (bed) => bed);
   return {
     ...terrain,
     heightAt: (x: number, z: number): number => {
       const ground = terrain.heightAt(x, z);
-      return beds.reduce((foot, { floor, west, east, north, south }) => {
+      return bedsNear(x, z).reduce((foot, { floor, west, east, north, south }) => {
         if (x < west || x > east || z < north || z > south) return foot;
         const soil = heightOnDeck(floor, x, z);
         return soil !== null && isSoilOver(ground, soil) ? Math.max(foot, soil) : foot;

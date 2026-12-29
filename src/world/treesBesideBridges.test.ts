@@ -51,4 +51,14 @@ describe("trees beside a bridge", () => {
     const anyTree = fc.record({ x: fc.integer({ min: -40, max: 40 }), z: fc.integer({ min: -12, max: 12 }), height: fc.integer({ min: 3, max: 25 }), crownRadius: fc.integer({ min: 1, max: 9 }) });
     fc.assert(fc.property(fc.array(anyTree), (trees) => leavesOverBridges(clearOfBridges(trees, [deck], groundAt), [deck], groundAt).length === 0));
   });
+
+  it("gives a tree the same room among many bridges as beside the tightest of them", () => {
+    const anyBridge = fc.record({ x: fc.integer({ min: -80, max: 80 }), z: fc.integer({ min: -80, max: 80 }) }).map(({ x, z }): Deck => ({ kind: "path", width: 3, points: [{ x, y: 5, z }, { x: x + 25, y: 5, z: z + 10 }] }));
+    const anyTree = fc.record({ x: fc.integer({ min: -90, max: 110 }), z: fc.integer({ min: -90, max: 95 }), crownRadius: fc.integer({ min: 1, max: 12 }) }).map((spot) => ({ ...spot, height: 12, crownBase: 1 }));
+    const radiusBeside = (one: ReturnType<typeof tree>, bridges: readonly Deck[]): number => clearOfBridges([one], bridges, groundAt)[0]?.crownRadius ?? 0;
+    fc.assert(fc.property(fc.array(anyBridge, { minLength: 1, maxLength: 8 }), fc.array(anyTree, { minLength: 1, maxLength: 8 }), (bridges, trees) => {
+      const alone = trees.map((one) => ({ ...one, crownRadius: Math.min(...bridges.map((bridge) => radiusBeside(one, [bridge]))) })).filter(({ crownRadius }) => crownRadius > 0);
+      expect(clearOfBridges(trees, bridges, groundAt)).toEqual(alone);
+    }));
+  });
 });

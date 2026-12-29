@@ -1,5 +1,6 @@
 import { isSoilOver } from "./plantFooting";
 import type { Deck, DeckPoint } from "./bridges";
+import { createCellIndex } from "./cellIndex";
 import { nearestOnSegment } from "./segments";
 
 type Tree = Readonly<{ x: number; z: number; height: number; crownRadius: number; crownBase?: number | undefined }>;
@@ -22,7 +23,9 @@ type Span = Readonly<{ from: DeckPoint; to: DeckPoint; half: number; isFloor: bo
 
 function treesBeside<Kind extends Tree>(trees: readonly Kind[], decks: readonly Deck[], groundAt: GroundHeight): readonly Readonly<{ tree: Kind; room: number }>[] {
   const spans = decks.flatMap(({ points, width, isFloor = false }) => points.slice(1).map((to, index) => ({ ...spanBetween(points[index] ?? to, to, width / 2), isFloor })));
-  return trees.map((tree) => ({ tree, room: roomBeside(tree, spans, groundAt) }));
+  const widest = trees.reduce((most, { crownRadius }) => Math.max(most, crownRadius), 0);
+  const spansNear = createCellIndex(spans, ({ west, east, north, south }) => ({ west: west - widest, east: east + widest, north: north - widest, south: south + widest }));
+  return trees.map((tree) => ({ tree, room: roomBeside(tree, spansNear(tree.x, tree.z), groundAt) }));
 }
 
 function spanBetween(from: DeckPoint, to: DeckPoint, half: number): Omit<Span, "isFloor"> {
