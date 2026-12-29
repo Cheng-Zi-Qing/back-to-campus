@@ -6,7 +6,7 @@ import { createBody } from "./body";
 import type { Clothes, FigureBody } from "./body";
 import { limbsOf } from "./bodyShade";
 import { createMovement } from "./movement";
-import type { GroundUnder, Moment, Stance } from "./movement";
+import type { GroundUnder, Moment, Stance, Walk } from "./movement";
 import type { Bird } from "./bird";
 import { createRedTail } from "./redTail";
 import { createPlumes } from "./plumes";
@@ -22,14 +22,14 @@ const CHEST_HIGH = 1.15;
 const BECOMES = { swapsAt: 0.45, birdWhole: 0.92 } as const;
 const SPIN = Math.PI;
 
-export function createFigure(groundUnder: GroundUnder, { clothes, body = createBody(clothes), bird = createRedTail() }: Readonly<{ clothes?: Clothes; body?: FigureBody; bird?: Bird }> = {}): Figure {
+export function createFigure(groundUnder: GroundUnder, { clothes, body = createBody(clothes), bird = createRedTail(), walk = "recorded" }: Readonly<{ clothes?: Clothes; body?: FigureBody; bird?: Bird; walk?: Walk }> = {}): Figure {
   const [board, plumes] = [createBoard(), createPlumes()];
   const person = new Group().add(body.mesh, board.group);
   [person.name, bird.group.name] = ["person", "bird"];
   const group = new Group().add(person, bird.group, plumes.mesh);
   const soar = createSoaring();
   let flownBefore = 0;
-  const move = createMovement(groundUnder);
+  const move = createMovement(groundUnder, walk);
 
   function placeBoard({ riding, deckRoll, wheelRoll }: Stance): void {
     const eased = MathUtils.smootherstep(riding, 0, 1);
@@ -71,7 +71,7 @@ export function createFigure(groundUnder: GroundUnder, { clothes, body = createB
     group,
     follow: (moment, sun) => {
       const stance = move(moment);
-      body.take(stance.pose);
+      body.take(stance.pose, stance.swing);
       const press = becomeBird(moment, stance);
       placeBoard(stance);
       group.updateMatrixWorld(true);

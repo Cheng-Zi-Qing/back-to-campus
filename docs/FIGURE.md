@@ -56,3 +56,80 @@ The mean of 4,082 men in the [ANSUR II report](https://tools.openlab.psu.edu/pub
 - Elbow, wrist and shoulders follow the arm a little later each; all in one beat reads as a clockwork
 - Numbers that hang together are searched, not turned one by one: let a script try them against the checks and look at the result
 - The seat is one piece over both legs. Two tubes up to the waist show a slit and a shelf under the shirt
+
+### Recorded from a person
+
+A computed walk repeats one step for ever and stays a machine, however well it is measured. `src/figure/clips/walk.json` is four strides of a real person, from the [Open Motion Project by ACCAD/The Ohio State University](https://accad.osu.edu/research/motion-lab/system-data), CC BY 3.0: the name must stay with it, also on the page before it goes live.
+
+- `pnpm motion:clip <recording.bvh> src/figure/clips/<name>.json` carries a recording over: lengths of our figure, floor made level, feet held to the ground, ends joined
+- A foot stands when it moves back with the ground, not when it is low: recordings have a sloping floor
+- `recordedWalk.ts` plays it by the distance covered and lengthens the stride with speed. `figure.html?beside` shows the computed and the recorded walk side by side
+- Listen to the name of a file less than to its numbers: "quickwalk" was a slow, bent walk at 0.65 m/s
+
+### Hands and joined surfaces
+
+- A hand is one skin grown over finger bones (`flesh.ts`, `hand.ts`), not tubes stuck to a block. Bones of the same finger are joined without melting: melting adds flesh, so every joint swells
+- Where two surfaces meet, the edge of one is laid on the other by calculation. Making one a little thicker or thinner only trades bumps for a seam
+- The seat of the shorts is one surface with both legs (`shorts.ts`). A straight stripe is drawn in the shader, not by the corners of the mesh, which make it jagged
+
+### Design: one body, everything else from it
+
+Rings can be measured and still look like pipes: they do not know what a neck or a shoulder is. The base is one [MakeHuman](https://static.makehumancommunity.org/about/license.html) body (CC0), made through the MPFB add-on for Blender, which stays on the maker's computer.
+
+**State on 2026-12-28: a first whole version is in the studio (`figure.html`), not yet accepted and not live.** A full-face helmet, built around the measured skull (`src/figure/helmet.ts`), replaces cap, shades and face. Two layers of cloth that lie on each other must follow the bones by one rule (`swaysAsOne` in `tools/humanBody.mjs`), or the inner one comes through the outer one in walking.
+
+| Part | Worked out from the body how | Thrown away |
+|---|---|---|
+| Skin | As it leaves Blender. No point is moved or stretched | Laying it on the old joints |
+| Joints | The marks inside the body. `JOINT`, `ASIDE`, `LEG` and `FOOT` become numbers read from it | The numbers written by hand |
+| Resting pose | The arms and legs stay as the body stands in Blender, and the bones are bound there | The arms raised by 0.62 |
+| Walk | The recording is carried over again to these lengths, feet held to the ground | The present `walk.json` |
+| Skating, flying, jumping | The same poses, solved again for the new lengths; each is looked at | Numbers tried for the old arms |
+| Socks, shoes | Socks are the skin of the calf, thicker. Shoes are formed around the foot | Rings around the old leg line |
+| T-shirt, shorts | Cut around the body, wider than it, and let fall as cloth in Blender until they rest | `sleeve.ts`, `shorts.ts`, folds by formula |
+| Cap, sunglasses | Laid on this skull, measured at the brow and the ears | The shift of 2.9 cm |
+| Hands | The hands of the body; the curl of the fingers from a photo of a hanging hand | `hand.ts` and guessed curls |
+
+Order, each step only after the one before passes: joints and resting pose, walk, socks and shoes, shorts, T-shirt, cap, the other movements, then weight and frames, then the campus.
+
+Checks:
+
+- `tools/humanBody.py` stops when a bone is not at its mark in the body
+- `pnpm figure:fit` slices the limbs, standing and in 16 moments of walking. The limits for the arms are what the recorded person does: 12 degrees out as a rule, 19 at most
+- `src/figure/proportions.test.ts` compares with 4,082 measured men, as before
+- Not measured yet, to be added with the step they belong to: cloth against the trunk, shoe against foot, cap against skull, skating and flying. Until then they are looked at large, from the front, the side and the back
+
+## Girths
+
+Lengths alone do not make a body: with the right lengths the leg above the knee was 33.5 cm around, where 4,082 men have 41.5 at this height, and the user saw sticks under wide shorts. `proportions.test.ts` now measures it. The thighs were also pressed flat down to the knee; they are pressed only from 0.6 m up. When the legs grow, the shorts must grow with them (ease at the hip, leg opening 63.5 cm as sold), or the cloth knots.
+
+## Riding
+
+`src/figure/ridingPosture.test.ts` keeps the person sitting back over the feet, folded at the hips with a straight back, palms neither up nor ahead. Before, the hips were 9 to 19 cm ahead of the ankles and the bend was in the waist. `src/figure/standingShirt.test.ts` asks for a gap one can see between cuff and side; that the sleeve is not joined to the side is not enough.
+
+## Cloth in walking
+
+Springs were tried twice and refused by the user: cloth that swings back looks like rubber. Cotton hardly stretches, hangs straight from the shoulders and stops at once; what looks alive are its folds, and those come only from a real solver. So the clothes are simulated once in Blender on the recorded walk and played back.
+
+After changing the body, the clothes or `clips/walk.json`, make them again, in this order, with a folder for the work outside the repository:
+
+1. `node tools/humanBody.mjs <dressed.json> src/figure/bodies <folder>/whole.json`
+2. `node tools/clothPoses.mjs <folder>/whole.json <folder>`: the moving body for Blender, one folder each for `walk`, `kick` and `holds` (`src/figure/clothMoments.ts`)
+3. `blender -b --python tools/clothMotion.py -- <folder>/walk`: walks twice, keeps the second round, stops when the cloth is torn away
+4. `blender -b --python tools/clothCrossings.py -- <folder> walk`: counts what runs through what, and folds sharper than 60 degrees. With `still` at the end it looks at the draped clothes only
+5. `node tools/clothPack.mjs <folder> src/figure/clips/cloth.json`: 30 shapes, and how far off they are. A clip without cloth is packed empty, and the clothes then follow the bones only
+
+Only walking is simulated so far. In kicking the back of the shirt rolled up to the shoulder blades; `kick` and `holds` stay empty until that is solved.
+
+`swungCloth.test.ts` fails when the cloth belongs to another body, jumps, or lets shorts or arms through the shirt or a thigh through the shorts. What went wrong on the way:
+
+- A solver that throws cloth away has points on top of each other (cuts for stripes) or cloth pinched between arm and chest: merge the points, hold the pinched seams
+- Clothes are cut from flat panels with sizes from shops (`tools/shirtPattern.py`, `tools/shortsPattern.py`), sewn on the body and hung by the solver. The flat cut stays the shape at rest, in motion too (`tools/clothStuff.py`). Clothes grown from the skin have no room for the seat and stick at the armpit
+- Shorts size: [Urban Outfitters](https://www.urbanoutfitters.com/shop/standard-cloth-luxe-mesh-basketball-short) (inseam, leg opening), [Blue Ocean](https://www.walmart.com/ip/1126644372) (front and back rise). Shirt size: [Gildan](https://www.sanmar.com/p/60673/specSheetMeasurements), [about:blank](https://about---blank.com/products/box-t-shirt-white-sage). The curves of the seams are estimated
+- Behind, cloth at the seat follows the pelvis, in front the thigh. Following the thigh all around flattened the seat on the board
+- Where the body presses on itself (belly on thigh, arm on chest) the cloth has no place to be and knots. Those faces stop no cloth in the simulation; the waistband is held to the skin under it, not by its own bone shares
+- Small zigzags all over the cloth come from too few steps of the solver, not from soft cloth: 30 steps instead of 10, then a stiffer bend and a softer push made real folds
+- Thighs that run into each other in walking crumple the cloth between them. They are pressed flat inside the shorts, in `humanBody.mjs`, so that the simulated and the drawn legs are the same; pressed for the simulation only, the thighs showed through the shorts
+- Hands and forearms are left out of the simulation, because they rubbed the shorts into folds. A hand can therefore touch the cloth without moving it
+- Two layers need more room between them than the packing is off, or the inner one shows
+- Letters are held by the triangle of cloth under them, not by the nearest point

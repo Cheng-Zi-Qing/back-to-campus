@@ -1,4 +1,5 @@
 import { Euler, Quaternion, Vector3 } from "three";
+import measured from "./bodies/joints.json";
 
 export const BONES = ["hips", "spine", "chest", "neck", "head", "leftArm", "leftForearm", "leftHand", "rightArm", "rightForearm", "rightHand", "leftThigh", "leftShin", "leftFoot", "rightThigh", "rightShin", "rightFoot", "leftToe", "rightToe"] as const;
 export type Bone = (typeof BONES)[number];
@@ -7,10 +8,10 @@ export const SIDES: readonly Side[] = ["left", "right"];
 export const signOf = (side: Side): number => (side === "left" ? -1 : 1);
 
 export const TALL = 1.78;
-export const JOINT = { hips: 0.937, spine: 1.06, chest: 1.22, neck: 1.495, head: 1.565, shoulder: 1.428, elbow: 1.118, wrist: 0.85, knee: 0.497, ankle: 0.09 } as const;
-export const ASIDE = { shoulder: 0.194, hip: 0.092 } as const;
+export const { joint: JOINT, behind: BEHIND, aside: ASIDE, foot: OWN_FOOT, skull: SKULL } = measured;
+export const BINDS: Readonly<Record<string, readonly number[]>> = measured.binds;
 export const LEG = { thigh: JOINT.hips - JOINT.knee, shin: JOINT.knee - JOINT.ankle } as const;
-export const FOOT = { heel: 0.075, ball: 0.14, middle: 0.05 } as const;
+export const FOOT = { heel: OWN_FOOT.heel, ball: OWN_FOOT.ball, middle: 0.05 } as const;
 
 const TOE_HEIGHT = 0.012;
 
@@ -21,9 +22,9 @@ type Joint = Readonly<{ parent: Bone | undefined; at: readonly [number, number, 
 const limb = (side: Side): Readonly<Partial<Record<Bone, Joint>>> => {
   const out = signOf(side);
   return {
-    [`${side}Arm`]: { parent: "chest", at: [out * ASIDE.shoulder, JOINT.shoulder, 0] },
-    [`${side}Forearm`]: { parent: `${side}Arm`, at: [out * ASIDE.shoulder, JOINT.elbow, 0] },
-    [`${side}Hand`]: { parent: `${side}Forearm`, at: [out * ASIDE.shoulder, JOINT.wrist, 0] },
+    [`${side}Arm`]: { parent: "chest", at: [out * ASIDE.shoulder, JOINT.shoulder, BEHIND.shoulder] },
+    [`${side}Forearm`]: { parent: `${side}Arm`, at: [out * ASIDE.shoulder, JOINT.elbow, BEHIND.shoulder] },
+    [`${side}Hand`]: { parent: `${side}Forearm`, at: [out * ASIDE.shoulder, JOINT.wrist, BEHIND.shoulder] },
     [`${side}Thigh`]: { parent: "hips", at: [out * ASIDE.hip, JOINT.hips, 0] },
     [`${side}Shin`]: { parent: `${side}Thigh`, at: [out * ASIDE.hip, JOINT.knee, 0] },
     [`${side}Foot`]: { parent: `${side}Shin`, at: [out * ASIDE.hip, JOINT.ankle, 0] },
@@ -32,10 +33,10 @@ const limb = (side: Side): Readonly<Partial<Record<Bone, Joint>>> => {
 };
 export const JOINTS = {
   hips: { parent: undefined, at: [0, JOINT.hips, 0] },
-  spine: { parent: "hips", at: [0, JOINT.spine, 0] },
-  chest: { parent: "spine", at: [0, JOINT.chest, 0] },
-  neck: { parent: "chest", at: [0, JOINT.neck, 0.012] },
-  head: { parent: "neck", at: [0, JOINT.head, 0] },
+  spine: { parent: "hips", at: [0, JOINT.spine, BEHIND.spine] },
+  chest: { parent: "spine", at: [0, JOINT.chest, BEHIND.chest] },
+  neck: { parent: "chest", at: [0, JOINT.neck, BEHIND.neck] },
+  head: { parent: "neck", at: [0, JOINT.head, BEHIND.head] },
   ...limb("left"),
   ...limb("right"),
 } as Readonly<Record<Bone, Joint>>;

@@ -1,0 +1,43 @@
+STUFF = {"quality": 10, "mass": 0.35, "stretch": 40, "compress": 40, "shear": 8, "bending_damped": 0.5, "bending": 4, "air": 2.5, "apart": 0.004, "edging_stiff": 60, "ribbed_tighter": 0.1}
+IN_MOTION = {**STUFF, "quality": 30, "bending": 15, "compress": 10}
+FRICTION = 1
+
+
+def is_cloth(piece, frames, stuff=STUFF):
+    cloth = piece.modifiers.new("cloth", "CLOTH")
+    settings, touching = cloth.settings, cloth.collision_settings
+    settings.quality, settings.mass, settings.air_damping = stuff["quality"], stuff["mass"], stuff["air"]
+    settings.tension_stiffness, settings.compression_stiffness = stuff["stretch"], stuff["compress"]
+    settings.bending_damping = stuff["bending_damped"]
+    settings.shear_stiffness, settings.bending_stiffness = stuff["shear"], stuff["bending"]
+    if "pinned" in piece.vertex_groups:
+        settings.vertex_group_mass = "pinned"
+    if piece.data.shape_keys is not None:
+        settings.rest_shape_key = piece.data.shape_keys.key_blocks["cut"]
+    settings.vertex_group_bending, settings.bending_stiffness_max = "edging", stuff["edging_stiff"]
+    settings.vertex_group_shrink, settings.shrink_max = "ribbed", stuff["ribbed_tighter"]
+    touching.distance_min = touching.self_distance_min = stuff["apart"]
+    touching.collision_quality = 5
+    touching.use_self_collision = True
+    cloth.point_cache.frame_start, cloth.point_cache.frame_end = frames
+
+
+def collides(piece, thick=STUFF["apart"]):
+    piece.modifiers.new("collides", "COLLISION")
+    piece.collision.thickness_outer = thick
+    piece.collision.cloth_friction = FRICTION
+
+
+def is_cut_as(piece, cut):
+    piece.shape_key_add(name="put on")
+    key = piece.shape_key_add(name="cut")
+    key.value = 0
+    for point, place in zip(key.data, cut):
+        point.co = place
+
+
+def with_groups(piece, groups):
+    for name, shares in groups.items():
+        group = piece.vertex_groups.get(name) or piece.vertex_groups.new(name=name)
+        for index, share in shares:
+            group.add([index], share, "REPLACE")

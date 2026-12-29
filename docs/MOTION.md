@@ -48,7 +48,7 @@ Nothing else is allowed, and a test walks through every pair.
 | From → to | Caused by | Speed | What one sees |
 |---|---|---|---|
 | Foot → Board | fast, ground less steep than 5%, dry | kept | one step, the board drops, the first kick |
-| Board → Foot | fast released and rolled out, or braked below 2.5 m/s | kept | a foot goes down, the board is picked up |
+| Board → Foot | W or Shift let go, or S, and braked below 2.5 m/s | kept | a foot goes down, the board is picked up |
 | Foot, Board → Air | jump, or the ground ends | kept, a jump adds 2.95 m/s up | push off; on the board the board comes along |
 | Air → Foot, Board | touching the ground | sideways kept, downward taken by the knees | as deep as the fall was hard |
 | Foot, Board, Air, Water → Hawk | transform | kept, lift 4.2 m/s is added from the ground | crouch, jump, wings open |
@@ -74,8 +74,8 @@ Nothing else is allowed, and a test walks through every pair.
 |---|---|
 | Shift without W | Nothing: a board is for going somewhere |
 | Shift and W | Gets on, kicks. The kicks end at 13 m/s; downhill the slope may go on to 18 |
-| W let go, Shift held | Rolls on, straight ahead, and out within 9 s. One may look around without steering |
-| Shift let go | A foot brakes, hardest with no key held: from full speed one stands within 2.5 s, also down a ramp. With W it brakes to walking pace. Below 2.5 m/s one steps off |
+| W let go | A foot brakes at once, whether Shift is held or not: from full speed one stands within 2.5 s, also down a ramp. One may look around without steering |
+| Shift let go, W held | A foot brakes to walking pace. Below 2.5 m/s one steps off |
 | S | Brakes hard; at a standstill one steps off, and only then walks backward |
 | A, D, or turning the gaze with W | Carves. The turn is as tight as the grip allows, at walking pace at most 4 rad/s |
 | Gaze far to the side or behind, with W | Brakes into the turn first, then kicks again: nobody turns around at 13 m/s |

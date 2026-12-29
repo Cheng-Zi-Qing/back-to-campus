@@ -10,10 +10,10 @@ type Rate = readonly [value: number, rate: number];
 
 const { smoothstep, lerp, clamp } = MathUtils;
 const STANCE_SHARE = 0.6;
-const STRIDE = { shortest: 0.6, longest: 1.52, perRootOfSpeed: 1.19 } as const;
-const ROLL = { heelFirst: 0.436, flatFrom: 0.16, heelLiftsFrom: 0.731, pushOff: 1.129, landsAhead: 0.423 } as const;
-const STANDING_KNEE = { lands: 0.01, gives: 0.477, givesAt: 0.329, straight: 0.182, straightAt: 0.347, yieldsFrom: 0.642, yields: 0.299, changesFeet: 0.1 } as const;
-const SWINGING_KNEE = { mostAt: 0.189, most: 1.1 } as const;
+const STRIDE = { shortest: 0.6, longest: 1.5149, perRootOfSpeed: 1.1836 } as const;
+const ROLL = { heelFirst: 0.4807, flatFrom: 0.1514, heelLiftsFrom: 0.7317, pushOff: 1.1433, landsAhead: 0.4304 } as const;
+const STANDING_KNEE = { lands: 0.0101, gives: 0.4527, givesAt: 0.3371, straight: 0.174, straightAt: 0.3736, yieldsFrom: 0.5953, yields: 0.3, changesFeet: 0.0975 } as const;
+const SWINGING_KNEE = { mostAt: 0.1755, most: 1.0073 } as const;
 const PELVIS = { ahead: -0.02, yaw: 0.13, drops: 0.06, sways: 0.018, swaysEarly: 0.3 } as const;
 const TOES_OUT = 0.09;
 const APART = 0.68;

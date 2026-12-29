@@ -7,7 +7,7 @@ import type { Bone, Pose, Side } from "./skeleton";
 export { cycleMeters, footOfStep } from "./gait";
 export { turnBy } from "./skeleton";
 
-type Arm = Readonly<{ forward: number; out: number; twist?: number; bend: number; wrist?: number }>;
+type Arm = Readonly<{ forward: number; out: number; twist?: number; bend: number; inward?: number; wrist?: number; palmDown?: number }>;
 type Trunk = Readonly<{ hips: Vector3; hipsTurn: Quaternion; spine: Quaternion; chest: Quaternion; neck: Quaternion; head: Quaternion }>;
 type Shape = Readonly<{ trunk: Trunk; feet: Readonly<Record<Side, Foot>>; arms: Readonly<Record<Side, Arm>>; knees?: Vector3 | undefined }>;
 
@@ -45,6 +45,8 @@ export function poseWalking({ phase, speed, groundUnder, crouch = 0 }: Readonly<
   });
 }
 
+const ARMS_HANG = { armsOut: 0.349, forearmsInward: 0.2 } as const;
+
 export function poseStanding({ seconds, groundUnder, crouch = 0 }: Readonly<{ seconds: number; groundUnder: Readonly<Record<Side, number>>; crouch?: number }>): Pose {
   const breath = Math.sin(seconds * 1.6);
   const shift = 0.85 + 0.15 * Math.sin(seconds * 0.31);
@@ -55,7 +57,7 @@ export function poseStanding({ seconds, groundUnder, crouch = 0 }: Readonly<{ se
       spine: turnBy(0.01 + 0.006 * breath, -0.03, -0.055 * shift), chest: turnBy(0.03 + 0.01 * breath, -0.05, -0.045 * shift), neck: turnBy(-0.02, 0.02, 0.02), head: turnBy(-0.02 - 0.01 * breath, 0.07 + 0.07 * Math.sin(seconds * 0.23), 0.02),
     },
     feet: { left: footAt("left", { turn: 0.36, x: -0.135, z: -0.06 }), right: footAt("right", { turn: 0.16, x: 0.09, z: 0.03 }) },
-    arms: { left: { forward: 0.06, out: 0.17 + 0.008 * breath, bend: 0.24 }, right: { forward: -0.07, out: 0.19 + 0.008 * breath, bend: 0.28 } },
+    arms: { left: { forward: -0.05, out: ARMS_HANG.armsOut - 0.01 + 0.008 * breath, bend: 0.24, inward: ARMS_HANG.forearmsInward }, right: { forward: -0.07, out: ARMS_HANG.armsOut + 0.01 + 0.008 * breath, bend: 0.28, inward: ARMS_HANG.forearmsInward } },
   });
 }
 
@@ -83,6 +85,9 @@ function onDeck(z: number, { yaw, roll }: Readonly<{ yaw: number; roll: number }
   return { ankle, turn: leaned.multiply(flat) };
 }
 
+const PALMS_DOWN = 1.6;
+const SITS = { faces: -1.12, back: 0.08, backWithCrouch: 0.42, hinge: 0.35, hingeWithCrouch: 1.7, neck: 0.2, neckWithCrouch: 0.9, head: 0.17, headWithCrouch: 0.7, low: 0.1 } as const;
+
 export function poseRiding({ kick, speed, sideways, crouch, lean, seconds, across = 0, pushesOn = 0 }: Riding, kickShare: number): Pose {
   const roll = boardRollOf(lean) + across;
   const pushed = kickingFoot(kick, { speed, share: kickShare });
@@ -92,20 +97,21 @@ export function poseRiding({ kick, speed, sideways, crouch, lean, seconds, acros
   const rested: Foot = onDeck(STANDS.back, { yaw: -1.42, roll });
   const back: Foot = { ankle: kicked.ankle.clone().lerp(rested.ankle, sideways), turn: kicked.turn.clone().slerp(rested.turn, sideways), toes: (kicked.toes ?? 0) * (1 - sideways) };
   back.ankle.y += Math.sin(sideways * Math.PI) * 0.1;
-  const low = lerp(0.1 + 0.035 * reachDown, 0.075 + 0.012 * Math.min(speed, 9), sideways) + crouch;
+  const low = lerp(0.1 + 0.035 * reachDown, SITS.low + 0.012 * Math.min(speed, 9), sideways) + crouch;
   const drift = Math.sin(seconds * 1.9) * 0.05;
   const push = Math.sin(kick * Math.PI * 2) * (1 - sideways);
+  const seat = new Vector3(0, 0, 1).applyQuaternion(turnBy(0, SITS.faces)).multiplyScalar(SITS.back + SITS.backWithCrouch * crouch);
   return poseOf({
     trunk: {
-      hips: new Vector3(lerp(0.045, 0.05 + 0.25 * crouch, sideways), JOINT.hips + DECK_TOP - low, lerp(-0.1, 0, sideways)),
-      hipsTurn: turnBy(lerp(-0.44, -0.2 - crouch * 0.9, sideways), lerp(0, -1.12, sideways), lerp(0.04, 0, sideways)),
-      spine: turnBy(lerp(-0.05, -0.06 - crouch * 0.5, sideways), 0.12 * sideways), chest: turnBy(lerp(0.02, -0.03, sideways), 0.3 * sideways + 0.1 * push), neck: turnBy(lerp(0.22, 0.16 + crouch * 0.6, sideways), 0.28 * sideways), head: turnBy(lerp(0.2, 0.12 + crouch * 0.5, sideways), 0.36 * sideways),
+      hips: new Vector3(lerp(0.045, seat.x, sideways), JOINT.hips + DECK_TOP - low, lerp(-0.08, seat.z, sideways)),
+      hipsTurn: turnBy(lerp(-0.44, -SITS.hinge - crouch * SITS.hingeWithCrouch, sideways), lerp(0, SITS.faces, sideways), lerp(0.04, 0, sideways)),
+      spine: turnBy(lerp(-0.05, -0.03, sideways), 0.12 * sideways), chest: turnBy(0.02, 0.3 * sideways + 0.1 * push), neck: turnBy(lerp(0.22, SITS.neck + crouch * SITS.neckWithCrouch, sideways), 0.28 * sideways), head: turnBy(lerp(0.2, SITS.head + crouch * SITS.headWithCrouch, sideways), 0.36 * sideways),
     },
     feet: { left: front, right: back },
     knees: new Vector3(lerp(0, 0.72, sideways), 0, -1).normalize(),
     arms: {
-      left: { forward: lerp(0.15 - 0.55 * push, 0.12 + crouch * 0.5, sideways), out: lerp(0.24, 0.62 + drift - lean * 0.6 + crouch * 0.5, sideways), bend: lerp(0.65, 0.42, sideways) },
-      right: { forward: lerp(0.15 + 0.55 * push, 0.16 + crouch * 0.5, sideways), out: lerp(0.24, 0.5 - drift + lean * 0.6 + crouch * 0.5, sideways), bend: lerp(0.65, 0.55, sideways) },
+      left: { forward: lerp(0.15 - 0.55 * push, 0.12 + crouch * 0.5, sideways), out: lerp(0.24, 0.62 + drift - lean * 0.6 + crouch * 0.5, sideways), bend: lerp(0.65, 0.42, sideways), palmDown: PALMS_DOWN * sideways },
+      right: { forward: lerp(0.15 + 0.55 * push, 0.16 + crouch * 0.5, sideways), out: lerp(0.24, 0.5 - drift + lean * 0.6 + crouch * 0.5, sideways), bend: lerp(0.65, 0.55, sideways), palmDown: PALMS_DOWN * sideways },
     },
   });
 }
@@ -132,14 +138,24 @@ export function poseLeaping(rising: number): Pose {
 }
 
 function poseOf({ trunk: { hips, hipsTurn, spine, chest, neck, head }, feet, arms, knees = AHEAD }: Shape): Pose {
-  const low = Math.min(hips.y, ...(["left", "right"] as const).map((side) => highestHips(hips, { hipsTurn, side, ankle: feet[side].ankle })));
-  const settled = new Vector3(hips.x, low, hips.z);
   const armOf = (side: Side): Partial<Record<Bone, Quaternion>> => {
-    const { forward, out, twist = 0.25, bend, wrist = 0 } = arms[side];
-    return { [`${side}Arm`]: turnBy(forward, signOf(side) * twist, signOf(side) * out), [`${side}Forearm`]: turnBy(bend, 0, 0), [`${side}Hand`]: turnBy(0.08 + wrist, 0, -signOf(side) * 0.06) };
+    const { forward, out, twist = 0.25, bend, inward = 0, wrist = 0, palmDown = 0 } = arms[side];
+    const rolled = turnBy(0, signOf(side) * palmDown * 0.5);
+    return { [`${side}Arm`]: turnBy(forward, signOf(side) * twist, signOf(side) * out), [`${side}Forearm`]: turnBy(bend, 0, -signOf(side) * inward).multiply(rolled), [`${side}Hand`]: rolled.clone().multiply(turnBy(0.08 + wrist, 0, -signOf(side) * 0.06)) };
   };
-  const legOf = (side: Side): Partial<Record<Bone, Quaternion>> => bendLeg(settled, { hipsTurn, side, foot: feet[side], knees });
-  return { hips: settled, turns: { hips: hipsTurn, spine, chest, neck, head, ...armOf("left"), ...armOf("right"), ...legOf("left"), ...legOf("right"), leftToe: turnBy(feet.left.toes), rightToe: turnBy(feet.right.toes) } as Record<Bone, Quaternion> };
+  return standOn({ hips, feet, knees, upper: { hips: hipsTurn, spine, chest, neck, head, ...armOf("left"), ...armOf("right") } as UpperBody });
+}
+
+export type UpperBody = Readonly<Record<Exclude<Bone, `${Side}${"Thigh" | "Shin" | "Foot" | "Toe"}`>, Quaternion>>;
+type Stood = Readonly<{ hips: Vector3; feet: Readonly<Record<Side, Foot>>; knees?: Vector3; upper: UpperBody }>;
+
+export const hipsWithinReach = ({ hips, hipsTurn, feet }: Readonly<{ hips: Vector3; hipsTurn: Quaternion; feet: Readonly<Record<Side, Foot>> }>): number =>
+  Math.min(hips.y, ...(["left", "right"] as const).map((side) => highestHips(hips, { hipsTurn, side, ankle: feet[side].ankle })));
+
+export function standOn({ hips, feet, knees = AHEAD, upper }: Stood): Pose {
+  const settled = new Vector3(hips.x, hipsWithinReach({ hips, hipsTurn: upper.hips, feet }), hips.z);
+  const legOf = (side: Side): Partial<Record<Bone, Quaternion>> => bendLeg(settled, { hipsTurn: upper.hips, side, foot: feet[side], knees });
+  return { hips: settled, turns: { ...upper, ...legOf("left"), ...legOf("right"), leftToe: turnBy(feet.left.toes), rightToe: turnBy(feet.right.toes) } as Record<Bone, Quaternion> };
 }
 
 function highestHips(hips: Vector3, { hipsTurn, side, ankle }: Readonly<{ hipsTurn: Quaternion; side: Side; ankle: Vector3 }>): number {

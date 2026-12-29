@@ -17,11 +17,12 @@ import type { Act } from "./rehearsal";
 
 type Words = readonly [en: string, zh: string];
 type Close = keyof typeof CLOSE_UPS;
-const ACT_NAMES: Readonly<Record<Act, Words>> = { stand: ["Stand", "站"], walk: ["Walk", "走"], skate: ["Skate", "滑板"], carve: ["Carve", "转弯"], hover: ["Hover", "悬停"], fly: ["Fly", "前飞"], soar: ["Soar", "滑翔"], jump: ["Jump", "跳"] };
-const CLOSE_UPS = { whole: { words: ["Whole", "全身"], height: 0.95, away: 4.2 }, head: { words: ["Head", "头"], height: 1.63, away: 1.05 }, back: { words: ["Chest", "上身"], height: 1.25, away: 1.9 }, shoes: { words: ["Shoes", "鞋"], height: 0.16, away: 1.2 } } as const;
+const ACT_NAMES: Readonly<Record<Act, Words>> = { stand: ["Stand", "站"], stroll: ["Stroll", "慢走"], walk: ["Walk", "走"], skate: ["Skate", "滑板"], carve: ["Carve", "转弯"], hover: ["Hover", "悬停"], fly: ["Fly", "前飞"], soar: ["Soar", "滑翔"], jump: ["Jump", "跳"] };
+const CLOSE_UPS = { whole: { words: ["Whole", "全身"], height: 0.95, away: 4.2 }, head: { words: ["Head", "头"], height: 1.63, away: 1.05 }, back: { words: ["Chest", "上身"], height: 1.25, away: 1.9 }, hands: { words: ["Hands", "手"], height: 0.95, away: 1.35 }, shoes: { words: ["Shoes", "鞋"], height: 0.16, away: 1.2 } } as const;
 const COLOR_NAMES: Readonly<Partial<Record<keyof Clothes, Words>>> = {
-  cap: ["Cap", "帽子"], shades: ["Sunglasses", "墨镜"], hair: ["Hair", "头发"], shirt: ["T-shirt", "短袖"], print: ["Lettering", "印字"], shorts: ["Shorts", "短裤"], side: ["Side stripe", "侧条"], stripe: ["Gold accents", "金色点缀"], sock: ["Socks", "袜子"], shoe: ["Shoes", "鞋面"], sole: ["Soles", "鞋底"], skin: ["Skin", "肤色"],
+  cap: ["Helmet", "头盔"], shades: ["Visor", "面罩"], shirt: ["T-shirt", "短袖"], print: ["Lettering", "印字"], shorts: ["Shorts", "短裤"], side: ["Side stripe", "侧条"], stripe: ["Gold accents", "金色点缀"], sock: ["Socks", "袜子"], shoe: ["Shoes", "鞋面"], sole: ["Soles", "鞋底"], skin: ["Skin", "肤色"],
 };
+const ALONE_VIEW = new Vector3(1.6, 1.35, -3.6);
 const KEPT = "figureStudioCap";
 const MOST_SECONDS = 0.05;
 const SLOW = 0.25;
@@ -33,11 +34,11 @@ const say = ([en, zh]: Words): string => (isChinese ? zh : en);
 const hex = (color: number): string => `#${color.toString(16).padStart(6, "0")}`;
 
 let clothes: Clothes = { ...CLOTHES, ...(JSON.parse(window.localStorage.getItem(KEPT) ?? "{}") as Partial<Clothes>) };
-let act: Act = "stand";
 let look: Look = "real";
 let time: TimeOfDay = "day";
 let isSlow = false;
 let isTurning = false;
+let act: Act = "stand";
 
 const renderer = createRenderer(elementOn("#stage"));
 const scene = new Scene();
@@ -72,11 +73,15 @@ function raise(): Figure {
   return made;
 }
 
+function raiseAgain(): void {
+  scene.remove(figure.group);
+  figure = raise();
+}
+
 function changeColor(name: keyof Clothes, color: number): void {
   clothes = { ...clothes, [name]: color };
   window.localStorage.setItem(KEPT, JSON.stringify(clothes));
-  scene.remove(figure.group);
-  figure = raise();
+  raiseAgain();
 }
 
 function setTime(next: TimeOfDay): void {
@@ -124,7 +129,7 @@ for (const [name, words] of Object.entries(COLOR_NAMES) as [keyof Clothes, Words
 button("#colors", { words: ["Copy colors", "复制配色"], press: () => void window.navigator.clipboard.writeText(Object.entries(clothes).map(([name, color]) => `${name} ${hex(color)}`).join("\n")) });
 button("#colors", { words: ["Back to the first colors", "恢复原色"], press: () => { window.localStorage.removeItem(KEPT); window.location.reload(); } });
 
-camera.position.set(1.6, 1.35, -3.6);
+camera.position.copy(ALONE_VIEW);
 orbit.target.set(0, 0.95, 0);
 setLook("real");
 let before = performance.now();

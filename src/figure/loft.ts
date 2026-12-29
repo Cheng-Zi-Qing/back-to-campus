@@ -1,4 +1,4 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Uint16BufferAttribute, Vector3 } from "three";
+import { BufferGeometry, Color, Float32BufferAttribute, MathUtils, Uint16BufferAttribute, Vector3 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { requirePresent } from "../invariant";
 import { BONES } from "./skeleton";
@@ -12,6 +12,7 @@ type Cloth = Readonly<{
   shape?: (angle: number, along: number, place: Vector3) => number; shade?: (angle: number, along: number, place: Vector3) => number; dye?: (angle: number, place: Vector3) => number; bones: (place: Vector3) => Weights;
 }>;
 
+const { lerp } = MathUtils;
 const ROUND = 20;
 const SMOOTH = 5;
 
@@ -78,7 +79,7 @@ function weightsOfFour(weights: Weights): Readonly<{ indices: readonly number[];
   return { indices: four.map(([bone]) => BONES.indexOf(bone)), shares: four.map(([, share]) => share / whole) };
 }
 
-function pointOn({ at: [x, y, z], wide, deep, square = 1, tilt = 0 }: Ring, { angle, along, out }: Readonly<{ angle: number; along: Along; out: number }>): Vector3 {
+export function pointOn({ at: [x, y, z], wide, deep, square = 1, tilt = 0 }: Ring, { angle, along, out }: Readonly<{ angle: number; along: Along; out: number }>): Vector3 {
   const [side, other] = [rounded(Math.cos(angle), square), rounded(Math.sin(angle), square)];
   const outward = new Vector3(Math.cos(angle), Math.sin(angle), 0);
   const [right, up] = [side * wide + outward.x * out, other * deep + outward.y * out];
@@ -87,9 +88,16 @@ function pointOn({ at: [x, y, z], wide, deep, square = 1, tilt = 0 }: Ring, { an
 
 const rounded = (part: number, square: number): number => Math.sign(part) * Math.abs(part) ** square;
 
-function refined(rings: readonly Ring[], smooth: number): readonly Ring[] {
+export function refined(rings: readonly Ring[], smooth: number): readonly Ring[] {
   const at = (index: number): Ring => requirePresent(rings[Math.min(rings.length - 1, Math.max(0, index))], "ring of a loft");
   return rings.flatMap((ring, index) => (index === rings.length - 1 ? [ring] : Array.from({ length: smooth }, (_, step) => between([at(index - 1), ring, at(index + 1), at(index + 2)], step / smooth))));
+}
+
+export function ringAt(falling: readonly Ring[], y: number): Ring {
+  const below = falling.findIndex(({ at: [, height] }) => height <= y);
+  const [from, to] = [requirePresent(falling[Math.max(0, below - 1)], "ring above"), requirePresent(falling[Math.max(0, below)], "ring below")];
+  const share = from === to ? 0 : (from.at[1] - y) / (from.at[1] - to.at[1]);
+  return { at: [lerp(from.at[0], to.at[0], share), y, lerp(from.at[2], to.at[2], share)], wide: lerp(from.wide, to.wide, share), deep: lerp(from.deep, to.deep, share), square: lerp(from.square ?? 1, to.square ?? 1, share) };
 }
 
 function between([before, from, to, after]: readonly [Ring, Ring, Ring, Ring], share: number): Ring {

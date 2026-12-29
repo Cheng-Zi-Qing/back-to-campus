@@ -5,11 +5,11 @@ import type { Velocity } from "../motion/hawk";
 import { FOOT, GRAVITY } from "../motion/limits";
 import type { Motion } from "../walk/travel";
 
-export const ACTS = ["stand", "walk", "skate", "carve", "hover", "fly", "soar", "jump"] as const;
+export const ACTS = ["stand", "stroll", "walk", "skate", "carve", "hover", "fly", "soar", "jump"] as const;
 export type Act = (typeof ACTS)[number];
 export type Step = Readonly<{ motion: Motion; spot: Readonly<{ x: number; y: number; z: number }>; heading: number }>;
 
-const WALKS = FOOT.walk;
+const PACES: Readonly<Partial<Record<Act, number>>> = { stroll: 1.25, walk: FOOT.walk };
 const KICKS = { every: 7, during: 3.6 } as const;
 const CARVES = { wide: 0.9, pace: 0.8 } as const;
 const HANGS = 1.2;
@@ -35,7 +35,7 @@ export function createRehearsal(): (act: Act, seconds: number) => Step {
       return { way: "hawk", hasBoard: false, velocity, thrust: flown.thrust, isGrounded: false, kick: 0 };
     }
     velocity = HOVERING;
-    if (act !== "jump") return { way: "foot", hasBoard: false, velocity: { x: 0, y: 0, z: act === "walk" ? -WALKS : 0 }, thrust: HOVERING, isGrounded: true, kick: 0 };
+    if (act !== "jump") return { way: "foot", hasBoard: false, velocity: { x: 0, y: 0, z: -(PACES[act] ?? 0) }, thrust: HOVERING, isGrounded: true, kick: 0 };
     const since = clock % JUMP.every;
     const up = JUMP.speed - JUMP.gravity * since;
     const isUp = since < (2 * JUMP.speed) / JUMP.gravity;
