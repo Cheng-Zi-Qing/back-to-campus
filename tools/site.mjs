@@ -16,7 +16,7 @@ const TRY_PORT = "5313";
 const FOREVER = "public, max-age=31536000, immutable";
 const FOR_A_DAY = "public, max-age=86400, stale-while-revalidate=604800";
 const HEADERS = Object.entries({ "/assets/*": FOREVER, "/schools/*": FOREVER, "/textures/*": FOR_A_DAY, "/sky/*": FOR_A_DAY, "/sound/*": FOR_A_DAY }).map(([path, cache]) => `${path}\n  Cache-Control: ${cache}\n`).join("");
-const PICTURE_PACKER = ["run", "-q", "--no-project", "--python", "3.12", "--with-requirements", "factory/requirements.txt", "python", "factory/pack_pictures.py"];
+const FACTORY = ["run", "-q", "--no-project", "--python", "3.12", "--with-requirements", "factory/requirements.txt", "python"];
 const LANDMARK_CODE = /^assets\/landmarks-[\w-]+\.js$/;
 const TEXT = /\.(?:html|js|css|json)$/;
 const say = (text) => process.stdout.write(`${text}\n`);
@@ -37,7 +37,8 @@ for (const name of ["terrain.i16", "roofs.i16"]) {
   const wanted = name === "roofs.i16" ? onlyAtBuildings(levels, { area: areaMeters, columns, buildings, margin: ROOF_MARGIN }) : levels;
   writeFileSync(`${FOLDER}/schools/${schoolId}/${name}.gz`, squeezedHeights(wanted, columns));
 }
-run("uv", [...PICTURE_PACKER, MAP, `${FOLDER}/schools/${schoolId}`, FOLDER], { PYTHONDONTWRITEBYTECODE: "1" });
+run("uv", [...FACTORY, "factory/pack_pictures.py", MAP, `${FOLDER}/schools/${schoolId}`, FOLDER], { PYTHONDONTWRITEBYTECODE: "1" });
+run("uv", [...FACTORY, "factory/lost_ways.py", MAP, `${FOLDER}/schools/${schoolId}`], { PYTHONDONTWRITEBYTECODE: "1" });
 writeFileSync(`${FOLDER}/_headers`, HEADERS);
 writeFileSync(`${FOLDER}/index.html`, readFileSync(`${FOLDER}/index.html`, "utf8").replace("map.html${window.location.search}", `map.html\${window.location.search || "?school=${schoolId}"}`));
 const landmarks = filesIn(FOLDER).find((file) => LANDMARK_CODE.test(file));
