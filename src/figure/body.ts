@@ -1,9 +1,10 @@
 import { Bone as ThreeBone, MathUtils, Matrix4, Quaternion, Skeleton, SkinnedMesh, Vector3 } from "three";
-import type { BufferGeometry } from "three";
+import type { BufferGeometry, Group } from "three";
 import manBody from "./bodies/man.json";
 import { requirePresent } from "../invariant";
 import { worn, wornMaterial } from "./cloth";
-import { createHelmet } from "./helmet";
+import { createFutureHelmet } from "./futureHelmet";
+import { HELMET_STYLES } from "./helmetStyle";
 import { dressed } from "./human";
 import { joined, loft } from "./loft";
 import type { Ring, Weights } from "./loft";
@@ -80,7 +81,7 @@ function restingAt(bone: Bone): Matrix4 {
   return new Matrix4().compose(new Vector3(x, y, z), new Quaternion().fromArray(turn), new Vector3(1, 1, 1));
 }
 
-export function createBody(clothes: Clothes = CLOTHES, parts: Parts = bodySteps(clothes).map((make) => make())): FigureBody {
+export function createBody(clothes: Clothes = CLOTHES, parts: Parts = bodySteps(clothes).map((make) => make()), helmet: Group = createFutureHelmet(HELMET_STYLES.campus)): FigureBody {
   const cloth = createSwungCloth(manBody);
   const mesh = new SkinnedMesh(joined(parts.flat()), wornMaterial(cloth.texture));
   const bones = Object.fromEntries(BONES.map((name) => [name, Object.assign(new ThreeBone(), { name })])) as Record<Bone, ThreeBone>;
@@ -91,7 +92,7 @@ export function createBody(clothes: Clothes = CLOTHES, parts: Parts = bodySteps(
     if (parent === undefined) mesh.add(bones[name]);
     else bones[parent].add(bones[name]);
   }
-  bones.head.add(createHelmet({ shell: clothes.cap, visor: clothes.shades, stripe: clothes.stripe }));
+  bones.head.add(helmet);
   mesh.updateMatrixWorld(true);
   mesh.bind(new Skeleton(BONES.map((name) => bones[name]), BONES.map((name) => restingAt(name).invert())), new Matrix4());
   mesh.frustumCulled = false;

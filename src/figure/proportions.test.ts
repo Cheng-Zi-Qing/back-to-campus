@@ -9,6 +9,7 @@ import type { Bone } from "./skeleton";
 const MEASURED_STATURE = 1.7562;
 const SOLE = 0.022;
 const CURLED_FINGERS_SHORTEN = 0.2;
+const HANGING_AT_LEAST = 0.9;
 const scaled = (meters: number): number => (meters * TALL) / MEASURED_STATURE;
 const MEN = {
   acromion: scaled(1.4407), upperArm: scaled(0.335), forearm: scaled(0.268), hand: scaled(0.193), knee: scaled(0.488), trochanter: scaled(0.901), nape: scaled(1.517), breastbone: scaled(1.439),
@@ -88,6 +89,12 @@ describe("the figure beside the mean of 4,082 measured men", () => {
     const fingertip = Math.min(...every.filter((index) => partOf[index] === "skin" && place.getX(index) > 0.19).map((index) => place.getY(index)));
     expect(JOINT.wrist - fingertip).toBeGreaterThan(MEN.hand * (1 - CURLED_FINGERS_SHORTEN));
     expect(JOINT.wrist - fingertip).toBeLessThan(MEN.hand * 1.06);
+  });
+
+  it("lets its fingers hang, not fold across the palm", () => {
+    const hand = every.filter((index) => partOf[index] === "skin" && place.getX(index) > 0.19 && place.getY(index) < JOINT.wrist);
+    const fingertip = Math.min(...hand.map((index) => place.getY(index)));
+    expect(JOINT.wrist - fingertip).toBeGreaterThan(MEN.hand * HANGING_AT_LEAST);
   });
 
   it("has a neck, forearms and calves of their girth", () => {

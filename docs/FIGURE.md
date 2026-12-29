@@ -76,7 +76,7 @@ A computed walk repeats one step for ever and stays a machine, however well it i
 
 Rings can be measured and still look like pipes: they do not know what a neck or a shoulder is. The base is one [MakeHuman](https://static.makehumancommunity.org/about/license.html) body (CC0), made through the MPFB add-on for Blender, which stays on the maker's computer.
 
-**State on 2026-12-28: a first whole version is in the studio (`figure.html`), not yet accepted and not live.** A full-face helmet, built around the measured skull (`src/figure/helmet.ts`), replaces cap, shades and face. Two layers of cloth that lie on each other must follow the bones by one rule (`swaysAsOne` in `tools/humanBody.mjs`), or the inner one comes through the outer one in walking.
+**State on 2026-12-28: a first whole version is in the studio (`figure.html`), not yet accepted and not live.** A full-face helmet, built around the measured skull (`src/figure/futureHelmet.ts`, settings in `helmetStyle.ts`, sliders in the studio; what the user set there and copied is the style `campus`), replaces cap, shades and face. Two layers of cloth that lie on each other must follow the bones by one rule (`swaysAsOne` in `tools/humanBody.mjs`), or the inner one comes through the outer one in walking.
 
 | Part | Worked out from the body how | Thrown away |
 |---|---|---|
@@ -98,6 +98,10 @@ Checks:
 - `pnpm figure:fit` slices the limbs, standing and in 16 moments of walking. The limits for the arms are what the recorded person does: 12 degrees out as a rule, 19 at most
 - `src/figure/proportions.test.ts` compares with 4,082 measured men, as before
 - Not measured yet, to be added with the step they belong to: cloth against the trunk, shoe against foot, cap against skull, skating and flying. Until then they are looked at large, from the front, the side and the back
+
+## Fingers
+
+The fingers of the body are already bent by 16 to 56 degrees when it comes out of the generator. Bends added on top doubled at the knuckles, and from the front the hand was a stump. `BENDS` in `tools/humanBody.py` says how far each joint is bent in the end (estimated, not measured), and `proportions.test.ts` asks that the fingers hang. The skin of 2026-12-29 was joined with the clothes hung before it: hung again, the hands moved the shirt and tore its side. The next hanging has to leave the hands out.
 
 ## Girths
 
