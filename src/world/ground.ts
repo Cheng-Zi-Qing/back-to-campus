@@ -1,3 +1,4 @@
+import { skyThroughBlades } from "./thinBlades";
 import { BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, LOD, Mesh, MeshStandardMaterial, RedFormat, Vector4 } from "three";
 import type { Texture } from "three";
 import { GROUND_NAME } from "../architecture/groundCover";
@@ -219,7 +220,8 @@ export async function createGround(map: MapPackage, { terrain, aerial, indoors }
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", FRAGMENT_HEADER)
       .replace("#include <map_fragment>", GROUND_GLSL)
-      .replace("#include <normal_fragment_begin>", RELIEF_GLSL);
+      .replace("#include <normal_fragment_begin>", RELIEF_GLSL)
+      .replace("#include <lights_fragment_end>", skyThroughBlades("lawnShare"));
   };
   const blades = createGrassBlades({ area, coverMap, indoors: maskTexture(indoors.bytes, indoors), heightsCentimeters: map.terrain, aerial, aerialArea: asRectangle(map.summary.aerialMeters) }, random);
   return { group: (await createTerrain(terrain, material)).add(createSurroundings(terrain, material)), blades, material, concrete: sidewalk, surfaces: roadsMap, cover: coverMap };
