@@ -166,3 +166,7 @@ From the day the depth buffer was reversed, the river mirrored the sky and nothi
 - Milliseconds of views over the river measured between the reversing and this day leave out the mirror and are too low, those in the shadow table for `Mayflower Residence Hall` included
 - Anything from three.js that builds its own projection (mirrors, portals, clipping) has to be tried again when the kind of depth buffer changes
 - **Drawing only the strip of the mirror where water shows is not worth it.** Tried at `Mayflower Residence Hall`, where the water fills a tenth of the height: 2654 instead of 2655 objects, no time saved, because all that is far away lies in that very strip. The whole mirror costs about 5 ms there (21.8 against 16.5) and half a millisecond on the bank
+
+## A connection that breaks
+
+Data files come through `src/assets/fetchSteadily.ts`, parts of the program loaded later through `src/assets/importSteadily.ts`; both ask again. Never write a bare `await import(...)` for something every visitor needs: on 2026-12-28 one lost file of 3 KB stopped the whole page with "The connection stopped", after everything else had arrived. To try it, let playwright abort the first requests for that file (`page.route`)

@@ -1,4 +1,5 @@
 import type { SchoolLandmarks } from "../app/schoolLandmarks";
+import { importSteadily } from "../assets/importSteadily";
 import { picturesArrived, sharpen } from "../assets/loadPicture";
 import type { Picture } from "../look/picture";
 import type { Skies } from "../look/skies";
@@ -29,7 +30,7 @@ export function createRestOfCampus(source: Source): RestOfCampus {
   const standing = scene.children.filter((thing) => thing !== grown);
   void giveWeight(source).then(async () => {
     if (!source.hasFigure) return;
-    const { joinFigure } = await import("../figure/joinFigure");
+    const { joinFigure } = await importSteadily(() => import("../figure/joinFigure"));
     moveFigure = await joinFigure(source);
   });
   return {
@@ -54,7 +55,7 @@ export function createRestOfCampus(source: Source): RestOfCampus {
 }
 
 async function giveWeight({ plan, crafted, travel }: Source): Promise<void> {
-  const { bodyOnCampus } = await import("../physics/bodyOnCampus");
+  const { bodyOnCampus } = await importSteadily(() => import("../physics/bodyOnCampus"));
   travel.embody(await bodyOnCampus(plan.generated, { terrain: plan.underfoot, decks: plan.decks, crafted, signs: plan.signSpots, plants: crafted.plants, lamps: plan.lampSpots, topAt: plan.volumes.topAt, crowns: plan.crowns }));
   document.body.dataset["embodied"] = "yes";
 }
