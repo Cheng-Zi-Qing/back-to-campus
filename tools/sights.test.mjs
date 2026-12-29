@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { misplacedSight, sightOf } from "./sightList.mjs";
+import { aboveGround, isBuried, misplacedSight, sightOf } from "./sightList.mjs";
 
 describe("a camera spot in the air", () => {
   it("reads the place, the compass, the tilt and the width of view", () => {
@@ -42,5 +42,23 @@ describe("a sight that looks at a spot", () => {
   it("refuses a spot without three numbers", () => {
     expect(() => sightOf("a=0,0,0@5,1")).toThrow("cannot read");
     expect(() => sightOf("a=0,0@5,1,2")).toThrow("cannot read");
+  });
+});
+
+describe("heights above the ground", () => {
+  const groundAt = (x, z) => x + z;
+
+  it("turns +h into the height of the ground there and h more, for the eye and the spot", () => {
+    expect(aboveGround("a=10,+2,5@20,+1.5,1", groundAt)).toBe("a=10,17,5@20,22.5,1");
+    expect(aboveGround("gate=-4,+2,1,90,10", groundAt)).toBe("gate=-4,-1,1,90,10");
+  });
+
+  it("leaves absolute heights alone", () => {
+    expect(aboveGround("a=10,-2,5@20,1.5,1", groundAt)).toBe("a=10,-2,5@20,1.5,1");
+  });
+
+  it("knows a buried camera from one inside a building", () => {
+    expect(isBuried({ eye: [30, 4, 5] }, () => 5)).toBe(true);
+    expect(isBuried({ eye: [30, 5.5, 5] }, () => 5)).toBe(false);
   });
 });

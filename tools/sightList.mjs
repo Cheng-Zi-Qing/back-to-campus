@@ -5,6 +5,7 @@ const LEVEL = 0;
 const USUAL_FOV = 55;
 const LEAST_NUMBERS = 4;
 const SPOT = /^([\w-]+)=([-\d.,]+)(?:@([-\d.,]+))?$/;
+const OVER_GROUND = /([-\d.]+),\+([\d.]+),([-\d.]+)/g;
 const COORDINATES = 3;
 const FULL_TURN = 360;
 
@@ -14,6 +15,8 @@ const numbersIn = (listed) => {
   const numbers = parts.map(Number);
   return parts.includes("") || !numbers.every(Number.isFinite) ? [] : numbers;
 };
+
+export const aboveGround = (words, groundAt) => words.replace(OVER_GROUND, (_, x, rise, z) => [x, Number((groundAt(Number(x), Number(z)) + Number(rise)).toFixed(2)), z].join(","));
 
 export function sightOf(words) {
   const [, name, listed, aimed] = SPOT.exec(words) ?? [];
@@ -30,9 +33,10 @@ function sightAt(name, [x, y, z], [toX, toY, toZ, fov = USUAL_FOV]) {
   return { name, eye: [x, y, z], compass: (degrees(Math.atan2(east, north)) + FULL_TURN) % FULL_TURN, pitch: degrees(Math.atan2(toY - y, Math.hypot(east, north))), fov };
 }
 
+export const isBuried = ({ eye: [x, y, z] }, groundAt) => y < groundAt(x, z);
+
 export function misplacedSight({ eye: [x, y, z] }, { groundAt, buildings }) {
-  const ground = groundAt(x, z);
-  if (y < ground) return `under the ground, which lies at ${ground.toFixed(1)}`;
+  if (isBuried({ eye: [x, y, z] }, groundAt)) return `under the ground, which lies at ${groundAt(x, z).toFixed(1)}`;
   const topAt = ({ ring, eaves, tiers }) => Math.max(...[{ ring, top: eaves }, ...tiers].filter((part) => isInside([x, z], part.ring)).map(({ top }) => top));
   const around = buildings.find(({ type, ...house }) => !OPEN_BELOW.includes(type) && y < topAt(house));
   return around && `inside ${around.name ?? around.id}`;

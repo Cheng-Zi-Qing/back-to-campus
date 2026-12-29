@@ -2,25 +2,26 @@ import { mkdir } from "node:fs/promises";
 import { saveContactSheet } from "./contactSheet.mjs";
 import { readSchool, startLoader } from "./craftedParts.mjs";
 import { launch, openMap } from "./openMap.mjs";
-import { misplacedSight, sightOf } from "./sightList.mjs";
+import { aboveGround, isBuried, misplacedSight, sightOf } from "./sightList.mjs";
 
 const SIZE = { width: 1200, height: 800 };
 const FIRST_LOAD_MS = 20000;
 const SETTLE_MS = 1300;
 const ONLY_THE_CAMPUS = "body>*:not(#stage){display:none!important}";
 const [schoolId, folder, ...spots] = process.argv.slice(2);
-if (!schoolId || !folder || spots.length === 0) throw new Error("usage: pnpm sights <school> <folder> name=x,y,z,compass[,pitch[,width of view]] or name=x,y,z@x,y,z[,width of view] ...");
+if (!schoolId || !folder || spots.length === 0) throw new Error("usage: pnpm sights <school> <folder> name=x,y,z,compass[,pitch[,width of view]] or name=x,y,z@x,y,z[,width of view], y as +2 for 2 m above the ground ...");
 
-const sights = spots.map(sightOf);
 const { map, terrain } = readSchool(schoolId);
 const loader = await startLoader();
 const { createHeightGrid } = await loader.ssrLoadModule("/src/world/heightGrid.ts");
 await loader.close();
 const { heightAt } = createHeightGrid(map.areaMeters, terrain);
+const sights = spots.map((words) => sightOf(aboveGround(words, heightAt)));
 for (const sight of sights) {
   const fault = misplacedSight(sight, { groundAt: heightAt, buildings: map.buildings });
   if (fault !== undefined) process.stderr.write(`camera ${sight.name} stands ${fault}\n`);
 }
+if (sights.some((sight) => isBuried(sight, heightAt))) throw new Error("no picture taken: write the height as +2 for 2 m above the ground, as in name=x,+2,z@x,+5,z");
 await mkdir(folder, { recursive: true });
 const browser = await launch();
 try {
