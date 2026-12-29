@@ -162,6 +162,12 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 - `schools/<school>/golden/stone.json` holds the walls and, for each, a patch of paving in the same picture, for the photo and for ours. `pnpm stone --photos <school> <folder with photos>` reads the photos again
 - It reports when our middle wall is yellower or bluer beside the paving than the middle half of the photos, and when a wall marked `isStained` has less than 1 / 1.8 or more than 1.8 times the stains of its photo. Walls with leaves, shadows or joints that differ from the photo are not judged for stains
 
+## Crowns beside photos: `pnpm crowns <school> [folder] [--trial]`
+
+- `schools/<school>/golden/crowns.json` holds the crowns, one box in the photo and one in ours; it need not be the same tree. `pnpm crowns --photos <school> <folder with photos>` reads the photos again. `pnpm trees` judges shape and season, this judges light and color
+- Only sunny crowns are judged, because ours is always a sunny day; those from overcast photos are shown. It reports when our middle crown leaves the middle half of the photos in lightness, in the span of greens within one crown, or in light and dark from leaf to leaf, and when a crown has pale spots without color
+- The boxes are drawn by hand and the hour of the photos is unknown, so the numbers give a direction
+
 ## Ordinary brick houses (2026-12-28)
 
 - They shared one picture of 1 m, so every wall showed the same waves from afar. `createTintedBrick` lays the new brick in shades whose mean, mortar included, is white, so each house keeps the tint it had

@@ -10,15 +10,18 @@ const LIGHTNESS_STEP = 14;
 const linear = (channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
 const curved = (share) => (share > 0.008856 ? Math.cbrt(share) : 7.787 * share + 16 / 116);
 
-export function labOf(color) {
-  const [red, green, blue] = [1, 3, 5].map((start) => linear(Number.parseInt(color.slice(start, start + 2), 16) / 255));
+export function labOfLight([red, green, blue]) {
   const [x, y, z] = [
     0.4124 * red + 0.3576 * green + 0.1805 * blue,
     0.2126 * red + 0.7152 * green + 0.0722 * blue,
     0.0193 * red + 0.1192 * green + 0.9505 * blue,
   ].map((value, index) => curved(value / WHITE[index]));
-  const [a, b] = [500 * (x - y), 200 * (y - z)];
-  return { lightness: 116 * y - 16, chroma: Math.hypot(a, b), hue: (Math.atan2(b, a) * 180) / Math.PI };
+  return { lightness: 116 * y - 16, a: 500 * (x - y), b: 200 * (y - z) };
+}
+
+export function labOf(color) {
+  const { lightness, a, b } = labOfLight([1, 3, 5].map((start) => linear(Number.parseInt(color.slice(start, start + 2), 16) / 255)));
+  return { lightness, chroma: Math.hypot(a, b), hue: (Math.atan2(b, a) * 180) / Math.PI };
 }
 
 export const colorOf = (channels) => `#${channels.map((channel) => Math.round(channel).toString(16).padStart(2, "0")).join("")}`;
