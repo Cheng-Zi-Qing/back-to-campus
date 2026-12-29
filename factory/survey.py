@@ -13,6 +13,7 @@ from scipy.spatial import cKDTree
 import describe_buildings
 from abutments import level_approaches
 from stacked_decks import settled_decks
+from added_buildings import with_added_buildings
 from alignment import aerial_bounds, source_offset
 from carriageways import with_room_between, width_of_lanes
 from ground_plan import (KERB_TOLERANCE, REACH, ROAD_KINDS, STREET_KINDS, WALK_KINDS, Canvas, encode_distance, even_verge, kerb_lines, line_field, mask_field, ramp_points, without_grass_scraps, without_potholes,
@@ -532,7 +533,7 @@ def main(school_id):
     print("outlines moved onto their roofs", len(shifts), Counter(shifts.values()).most_common(6))
     publish_aerial(raw, out, streets_of(ways(osm, site)), extent=aerial_bounds(site, scope["dataBounds"], school) if school["sources"].get("isHazy") else None)
     mapped = with_measured_paths(ways(osm, site), school.get("streetFixes", []), school.get("addedWalks", []))
-    features = [f for f in split_ways(mapped, school) if any(site.contains(x, z) for x, z in f[2])]
+    features = [f for f in with_added_buildings(split_ways(mapped, school), school) if any(site.contains(x, z) for x, z in f[2])]
 
     footprints = [(i, t, r[:-1]) for i, t, r in features if "building" in t and len(r) > 3]
     if school["sources"].get("addsMissingBuildings"):

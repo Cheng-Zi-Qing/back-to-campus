@@ -15,6 +15,7 @@ from gates import find_gates, is_near
 from ring_fit import is_within, nearest_place, walls_of
 from roof_form import roof_form
 from skywalks import is_skywalk, pillars_of, without_hidden_walks
+from added_buildings import tags_of_added
 from split_footprints import tags_of_parts
 
 KINDS = {
@@ -355,7 +356,7 @@ def main(school_id):
     area = summary["areaMeters"]
     roofs = np.fromfile(root / "data/raw" / school_id / "roof_scan.i16", "<i2").reshape(area["south"] - area["north"], area["east"] - area["west"]) / 100
     elements = json.loads((root / "data/raw" / school_id / "osm.json").read_text())["elements"]
-    tags = tags_of_parts({element["id"]: element.get("tags", {}) for element in elements}, school)
+    tags = tags_of_added(school) | tags_of_parts({element["id"]: element.get("tags", {}) for element in elements}, school)
     layers = {"roofs": roofs, "aerial": np.asarray(Image.open(folder / "aerial.jpg").convert("RGB"))}
     result = describe(summary, tags, school, layers)
     (folder / "map.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
