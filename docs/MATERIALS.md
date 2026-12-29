@@ -162,6 +162,15 @@ Color is not settled: in most of these photos the sun is on the wall and in our 
 - `schools/<school>/golden/stone.json` holds the walls and, for each, a patch of paving in the same picture, for the photo and for ours. `pnpm stone --photos <school> <folder with photos>` reads the photos again
 - It reports when our middle wall is yellower or bluer beside the paving than the middle half of the photos, and when a wall marked `isStained` has less than 1 / 1.8 or more than 1.8 times the stains of its photo. Walls with leaves, shadows or joints that differ from the photo are not judged for stains
 
+## Leaves (2026-12-28)
+
+- **No light came through.** Crowns in the sun were half as light as in the photos (lightness 21.5, photos 34 to 46). `src/world/leafShading.ts` lets the sun through a leaf from behind, gives it sky light from both sides, and scatters light within the crown
+- **Pale patches without color** were a fault of the glare: the normals of a crown point outward, so leaves turned away from the eye were taken for a mirror seen edge on. Leaves now have a dull sheen only
+- **One green in a crown.** `src/assets/trees/livelySprays.ts` makes the tips yellower and lighter and the inside deeper and bluer. Strong tints turned the crown into a patchwork of acid yellow; the change has to run evenly from inside to outside
+- **Leaves on flat sheets.** The light bends over each sheet, sheets seen edge on fade out, and the leaves are smaller and differ more in lightness
+- Four faults of `pnpm crowns` became one: greens within one crown span 10.5 degrees, sunny photos 20 to 27. Overcast photos have 8 to 11; the rest is blue haze and blue shade in the photos, and painting it onto the leaves would be wrong
+- The drawn look keeps its old leaves. Shape, place and number of trees are unchanged
+
 ## Crowns beside photos: `pnpm crowns <school> [folder] [--trial]`
 
 - `schools/<school>/golden/crowns.json` holds the crowns, one box in the photo and one in ours; it need not be the same tree. `pnpm crowns --photos <school> <folder with photos>` reads the photos again. `pnpm trees` judges shape and season, this judges light and color

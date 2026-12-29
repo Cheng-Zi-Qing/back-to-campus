@@ -14,6 +14,7 @@ const BLADE_COUNT = 8;
 const FROND_STEM_ANGLES = [0, 0, Math.PI] as const;
 const GOLDEN_ANGLE = 2.39996;
 const TWIG_LENGTH = [80, 150] as const;
+const LEAF_TO_LEAF = [0.5, 1.3] as const;
 const BRIGHTNESS_STEP = 0.04;
 const TWIG_COLOR = "hsl(32 18% 42%)";
 
@@ -23,9 +24,9 @@ type LeafSource = Readonly<{ photos: LeafPhotos; random: Random; brightness: num
 type LeafPainter = (context: CanvasRenderingContext2D, length: number, source: LeafSource) => void;
 
 const TWIGS: Readonly<Record<LeafShape, Twigs>> = {
-  oval: { count: 74, spacing: 17, leafLength: [32, 48], spread: 0.95 },
-  lobed: { count: 62, spacing: 22, leafLength: [40, 60], spread: 1 },
-  fan: { count: 74, spacing: 17, leafLength: [28, 42], spread: 1.1 },
+  oval: { count: 125, spacing: 13, leafLength: [24, 37], spread: 0.95 },
+  lobed: { count: 115, spacing: 15, leafLength: [28, 43], spread: 1 },
+  fan: { count: 110, spacing: 14, leafLength: [23, 34], spread: 1.1 },
   leaflet: { count: 30, spacing: 40, leafLength: [100, 140], spread: 0.8 },
   needle: { count: 95, spacing: 3.6, leafLength: [26, 44], spread: 0.6 },
 };
@@ -67,7 +68,7 @@ export function createLeafTexture(shape: LeafShape, photos: LeafPhotos, random: 
         context.translate(along, sag(along));
         const isTip = along + spacing > length;
         context.rotate(isTip ? randomBetween(random, -0.2, 0.2) : side * spread * randomBetween(random, 0.6, 1.25));
-        const brightness = randomBetween(random, 0.72, 1.12);
+        const brightness = randomBetween(random, ...LEAF_TO_LEAF);
         LEAF_PAINTERS[shape](context, randomBetween(random, ...leafLength), { photos, random, brightness });
         context.restore();
       }

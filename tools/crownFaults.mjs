@@ -44,6 +44,6 @@ export function crownFaults(crowns) {
       if (middle >= least && middle <= most) return [];
       return [`crowns: ${middle < least ? low : high}: ${middle.toFixed(1)}, photos ${least.toFixed(1)} to ${most.toFixed(1)}`];
     }),
-    ...crowns.filter(({ photo, ours }) => ours.glare > photo.glare + MOST_GLARE).map(({ place, view, ours }) => `${place}, ${view}: ${(ours.glare * 100).toFixed(0)}% of the crown is pale glare without color`),
+    ...crowns.filter(({ ours }) => ours.glare > MOST_GLARE).map(({ place, view, ours }) => `${place}, ${view}: ${(ours.glare * 100).toFixed(0)}% of the crown is pale glare without color`),
   ];
 }
