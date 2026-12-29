@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 
 const lockOf = (work) => join(tmpdir(), `back-to-campus-${work}.lock`);
-export const HEAVY_WORK = { browser: "browser", mapBuild: "map-build" };
+export const HEAVY_WORK = { browser: "browser", mapBuild: "map-build", check: "check" };
 const LOOK_AGAIN_MS = 500;
 const CLOCK_DIGITS = 15;
 

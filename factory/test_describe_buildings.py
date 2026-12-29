@@ -4,7 +4,7 @@ import describe_buildings
 
 import numpy as np
 
-from describe_buildings import address_of, floor_height, has_one_roof, is_pitched, is_sloped, is_university, nearest_street, roof_color, roof_pitch, type_of, without_borrowed_names, without_duplicates, trusted_scan, types_of
+from describe_buildings import address_of, floor_height, has_level_roofs, has_one_roof, is_pitched, is_sloped, is_university, nearest_street, roof_color, roof_pitch, type_of, without_borrowed_names, without_duplicates, trusted_scan, types_of
 
 
 def building(**values):
@@ -141,6 +141,18 @@ class LookTest(unittest.TestCase):
         heights = np.full((20, 30), 8.0)
         heights[8:12, 12:18] = 11.0
         self.assertFalse(is_pitched(heights, np.ones(heights.shape, bool)))
+
+    def test_a_flat_roof_between_parapets_and_machines_is_level(self):
+        heights, inside = np.full((30, 18), 7.8), np.ones((30, 18), bool)
+        heights[:, np.arange(18) % 8 < 4] = 8.8
+        self.assertTrue(is_pitched(heights, inside))
+        self.assertTrue(has_level_roofs("campus", heights, inside))
+
+    def test_a_gable_and_a_small_house_are_not_level(self):
+        columns = np.tile(np.arange(20.0), (12, 1))
+        gable, inside = np.minimum(columns, 19 - columns) * 0.2, np.ones(columns.shape, bool)
+        self.assertFalse(has_level_roofs("campus", gable, inside))
+        self.assertFalse(has_level_roofs("house", np.full(columns.shape, 8.0), inside))
 
     def test_moving_the_measurements_by_a_metre_does_not_change_the_answer(self):
         columns = np.tile(np.arange(24.0), (16, 1))

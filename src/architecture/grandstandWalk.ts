@@ -13,6 +13,7 @@ const SIDE = AISLE / 2;
 const ROW_ACROSS = 1.2;
 const OPENING_WALL = 0.13;
 const STEPS_RUN = 1.7;
+const RISE_RUN = 0.9;
 const LEVEL_ENOUGH = 0.35;
 
 function standSpots(block: SeatingBlock) {
@@ -54,7 +55,7 @@ export function openingWalk(block: SeatingBlock, { opening, aboveBy }: Readonly<
   };
   const decks = [
     ...mouthOf(along, { near, far, floor }),
-    floorOn(line(along, [0, near]), AISLE),
+    floorOn([...line(along, [0, Math.max(0, across - RISE_RUN / deep)]), at(along, across, rakeHeight(block.profile, middle)), at(along, middle), at(along, near)], AISLE),
     floorOn([at(along - toward * side, middle), at(outer, middle)], ROW_ACROSS),
     floorOn(line(above, [across, 1]), AISLE),
   ];

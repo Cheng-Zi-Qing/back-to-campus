@@ -35,6 +35,14 @@ describe("ways over a stand", () => {
     expect(top?.z).toBeCloseTo(47.7);
   });
 
+  it("leads the aisle below up to the row across without a step", () => {
+    const [, below, across] = openingWalk(BLOCK, { opening: OPENING, aboveBy: -2.3 }).decks;
+    const edge = (across?.points[0]?.x ?? 0) - (across?.width ?? 0) / 2;
+    const [before, after] = [below?.points.findLast(({ x }) => x <= edge + 0.01), below?.points.find(({ x }) => x >= edge - 0.01)];
+    expect(before?.y).toBeCloseTo(across?.points[0]?.y ?? 0);
+    expect(after?.y).toBeCloseTo(across?.points[0]?.y ?? 0);
+  });
+
   it("climbs steps inside an opening whose floor lies below the first row before it", () => {
     const sunken = { ...OPENING, floor: 7 };
     const [mouth] = openingWalk({ ...BLOCK, openings: [sunken] }, { opening: sunken, aboveBy: -2.3 }).decks;

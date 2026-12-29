@@ -8,6 +8,8 @@ const MOST_REPEAT = 0.75;
 const MOST_UNEVEN = 1.8;
 const LEAST_JOINTS = 0.7;
 const FEWEST_WALLS = 8;
+const FACE_WINDOW = 8;
+const FLATTER_BY = 1.8;
 
 const toLinear = Float64Array.from({ length: 256 }, (_, byte) => (byte / 255 <= 0.04045 ? byte / 255 / 12.92 : ((byte / 255 + 0.055) / 1.055) ** 2.4));
 const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -89,3 +91,21 @@ export function brickFaults(walls) {
     ...(ours.joints < photo.joints * LEAST_JOINTS ? [`upright joints cannot be seen, ${(ours.joints / photo.joints).toFixed(2)} times the photo, at least ${LEAST_JOINTS}`] : []),
   ].map((fault) => `${place}, ${view}: ${fault}`));
 }
+
+export function faceOf({ light, width, height }) {
+  const corners = Array.from({ length: Math.floor(height / FACE_WINDOW) * Math.floor(width / FACE_WINDOW) }, (_, index) => {
+    const across = Math.floor(width / FACE_WINDOW);
+    return (Math.floor(index / across) * width + (index % across)) * FACE_WINDOW;
+  });
+  const uneven = corners.map((corner) => {
+    const seen = Array.from({ length: FACE_WINDOW ** 2 }, (_, index) => light[corner + Math.floor(index / FACE_WINDOW) * width + (index % FACE_WINDOW)]);
+    return spread(seen) / mean(seen);
+  });
+  return uneven.sort((one, other) => one - other)[Math.floor(uneven.length / 4)];
+}
+
+export const closeFaults = (walls, real) => walls.flatMap(({ place, face }) => {
+  const share = face / real;
+  if (share >= 1 / FLATTER_BY && share <= FLATTER_BY) return [];
+  return [`${place}, from close by: the face of a brick is too ${share < 1 ? "flat" : "rough"}, ${share.toFixed(2)} times real brick`];
+});

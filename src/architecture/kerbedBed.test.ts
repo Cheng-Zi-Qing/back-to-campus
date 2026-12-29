@@ -1,7 +1,7 @@
 import { Box3 } from "three";
 import { describe, expect, it } from "vitest";
 import type { FacadeMaterial } from "./facade";
-import { addKerbedBed, bedFloors } from "./kerbedBed";
+import { addKerbedBed, bedFloors, floorsInside } from "./kerbedBed";
 import { createMeshKit } from "./meshKit";
 
 const outline = [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 10 }, { x: 0, z: 10 }];
@@ -68,6 +68,16 @@ describe("floors on the soil of a bed", () => {
   it("leaves the notch of an L-shaped bed open", () => {
     const floors = across([[0, 0], [6, 0], [6, 2], [2, 2], [2, 8], [0, 8]]);
     for (const { points } of floors.filter(({ points: [from] }) => (from?.x ?? 0) > 2)) expect(points[1]?.z).toBeCloseTo(2);
+  });
+
+  it("says that it is a bed and no way", () => {
+    expect(across([[0, 0], [4, 0], [4, 10], [0, 10]]).every(({ isBed }) => isBed)).toBe(true);
+  });
+
+  it("lays the same floor inside a terrace, where one walks", () => {
+    const floors = floorsInside(outline, slope);
+    expect(floors.map(({ points }) => points)).toEqual(bedFloors(outline, slope).map(({ points }) => points));
+    expect(floors.some(({ isBed }) => isBed)).toBe(false);
   });
 
   it("has no fence around it", () => {

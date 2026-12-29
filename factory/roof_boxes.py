@@ -24,6 +24,7 @@ SAME_LEVEL = 3.0
 SHARED_EDGE = 0.25
 SHRINK_STEP = 0.02
 LEAST_SHARE = 0.5
+LOWEST_ROOM = 2.4
 
 
 def find_roof_boxes(heights, inside, base, *, direction):
@@ -56,6 +57,10 @@ def boxes_on_tiers(heights, tiers, *, direction):
         free = tier["region"] & ~ndimage.binary_dilation(np.any(higher, axis=0), iterations=2) if higher else tier["region"]
         found += find_roof_boxes(np.where(free, heights, tier["top"]), free, tier["top"], direction=direction)[0]
     return found
+
+
+def without_cars(boxes, building_type):
+    return [box for box in boxes if building_type != "ramp" or box["top"] - box["base"] >= LOWEST_ROOM]
 
 
 def rim_step(heights, region, inside, base):

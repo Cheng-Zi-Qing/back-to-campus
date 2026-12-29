@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from ring_fit import is_within
-from roof_boxes import find_roof_boxes, within_walls, without_next_door
+from roof_boxes import find_roof_boxes, within_walls, without_next_door, without_cars
 
 
 def deck(size=40, level=10.0):
@@ -101,6 +101,11 @@ class NextDoor(unittest.TestCase):
         around = np.where(inside, heights, np.nan)
         around[-2:, :] = 21
         self.assertEqual(without_next_door(heights, inside, around, 10.0)[-4, 10], 21)
+
+    def test_a_parked_car_is_no_room_on_a_parking_deck_but_a_stair_head_is(self):
+        car, stair = {"ring": [], "base": 10.0, "top": 11.5}, {"ring": [], "base": 10.0, "top": 13.0}
+        self.assertEqual(without_cars([car, stair], "ramp"), [stair])
+        self.assertEqual(without_cars([car, stair], "campus"), [car, stair])
 
 
 if __name__ == "__main__":

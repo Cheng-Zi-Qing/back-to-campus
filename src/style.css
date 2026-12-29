@@ -212,6 +212,12 @@ body[data-opening] .loading { background: #050305; color: rgb(246 236 214 / 66%)
 }
 .minimap:hover .nearby { color: var(--accent); }
 .minimap canvas { display: block; width: 100%; height: 170px; border-radius: 11px; box-shadow: 0 0 0 1px rgb(0 0 0 / 35%); }
+.minimap-zoom { position: fixed; top: 138px; right: 35px; display: grid; border-radius: 8px; background: var(--panel-solid); box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+.minimap-zoom button { display: grid; place-items: center; width: 25px; height: 25px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; transition: background 160ms, color 160ms; }
+.minimap-zoom button + button { border-top: 1px solid var(--line); }
+.minimap-zoom svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.minimap-zoom button:hover, .minimap-zoom button:focus-visible { background: var(--glow); color: var(--accent); outline: none; }
+.minimap-zoom button:disabled { opacity: 0.32; pointer-events: none; }
 .north {
   position: absolute;
   top: 10px;
@@ -239,6 +245,7 @@ body[data-opening] .loading { background: #050305; color: rgb(246 236 214 / 66%)
 body[data-look="drawn"] .minimap { padding: 0; border-radius: 50%; background: none; box-shadow: none; backdrop-filter: none; }
 body[data-look="drawn"] .minimap canvas { height: 196px; border: 2px solid rgb(247 245 230 / 80%); border-radius: 50%; box-shadow: 0 0 0 5px rgb(255 251 238 / 88%), 0 6px 22px rgb(4 24 32 / 45%); }
 body[data-look="drawn"] .minimap:hover canvas, body[data-look="drawn"] .minimap:focus-visible canvas { border-color: var(--accent); }
+body[data-look="drawn"] .minimap-zoom { top: 178px; right: 20px; }
 body[data-look="drawn"] .minimap .north { top: -9px; border-radius: 50%; padding: 2px 6px; }
 body[data-look="drawn"] .nearby { width: fit-content; max-width: 100%; min-height: 0; margin: 10px auto 0; padding: 4px 12px 5px; border-radius: 14px; background: var(--panel); }
 body[data-look="drawn"] .nearby:empty { display: none; }
@@ -314,6 +321,7 @@ body[data-look="drawn"] { color-scheme: light; }
   .look-cards { bottom: 92px; }
   .switch::after { top: auto; bottom: calc(100% + 10px); }
   .minimap canvas { height: 112px; }
+  .minimap-zoom, body[data-look="drawn"] .minimap-zoom { top: 84px; }
   body[data-look="drawn"] .minimap canvas { height: 132px; }
   .title { max-width: calc(100vw - 210px); font-size: 20px; }
   .keys { max-width: calc(100vw - 200px); }

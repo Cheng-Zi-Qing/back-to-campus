@@ -16,11 +16,15 @@ const JITTER = 0.55;
 export const drawnGround = (heightAt: HeightAt): HeightAt => drapedHeight({ area: EDGES_ON_THE_CELLS, heightAt });
 
 export function addDrapedBed(kit: Kit, { outline, heightAt, lift, material }: DrapedBed): void {
+  kit.add(material, drapedGeometry({ outline, heightAt, lift }));
+}
+
+export function drapedGeometry({ outline, heightAt, lift }: Omit<DrapedBed, "material">): BufferGeometry {
   const groundAt = drawnGround(heightAt);
   const pieces = triangles(outline).flatMap((bed) => cellsUnder(bed).flatMap((half) => triangles(clipped(bed, half))));
   const geometry = new BufferGeometry().setAttribute("position", new Float32BufferAttribute(pieces.flat().flatMap(({ x, z }) => [x, groundAt(x, z) + lift, z]), 3));
   geometry.computeVertexNormals();
-  kit.add(material, geometry);
+  return geometry;
 }
 
 type Triangle = readonly [PlanPoint, PlanPoint, PlanPoint];

@@ -5,7 +5,6 @@ export type Rgb = readonly [red: number, green: number, blue: number];
 export type SurfaceSpec = Readonly<{ file: string; tileMeters: number; averageColor: Rgb; targetColor: Rgb }>;
 
 export const SURFACES = {
-  memorialUnionBrick: { file: "red_brick_03", tileMeters: 1, averageColor: [106, 83, 75], targetColor: [108, 74, 66] },
   mallBrick: { file: "red_brick_03", tileMeters: 1, averageColor: [106, 83, 75], targetColor: [148, 103, 84] },
   charcoalBrick: { file: "red_brick_03", tileMeters: 1, averageColor: [106, 83, 75], targetColor: [58, 54, 53] },
   sidewalk: { file: "brushed_concrete", tileMeters: 2.5, averageColor: [106, 99, 88], targetColor: [176, 166, 148] },

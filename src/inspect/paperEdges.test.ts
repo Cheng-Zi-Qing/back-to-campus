@@ -85,4 +85,11 @@ describe("paperEdges", () => {
     expect(paperEdges([plate(6)], flatGround, { nextDoor: closing })[0]?.open).toBeLessThan(alone - 5);
     expect(paperEdges([plate(6)], flatGround, { nextDoor })).toHaveLength(1);
   });
+
+  it("looks only at sheets near the given spots, and says the same of them", () => {
+    const plates = [plate(6, [0, 5]), plate(6, [30, 35])];
+    const all = paperEdges(plates, flatGround);
+    expect(all).toHaveLength(2);
+    expect(paperEdges(plates, flatGround, { close: { spots: [[32, 2]], reach: 4 } })).toEqual(all.filter(({ x }) => x > 20));
+  });
 });

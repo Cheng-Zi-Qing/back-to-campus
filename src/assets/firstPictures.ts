@@ -6,7 +6,7 @@ import { expectPictures } from "./loadPicture";
 import { surfaceUrl } from "./materials/catalog";
 import type { SurfaceMap, SurfaceName } from "./materials/catalog";
 
-const FIRST_SURFACES: readonly SurfaceName[] = ["sidewalk", "asphalt", "bark", "memorialUnionBrick"];
+const FIRST_SURFACES: readonly SurfaceName[] = ["sidewalk", "asphalt", "bark", "mallBrick"];
 const SURFACE_MAPS: readonly SurfaceMap[] = ["color", "normal", "rough"];
 
 type MapPictures = Pick<MapPackage, "aerialUrl" | "groundUrl" | "roadsUrl">;

@@ -40,9 +40,9 @@ from yards import drives_like_their_yards, pale_yards, sunlit, surface_levels, w
 from ring_fit import kept_inside
 from road_lanes import BIKE_LANE_WIDTH, backward_lanes, bike_lanes, crossing_marks, with_usual_crossings
 from road_surfaces import lightness, with_seen_surfaces
-from roof_boxes import boxes_on_tiers, find_roof_boxes, within_walls, without_next_door
+from roof_boxes import boxes_on_tiers, find_roof_boxes, within_walls, without_cars, without_next_door
 from sloped_wings import roofed_parts
-from foreign_heights import capped_roof, without_crane_arms
+from foreign_heights import capped_roof, capped_single_roof, without_crane_arms
 from quays import CLOSE_TO_BRIDGE, quay_lines
 from retaining import with_retaining_walls
 from shores import rock_mask, rounded_banks, rubble_mask, sand_mask, scatter_rocks, sloping_beach
@@ -595,10 +595,11 @@ def main(school_id):
         measured = fill_gaps(np.where(inside, roof_here, np.nan)) if raised is None and not is_open else None
         kind_here = describe_buildings.type_of({"id": identity, "name": tags.get("name"), "kind": tags["building"], "ring": ring, "eaves": eaves, "ground": floor}, tags, school)
         is_stepped = measured is not None and not describe_buildings.has_one_roof(kind_here, measured, inside)
+        caps = [(site.raster([cap["ring"]])[window], cap["height"]) for cap in school.get("roofCaps", []) if cap["building"] == identity]
         if measured is not None and not is_stepped:
             eaves = eaves_under_ridge(measured, inside, rim=eaves)
+            settled[window] = capped_single_roof(settled[window], measured, {"inside": inside, "caps": caps})
         if is_stepped and identity not in crafted and inside.sum() > SMALLEST_STEPPED:
-            caps = [(site.raster([cap["ring"]])[window], cap["height"]) for cap in school.get("roofCaps", []) if cap["building"] == identity]
             measured = without_crane_arms(capped_roof(measured, caps), inside)
             measured = without_next_door(measured, inside, np.where(built[window], roof_here, np.nan), eaves)
             standing = inside & (measured - ground_here > LEAST_STOREY)
@@ -616,6 +617,7 @@ def main(school_id):
             direction = longest_edge(ring)
             boxes, calm = find_roof_boxes(np.where(deck, measured, eaves), deck, eaves, direction=direction)
             boxes += boxes_on_tiers(measured, [tier for tier in tiers if tier["slope"] is None], direction=direction)
+            boxes = without_cars(boxes, kind_here)
             settled[window] = np.where(deck, calm, settled[window])
         standing_rings = set_on_each_other([{**tier, "ring": [(c + shift_x, r + shift_z) for c, r in tier["ring"]]} for tier in tiers], ring)
         buildings.append({"tiers": [{"ring": [[round(float(x), 2), round(float(z), 2)] for x, z in outline], "base": round(tier["base"], 2), "top": round(tier["top"], 2), "slope": tier["slope"]} for tier, outline in zip(tiers, standing_rings)],

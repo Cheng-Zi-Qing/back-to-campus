@@ -19,8 +19,8 @@ When another session works on the campus too, follow `docs/LANES.md`: `pnpm lane
 ## Every round
 
 1. **Choose:** `pnpm harness <school>`. Do what it says is due, then the task it names: the worst fault the checks measured, then buildings to make, then the written list. Something the user just pointed out comes before all of these, and the four gates in `docs/LOOP.md` come before a new building. Check a measured fault against the aerial before touching the model: when the scan is out of date or saw through glass, write a `scanExceptions` entry with the reason instead of a fix
-2. **Do:** a building by the `make-building` skill, anything else by steps 2 to 6 of `polish-campus`. For a fault, first a check that reports it, then the fix; after changing a check, `pnpm score <school> --keep` before the fix, so that the two scores can be compared
-3. **Prove:** the same pictures before and after, side by side, `pnpm inspect` on the changed spot (change no file while it runs: the page reloads and the run hangs), `pnpm health <school>` with no new fault, and `pnpm check` with exit code 0. A side that waits for a Street View screenshot from the user is noted, not a reason to stop. No proof, not finished
+2. **Do:** (made of several parts: "One base before the parts" in `docs/FEATURE.md` first) a building by the `make-building` skill, anything else by steps 2 to 6 of `polish-campus`. For a fault, first a check that reports it, then the fix; after changing a check, `pnpm score <school> --keep` before the fix, so that the two scores can be compared
+3. **Prove:** (by "Before the user sees it" in `docs/FEATURE.md`) the same pictures before and after, side by side, `pnpm inspect` on the changed spot (change no file while it runs: the page reloads and the run hangs), `pnpm health <school>` with no new fault, and `pnpm check` with exit code 0. A side that waits for a Street View screenshot from the user is noted, not a reason to stop. No proof, not finished
 4. **Learn:** ask what would have prevented this fault, or made this round shorter, and write it where it will be used:
 
    | What you learned | Where it goes |
@@ -47,7 +47,7 @@ When several buildings wait, give each one to its own agent; the main agent does
 2. Tell each agent its desk, its port, the building's number and position, what the user said about it word for word, and to follow `make-building`. It changes its own landmark file, its references and only the lines of shared files that belong to its building; it commits on `building/<place>` and never pushes or merges
 3. Neighbors that touch (a skywalk, a shared terrace) go to one agent
 4. The main agent opens Street View itself and compares every side with the new pictures before accepting; what does not match goes back to the same agent with the picture named
-5. Heavy work waits its turn by itself: one browser and one map build at a time on the whole computer. Never start `factory/survey.py` directly, use `pnpm school <school> --rebuild`, and put all changes to the map into one rebuild. When pages take a minute to open, look at `uptime` before looking for a fault in the model
+5. Heavy work waits its turn by itself: one browser, one map build and one `pnpm check` at a time on the whole computer (five at once made sound tests run into their time limit). Never start `factory/survey.py` directly, use `pnpm school <school> --rebuild`, and put all changes to the map into one rebuild. When pages take a minute to open, look at `uptime` before looking for a fault in the model
 6. Accepted branches are merged one at a time: `git merge building/<place>` here, `pnpm join <school> <place>` for the school, one map rebuild, `pnpm check` after the last one and `pnpm inspect` for every building again, since two correct buildings can still collide
 
 ## When something does not work
