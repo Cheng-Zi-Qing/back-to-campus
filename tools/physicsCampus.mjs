@@ -48,7 +48,9 @@ export async function openCampus(schoolId) {
   const { west, east, north, south } = map.areaMeters;
   const isInside = ({ x, z }) => x > west + EDGE_OF_MAP && x < east - EDGE_OF_MAP && z > north + EDGE_OF_MAP && z < south - EDGE_OF_MAP;
   const isWalled = (x, z) => walls.some((ring) => isInsideRing(ring, x, z));
-  const isWalledAt = ({ x, y, z }) => wallsReaching(walls.filter((ring) => isInsideRing(ring, x, z)), { rails: crafted.rails ?? [], height: y }).length > 0;
+  const boxes = walls.map((ring) => ({ ring, west: Math.min(...ring.map(([x]) => x)), east: Math.max(...ring.map(([x]) => x)), north: Math.min(...ring.map(([, z]) => z)), south: Math.max(...ring.map(([, z]) => z)) }));
+  const wallsOver = (x, z) => boxes.filter((box) => x >= box.west && x <= box.east && z >= box.north && z <= box.south && isInsideRing(box.ring, x, z)).map(({ ring }) => ring);
+  const isWalledAt = ({ x, y, z }) => wallsReaching(wallsOver(x, z), { rails: crafted.rails ?? [], height: y }).length > 0;
   const rooms = walls.filter((ring) => Math.min(...ring.map(([x, z], index) => Math.hypot(x - ring[(index + 1) % ring.length][0], z - ring[(index + 1) % ring.length][1]))) > THINNEST_ROOM);
   const isIndoors = ([x, z]) => rooms.some((ring) => isInsideRing(ring, x, z)) || (isWalled(x, z) && map.buildings.some(({ ring }) => isInsideRing(ring, x, z)));
 
@@ -78,5 +80,5 @@ export async function openCampus(schoolId) {
   }
 
   const { createMovement, wheelsOf } = await server.ssrLoadModule("/src/figure/movement.ts");
-  return { map, topAt, treads, createMovement, wheelsOf, isInside, isWalled, isWalledAt, routes, describe, buildingAcross, isWithin, flyer, ...walk, close: () => server.close() };
+  return { map, crafted, topAt, treads, createMovement, wheelsOf, isInside, isWalled, isWalledAt, routes, describe, buildingAcross, isWithin, flyer, ...walk, close: () => server.close() };
 }

@@ -1,7 +1,6 @@
-import { fork } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { openCampus } from "./physicsCampus.mjs";
 import { fliesInto, fliesThroughCrown, measureFall, measureJump, measurePace, physicsFaults, pushAgainst, sinksInto, TICK, walkInto } from "./physicsFaults.mjs";
+import { sendWalkers } from "./walkers.mjs";
 
 const [schoolId] = process.argv.slice(2);
 if (!schoolId) throw new Error("usage: pnpm physics <school>");
@@ -15,27 +14,15 @@ const TOO_STEEP = Math.tan((55 * Math.PI) / 180);
 const LOW_EDGE = 0.5;
 const HIGH_EDGE = 1.4;
 const SHOWN = 40;
-const WALKERS = 4;
-const WALKER = fileURLToPath(new URL("./physicsWalker.mjs", import.meta.url));
 const BESIDE_DECK = 1.2;
 const BARE = 0.25;
 
-const walkers = Promise.all(Array.from({ length: WALKERS }, (_, part) => sendWalker(part)));
+const walkers = sendWalkers("./physicsWalker.mjs", schoolId);
 const { map, body, treads, terrain, decks, posts, crowns, isInside, isWalled, isWithin, flyer, routes, close } = await openCampus(schoolId);
 const area = map.areaMeters;
 const evenly = (all, count) => all.filter((_, index) => index % Math.max(1, Math.floor(all.length / count)) === 0).slice(0, count);
 const isDry = ({ x, z }) => terrain.heightAt(x, z) > map.waterLevel + 0.3;
 const isOpen = ({ x, z }) => isInside({ x, z }) && isDry({ x, z }) && !isWalled(x, z);
-
-function sendWalker(part) {
-  return new Promise((resolve, reject) => {
-    const walker = fork(WALKER, [schoolId, String(part), String(WALKERS)]);
-    let report;
-    walker.on("message", (message) => { report = message; });
-    walker.on("error", reject);
-    walker.on("exit", (code) => (code === 0 && report !== undefined ? resolve(report) : reject(new Error(`physics.walkerFailed: part ${part} ended with ${code}`))));
-  });
-}
 
 function push(what, spots) {
   const seen = spots.filter(isOpen).map((spot) => {
