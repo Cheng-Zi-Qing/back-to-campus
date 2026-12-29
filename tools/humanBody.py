@@ -34,7 +34,7 @@ BELOW_THE_ELBOW = ("lowerarm", "hand", "index", "middle", "ring", "pinky", "thum
 THUMB_CURLS = (0, 8, 10)
 GATHERS = {"index": 0.75, "middle": 0.0, "ring": 0.75, "pinky": 0.8, "thumb": 0.45}
 PUT_ON = {"neck": 1.55, "middle": -0.022, "trunk": (0.15, 0.16), "sleeve": (0.075, 0.105), "trunk_to": 0.24, "sleeve_from": 0.34}
-DRAWS_IN = {"turns": 1500, "share": 1.0, "looks_every": 10, "looks_within": 0.05, "off_skin": 0.006}
+DRAWS_IN = {"turns": 1500, "share": 1.0, "looks_every": 10, "looks_within": 0.05, "off_skin": 0.006, "stays_open": 0.9}
 ARMS_UP = 25
 HELD_UNTIL = 40
 WEIGHTS_SPREAD = 12
@@ -216,17 +216,40 @@ def outer_side(pieces):
     return BVHTree.FromPolygons(places, faces)
 
 
-def drawn_in(places, lengths, over):
-    edges = numpy.array(sorted(lengths))
+def laid_flat(faces, lengths):
+    long = lambda one, other: lengths[min(one, other), max(one, other)]
+    tips = {}
+    for corners in faces:
+        for at in range(3):
+            one, other, tip = (corners[(at + step) % 3] for step in range(3))
+            tips.setdefault((min(one, other), max(one, other)), []).append(tip)
+    across = {}
+    for (one, other), met in tips.items():
+        if len(met) == 2 and met[0] != met[1]:
+            base = long(one, other)
+            spots = []
+            for tip in met:
+                along = (long(one, tip) ** 2 - long(other, tip) ** 2 + base ** 2) / (2 * base)
+                spots.append((along, math.sqrt(max(0, long(one, tip) ** 2 - along ** 2))))
+            across[min(met), max(met)] = math.hypot(spots[0][0] - spots[1][0], spots[0][1] + spots[1][1])
+    return {pair: apart for pair, apart in across.items() if pair not in lengths}
+
+
+def drawn_in(places, lengths, faces, over):
+    flat = laid_flat(faces, lengths)
+    edges = numpy.array(sorted(lengths) + sorted(flat))
     one, other = edges[:, 0], edges[:, 1]
-    long = numpy.array([lengths[tuple(edge)] for edge in edges.tolist()])
+    threads = len(lengths)
+    long = numpy.array([lengths[pair] for pair in sorted(lengths)] + [flat[pair] * DRAWS_IN["stays_open"] for pair in sorted(flat)])
     at = numpy.array([list(place) for place in places])
     met = numpy.bincount(edges.ravel(), minlength=len(at))[:, None]
     tree = outer_side(over)
     for turn_at in range(DRAWS_IN["turns"]):
         way = at[other] - at[one]
         now = numpy.maximum(numpy.linalg.norm(way, axis=1), SAME_PLACE)
-        pull = way * ((now - long) / now / 2)[:, None]
+        off = now - long
+        off[threads:] = numpy.minimum(off[threads:], 0)
+        pull = way * (off / now / 2)[:, None]
         moved = numpy.zeros_like(at)
         numpy.add.at(moved, one, pull)
         numpy.add.at(moved, other, -pull)
@@ -236,7 +259,7 @@ def drawn_in(places, lengths, over):
                 spot, normal, _, away = tree.find_nearest(Vector(place), DRAWS_IN["looks_within"])
                 if spot is not None and (Vector(place) - spot).dot(normal) < DRAWS_IN["off_skin"]:
                     at[index] = spot + normal * DRAWS_IN["off_skin"]
-    off = numpy.abs(numpy.linalg.norm(at[other] - at[one], axis=1) / long - 1)
+    off = numpy.abs(numpy.linalg.norm(at[other] - at[one], axis=1) / long - 1)[:threads]
     print(f"MADE drawn in: half of the threads within {numpy.median(off):.1%} of the pattern, nine in ten within {numpy.quantile(off, 0.9):.1%}")
     return [Vector(place) for place in at]
 
@@ -258,7 +281,7 @@ def make_shirt(body, shorts):
     around = [(Vector((abs(place.x), place.y)), side) for place, side in pattern["places"]]
     put_on = [Vector((place.x, PUT_ON["middle"] - side * full_at(near, seams) * (index not in pattern["seams"]), PUT_ON["neck"] + place.y)) for index, ((place, side), (near, _)) in enumerate(zip(pattern["places"], around))]
     edges = {tuple(sorted((corners[at], corners[(at + 1) % 3]))) for corners, _ in pattern["faces"] for at in range(3)}
-    put_on = drawn_in(put_on, {(one, other): (pattern["places"][one][0] - pattern["places"][other][0]).length for one, other in edges}, [body, shorts])
+    put_on = drawn_in(put_on, {(one, other): (pattern["places"][one][0] - pattern["places"][other][0]).length for one, other in edges}, [corners for corners, _ in pattern["faces"]], [body, shorts])
     mesh = bpy.data.meshes.new("shirt")
     mesh.from_pydata(put_on, [], [corners for corners, _ in pattern["faces"]])
     piece = sewn_piece("shirt", mesh, pattern["faces"])
@@ -308,7 +331,7 @@ def worn_at(point):
 
 def make_shorts(body):
     pattern = cut_shorts()
-    worn = drawn_in([worn_at(point) for point in pattern["points"]], pattern["lengths"], [body])
+    worn = drawn_in([worn_at(point) for point in pattern["points"]], pattern["lengths"], [corners for corners, _ in pattern["faces"]], [body])
     mesh = bpy.data.meshes.new("shorts")
     mesh.from_pydata(worn, [], [corners for corners, _ in pattern["faces"]])
     piece = sewn_piece("shorts", mesh, pattern["faces"])
