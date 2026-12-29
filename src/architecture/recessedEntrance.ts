@@ -20,6 +20,7 @@ export type RecessedEntrance = Readonly<{
   doorPairs: number;
   wall: FacadeMaterial;
   isOpen?: true;
+  doorsAt?: readonly number[];
 }>;
 
 const ROOM_DEPTH = 9;
@@ -90,13 +91,13 @@ function addUpperGlass(kit: Kit, frame: FacadeFrame, { sideWall, upperDepth, doo
   for (let x = left + SEAM_SPACING / 2; x < frame.width; x += SEAM_SPACING) addBox(kit, plane, "bronze", { x, bottom: doorHead, top: panelTop, width: 0.035, back: 0.16, front: 0.21 });
 }
 
-function addDoors(kit: Kit, frame: FacadeFrame, { sideWall, doorDepth, doorPairs, floor, doorHead, isOpen }: RecessedEntrance): void {
+function addDoors(kit: Kit, frame: FacadeFrame, { sideWall, doorDepth, doorPairs, floor, doorHead, isOpen, doorsAt }: RecessedEntrance): void {
   const plane = inwardFrame(frame, doorDepth);
   const left = sideAt(sideWall, doorDepth);
   const span = frame.width - left;
   const middle = left + span / 2;
   if (isOpen === true) {
-    addDoorScreen(kit, plane, { left, right: frame.width, floor, top: doorHead, doors: doorMiddles({ left, span, doorPairs }), glass: "clearGlass", bar: "bronze" });
+    addDoorScreen(kit, plane, { left, right: frame.width, floor, top: doorHead, doors: doorsAt ?? doorMiddles({ left, span, doorPairs }), glass: "clearGlass", bar: "bronze" });
     return;
   }
   addCurtain(kit, plane, { left, right: frame.width, bottom: floor + 2.55, top: doorHead, columns: doorPairs, rows: 2, glass: "clearGlass", frameMaterial: "bronze" });
@@ -117,7 +118,8 @@ const doorMiddles = ({ left, span, doorPairs }: Readonly<{ left: number; span: n
 export function openDoorSpots(entrance: RecessedEntrance): readonly PlanPoint[] {
   const frame = frameOfEntrance(entrance);
   const left = sideAt(entrance.sideWall, entrance.doorDepth);
-  return doorMiddles({ left, span: frame.width - left, doorPairs: entrance.doorPairs }).map((along) => worldPoint(frame, [along, entrance.doorDepth]));
+  const doors = entrance.doorsAt ?? doorMiddles({ left, span: frame.width - left, doorPairs: entrance.doorPairs });
+  return doors.map((along) => worldPoint(frame, [along, entrance.doorDepth]));
 }
 
 function addClearDoors(kit: Kit, plane: FacadeFrame, { x, floor }: Readonly<{ x: number; floor: number }>): void {
