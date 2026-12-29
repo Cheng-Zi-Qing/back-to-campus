@@ -6,6 +6,7 @@ from ground_plan import PER_METER, ROAD_KINDS, Canvas, Field, line_field
 
 ROOM_BESIDE_ROAD, ROOM_BESIDE_PATH = 0.6, 0.3
 BEYOND_CROWN = 1.0
+SAME_SPOT = 0.2
 PLANTED_STREETS = ("pedestrian",)
 
 
@@ -35,3 +36,23 @@ def beside(canvas: Canvas, tree: dict, taken: Field) -> dict | None:
         return None
     x, z = canvas.position(int(rows[nearest]) + top, int(columns[nearest]) + left)
     return {**tree, "x": round(x, 1), "z": round(z, 1)}
+
+
+def fates_of_added(canvas: Canvas, added: list[dict], seen: dict) -> list[str]:
+    return [fate for entry in added if (fate := fate_of(canvas, entry, seen)) is not None]
+
+
+def fate_of(canvas: Canvas, entry: dict, seen: dict) -> str | None:
+    spot = f"{entry['x']},{entry['z']}"
+    tree = next((tree for tree in seen["standing"] if distance(tree, entry) < SAME_SPOT), None)
+    if tree is None:
+        return f"dropped: {spot}, not among the standing trees: outside the map or felled"
+    placed = beside(canvas, tree, seen["taken"])
+    if placed is None:
+        return f"dropped: {spot}, a street or path is there and no free ground within {tree['crownRadius'] + BEYOND_CROWN:.1f} m"
+    away = distance(placed, entry)
+    return None if away < SAME_SPOT else f"moved {away:.1f} m: {spot} now stands at {placed['x']},{placed['z']}, a street or path is there"
+
+
+def distance(one: dict, other: dict) -> float:
+    return math.hypot(one["x"] - other["x"], one["z"] - other["z"])
