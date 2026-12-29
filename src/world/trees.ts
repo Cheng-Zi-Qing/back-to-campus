@@ -6,7 +6,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { chooseSpecies, pick } from "../assets/trees/chooseSpecies";
 import { createLeafTexture, LEAF_TEXTURE_SIZE, loadLeafPhotos } from "../assets/trees/leafTextures";
 import type { LeafPhotos } from "../assets/trees/leafTextures";
-import { createGrownWood } from "../assets/trees/grownWood";
+import { createGrownWood, trunkShareAt } from "../assets/trees/grownWood";
 import { varySprays } from "../assets/trees/livelySprays";
 import { TREE_RECIPES } from "../assets/trees/recipes";
 import type { TreeRecipe, TreeSpecies } from "../assets/trees/recipes";
@@ -19,6 +19,7 @@ import { requirePresent } from "../invariant";
 import { createSeededRandom, randomBetween } from "../random";
 import type { Random, RandomStreams } from "../random";
 import { shadeAsRealLeaves } from "./leafShading";
+import { createTreeFoot, standFeet } from "./treeFeet";
 import { groupIntoChunks } from "./chunks";
 import type { HeightGrid } from "./heightGrid";
 import type { MapSummary } from "./mapPackage";
@@ -87,6 +88,7 @@ export async function createTrees(trees: readonly Tree[], { look, terrain, strea
     isConifer: CONIFERS.includes(species),
     form: { ...requirePresent(assets.get(species), "distant tree asset").far, crown: distantCrown(species, { look, streamOf }) },
   }));
+  const footShape = createTreeFoot();
   const group = new Group();
   for (const { x, z, items } of groupIntoChunks(planted, CHUNK_METERS, (tree) => tree)) {
     const [near, middle, far, distant] = [new Group(), new Group(), new Group(), new Group()];
@@ -96,6 +98,7 @@ export async function createTrees(trees: readonly Tree[], { look, terrain, strea
       addAll(middle, asset.middle === undefined ? [] : stand(members, asset.middle, { x, z }));
       addAll(far, stand(members, asset.far, { x, z }));
     }
+    if (look !== "drawn") addAll(near, standFeet(items.map(({ foot }) => foot), { shape: footShape, bark }, { x, z }));
     for (const { isConifer, form } of distantForms) {
       addAll(distant, stand(items.filter(({ species }) => CONIFERS.includes(species) === isConifer), form, { x, z }).slice(1));
     }
@@ -118,7 +121,7 @@ function addAll(group: Group, meshes: readonly InstancedMesh[]): void {
   for (const mesh of meshes) group.add(mesh);
 }
 
-type Planted = Readonly<{ x: number; z: number; species: TreeSpecies; variant: number; isLarge: boolean; matrix: Matrix4; color: Color }>;
+type Planted = Readonly<{ x: number; z: number; species: TreeSpecies; variant: number; isLarge: boolean; matrix: Matrix4; foot: Matrix4; color: Color }>;
 const formNumber = ({ variant, isLarge }: Planted, forms: number): number => (isLarge && forms > VARIANTS ? variant + VARIANTS : variant);
 type Form = Readonly<{ wood: BufferGeometry; crown: BufferGeometry; bark: Material; leaves: Material }>;
 type Asset = Readonly<{ near: readonly Form[]; middle?: Form; far: Form }>;
@@ -144,13 +147,19 @@ export function plantTree({ x, z, height, crownRadius, crownBase, species: obser
   const turn = new Euler(randomBetween(random, -MAX_LEAN, MAX_LEAN), randomBetween(random, 0, Math.PI * 2), randomBetween(random, -MAX_LEAN, MAX_LEAN));
   const { stretch, lift } = crownFit({ height, crownBase }, species);
   const spread = new Vector3(crownRadius * randomBetween(random, 0.92, 1.08), stretch, crownRadius * randomBetween(random, 0.92, 1.08));
+  const variant = Math.floor(random() * VARIANTS);
+  const ground = lowestAround({ x, z, reach: Math.max(spread.x, spread.z) * TRUNK_FOOT }, terrain);
+  const matrix = new Matrix4().compose(new Vector3(x, ground - ROOT_DEPTH + lift, z), new Quaternion().setFromEuler(turn), spread);
+  const riseOfGround = (ROOT_DEPTH - lift) / stretch;
+  const thick = ((spread.x + spread.z) / 2) * TRUNK_FOOT * trunkShareAt(riseOfGround, kindOf(species) === "conifer");
   return {
     x,
     z,
     species,
-    variant: Math.floor(random() * VARIANTS),
+    variant,
     isLarge: crownRadius > LARGE_CROWN_METERS,
-    matrix: new Matrix4().compose(new Vector3(x, lowestAround({ x, z, reach: Math.max(spread.x, spread.z) * TRUNK_FOOT }, terrain) - ROOT_DEPTH + lift, z), new Quaternion().setFromEuler(turn), spread),
+    matrix,
+    foot: new Matrix4().compose(new Vector3(0, riseOfGround, 0).applyMatrix4(matrix), new Quaternion().setFromEuler(turn), new Vector3(thick, thick, thick)),
     color: new Color(pick(TREE_RECIPES[species].colors, random)).offsetHSL(randomBetween(random, -0.012, 0.012), 0, randomBetween(random, -0.035, 0.035)),
   };
 }
