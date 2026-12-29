@@ -1,8 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { launch } from "./openMap.mjs";
 import { sameFaults } from "./sameFaults.mjs";
+import { mapUrl } from "./mapUrl.mjs";
 
-const MAP_URL = process.env.MAP_URL ?? "http://localhost:5199/map.html";
+const MAP_URL = mapUrl();
 const [schoolId, mode] = process.argv.slice(2);
 if (!schoolId || ![undefined, "--keep"].includes(mode)) throw new Error("usage: pnpm same <school> [--keep]");
 const KEPT = `data/same/${schoolId}`;

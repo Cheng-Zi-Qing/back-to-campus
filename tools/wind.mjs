@@ -1,8 +1,9 @@
 import { startLoader } from "./craftedParts.mjs";
 import { launch } from "./openMap.mjs";
 import { directionFaults, windFaults } from "./windFaults.mjs";
+import { mapUrl } from "./mapUrl.mjs";
 
-const PAGE = process.env.MAP_URL ?? "http://localhost:5199/map.html";
+const PAGE = mapUrl();
 const SECONDS = Array.from({ length: 600 }, (_, second) => second);
 const BREEZES = [0, 0.5, 1];
 

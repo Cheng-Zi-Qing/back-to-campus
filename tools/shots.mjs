@@ -15,7 +15,7 @@ const SCHOOL_ID = process.env.SCHOOL_ID ?? "ui";
 const [folder, light, ...spots] = process.argv.slice(2);
 const times = TIMES[light];
 const looks = LOOKS[process.env.LOOK ?? "real"];
-if (!folder || !times || !looks) throw new Error("usage: [LOOK=real|drawn|both] pnpm shots <folder> <day|sunset|both> [name=x,z,heading,pitch[=milliseconds to fly up] ...]");
+if (!folder || !times || !looks) throw new Error("usage: [LOOK=real|drawn|both] pnpm shots <folder> <day|sunset|both> [name=x,z,heading,pitch[=milliseconds to fly up] ...]\nheading and pitch in radians; heading 0 looks north and grows toward the west");
 
 await mkdir(folder, { recursive: true });
 const { buildings, places } = JSON.parse(await readFile(`public/schools/${SCHOOL_ID}/map.json`, "utf8"));
