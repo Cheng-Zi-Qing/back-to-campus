@@ -101,7 +101,7 @@ Checks:
 
 ## Fingers
 
-The fingers of the body are already bent by 16 to 56 degrees when it comes out of the generator. Bends added on top doubled at the knuckles, and from the front the hand was a stump. `BENDS` in `tools/humanBody.py` says how far each joint is bent in the end (estimated, not measured), and `proportions.test.ts` asks that the fingers hang. The skin of 2026-12-29 was joined with the clothes hung before it: hung again, the hands moved the shirt and tore its side. The next hanging has to leave the hands out.
+The fingers of the body are already bent by 16 to 56 degrees when it comes out of the generator. Bends added on top doubled at the knuckles, and from the front the hand was a stump. `BENDS` in `tools/humanBody.py` says how far each joint is bent in the end (estimated, not measured), and `proportions.test.ts` asks that the fingers hang. The skin of 2026-12-29 was joined with the clothes hung before it: hung again, the hands moved the shirt and tore its side. Since then the arms below the elbows hold no cloth in hanging (`without_hands`), as in the simulated walk.
 
 ## Girths
 

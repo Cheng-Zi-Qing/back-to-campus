@@ -30,6 +30,7 @@ POSED_AT = 140
 SETTLED_AT = 210
 STANCE = {"arm_out": 20, "arm_ahead": 5, "elbow": 16, "forearm_out": 5, "palm_back": 12, "hand_follows": 0.6, "foot_out": 7, "ankle_aside": 0.108}
 BENDS = {"index": (18, 24, 10), "middle": (22, 27, 12), "ring": (25, 29, 14), "pinky": (27, 30, 15)}
+BELOW_THE_ELBOW = ("lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb")
 THUMB_CURLS = (0, 8, 10)
 GATHERS = {"index": 0.75, "middle": 0.0, "ring": 0.75, "pinky": 0.8, "thumb": 0.45}
 PUT_ON = {"neck": 1.55, "middle": -0.022, "trunk": (0.15, 0.16), "sleeve": (0.075, 0.105), "trunk_to": 0.24, "sleeve_from": 0.34}
@@ -385,6 +386,22 @@ def shortest(pose, start):
     return {name: (turned if turned.dot(start[name][0]) >= 0 else -turned, place) for name, (turned, place) in pose.items()}
 
 
+def without_hands(body):
+    bare = body.copy()
+    bare.data = body.data.copy()
+    bare.name = "body without hands"
+    scene.collection.objects.link(bare)
+    below = {group.index for group in body.vertex_groups if group.name.startswith(BELOW_THE_ELBOW)}
+    held = {vertex.index for vertex in body.data.vertices if sum(one.weight for one in vertex.groups if one.group in below) > 0.5}
+    shape = bmesh.new()
+    shape.from_mesh(bare.data)
+    bmesh.ops.delete(shape, geom=[vertex for vertex in shape.verts if vertex.index in held], context="VERTS")
+    shape.to_mesh(bare.data)
+    shape.free()
+    print("MADE the body that holds the cloth without", len(held), "points below the elbows", flush=True)
+    return bare
+
+
 for bone in bones:
     bone.rotation_mode = "QUATERNION"
 unposed = pose_now()
@@ -398,7 +415,7 @@ shirt = make_shirt(body, shorts)
 take_pose(raised, (1, HELD_UNTIL))
 take_pose(shortest(standing, raised), (POSED_AT,))
 scene.frame_set(1)
-collides(body)
+collides(without_hands(body))
 shorts.modifiers.new("follows", "ARMATURE").object = rig
 is_cloth(shorts, (1, SETTLED_AT), IN_MOTION)
 is_cloth(shirt, (1, SETTLED_AT))
