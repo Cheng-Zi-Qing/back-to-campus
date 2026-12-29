@@ -12,12 +12,12 @@ if (views.length === 0) throw new Error(`no view to compare: measure edges in a 
 const broken = brokenViews(views);
 const browser = await launch();
 const results = [];
+const [first] = views;
+const page = await openMap(browser, { schoolId, pose: `${first.sight.eye[0]},${first.sight.eye[2]},0,0`, isInspected: true });
+await page.waitForFunction(() => window.campusInspector !== undefined);
 for (const view of views) {
-  const page = await openMap(browser, { schoolId, pose: `${view.sight.eye[0]},${view.sight.eye[2]},0,0`, isInspected: true });
-  await page.waitForFunction(() => window.campusInspector !== undefined);
   const seen = await page.evaluate((asked) => window.campusInspector.edges(asked), { sight: view.sight, lines: view.lines });
   results.push({ view, faults: sightlineFaults(view, seen) });
-  await page.close();
 }
 await browser.close();
 
