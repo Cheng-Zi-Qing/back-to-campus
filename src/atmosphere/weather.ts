@@ -50,12 +50,12 @@ export const WEATHER: Readonly<Record<TimeOfDay, Weather>> = {
   },
   sunset: {
     sky: { url: pictureAddress("/sky/evening_scattered.jpg"), sunAcross: 0.598 },
-    drawn: { top: 0x1b4596, low: 0x5a7ec6, cloud: 0xec8fa6, cloudShade: 0x7a74c0, glow: 0xff7c2e, glowReach: 1, sun: 0xffa050, light: 0.95, haze: 0x4e5886, hazeDensity: 0.0009, brightness: 1.25, cloudsAcross: 0.2,
+    drawn: { top: 0x1b4596, low: 0x5a7ec6, cloud: 0xec8fa6, cloudShade: 0x7a74c0, glow: 0xff7c2e, glowReach: 1, sun: 0xffa050, light: 0.95, haze: 0x4e5886, hazeDensity: 0.0009, brightness: 1.35, cloudsAcross: 0.2,
       lowSunClouds: { lit: [0xffb45c, 0xff8448, 0xb2566e, 0x4e4a7c, 0x323f76], shaded: [0x9c5040, 0x5c3f62, 0x3c3868, 0x2a3464, 0x20305c] },
       ownLight: {
         sun: { color: 0xffb08a, intensity: 0.8, elevationDegrees: 5 },
-        fill: { fromSky: 0x9aa4c4, fromGround: 0x4a4a56, intensity: 0.45 },
-        skyIntensity: 0.29,
+        fill: { fromSky: 0x626a86, fromGround: 0x9a90a0, intensity: 1.5 },
+        skyIntensity: 0.28,
         water: { sunStrength: 9, bodyLight: [0.13, 0.11, 0.15], bleach: 0 },
         glow: { leaves: 0.8, lamps: 1.7, windows: 0.62, bloom: 0.14, shafts: 0.35, floodlights: 0.8 },
       } },
