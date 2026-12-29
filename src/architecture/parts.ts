@@ -1,5 +1,5 @@
 import { BoxGeometry, BufferGeometry, Float32BufferAttribute, LatheGeometry, Matrix4, Vector2, Vector3 } from "three";
-import { requirePresent } from "../invariant";
+import { InvariantError, requirePresent } from "../invariant";
 
 export type PlanPoint = Readonly<{ x: number; z: number }>;
 export type ProfilePoint = Readonly<{ out: number; y: number }>;
@@ -30,7 +30,15 @@ export function quadsGeometry(quads: readonly (readonly [Corner, Corner, Corner,
 
 type WallSpec = Readonly<{ width: number; bottom: number; top: number; openings: readonly Opening[]; reveal: number }>;
 
+const OPENING_SLACK = 0.001;
+
+function requireWithinWall(width: number, { x, bottom, width: size }: Opening): void {
+  if (x - size / 2 >= -OPENING_SLACK && x + size / 2 <= width + OPENING_SLACK) return;
+  throw new InvariantError(`Opening at ${x.toFixed(2)}, ${bottom.toFixed(2)}, ${size.toFixed(2)} m wide, sticks out past the end of a wall ${width.toFixed(2)} m wide`);
+}
+
 export function wallGeometry({ width, bottom, top, openings, reveal }: WallSpec): BufferGeometry {
+  for (const opening of openings) requireWithinWall(width, opening);
   const xs = sortedUnique([0, width, ...openings.flatMap(({ x, width: size }) => [x - size / 2, x + size / 2])]);
   const ys = sortedUnique([bottom, top, ...openings.flatMap(({ bottom: sill, height }) => [sill, sill + height])]);
   const isOpen = (x: number, y: number): boolean =>
