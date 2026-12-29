@@ -1,7 +1,8 @@
 import { chromium } from "playwright-core";
 import { takeTurn } from "./browserTurn.mjs";
+import { mapUrl } from "./mapUrl.mjs";
 
-const MAP_URL = process.env.MAP_URL ?? "http://localhost:5199/map.html";
+const MAP_URL = mapUrl();
 const READY_MS = 180_000;
 const DRAWING_FAILURE = /Shader Error|Context Lost/i;
 

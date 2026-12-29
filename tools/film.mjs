@@ -3,12 +3,13 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { duskAt, evened, openAt, poseAt, shadedFor } from "./filmPath.mjs";
 import { launch } from "./openMap.mjs";
+import { mapUrl } from "./mapUrl.mjs";
 
 const [schoolId, name, file, quality = "full"] = process.argv.slice(2);
 const QUALITIES = { draft: { rate: 10, width: 960, height: 540, sharpness: 1 }, full: { rate: 60, width: 1920, height: 1080, sharpness: 1.5 } };
 const { rate, width, height, sharpness } = QUALITIES[quality] ?? {};
 if (!file || !rate) throw new Error("usage: pnpm film <school> <name in schools/<school>/films> <file.mp4> [draft|full]");
-const MAP_URL = process.env.MAP_URL ?? "http://localhost:5199/map.html";
+const MAP_URL = mapUrl();
 const READY_MS = 90_000;
 const EVEN_SECONDS = 0.8;
 const ONLY_THE_CAMPUS = "body>*:not(#stage):not(#eyelids):not(canvas){visibility:hidden!important}";

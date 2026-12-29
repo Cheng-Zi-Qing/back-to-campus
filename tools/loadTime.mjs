@@ -1,6 +1,7 @@
 import { launch } from "./openMap.mjs";
+import { mapUrl } from "./mapUrl.mjs";
 
-const url = `${process.env.MAP_URL ?? "http://localhost:5199/map.html"}?school=${process.argv[2] ?? "ui"}`;
+const url = `${mapUrl()}?school=${process.argv[2] ?? "ui"}`;
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 const cdp = await page.context().newCDPSession(page);
