@@ -31,8 +31,8 @@ function depthInSkull({ x, y, z }: Vector3): number {
 const outward = ({ places, normals }: ReturnType<typeof partOf>): number => places.filter((place, index) => (normals[index]?.dot(place.clone().sub(new Vector3(0, EYES, MIDDLE))) ?? 0) > 0).length / places.length;
 
 describe("the helmet that can be adjusted", () => {
-  it("leaves room for the head whatever is set", () => {
-    fc.assert(fc.property(styles, (style) => {
+  it("leaves room for the head whatever is set", async () => {
+    await fc.assert(fc.property(styles, (style) => {
       const helmet = createFutureHelmet(style);
       const inside = ["glass", "panels"].flatMap((name) => partOf(style, name, helmet).places).filter((place) => place.y > EYES - 0.1 && place.y < EYES + 0.1 && depthInSkull(place) > 0);
       expect(inside).toEqual([]);
