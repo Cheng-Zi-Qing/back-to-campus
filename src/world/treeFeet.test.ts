@@ -55,4 +55,10 @@ describe("the foot of a tree", () => {
       expect(widths[0]).toBeGreaterThan(FLARES_AT_LEAST * (widths.at(-1) ?? 0));
     }), { numRuns: 40 });
   });
+
+  it("has a direction of light everywhere, or it is drawn black", () => {
+    const normals = createTreeFoot().getAttribute("normal");
+    const lengths = Array.from({ length: normals.count }, (_, index) => new Vector3().fromBufferAttribute(normals, index).length());
+    expect(lengths.filter((length) => !(Math.abs(length - 1) < 0.001))).toEqual([]);
+  });
 });
