@@ -205,6 +205,17 @@ export function createRibbedPanelTextures(random: Random): SurfaceTextures {
   return stoneSoon({ blocks, seed: seedFrom(random), mortar: "#8b8683", mortarPixels: 1.6, grain: 12000, blotches: 40, size });
 }
 
+export const RIBBED_CONCRETE_TILE_METERS = 4;
+const RIBS = { size: 2048, count: 20, raised: 0.66, hue: 40, saturation: 17 } as const;
+
+export function createRibbedConcreteTextures(random: Random): SurfaceTextures {
+  const { size, count, raised, hue, saturation } = RIBS;
+  const pitch = size / count;
+  const groove: Block = { x: -20, y: -20, width: size + 40, height: size + 40, hue, saturation, light: 47, relief: 70 };
+  const ribs = Array.from({ length: count }, (_, rib): Block => ({ x: (rib + (1 - raised) / 2) * pitch, y: -20, width: pitch * raised, height: size + 40, hue, saturation, light: 65 + randomBetween(random, -2, 2), relief: 200 }));
+  return stoneSoon({ blocks: [groove, ...ribs], seed: seedFrom(random), mortar: `hsl(${hue} ${saturation}% 47%)`, mortarPixels: 0, grain: 16000, blotches: 60, size });
+}
+
 export const PEBBLE_TILE_METERS = 3;
 const PEBBLES = { size: 1024, count: 14000, wide: [3, 9], lift: [-13, 13], relief: [120, 200] } as const;
 export type PebbleTone = Readonly<{ hue: number; saturation: number; light: number }>;
