@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from street_camera import Known, Sight, loose_sides, on_ground, on_wall, project, stand
+from street_camera import Known, Sight, loose_sides, on_ground, on_wall, project, sights_in, stand
 
 NORTH = Sight(heading=0, pitch=6, fov=60)
 EAST = Sight(heading=80, pitch=10, fov=80)
@@ -18,6 +18,13 @@ class StreetCameraTest(unittest.TestCase):
         eye, misses = stand(marked(EYE), pin=(-196.5, -268.0))
         self.assertLess(math.dist(eye, EYE), 0.25)
         self.assertLess(max(misses), 8)
+
+    def test_takes_the_size_of_the_screenshots_from_the_record(self) -> None:
+        views = {"north": [0, 6, 60]}
+        self.assertEqual(sights_in({"views": views})["north"].size, (1512, 781))
+        narrow = sights_in({"views": views, "screen": [1310, 772]})["north"]
+        self.assertEqual(narrow.size, (1310, 772))
+        self.assertAlmostEqual(narrow.focal, 772 / 2 / math.tan(math.radians(30)))
 
     def test_reads_metres_along_a_wall_and_height(self) -> None:
         left, right = (-215.0, -290.0), (-190.0, -299.0)

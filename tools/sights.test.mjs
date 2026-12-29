@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { aboveGround, isBuried, misplacedSight, sightOf } from "./sightList.mjs";
+import { BoxGeometry } from "three";
+import { aboveGround, isBuried, misplacedSight, pictureSize, roofAbove, sightOf, spotsOf } from "./sightList.mjs";
 
 describe("a camera spot in the air", () => {
   it("reads the place, the compass, the tilt and the width of view", () => {
@@ -60,5 +61,43 @@ describe("heights above the ground", () => {
   it("knows a buried camera from one inside a building", () => {
     expect(isBuried({ eye: [30, 4, 5] }, () => 5)).toBe(true);
     expect(isBuried({ eye: [30, 5.5, 5] }, () => 5)).toBe(false);
+  });
+});
+
+describe("the size of the pictures", () => {
+  it("is taken from the command and leaves the spots alone", () => {
+    const words = ["gate=1,2,3,90", "size=1310x772"];
+    expect(pictureSize(words)).toEqual({ width: 1310, height: 772 });
+    expect(spotsOf(words)).toEqual(["gate=1,2,3,90"]);
+  });
+
+  it("is 1200 by 800 when nothing is said", () => {
+    expect(pictureSize(["gate=1,2,3,90"])).toEqual({ width: 1200, height: 800 });
+  });
+
+  it("refuses a size it cannot read, or two of them", () => {
+    expect(() => pictureSize(["size=big"])).toThrow("size=1310x772");
+    expect(() => pictureSize(["size=10x10", "size=20x20"])).toThrow("write one");
+  });
+});
+
+describe("a camera that got into a building made by hand", () => {
+  const slab = (bottom, top) => new BoxGeometry(10, top - bottom, 10).translate(0, (bottom + top) / 2, 0);
+  const hall = { name: "carverPavilion.ts buildCarverPavilion", parts: new Map([["concrete", slab(12, 13)]]) };
+  const at = (eye, buildings = []) => roofAbove({ eye }, { built: [hall], buildings });
+
+  it("names the building and how far its roof or overhang is above the eye", () => {
+    expect(at([1, 8, 1])).toBe("in or under Carver Pavilion, which is 4.0 m above it");
+  });
+
+  it("uses the name on the map when the eye is inside an outline", () => {
+    const mapped = { name: "Roy J. Carver Pavilion", ring: [[-5, -5], [5, -5], [5, 5], [-5, 5]] };
+    expect(at([1, 8, 1], [mapped])).toBe("in or under Roy J. Carver Pavilion, which is 4.0 m above it");
+  });
+
+  it("says nothing beside a building, above it, or below something not built", () => {
+    expect(at([6, 8, 1])).toBeUndefined();
+    expect(at([1, 14, 1])).toBeUndefined();
+    expect(roofAbove({ eye: [1, 8, 1] }, { built: [{ name: "x", skipped: "x" }], buildings: [] })).toBeUndefined();
   });
 });
