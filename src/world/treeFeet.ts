@@ -10,7 +10,7 @@ const ROOTS = { count: 5, stand: 0.16, fade: 1.6 } as const;
 const BARK_TALL = 1 / TURN;
 
 function reachAt(up: number): number {
-  const spread = (1 - (Math.max(0, up)) / FOOT.above) ** 2.6;
+  const spread = (1 - MathUtils.clamp(up / FOOT.above, 0, 1)) ** 2.6;
   return FOOT.inside + FOOT.spreads * spread;
 }
 
