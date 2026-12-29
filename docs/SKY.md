@@ -28,7 +28,7 @@ The limits come from the user's sunset photos, and `pnpm sky` checks them one by
 | What you see | What it should look like | Limit |
 |---|---|---|
 | Ground (realistic) | The blue hour: dim, but lawns, trees and walls can be made out; street lamps and windows are the bright things. A phone exposes for the sky and presses the ground black (0.00 to 0.14 in the photos); the eye does not, so the photos set the sky and the clouds, not the ground | Brightness 0.09 to 0.4 of the sky's, near-black area no more than 30% |
-| Ground (drawn look) | The look's shade has no detail, and pressed as dark as the photos it becomes solid black. Buildings and trees must be visible | Brightness 0.12 to 0.45 of the sky's, near-black area no more than a fifth |
+| Ground (drawn look) | The look's shade has no detail, and pressed as dark as the photos it becomes solid black. Buildings and trees must be visible | Brightness 0.12 to 0.6 of the sky's (0.45 until 2026-12-29, when the user asked for lighter lawns), near-black area no more than a fifth |
 | Walls (realistic) | Every building can be made out, also dark brick on the side away from the sunset. That side is lit by the sky and by light thrown back from the ground (`fill` in `weather.ts`) | At most 5% of the walls below 0.022 of white, judged by `pnpm facades`: brick at 0.028 can be read in a picture, at 0.013 it cannot |
 | Sky right at the horizon | The air is thickest, even from left to right, with no visible stripes or blocks | Brightness varies by no more than 5% |
 | Sun | Small and red, just touching the horizon | Altitude no more than 3.5 degrees |
@@ -42,7 +42,7 @@ The limits come from the user's sunset photos, and `pnpm sky` checks them one by
 
 - Lightness below 18 (CIELAB) counts as too dark to make out: at most 30% of a view in the drawn look, 40% in the realistic one
 - The middle view must reach a lightness of 40 by day and, at sunset, 25 in the drawn look and 18 in the realistic one. The 25 comes from the user, who found the drawn sunset too dark on 2026-12-28 when it stood at 23.8
-- The light of the drawn sunset was then moved from the ground to walls and shade (`fill` in `weather.ts`): lightness 26.7, from 12% to 5% too dark. More light on the ground would break the rule that the ground stays below 0.45 of the sky
+- The fill light of the drawn sunset was then turned toward walls and shade, and lawns and sky were raised together (`weather.ts`)
 - Open: 14 views of the realistic sunset fail, mostly unlit lawn close to the camera
 
 ## Cloud shapes may vary, the laws may not
