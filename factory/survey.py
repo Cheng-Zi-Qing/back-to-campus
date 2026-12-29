@@ -35,7 +35,7 @@ from footprints import roof_cells
 from gone_buildings import parted_by_gone
 from stalls import find_rows
 from tree_shapes import all_known_trees, as_seen, planted_spots, with_crown_bases
-from trunks import off_the_road, planting_field
+from trunks import fates_of_added, off_the_road, planting_field
 from yards import drives_like_their_yards, pale_yards, sunlit, surface_levels, without_lone_scraps, without_unproven
 from ring_fit import kept_inside
 from road_lanes import BIKE_LANE_WIDTH, backward_lanes, bike_lanes, crossing_marks, with_usual_crossings
@@ -664,7 +664,10 @@ def main(school_id):
     covers = {**covers, "lines": lines, "guessed": [way not in surfaced_ways for way, t, _ in features if "highway" in t]}
     plan = classify_ground(site, planted, covers)
     lines = plan["lines"]
-    trees = off_the_road(Canvas(site.west, site.north, site.width, site.depth), trees, plan["planting"])
+    canvas = Canvas(site.west, site.north, site.width, site.depth)
+    for fate in fates_of_added(canvas, school.get("addedTrees", []), {"standing": trees, "taken": plan["planting"]}):
+        print("added tree", fate)
+    trees = off_the_road(canvas, trees, plan["planting"])
     plan["cover"].save(out / "ground.png")
     plan["surfaces"].save(out / "roads.png")
     blocked = built | river | (canopy > 2.5)

@@ -2,7 +2,7 @@ import unittest
 
 from ground_plan import Canvas, line_field
 from survey import line_width, without_felled
-from trunks import off_the_road, planting_field
+from trunks import fates_of_added, off_the_road, planting_field
 
 CANVAS = Canvas(west=-20.0, north=-20.0, width=40, depth=40)
 
@@ -41,6 +41,17 @@ class TrunksTest(unittest.TestCase):
         self.assertGreater(abs(beside["x"] - 12), 1.4)
         self.assertEqual(off_the_road(CANVAS, [tree(12.2, 0.0)], planting([STREET, mall])), [tree(12.2, 0.0)])
 
+    def test_the_rebuild_says_which_added_trees_it_moved_or_dropped(self):
+        beside, moved, dropped, missing = tree(9.3, 1.1), tree(2.5, 0.0), tree(0.0, 9.0, crown=1.0), tree(-15.0, 3.0)
+        said = fates_of_added(CANVAS, [beside, moved, dropped, missing], {"standing": [beside, moved, dropped], "taken": planting([STREET])})
+        self.assertEqual(len(said), 3)
+        self.assertRegex(said[0], r"^moved [12]\.\d m: 2\.5,0\.0 now stands at [45]\.\d,")
+        self.assertRegex(said[1], r"^dropped: 0\.0,9\.0, a street or path is there and no free ground within 2\.0 m")
+        self.assertRegex(said[2], r"^dropped: -15\.0,3\.0, not among the standing trees")
+
+    def test_the_rebuild_says_nothing_about_trees_that_stand_where_they_were_put(self):
+        self.assertEqual(fates_of_added(CANVAS, [tree(9.3, 1.1)], {"standing": [tree(9.3, 1.1)], "taken": planting([STREET])}), [])
+
 
 class LineWidthTest(unittest.TestCase):
     def test_a_width_no_street_can_have_is_ignored(self):
@@ -55,7 +66,6 @@ class LineWidthTest(unittest.TestCase):
         trees = [tree(3.0, 4.0), tree(15.0, 4.0)]
         self.assertEqual(without_felled(trees, [{"x": 4.0, "z": 5.0, "evidence": "Street View"}]), [trees[1]])
         self.assertEqual(without_felled(trees, []), trees)
-
 
 if __name__ == "__main__":
     unittest.main()
