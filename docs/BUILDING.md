@@ -36,7 +36,7 @@ Measure every Street View picture with `pnpm photo:camera <json>`, even for a si
 ```
 
 - For the corners of benches, planters and paving use `"ground": [{ "name": "bench", "view": "south court", "level": -9.4, "pixels": [[690, 432]] }]`: `level` is the ground height there, and what comes out is directly in map coordinates. The camera position must be solved accurately first; a ground height wrong by 0.5 meters can put the position off by several meters
-- `pin` is the camera position in the Google URL converted to map coordinates; `views` is heading, pitch and field of view, with screenshots at 1512×781
+- `pin` is the camera position in the Google URL converted to map coordinates; `views` is heading, pitch and field of view; `screen` is the width and height of the screenshots, for example `"screen": [1310, 772]`, and without it they are taken as 1512×781. A wrong size moves the camera by meters without a warning, so read it off the screenshot
 - Spread the known points out: they must cover both the left and the right end of the wall, and both the wall top and the wall foot (ground read from the laser scan). With only one wall corner the window spacing is off by 8–20%, and two rounds in a row failed here; if the tool reports "SCALE NOT FIXED", one end is missing
 - If only one wall corner really can be seen: count the windows first, then correct by left-right symmetry and floor height; see "Correcting Street View with symmetry and floor height" in DETAIL_PLAYBOOK
 - Take several headings from the same camera position; the corner points may be spread over the pictures, and solving them together is more stable

@@ -114,9 +114,14 @@ def ground_spot(eye: Place, toward: Place, level: float) -> Spot | None:
     return (eye[0] + reach * east, eye[2] + reach * south)
 
 
+def sights_in(record: dict[str, Any]) -> dict[str, Sight]:
+    width, height = record.get("screen", SCREEN)
+    return {name: Sight(*values, size=(width, height)) for name, values in record["views"].items()}
+
+
 def main(file: str) -> int:
     record = json.loads(Path(file).read_text())
-    sights = {name: Sight(*values) for name, values in record["views"].items()}
+    sights = sights_in(record)
     corners = [Known(sight=sights[corner["view"]], pixel=tuple(corner["pixel"]), at=tuple(corner["at"])) for corner in record["known"]]
     eye, misses = stand(corners, pin=tuple(record["pin"]))
     print("camera", [round(value, 1) for value in eye], "moved", round(math.dist((eye[0], eye[2]), record["pin"]), 1), "m from the pin")
