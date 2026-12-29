@@ -1,17 +1,22 @@
-import { BufferGeometry, Float32BufferAttribute, Vector3 } from "three";
+import { BufferGeometry, Float32BufferAttribute, MathUtils, Vector3 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { requirePresent } from "../../invariant";
 import { randomBetween } from "../../random";
 import type { Random } from "../../random";
 import type { TreeRecipe } from "./recipes";
-import { spreadAt, TRUNK_FOOT, TYPICAL_RADIUS_TO_HEIGHT } from "./treeGeometry";
+import { spreadAt, TRUNK_BOTTOM, TRUNK_FOOT, TYPICAL_RADIUS_TO_HEIGHT } from "./treeGeometry";
 
 type Stem = Readonly<{ path: (along: number) => Vector3; radius: (along: number) => number; rings: number; sides: number; unevenness: number }>;
 
 const TURN = Math.PI * 2;
+const { lerp } = MathUtils;
 const GOLDEN_ANGLE = 2.4;
 const BARK_ROUND = TURN * TRUNK_FOOT;
-const ROOTS = { below: 0.12, widening: 0.75, height: 0.16 } as const;
+const BELOW = { reaches: -TRUNK_BOTTOM, widens: 1.7, until: 0.3 } as const;
+const STRAIGHT_UNTIL = 0.3;
+const TRUNK_RINGS = 14;
+const DEEP_RING = 1 / TRUNK_RINGS;
+const THINNEST = 0.12;
 const TOP = { broadleaf: 0.8, conifer: 0.95 } as const;
 const LIMBS = 5;
 const WHORLS = 14;
@@ -57,19 +62,17 @@ function createStem({ path, radius, rings, sides, unevenness }: Stem, random: Ra
 
 const tapering = (from: number, to: number) => (along: number): number => from + (to - from) * along;
 
-function createTrunk(top: number, random: Random): Readonly<{ wood: BufferGeometry; at: (rise: number) => Vector3 }> {
+function createTrunk(isConifer: boolean, random: Random): Readonly<{ wood: BufferGeometry; at: (rise: number) => Vector3 }> {
+  const top = isConifer ? TOP.conifer : TOP.broadleaf;
   const [sway, turn] = [randomBetween(random, 0.015, 0.045), random() * TURN];
   const at = (rise: number): Vector3 => {
-    const lean = sway * Math.sin(Math.max(0, rise) * 5);
+    const lean = sway * Math.sin(Math.max(0, rise - STRAIGHT_UNTIL) * 5);
     return grown([Math.cos(turn) * lean, rise, Math.sin(turn + rise * 2) * lean]);
   };
-  const riseAt = (along: number): number => -ROOTS.below + (top + ROOTS.below) * along ** 1.6;
-  const radius = (along: number): number => {
-    const rise = Math.max(0, riseAt(along));
-    const flare = ROOTS.widening * Math.max(0, 1 - rise / ROOTS.height) ** 3;
-    return TRUNK_FOOT * (Math.max(0.12, 1 - 0.95 * (rise / top) ** 0.85) + flare * 0.6);
-  };
-  return { wood: createStem({ path: (along) => at(riseAt(along)), radius, rings: 14, sides: 10, unevenness: 0.09 }, random), at };
+  const risesFrom = -BELOW.until;
+  const riseAt = (along: number): number => (along < DEEP_RING ? lerp(-BELOW.reaches, risesFrom, along / DEEP_RING) : lerp(risesFrom, top, ((along - DEEP_RING) / (1 - DEEP_RING)) ** 1.3));
+  const radius = (along: number): number => TRUNK_FOOT * trunkShareAt(riseAt(along), isConifer);
+  return { wood: createStem({ path: (along) => at(riseAt(along)), radius, rings: TRUNK_RINGS, sides: 10, unevenness: 0.09 }, random), at };
 }
 
 function createLimb({ profile }: TreeRecipe, { from, heading, tip }: Readonly<{ from: Vector3; heading: number; tip: number }>, random: Random): BufferGeometry[] {
@@ -94,9 +97,13 @@ function createWhorl({ profile, limbLean }: TreeRecipe, { from, heading, rise }:
   return createStem({ path: bow(from, from.clone().lerp(end, 0.5).add(new Vector3(0, length * 0.08, 0)), end), radius: tapering(0.012 * (1.2 - rise), 0.002), rings: 3, sides: 4, unevenness: 0 }, random);
 }
 
-export function createGrownWood(recipe: TreeRecipe, { random, isConifer }: Readonly<{ random: Random; isConifer: boolean }>): BufferGeometry {
+export function trunkShareAt(rise: number, isConifer: boolean): number {
   const top = isConifer ? TOP.conifer : TOP.broadleaf;
-  const { wood, at } = createTrunk(top, random);
+  return rise < 0 ? 1 + BELOW.widens * Math.min(BELOW.until, -rise) : Math.max(THINNEST, 1 - 0.95 * (rise / top) ** 0.85);
+}
+
+export function createGrownWood(recipe: TreeRecipe, { random, isConifer }: Readonly<{ random: Random; isConifer: boolean }>): BufferGeometry {
+  const { wood, at } = createTrunk(isConifer, random);
   const base = requirePresent(recipe.profile[0], "crown base")[0];
   const branches = isConifer
     ? Array.from({ length: WHORLS }, (_, order) => {
