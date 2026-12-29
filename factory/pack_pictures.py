@@ -8,8 +8,11 @@ EXACT = ("ground.png", "roads.png")
 PHOTO = "aerial.jpg"
 PHOTO_QUALITY = 80
 SMALL_SHARE = 4
-SMALL_EXACT = ("roads.png",)
-SMALL_QUALITY = {"ground.png": 90, "roads.png": 80, PHOTO: PHOTO_QUALITY}
+GROUND = "ground.png"
+EDGE = 128
+PER_METER = 32
+EDGE_REACH = 2 * PER_METER
+EDGE_STEP = PER_METER // 4
 LEAF_QUALITY = 88
 SHARED = {"sky": 90, "textures": 80}
 RELIEF_QUALITY = 85
@@ -26,8 +29,13 @@ def pack(source: Path, target: Path) -> None:
     for name in (*EXACT, PHOTO):
         picture = Image.open(source / name).convert("RGB")
         small = picture.resize((picture.width // SMALL_SHARE, picture.height // SMALL_SHARE), Image.Resampling.BOX)
-        small.save(target / f"{Path(name).stem}-small.webp", lossless=name in SMALL_EXACT, quality=SMALL_QUALITY[name], method=4)
+        lighter = near_edges(small) if name == GROUND else small
+        lighter.save(target / f"{Path(name).stem}-small.webp", lossless=name in EXACT, quality=PHOTO_QUALITY, method=4)
 
+
+def near_edges(ground: Image.Image) -> Image.Image:
+    from_edge = np.clip(np.asarray(ground).astype(np.int16) - EDGE, -EDGE_REACH, EDGE_REACH)
+    return Image.fromarray((EDGE + np.round(from_edge / EDGE_STEP) * EDGE_STEP).astype(np.uint8))
 
 
 def pack_shared(site: Path) -> None:
