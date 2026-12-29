@@ -6,6 +6,7 @@ const TRIED = new Set(["footway", "path", "steps", "pedestrian", "cycleway", "se
 const STRIDE = 0.1;
 const EDGE = { strides: 3, rise: 0.2 };
 const RUN_UP = 25;
+const STILL_PAST_EDGE = RUN_UP / 2;
 const SHORTEST = 6;
 const GATHERED = 8;
 const EYE_REACH = 1.4;
@@ -106,12 +107,13 @@ function untilWalls(feet, { leadIn = 0 }, isWalledAt) {
   return feet.slice(first + 1, last < 0 ? feet.length : last);
 }
 
-const startOn = (body, spot) => ({ ...spot, y: surfaceFrom(body, spot, spot.y - EYE_REACH + ONTO) });
-const canStand = (body, spot) => apart(body.place(startOn(body, spot)), spot) < PUSHED_ASIDE;
+const startOn = (body, { x, y, z }) => ({ x, y: body.surfaceUnder({ x, y: y + ONTO, z }), z });
+const isInside = (body, { x, y, z }) => body.surfaceUnder({ x, y: y + ONTO, z }) >= y + ONTO;
+const canStand = (body, spot) => !isInside(body, spot) && apart(body.place(startOn(body, spot)), spot) < PUSHED_ASIDE;
 
 function betweenWalls(body, lane) {
   const [first, last] = [lane.findIndex((spot) => canStand(body, spot)), lane.findLastIndex((spot) => canStand(body, spot))];
-  return first < 0 ? [] : lane.slice(first, last + 1);
+  return { spots: first < 0 ? [] : lane.slice(first, last + 1), cut: Math.max(first, lane.length - 1 - last) };
 }
 
 const isBesideEnd = (here, reached, spots) => reached > spots.length - 1 - (2 * BODY_WIDTH) / STRIDE && apart(here, spots.at(-1)) < BODY_WIDTH && Math.abs(here.y - spots.at(-1).y) < FOOT_LIFTS;
@@ -177,10 +179,12 @@ function stepBefore(body, { here, reached, spots }) {
 const steepestIn = (heights) => Math.max(0, ...heights.slice(1).map((y, index) => y - heights[index]));
 
 function faultOn(body, { what, width, isDeck = false }, spots) {
-  const lanes = LANES.filter((lane) => lane === 0 || Math.abs(lane) <= width / 2 - SHOULDER)
+  const cleared = LANES.filter((lane) => lane === 0 || Math.abs(lane) <= width / 2 - SHOULDER)
     .map((lane) => spots.map(({ x, y, z, aside }) => ({ x: x + aside.x * lane, y, z: z + aside.z * lane })))
-    .map((lane) => betweenWalls(body, lane)).filter((lane) => lane.length > SHORTEST);
-  if (lanes.length === 0) return [];
+    .map((lane) => betweenWalls(body, lane)).filter(({ spots: open }) => open.length > SHORTEST);
+  if (cleared.length === 0) return [];
+  const past = cleared.filter(({ cut }) => cut <= STILL_PAST_EDGE);
+  const lanes = (past.length > 0 ? past : cleared).map(({ spots: open }) => open);
   for (const spot of [{ x: spots[0].x + FAR_AWAY, z: spots[0].z }, spots[0]]) body.place(spot);
   const [there, back] = [farthest(body, lanes), farthest(body, lanes.map((lane) => lane.toReversed()))];
   if (there.hasArrived === back.hasArrived) return [];
@@ -194,8 +198,9 @@ function faultOn(body, { what, width, isDeck = false }, spots) {
 
 const faultsIn = (found) => found.filter(({ kind }) => kind === ONE_WAY).length;
 
-export function oneWayFaults({ body, groundAt, isWalledAt = () => false }, routes) {
+export function oneWayFaults({ body, groundAt, isWalledAt = () => false, waterLevel = Number.NEGATIVE_INFINITY }, routes) {
+  const isClosedAt = (spot) => spot.y < waterLevel || isWalledAt(spot);
   return routes.flatMap((route) => floorsOf({ body, groundAt }, route)
-    .map((feet) => piecesOf(untilWalls(feet, route, isWalledAt)).flatMap((piece) => outdoorPartsOf(piece, isWalledAt)).flatMap((spots) => faultOn(body, route, spots)))
+    .map((feet) => piecesOf(untilWalls(feet, route, isClosedAt)).flatMap((piece) => outdoorPartsOf(piece, isClosedAt)).flatMap((spots) => faultOn(body, route, spots)))
     .reduce((fewest, faults) => (fewest === undefined || faultsIn(faults) < faultsIn(fewest) ? faults : fewest), undefined) ?? []);
 }
