@@ -87,8 +87,14 @@ For a crafted building with its own decks, write one test in `schools/<school>/t
 | a wall across the walk | the outline is too large, the passage under a building is closed, the map draws the walk a meter too close to the wall (`path` in `streetFixes`), or the map has an indoor walk: look at Street View to tell which |
 | a walk under water | the scan put the bank below the river; `factory/dry_walks.py` raises it when the map is built, so rebuild the map |
 | a sudden drop | two pieces of ground of different height meet without a stair or a wall |
+| free in one direction only | the ground before a stair lies lower than its lowest step, often because a lowered court next to it (`terrainGrades`) pulls it down; or a deck ends above the ground that follows |
 
 Service drives are walked too, so a ramp into parking that ends at a wall or falls off an edge is reported. Every open place counts in `pnpm score` as worth a round of its own.
+
+The last one is measured with the real body (`src/physics/`), on every mapped way and every deck a crafted building lists, 4 m past both ends of the deck or up to a wall that closes it. Decks marked `isBed`, the soil of planted beds (`bedFloors`), are no ways and are not walked. `surfaceAt` cannot see it: it lifts a walker 1.4 m, a foot lifts 0.35 m. Only the places where the floor rises more than 0.2 m within 0.3 m are walked, 2.5 m before and after, once there and once back, on up to five lanes as far as the way is wide. Two rules decide what is no fault:
+
+- On a mapped way nothing is excused: the map says that people walk there both ways
+- The end of a deck is the edge of a terrace, not a stair, when it is more than 0.75 m high **and** the body finds another way up within 45 m. These places are printed, not counted. A lower edge is a step that is too high, whatever else leads up
 
 A walk that is really indoors goes into `schools/<school>/golden/walkways.json` as `{ "indoors": [{ "x", "z", "evidence" }] }`; without evidence the check refuses the entry.
 

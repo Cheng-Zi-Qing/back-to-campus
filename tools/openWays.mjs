@@ -18,7 +18,7 @@ export function openWays(seen, indoors, entrances = [], ground = EVERYWHERE) {
   if (unproven !== undefined) throw new Error(`the way at ${unproven.x},${unproven.z} in golden/walkways.json has no evidence`);
   return seen
     .filter(({ x, z }) => x > ground.west && x < ground.east && z > ground.north && z < ground.south)
-    .filter((fault, index) => !seen.slice(0, index).some((other) => other.kind === fault.kind && near(other, fault)))
+    .filter((fault, index, all) => !all.slice(0, index).some((other) => other.kind === fault.kind && near(other, fault)))
     .filter(({ kind, x, z }) => kind !== "a wall across the walk" || !entrances.some(([doorX, doorZ]) => Math.hypot(doorX - x, doorZ - z) < AT_THE_ENTRANCE))
     .filter((fault) => !indoors.some((spot) => near(spot, fault)));
 }

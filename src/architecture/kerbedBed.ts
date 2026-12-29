@@ -33,7 +33,9 @@ export function addKerbedBed(kit: Kit, { outline, groundAt, high, thick, kerb = 
   else addPlane(kit, { outline: inner, height: soilAt, material: soil, facing: "up" });
 }
 
-export function bedFloors(outline: readonly PlanPoint[], soilAt: (spot: PlanPoint) => number): readonly Deck[] {
+export const bedFloors = (outline: readonly PlanPoint[], soilAt: (spot: PlanPoint) => number): readonly Deck[] => floorsInside(outline, soilAt).map((floor) => ({ ...floor, isBed: true }));
+
+export function floorsInside(outline: readonly PlanPoint[], heightAt: (spot: PlanPoint) => number): readonly Deck[] {
   const [west, east] = [Math.min(...outline.map(({ x }) => x)), Math.max(...outline.map(({ x }) => x))];
   const strips = Math.ceil((east - west) / STRIP);
   const width = (east - west) / strips;
@@ -41,7 +43,7 @@ export function bedFloors(outline: readonly PlanPoint[], soilAt: (spot: PlanPoin
     const sides = crossingsAt(outline, x);
     return sides.filter((_, index) => index % 2 === 0).map((north, pair): Deck => {
       const south = requirePresent(sides[pair * 2 + 1], "far side of a bed");
-      return { kind: "path", isFloor: true, width, edges: { left: "none", right: "none" }, points: [north, south].map((z) => ({ x, y: soilAt({ x, z }), z })) };
+      return { kind: "path", isFloor: true, width, edges: { left: "none", right: "none" }, points: [north, south].map((z) => ({ x, y: heightAt({ x, z }), z })) };
     });
   });
 }

@@ -13,6 +13,7 @@ export type Deck = Readonly<{
   width: number;
   kind: "road" | "path" | "rail";
   isFloor?: true;
+  isBed?: true;
   edges?: Readonly<{ left: DeckEdge; right: DeckEdge }>;
   look?: BridgeLook;
   street?: MapSummary["lines"][number];
