@@ -599,8 +599,10 @@ def main(school_id):
         if measured is not None and not is_stepped:
             eaves = eaves_under_ridge(measured, inside, rim=eaves)
             settled[window] = capped_single_roof(settled[window], measured, {"inside": inside, "caps": caps})
+        if is_stepped:
+            measured = capped_roof(measured, caps)
         if is_stepped and identity not in crafted and inside.sum() > SMALLEST_STEPPED:
-            measured = without_crane_arms(capped_roof(measured, caps), inside)
+            measured = without_crane_arms(measured, inside)
             measured = without_next_door(measured, inside, np.where(built[window], roof_here, np.nan), eaves)
             standing = inside & (measured - ground_here > LEAST_STOREY)
             eaves = lowest_level(measured, standing, eaves) if standing.any() else eaves
