@@ -45,6 +45,7 @@ from roof_boxes import boxes_on_tiers, find_roof_boxes, within_walls, without_ca
 from sloped_wings import roofed_parts
 from foreign_heights import capped_roof, capped_single_roof, without_crane_arms
 from quays import CLOSE_TO_BRIDGE, quay_lines
+from outline_direction import signed_area, with_outlines_one_way
 from retaining import with_retaining_walls
 from shores import rock_mask, rounded_banks, rubble_mask, sand_mask, scatter_rocks, sloping_beach
 from scanned_buildings import missing_buildings
@@ -185,10 +186,6 @@ def without_felled(trees, felled):
 
 def known_species(known, x, z):
     return next((tree["species"] for tree in known if math.hypot(tree["x"] - x, tree["z"] - z) < 5), None)
-
-
-def signed_area(ring):
-    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1])) / 2
 
 
 def ways(osm, site):
@@ -511,7 +508,7 @@ def publish_aerial(raw, out, streets, *, extent):
 
 def main(school_id):
     root = Path(__file__).resolve().parent.parent
-    school = json.loads((root / "schools" / school_id / "school.json").read_text())
+    school = with_outlines_one_way(json.loads((root / "schools" / school_id / "school.json").read_text()))
     scope = json.loads((root / "schools" / school_id / "scope.json").read_text())
     places = json.loads((root / "schools" / school_id / "places.json").read_text())["places"]
     crafted = crafted_buildings(places)
