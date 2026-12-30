@@ -24,6 +24,12 @@ describe("joining the work of two desks", () => {
     expect(joinText(conflict(["new Set([A, B, C]);"], ["new Set([B, C]);"], ["new Set([C, D]);"])).text).toContain("new Set([A, C, D]);");
   });
 
+  it("joins the names that each side added to one import, in the order of the alphabet", () => {
+    const joined = joinText(conflict(['import { a, c, f } from "./looks";'], ['import { a, f, g } from "./looks";'], ['import { a, f, b, g } from "./looks";']));
+    expect(joined).toEqual({ text: 'before\nimport { a, b, c, f } from "./looks";\nafter', open: 0 });
+    expect(joinText(conflict(['import { a, b } from "./new";'], ['import { a } from "./old";'], ['import { a, c } from "./old";'])).open).toBe(1);
+  });
+
   it("leaves a place open where both sides changed the same thing", () => {
     const both = conflict(["  height: 3,"], ["  height: 1,"], ["  height: 2,"]);
     expect(joinText(both)).toEqual({ text: both, open: 1 });

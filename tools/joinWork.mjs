@@ -1,5 +1,6 @@
 const CONFLICT = /^<<<<<<< .*\n([\s\S]*?)^\|\|\|\|\|\|\| .*\n([\s\S]*?)^=======\n([\s\S]*?)^>>>>>>> .*$/gm;
 const ONE_LINE_LIST = /^(.*\[)([^[\]]*)(\].*)$/;
+const ONE_LINE_IMPORT = /^(import (?:type )?\{ )([^{}]*)( \} from .*)$/;
 
 const CALL = /^\s*\.\.\..*\),?\s*$/;
 const PROSE = /^(#+ |- |\| |\s*$)/;
@@ -42,12 +43,16 @@ function joinProse({ ours, base, theirs }) {
 
 function joinOneLineLists({ ours, base, theirs }) {
   if (ours.length !== base.length || theirs.length !== base.length) return null;
-  const lines = ours.map((line, index) => joinList(line, base[index], theirs[index]));
+  const lines = ours.map((line, index) => joinList(ONE_LINE_LIST, line, base[index], theirs[index]) ?? inAlphabet(joinList(ONE_LINE_IMPORT, line, base[index], theirs[index])));
   return lines.includes(null) ? null : lines;
 }
 
-function joinList(...sides) {
-  const [ours, base, theirs] = sides.map((line) => ONE_LINE_LIST.exec(line));
+function inAlphabet(line) {
+  return line && line.replace(ONE_LINE_IMPORT, (_, start, names, end) => `${start}${names.split(", ").sort((a, b) => a.localeCompare(b)).join(", ")}${end}`);
+}
+
+function joinList(shape, ...sides) {
+  const [ours, base, theirs] = sides.map((line) => shape.exec(line));
   if (!ours || !base || !theirs || ours[1] !== theirs[1] || ours[3] !== theirs[3]) return null;
   const [mine, before, other] = [ours, base, theirs].map(([, , items]) => items.split(",").map((item) => item.trim()));
   const gone = without(before, other);
