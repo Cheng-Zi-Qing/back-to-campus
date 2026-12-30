@@ -21,9 +21,14 @@ const HOLDS_FROM = { rolling: ROWS_FROM.holds, leaping: ROWS_FROM.holds + CROUCH
 
 const { clamp } = MathUtils;
 const shared = (swing: Swing, share: number): Swing => swing.map(([row, own]) => [row, own * share] as const);
-function roundAt(name: "walk" | "kick", along: number): Swing {
+function roundAt(name: "walk", along: number): Swing {
   const [frame, part] = [Math.floor(along), along % 1];
   return [[ROWS_FROM[name] + (frame % clip.clips[name]), 1 - part], [ROWS_FROM[name] + ((frame + 1) % clip.clips[name]), part]];
+}
+function smoothAt(name: "kick", along: number): Swing {
+  const [frame, part, long] = [Math.floor(along), along % 1, clip.clips[name]];
+  const shares = [(1 - part) ** 3, 3 * part ** 3 - 6 * part ** 2 + 4, -3 * part ** 3 + 3 * part ** 2 + 3 * part + 1, part ** 3];
+  return shares.map((share, slot) => [ROWS_FROM[name] + ((frame + slot - 1 + long) % long), share / 6] as const);
 }
 function betweenMarks(marks: readonly number[], value: number): readonly (readonly [mark: number, share: number])[] {
   const next = Math.max(1, marks.findIndex((mark, index) => index === marks.length - 1 || value <= mark));
@@ -38,7 +43,7 @@ export function clothIn({ share, walk, kick, roll, leap, low }: Worn): Swing {
   const has = (name: Clip): boolean => clip.clips[name] > 0;
   const rows: Swing = [
     ...(walk === undefined || !has("walk") ? [] : roundAt("walk", walk.along)),
-    ...(kick === undefined || !has("kick") ? [] : roundAt("kick", kick * clip.clips.kick)),
+    ...(kick === undefined || !has("kick") ? [] : smoothAt("kick", kick * clip.clips.kick)),
     ...(roll === undefined || !has("holds") ? [] : betweenMarks(CROUCHES, roll.crouch).flatMap(([row, high]) => betweenMarks(LEANS, roll.lean).map(([column, wide]) => [HOLDS_FROM.rolling + row * LEANS.length + column, high * wide] as const))),
     ...(leap === undefined || !has("holds") ? [] : betweenMarks([0, 1], leap).map(([row, own]) => [HOLDS_FROM.leaping + row, own] as const)),
     ...(low === undefined || !has("holds") ? [] : [[HOLDS_FROM.low, clamp(low / LOWEST, 0, 1)] as const]),

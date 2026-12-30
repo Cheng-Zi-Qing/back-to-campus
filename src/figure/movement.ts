@@ -24,10 +24,19 @@ const MOST_LEAN = 0.52;
 const STEP_ABSORBED = { from: 0.05, to: 0.8 } as const;
 const SPRING = { stiff: 120, damped: 15, perSpeed: 0.55, deepest: 0.3 } as const;
 const LEAPS_AFTER = 0.12;
+const LEFT_THE_KICK = 0.98;
+const STARTS_SOFTLY = 1.8;
 const PIVOT = new Vector3(0, 1.05, 0);
 const HALF_STANCE = 0.09;
 const FASTEST_FLIGHT = 45;
 const BOARD_IS_WHOLE = 0.6;
+
+type Eased = Readonly<{ at: number; pace: number }>;
+export function easedToward({ at, pace }: Eased, wanted: number, { quick, seconds }: Readonly<{ quick: number; seconds: number }>): Eased {
+  const [off, left] = [at - wanted, Math.exp(-quick * seconds)];
+  const pull = pace + quick * off;
+  return { at: wanted + (off + pull * seconds) * left, pace: (pace - quick * pull * seconds) * left };
+}
 
 type Placed = Pick<Stance, "place" | "turn" | "wheelRoll">;
 export const wheelsOf = ({ place, turn, wheelRoll }: Placed): Vector3[] =>
@@ -40,7 +49,8 @@ export type Walk = "recorded" | "computed";
 export function createMovement(groundUnder: GroundUnder, walk: Walk = "computed"): (moment: Moment) => Stance {
   const recorded = createRecordedWalk();
   let shares: Shares = { walk: 0, ride: 0, fly: 0, leap: 0, sideways: 1 };
-  let [phase, clock, facing, inAir, absorbed, low, sinking, lean] = [0, 0, 0, 0, 0, 0, 0, 0];
+  let paces: Shares = { walk: 0, ride: 0, fly: 0, leap: 0, sideways: 0 };
+  let [phase, clock, facing, inAir, absorbed, low, sinking, lean, kick] = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   let before: Place | undefined;
   let seat: BoardSeat | undefined;
   let velocity = new Vector3();
@@ -64,11 +74,14 @@ export function createMovement(groundUnder: GroundUnder, walk: Walk = "computed"
 
   function share({ motion: { way, hasBoard, isGrounded, kick, velocity: { x, z } }, seconds }: Moment): Shares {
     inAir = isGrounded || way === "hawk" ? 0 : inAir + seconds;
-    const toward = (name: keyof Shares, wanted: number, pace: number = EASE.share): number => damp(shares[name], wanted, pace, seconds);
-    return {
-      walk: toward("walk", clamp(Math.hypot(x, z) / 0.9, 0, 1)), ride: toward("ride", hasBoard ? 1 : 0), fly: toward("fly", way === "hawk" ? 1 : 0),
-      leap: toward("leap", inAir > LEAPS_AFTER ? 1 : 0), sideways: toward("sideways", hasBoard && kick === 0 ? 1 : 0, EASE.sideways),
+    const eased = (name: keyof Shares, wanted: number, pace: number = EASE.share): Eased => easedToward({ at: shares[name], pace: paces[name] }, wanted, { quick: pace * STARTS_SOFTLY, seconds });
+    const next = {
+      walk: eased("walk", clamp(Math.hypot(x, z) / 0.9, 0, 1)), ride: eased("ride", hasBoard ? 1 : 0), fly: eased("fly", way === "hawk" ? 1 : 0),
+      leap: eased("leap", inAir > LEAPS_AFTER ? 1 : 0), sideways: eased("sideways", hasBoard && kick === 0 ? 1 : 0, EASE.sideways),
     };
+    const only = (pick: keyof Eased): Shares => ({ walk: next.walk[pick], ride: next.ride[pick], fly: next.fly[pick], leap: next.leap[pick], sideways: next.sideways[pick] });
+    paces = only("pace");
+    return only("at");
   }
 
   function leanInto({ motion, seconds }: Moment): void {
@@ -90,6 +103,7 @@ export function createMovement(groundUnder: GroundUnder, walk: Walk = "computed"
     shares = share(moment);
     leanInto(moment);
     clock += seconds;
+    if (motion.kick > 0 || shares.sideways > LEFT_THE_KICK) kick = motion.kick;
     const speed = Math.hypot(motion.velocity.x, motion.velocity.z);
     const paced = Math.min(speed, 2.4);
     if (motion.way === "foot" && motion.isGrounded) phase = (phase + (speed * seconds) / cycleMeters(paced)) % 1;
@@ -109,7 +123,7 @@ export function createMovement(groundUnder: GroundUnder, walk: Walk = "computed"
     const pushing = PUSHES_AT.clone().applyQuaternion(turn).add(place);
     const pushesOn = motion.isGrounded ? groundNear(groundUnder, spot)(pushing.x, pushing.z) - pushing.y : 0;
     const onFoot = blendPoses(poseStanding({ seconds: clock, groundUnder: level, crouch: low }), walk === "recorded" ? recorded({ moved: motion.way === "foot" && motion.isGrounded ? speed * seconds : 0, speed: paced, groundUnder: level, crouch: low }) : poseWalking({ phase, speed: paced, groundUnder: level, crouch: low }), shares.walk);
-    const riding = shares.ride > 0.002 ? blendPoses(onFoot, poseRiding({ kick: motion.kick, speed: speed * BOARD.kickSeconds, sideways: shares.sideways, crouch: low, lean, across, pushesOn, seconds: clock }, BOARD.kickShare), shares.ride) : onFoot;
+    const riding = shares.ride > 0.002 ? blendPoses(onFoot, poseRiding({ kick, speed: speed * BOARD.kickSeconds, sideways: shares.sideways, crouch: low, lean, across, pushesOn, seconds: clock }, BOARD.kickShare), shares.ride) : onFoot;
     const leaping = shares.leap > 0.002 ? blendPoses(riding, poseLeaping(motion.velocity.y / 3), shares.leap * (1 - shares.ride)) : riding;
     const legsSwing = 0.1 + 0.32 * clamp(speed / FASTEST_FLIGHT, 0, 1);
     const pose = shares.fly > 0.002 ? blendPoses(leaping, poseFlying({ seconds: clock, swing: legsSwing, sideSwing: 0 }), shares.fly) : leaping;
@@ -118,7 +132,7 @@ export function createMovement(groundUnder: GroundUnder, walk: Walk = "computed"
     const [footed, ridden] = [(1 - shares.ride) * inRest, shares.ride * inRest];
     const cloth: Swing = [
       ...(walk === "recorded" ? clothIn({ share: footed * shares.walk, walk: { along: recorded.along() } }) : []), ...clothIn({ share: footed * (1 - shares.walk), low }),
-      ...clothIn({ share: ridden * (1 - shares.sideways), kick: motion.kick }), ...clothIn({ share: ridden * shares.sideways, roll: { lean, crouch: low } }), ...clothIn({ share: leaped * (1 - shares.fly), leap: motion.velocity.y / 3 }),
+      ...clothIn({ share: ridden * (1 - shares.sideways), kick }), ...clothIn({ share: ridden * shares.sideways, roll: { lean, crouch: low } }), ...clothIn({ share: leaped * (1 - shares.fly), leap: motion.velocity.y / 3 }),
     ];
     return { swing: cloth, pose, place, turn, riding: shares.ride, flying: shares.fly, deckRoll: boardRollOf(lean) + across, wheelRoll: leaning + across };
   };

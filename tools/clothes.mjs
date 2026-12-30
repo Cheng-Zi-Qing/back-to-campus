@@ -13,6 +13,7 @@ const isWithoutLayers = process.argv.includes("--without-layers");
 const pictures = asked("pictures");
 const REACH = 0.09;
 const CHANGES_FOR = 0.6;
+const SPARED = 10;
 const PRESSED_IN = 0.005;
 const FLESH_YIELDS = 0.03;
 const FACES_IT = -0.2;
@@ -225,7 +226,7 @@ for (const [run, { from, ledge = false, does }] of RUNS.entries()) {
   const solids = ledge ? [{ kind: "slab", from: { x: -60, y: DROP, z: 0 }, to: { x: LEDGE_TO, y: DROP, z: 0 }, width: 20 }] : [];
   const walker = await createCampusBody({ terrain: { area, heightAt: () => 0 }, solids, waterLevel: -100 });
   const move = createMovement((x, z, y) => walker.surfaceUnder({ x, y, z }), "recorded");
-  let [spot, heading, tick, before, last] = [walker.place(from), EAST, 0, undefined, undefined];
+  let [spot, heading, tick, before, earlier, last] = [walker.place(from), EAST, 0, undefined, undefined, undefined];
   for (const [wanted, seconds, { turns = 0, hops = false, ...keys }] of does) {
     for (let own = 0; own < seconds / TICK; own++, tick++) {
       heading += turns * TICK;
@@ -235,13 +236,13 @@ for (const [run, { from, ledge = false, does }] of RUNS.entries()) {
       const stance = move({ motion, spot, heading, seconds: TICK });
       body.take(stance.pose, stance.swing);
       const now = Float32Array.from(away);
-      const steps = before === undefined ? [] : Array.from({ length: (clothFrom.shorts + allShorts.length) }, (_, point) => Math.hypot(now[point * 4] - before[point * 4], now[point * 4 + 1] - before[point * 4 + 1], now[point * 4 + 2] - before[point * 4 + 2])).toSorted((one, other) => other - one);
-      before = now;
+      const changes = earlier === undefined ? [] : Array.from({ length: clothFrom.shorts + allShorts.length }, (_, point) => Math.hypot(...[0, 1, 2].map((axis) => now[point * 4 + axis] - 2 * before[point * 4 + axis] + earlier[point * 4 + axis]))).toSorted((one, other) => other - one);
+      [earlier, before] = [before, now];
       const name = motion.way === "board" && ON_FOOT.has(wanted) ? "brake on the board" : wanted;
       const landed = motion.landedAt > 1;
       const label = own * TICK < CHANGES_FOR && last !== undefined && last !== wanted ? `${last} > ${wanted}` : name;
       const looked = tick % LOOKED_AT_EVERY === 0 || landed;
-      seenMoments.push({ run, name: label, at: tick * TICK, way: motion.way, jump: (steps[10] ?? 0) * 100, ...(looked ? { ...measure(stance), stance } : {}) });
+      seenMoments.push({ run, name: label, at: tick * TICK, way: motion.way, jump: (changes[SPARED] ?? 0) * 100, ...(looked ? { ...measure(stance), stance } : {}) });
     }
     last = wanted;
   }
