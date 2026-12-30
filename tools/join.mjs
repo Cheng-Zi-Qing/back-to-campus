@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { textBefore } from "./joinBase.mjs";
 import { joinJson, joinText } from "./joinWork.mjs";
 
 const [schoolId, placeId] = process.argv.slice(2);
@@ -23,7 +24,7 @@ process.exitCode = left.length === 0 ? 0 : 1;
 function settleDocuments() {
   const here = (...words) => execFileSync("git", words, { encoding: "utf8", maxBuffer: 1 << 28 });
   for (const file of here("diff", "--name-only", "--diff-filter=U", "--", "*.md").split("\n").filter(Boolean)) {
-    const [base, ours, theirs] = [1, 2, 3].map((stage) => here("show", `:${stage}:${file}`));
+    const [base, ours, theirs] = [textBefore(here, file), ...[2, 3].map((stage) => here("show", `:${stage}:${file}`))];
     const { text, open } = joined(file, { base, ours, theirs });
     writeFileSync(file, text);
     if (open === 0) here("add", file);
@@ -32,7 +33,7 @@ function settleDocuments() {
 }
 
 function settle(file) {
-  const [base, ours, theirs] = [1, 2, 3].map((stage) => git("show", `:${stage}:${file}`));
+  const [base, ours, theirs] = [textBefore(git, file), ...[2, 3].map((stage) => git("show", `:${stage}:${file}`))];
   const { text, open } = joined(file, { base, ours, theirs });
   writeFileSync(join(school, file), text);
   if (open > 0) return false;
