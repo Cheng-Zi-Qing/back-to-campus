@@ -1,4 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
+import { withoutLoadingDocks } from "./loadingDocks.mjs";
+import { BUILDING_DECK } from "./oneWayFaults.mjs";
 
 const SAME_PLACE = 6;
 const AT_THE_ENTRANCE = 4;
@@ -12,6 +14,8 @@ export function knownWays(schoolId) {
 }
 
 export const entrancesOf = ({ buildings }) => buildings.flatMap(({ gates, doors }) => [...gates, ...doors]);
+
+export const withoutSeenEdges = (faults, docks) => withoutLoadingDocks(faults, docks, ({ detail }) => detail?.startsWith(BUILDING_DECK));
 
 export function openWays(seen, indoors, entrances = [], ground = EVERYWHERE) {
   const unproven = indoors.find(({ evidence }) => !evidence);

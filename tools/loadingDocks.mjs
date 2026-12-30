@@ -2,9 +2,9 @@ import { existsSync, readFileSync } from "node:fs";
 
 const SAME_EDGE = 1.5;
 
-export function withoutLoadingDocks(faults, docks) {
+export function withoutLoadingDocks(faults, docks, isDrop = ({ kind }) => kind === "ends in the air") {
   for (const { x, z, evidence } of docks) if ((evidence ?? "").trim() === "") throw new Error(`the loading dock at ${x},${z} has no evidence`);
-  return faults.filter(({ kind, x, z }) => kind !== "ends in the air" || !docks.some((dock) => Math.hypot(dock.x - x, dock.z - z) < SAME_EDGE));
+  return faults.filter((fault) => !isDrop(fault) || !docks.some((dock) => Math.hypot(dock.x - fault.x, dock.z - fault.z) < SAME_EDGE));
 }
 
 export function loadingDocksOf(schoolId) {

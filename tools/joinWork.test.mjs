@@ -30,6 +30,11 @@ describe("joining the work of two desks", () => {
     expect(joinText(conflict(['import { a, b } from "./new";'], ['import { a } from "./old";'], ['import { a, c } from "./old";'])).open).toBe(1);
   });
 
+  it("keeps the named texts that each side added, but not two texts for one name", () => {
+    expect(joinText(conflict(['    "Old A": "New A",'], [], ['    "Old B": "New B",']))).toEqual({ text: 'before\n    "Old A": "New A",\n    "Old B": "New B",\nafter', open: 0 });
+    expect(joinText(conflict(['    "Old A": "New A",'], [], ['    "Old A": "Other",'])).open).toBe(1);
+  });
+
   it("leaves a place open where both sides changed the same thing", () => {
     const both = conflict(["  height: 3,"], ["  height: 1,"], ["  height: 2,"]);
     expect(joinText(both)).toEqual({ text: both, open: 1 });

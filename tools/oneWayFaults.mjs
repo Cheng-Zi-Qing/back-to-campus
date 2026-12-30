@@ -1,6 +1,7 @@
 import { TICK } from "./physicsFaults.mjs";
 
 export const ONE_WAY = "free in one direction only";
+export const BUILDING_DECK = "deck of a building";
 export const TERRACE_EDGE = "edge of a terrace with another way up";
 const TRIED = new Set(["footway", "path", "steps", "pedestrian", "cycleway", "service"]);
 const STRIDE = 0.1;
@@ -33,7 +34,7 @@ const apart = (from, to) => Math.hypot(from.x - to.x, from.z - to.z);
 
 export function bothWays({ lines, decks }) {
   const mapped = lines.filter(({ kind, tunnel }) => TRIED.has(kind) && !tunnel).map(({ kind, width, points }) => ({ what: kind, width, points: points.map(([x, z]) => ({ x, z })) }));
-  const built = decks.filter(({ kind, isBed, points }) => isBed !== true && kind !== "rail" && points.length > 1).map(({ width, points }) => ({ what: "deck of a building", width, isDeck: true, startY: points[0].y, points: [beyond(points[1], points[0]), ...points, beyond(points.at(-2), points.at(-1))], leadIn: PAST_DECK }));
+  const built = decks.filter(({ kind, isBed, points }) => isBed !== true && kind !== "rail" && points.length > 1).map(({ width, points }) => ({ what: BUILDING_DECK, width, isDeck: true, startY: points[0].y, points: [beyond(points[1], points[0]), ...points, beyond(points.at(-2), points.at(-1))], leadIn: PAST_DECK }));
   return [...mapped, ...built];
 }
 
