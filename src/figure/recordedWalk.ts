@@ -17,14 +17,16 @@ const OWN_SPEED = clip.meters / clip.seconds;
 const STRIDE = { least: 0.45, most: 1.13 } as const;
 const EASED_OVER = 3;
 const FINENESS = 50;
+const FEET_WIDER = { left: -0.015, right: 0.015 } as const;
 
 function frameOf(numbers: readonly number[]): Frame {
   const at = (slot: number): number => requirePresent(numbers[slot], "number of a recorded pose") / clip.rounding;
   const place = (slot: number): Vector3 => new Vector3(at(slot), at(slot + 1), at(slot + 2));
   const turn = (index: number): Quaternion => new Quaternion(...([0, 1, 2, 3] as const).map((part) => at(TURNS_FROM + index * 4 + part)) as [number, number, number, number]).normalize();
+  const ankle = (side: Side, slot: number): Vector3 => place(slot).setX(at(slot) + FEET_WIDER[side]);
   return {
     hips: place(0), upper: Object.fromEntries(UPPER.map((bone, index) => [bone, turn(index)])) as UpperBody,
-    feet: { left: { ankle: place(3), turn: turn(UPPER.length), toes: at(9) }, right: { ankle: place(6), turn: turn(UPPER.length + 1), toes: at(10) } },
+    feet: { left: { ankle: ankle("left", 3), turn: turn(UPPER.length), toes: at(9) }, right: { ankle: ankle("right", 6), turn: turn(UPPER.length + 1), toes: at(10) } },
   };
 }
 
