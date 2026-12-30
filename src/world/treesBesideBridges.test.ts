@@ -28,6 +28,25 @@ describe("trees beside a bridge", () => {
     expect(clearOfBridges([tree(0)], [{ ...soil, points: deck.points }], groundAt)).toEqual([]);
   });
 
+  it("ends a floor where it ends, however wide it is", () => {
+    const hall: Deck = { ...deck, isFloor: true, width: 34 };
+    const beyondTheEnd = { ...tree(0), x: 36 };
+    expect(clearOfBridges([beyondTheEnd], [hall], groundAt)).toEqual([beyondTheEnd]);
+    expect(clearOfBridges([{ ...beyondTheEnd, x: 32 }], [hall], groundAt)[0]?.crownRadius).toBeCloseTo(1.7, 5);
+    expect(clearOfBridges([{ ...tree(20), x: 33 }], [hall], groundAt)[0]?.crownRadius).toBeCloseTo(Math.hypot(3, 3) - 0.3, 5);
+    expect(clearOfBridges([{ ...tree(16), x: 29 }], [hall], groundAt)).toEqual([]);
+  });
+
+  it("keeps the same distance from a floor whichever way it is laid", () => {
+    const across: Deck = { ...deck, isFloor: true, width: 60, points: [{ x: 0, y: 5, z: -17 }, { x: 0, y: 5, z: 17 }] };
+    const hall: Deck = { ...deck, isFloor: true, width: 34 };
+    const spot = fc.record({ x: fc.integer({ min: -45, max: 45 }), z: fc.integer({ min: -30, max: 30 }) });
+    fc.assert(fc.property(spot, ({ x, z }) => {
+      const [one, other] = [hall, across].map((floor) => clearOfBridges([{ ...tree(z), x }], [floor], groundAt)[0]?.crownRadius ?? 0);
+      return Math.abs((one ?? 0) - (other ?? 0)) < 1e-9;
+    }));
+  });
+
   it("never leaves leaves over a bridge", () => {
     const anyTree = fc.record({ x: fc.integer({ min: -40, max: 40 }), z: fc.integer({ min: -12, max: 12 }), height: fc.integer({ min: 3, max: 25 }), crownRadius: fc.integer({ min: 1, max: 9 }) });
     fc.assert(fc.property(fc.array(anyTree), (trees) => leavesOverBridges(clearOfBridges(trees, [deck], groundAt), [deck], groundAt).length === 0));

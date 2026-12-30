@@ -39,6 +39,17 @@ describe("stairwell", () => {
       }
     }
   });
+
+  it("makes the landings as deep as asked, and two meters without being asked", () => {
+    const LANDING = 1.7;
+    const depthOf = (asked: Readonly<{ landingDeep?: number }>): number => {
+      const corners = drawn((kit) => addStairwell(kit, { plot: PLOT, floors: [0, 3.4], landings: [LANDING], landingSide: "low", along: "x", slab: "concrete", rail: "steel", ...asked }), "concrete");
+      const acrossTheWell = corners.filter(({ y, z }) => Math.abs(y - LANDING) < 1e-5 && (z === 0 || z === 6));
+      return Math.max(...acrossTheWell.map(({ x }) => x));
+    };
+    expect(depthOf({})).toBeCloseTo(2, 5);
+    expect(depthOf({ landingDeep: 1.2 })).toBeCloseTo(1.2, 5);
+  });
 });
 
 describe("louver screen", () => {
