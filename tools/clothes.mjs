@@ -9,6 +9,7 @@ const [SHIRT, SHORTS] = [1, 2];
 const asked = (name) => process.argv.find((word) => word.startsWith(`--${name}=`))?.slice(name.length + 3);
 const LOOKED_AT_EVERY = Number(asked("every") ?? 8);
 const kept = asked("keep");
+const isWithoutLayers = process.argv.includes("--without-layers");
 const pictures = asked("pictures");
 const REACH = 0.09;
 const CHANGES_FOR = 0.6;
@@ -49,7 +50,7 @@ const textureOf = (material) => { const shader = { uniforms: {}, vertexShader: "
 const away = textureOf(swung);
 
 function drawnOf(geometries) {
-  const points = { rest: [], normal: [], bones: [], shares: [], on: [], by: [], kind: [] };
+  const points = { rest: [], normal: [], bones: [], shares: [], on: [], by: [], kind: [], behind: [] };
   const [faces, covers] = [[], []];
   for (const part of geometries) {
     const from = points.rest.length / 3;
@@ -57,7 +58,7 @@ function drawnOf(geometries) {
     const isShorts = Math.abs(worn) > 0.8 && Math.abs(worn) < 0.9;
     const cover = worn < 0 || by <= 0 ? 0 : isShorts ? SHORTS : worn > 0.95 ? SHIRT : 0;
     const add = (into, name) => { for (const value of part.getAttribute(name).array) into.push(value); };
-    add(points.rest, "position"); add(points.normal, "normal"); add(points.bones, "skinIndex"); add(points.shares, "skinWeight"); add(points.on, "aHungOn"); add(points.by, "aHungBy");
+    add(points.rest, "position"); add(points.normal, "normal"); add(points.bones, "skinIndex"); add(points.shares, "skinWeight"); add(points.on, "aHungOn"); add(points.by, "aHungBy"); add(points.behind, "aBehind"); if (isWithoutLayers) points.behind.fill(0);
     for (let corner = 0; corner < part.getAttribute("position").count; corner++) points.kind.push(worn);
     const own = [...part.getIndex().array];
     for (const corner of own) faces.push(corner + from);
@@ -150,12 +151,20 @@ function pressedIn(places) {
   return trunkSkin.map((point) => [turnsAround([0, 1, 2].map((axis) => places[point * 3 + axis] + normals[point * 3 + axis] * PRESSED_IN), places, skin.faces) > 0.5 && !isCrease(point, places, normals), areas[point] * 2]);
 }
 
+function isClothBeneath(face, places) {
+  const [a, b, c] = [0, 1, 2].map((turn) => new Vector3().fromArray(places, drawn.faces[face * 3 + turn] * 3));
+  const inward = b.clone().sub(a).cross(c.clone().sub(a)).normalize().negate();
+  return liesUnder({ place: a.add(b).add(c).divideScalar(3), way: inward, reach: SLEEVE.within * 2 }, { places, faces: (coveredBy[face] === SHIRT ? shirtOver : shortsOver).faces });
+}
+
 function shownIn(places) {
+  const beneath = new Map();
+  const isThrough = (face) => { if (!beneath.has(face)) beneath.set(face, isClothBeneath(face, places)); return beneath.get(face); };
   const sums = { skin: { most: 0 }, shorts: { most: 0 } };
   for (const at of VIEWS) {
-    const shown = comesThrough({ places, faces: drawn.faces, coveredBy, covers: drawn.covers }, viewFrom(at));
+    const shown = comesThrough({ places, faces: drawn.faces, coveredBy, covers: drawn.covers, behind: drawn.points.behind }, viewFrom(at));
     const [own, spots] = [{ skin: 0, shorts: 0 }, { skin: new Vector3(), shorts: new Vector3() }];
-    for (const faces of shown.values()) for (const [face, area] of faces) { const what = isShortsFace[face] ? "shorts" : "skin"; own[what] += area; spots[what].addScaledVector(new Vector3().fromArray(drawn.points.rest, drawn.faces[face * 3] * 3), area); }
+    for (const faces of shown.values()) for (const [face, area] of faces) { if (!isThrough(face)) continue; const what = isShortsFace[face] ? "shorts" : "skin"; own[what] += area; spots[what].addScaledVector(new Vector3().fromArray(drawn.points.rest, drawn.faces[face * 3] * 3), area); }
     for (const what of ["skin", "shorts"]) if (own[what] > sums[what].most) sums[what] = { most: own[what], at, spot: spots[what].divideScalar(own[what]) };
   }
   return sums;
@@ -258,7 +267,7 @@ const COLORS = { skin: [214, 160, 120], shorts: [225, 165, 30], shirt: [70, 72, 
 function paint(name, { stance }, at) {
   body.take(stance.pose, stance.swing);
   body.mesh.updateMatrixWorld(true);
-  const shape = { places: moved(drawn.points, hungAt, matrices()), faces: drawn.faces, coveredBy, covers: drawn.covers };
+  const shape = { places: moved(drawn.points, hungAt, matrices()), faces: drawn.faces, coveredBy, covers: drawn.covers, behind: drawn.points.behind };
   const colorOf = (face) => { const kind = Math.abs(drawn.points.kind[drawn.faces[face * 3]]); return kind === 0 ? COLORS.skin : Math.abs(kind - 0.85) < 0.01 ? COLORS.shorts : COLORS.shirt; };
   paintMoment(`${pictures}/${name}.png`, { shape, view: viewFrom(at), colorOf });
 }

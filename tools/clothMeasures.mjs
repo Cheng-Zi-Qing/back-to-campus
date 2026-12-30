@@ -47,14 +47,14 @@ function eachPixel(corners, { left, low, wide, high }, paint) {
   }
 }
 
-export function layersOf({ places, faces, coveredBy, covers }, view) {
+export function layersOf({ places, faces, coveredBy, covers, behind }, view) {
   const seen = seenBy(view, places);
   const frame = frameOf(seen);
   const nearest = new Float32Array(frame.wide * frame.high).fill(NONE);
   const nearestFace = new Int32Array(nearest.length).fill(-1);
   const cloths = [...new Set(covers)].filter((name) => name > 0);
   const over = new Map(cloths.map((name) => [name, new Float32Array(nearest.length).fill(NONE)]));
-  const cornerOf = (corner) => [seen[corner * 3], seen[corner * 3 + 1], seen[corner * 3 + 2]];
+  const cornerOf = (corner) => [seen[corner * 3], seen[corner * 3 + 1], seen[corner * 3 + 2] + (behind?.[corner] ?? 0)];
   for (let face = 0; face < faces.length / 3; face++) {
     const corners = [cornerOf(faces[face * 3]), cornerOf(faces[face * 3 + 1]), cornerOf(faces[face * 3 + 2])];
     if (cross(...corners) <= 0) continue;

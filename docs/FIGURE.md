@@ -133,10 +133,12 @@ Only walking is simulated so far. In kicking the back of the shirt rolled up to 
 |---|---|---|
 | Body in itself | the pose | skin more than 5 mm inside the body that is outside when standing; where neighbours fold at a joint, flesh yields 30 mm |
 | Arm in clothes | the pose | forearm or hand more than 2 mm inside the shirt or the shorts |
-| Skin or shorts show | what is drawn | area seen in front of the cloth that should cover it, the worst of 24 views |
+| Skin or shorts show | what is drawn (`layers.ts`) | area seen in front of the cloth that should cover it, with that cloth right beneath it; the worst of 24 views |
 | Tail stands out | the simulation | share of the free hem behind that hangs more than 40 degrees from down |
 | Sleeve in side | the pose, then the simulation | share of the sleeve that is inside the side of the shirt |
 | Cloth jumps | how clips are mixed | the way a point goes against the body from one picture to the next |
+
+The clothes have an order: shirt before shorts before skin. Each point carries how far it is drawn behind its place (3 cm for a layer, fading out where the skin is bare), away from the eye, so that nothing moves in the picture and only the order changes. With the same cloth this took the shorts that show from 56 to 3 cm2. Pushing cloth outward move by move never ended, because mixing two clips brings the crossing back. `--without-layers` measures the cloth itself.
 
 `--crouch=0.3` puts the person into the deepest crouch, where the belly runs into the thighs: it has to fail, or the measure has become too kind. No move in the game goes that deep.
 

@@ -3,12 +3,14 @@ import type { BufferGeometry, DataTexture } from "three";
 import { CLOTH_ROW } from "./swungCloth";
 
 export const WORN = "aWorn";
+export const BEHIND = "aBehind";
 const HUNG = { on: "aHungOn", by: "aHungBy" } as const;
 const KINDS = { skin: 0, shoe: 0.25, print: 0.4, draped: 1, shorts: 0.85, knit: 1 } as const satisfies Readonly<Record<string, number>>;
 export type Kind = keyof typeof KINDS;
 
 export function worn(kind: Kind, part: BufferGeometry, looks: "out" | "in" = "out"): BufferGeometry {
   const { count } = part.getAttribute("position");
+  if (!part.hasAttribute(BEHIND)) part.setAttribute(BEHIND, new Float32BufferAttribute(new Float32Array(count), 1));
   if (!part.hasAttribute(HUNG.on)) for (const name of [HUNG.on, HUNG.by]) part.setAttribute(name, new Float32BufferAttribute(new Float32Array(count * 3), 3));
   return part.setAttribute(WORN, new Float32BufferAttribute(Array.from({ length: count }, () => (looks === "in" ? -KINDS[kind] : KINDS[kind])), 1));
 }
@@ -18,6 +20,10 @@ export function hungOn(part: BufferGeometry, held: readonly Held[]): BufferGeome
   const three = (pick: 0 | 1): readonly number[] => held.flatMap((own) => [0, 1, 2].map((slot) => own[slot]?.[pick] ?? 0));
   return part.setAttribute(HUNG.on, new Float32BufferAttribute(three(0), 3)).setAttribute(HUNG.by, new Float32BufferAttribute(three(1), 3));
 }
+
+const DRAWN_BEHIND = /* glsl */ `
+vec4 behindIt = vec4(mvPosition.xyz * (1.0 + ${BEHIND} / max(length(mvPosition.xyz), 0.1)), 1.0);
+gl_Position = projectionMatrix * behindIt;`;
 
 const PASSED_ON = "varying vec3 vRest;\nvarying float vWorn;";
 const NOISE = /* glsl */ `
@@ -61,8 +67,9 @@ export function wornMaterial(swungCloth: DataTexture): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 1 });
   material.onBeforeCompile = (shader) => {
     shader.uniforms["swungCloth"] = { value: swungCloth };
-    shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>\nattribute float ${WORN};\nattribute vec3 ${HUNG.on};\nattribute vec3 ${HUNG.by};\nuniform highp sampler2D swungCloth;\n${PASSED_ON}`)
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>\nattribute float ${WORN};\nattribute float ${BEHIND};\nattribute vec3 ${HUNG.on};\nattribute vec3 ${HUNG.by};\nuniform highp sampler2D swungCloth;\n${PASSED_ON}`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>\ntransformed += swungAway;\nvRest = position;\nvWorn = abs(${WORN});`)
+      .replace("#include <project_vertex>", `#include <project_vertex>${DRAWN_BEHIND}`)
       .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>\n${SWUNG}`);
     shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>\n${PASSED_ON}\n${NOISE}`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${COLORED}`)
