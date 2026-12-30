@@ -2,13 +2,12 @@ import array
 import json
 import os
 import sys
+from collections import Counter
 
 import bpy
-from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from clothStuff import IN_MOTION, STUFF, collides, is_cloth, is_cut_as, with_groups
+from clothStuff import IN_MOTION, collides, is_cloth, is_cut_as, pressing, with_groups
 
 folder = sys.argv[sys.argv.index("--") + 1]
 read = lambda name: json.load(open(os.path.join(folder, f"{name}.json")))
@@ -16,9 +15,8 @@ clip = read("clip")
 LAST = clip["last"]
 TORN_ABOVE = 1.9
 PC2_HEAD = 32
-NO_ROOM_WITHIN = STUFF["apart"] * 2
-SAME_SPOT_WITHIN = 0.05
 LOOKS_AT = 20
+PRESSED_FOR = 0.5
 
 for one in list(bpy.data.objects):
     bpy.data.objects.remove(one)
@@ -45,17 +43,14 @@ def moving(name, without=()):
 
 def pressed_together(own):
     count, slots = len(own["places"]), clip["keeps"][:: max(1, len(clip["keeps"]) // LOOKS_AT)]
-    middle_of = lambda places, face: sum((places[corner] for corner in face), Vector()) / len(face)
-    still = [Vector(place) for place in own["places"]]
-    middles = [middle_of(still, face) for face in own["faces"]]
-    found = set()
+    seen = Counter()
     for slot in slots:
         flat = array.array("f")
         with open(os.path.join(folder, "skin.pc2"), "rb") as file:
             file.seek(PC2_HEAD + slot * count * 12)
             flat.frombytes(file.read(count * 12))
-        tree = BVHTree.FromPolygons([flat[at:at + 3] for at in range(0, len(flat), 3)], own["faces"], epsilon=NO_ROOM_WITHIN)
-        found |= {one for one, other in tree.overlap(tree) if (middles[one] - middles[other]).length > SAME_SPOT_WITHIN}
+        seen.update(pressing([flat[at:at + 3] for at in range(0, len(flat), 3)], own["faces"]))
+    found = {face for face, times in seen.items() if times >= PRESSED_FOR * len(slots)}
     print("MADE", len(found), "of", len(own["faces"]), "faces of the skin press on each other and stop no cloth", flush=True)
     return found
 

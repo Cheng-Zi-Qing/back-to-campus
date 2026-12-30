@@ -1,6 +1,19 @@
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
 STUFF = {"quality": 10, "mass": 0.35, "stretch": 40, "compress": 40, "shear": 8, "bending_damped": 0.5, "bending": 4, "air": 2.5, "apart": 0.004, "edging_stiff": 60, "ribbed_tighter": 0.1}
 IN_MOTION = {**STUFF, "quality": 30, "bending": 15, "compress": 10}
 FRICTION = 1
+TWO_LAYERS_NEED = 0.016
+FACES_THE_OTHER = -0.3
+
+
+def pressing(places, faces):
+    tree = BVHTree.FromPolygons(places, faces)
+    middles = [sum((Vector(places[corner]) for corner in face), Vector()) / len(face) for face in faces]
+    ways = [(Vector(places[face[1]]) - Vector(places[face[0]])).cross(Vector(places[face[2]]) - Vector(places[face[0]])).normalized() for face in faces]
+    near = ((one, other) for one, middle in enumerate(middles) for _, _, other, _ in tree.find_nearest_range(middle, TWO_LAYERS_NEED) if (middles[other] - middle).dot(ways[one]) > 0)
+    return {spot for one, other in (*tree.overlap(tree), *near) if ways[one].dot(ways[other]) < FACES_THE_OTHER for spot in (one, other)}
 
 
 def is_cloth(piece, frames, stuff=STUFF):

@@ -9,7 +9,7 @@ import numpy
 from bl_ext.blender_org.mpfb.services.humanservice import HumanService
 from bl_ext.blender_org.mpfb.services.targetservice import TargetService
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from clothStuff import IN_MOTION, collides, is_cloth, is_cut_as, with_groups
+from clothStuff import IN_MOTION, collides, is_cloth, is_cut_as, pressing, with_groups
 from shirtPattern import cut_shirt, edging_at, seam_lines
 from shortsPattern import cut_shorts, is_turned_up
 from mathutils import Matrix, Quaternion, Vector
@@ -409,7 +409,17 @@ def shortest(pose, start):
     return {name: (turned if turned.dot(start[name][0]) >= 0 else -turned, place) for name, (turned, place) in pose.items()}
 
 
-def without_hands(body):
+def pressed_in_standing(body):
+    scene.frame_set(POSED_AT)
+    standing_places = settled(body)
+    scene.frame_set(1)
+    found = pressing(standing_places, [tuple(polygon.vertices) for polygon in body.data.polygons])
+    print("MADE", len(found), "faces of the skin press on each other in standing and stop no cloth", flush=True)
+    return found
+
+
+def holding_the_cloth(body):
+    pressed = pressed_in_standing(body)
     bare = body.copy()
     bare.data = body.data.copy()
     bare.name = "body without hands"
@@ -418,6 +428,8 @@ def without_hands(body):
     held = {vertex.index for vertex in body.data.vertices if sum(one.weight for one in vertex.groups if one.group in below) > 0.5}
     shape = bmesh.new()
     shape.from_mesh(bare.data)
+    shape.faces.ensure_lookup_table()
+    bmesh.ops.delete(shape, geom=[shape.faces[index] for index in pressed], context="FACES_ONLY")
     bmesh.ops.delete(shape, geom=[vertex for vertex in shape.verts if vertex.index in held], context="VERTS")
     shape.to_mesh(bare.data)
     shape.free()
@@ -438,7 +450,7 @@ shirt = make_shirt(body, shorts)
 take_pose(raised, (1, HELD_UNTIL))
 take_pose(shortest(standing, raised), (POSED_AT,))
 scene.frame_set(1)
-collides(without_hands(body))
+collides(holding_the_cloth(body))
 shorts.modifiers.new("follows", "ARMATURE").object = rig
 is_cloth(shorts, (1, SETTLED_AT), IN_MOTION)
 is_cloth(shirt, (1, SETTLED_AT))
