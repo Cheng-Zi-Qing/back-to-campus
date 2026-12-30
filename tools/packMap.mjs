@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { constants, gzipSync } from "node:zlib";
+import { groupOf, groupStarts, GROUPS, HEADER_BYTES, writeGroupSizes } from "../src/world/packedHeights.ts";
 
-const FORMAT = "4";
+const FORMAT = "5";
 const HALF_CELL = 0.5;
 const WAYS_TO_SQUEEZE = [constants.Z_DEFAULT_STRATEGY, constants.Z_RLE].map((strategy) => ({ level: 9, memLevel: 9, strategy }));
 
@@ -12,11 +13,17 @@ export function packHeights(levels, columns) {
     const corner = index % columns === 0 || index < columns ? 0 : levels[index - columns - 1];
     return level - left - above + corner;
   });
-  const packed = new Uint8Array(levels.length * 2);
-  steps.forEach((step, index) => {
-    const folded = (step << 1) ^ (step >> 15);
-    packed[index] = folded & 0xff;
-    packed[levels.length + index] = (folded >> 8) & 0xff;
+  const folded = Uint16Array.from(steps, (step) => (step << 1) ^ (step >> 15));
+  const groups = Uint8Array.from(folded, (_, index) => groupOf(folded, index, columns));
+  const packed = new Uint8Array(HEADER_BYTES + levels.length * 2);
+  const sizes = new Array(GROUPS).fill(0);
+  for (const group of groups) sizes[group]++;
+  writeGroupSizes(packed, sizes);
+  const next = groupStarts(packed);
+  folded.forEach((step, index) => {
+    const place = HEADER_BYTES + next[groups[index]]++;
+    packed[place] = step & 0xff;
+    packed[levels.length + place] = step >> 8;
   });
   return packed;
 }
