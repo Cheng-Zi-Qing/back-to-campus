@@ -2,7 +2,7 @@ import { requirePresent } from "../invariant";
 import type { Deck } from "../world/bridges";
 import { addPlane } from "./curvedBands";
 import type { FacadeMaterial, Kit } from "./facade";
-import { offsetPath, quadsGeometry } from "./parts";
+import { northSideEastward, offsetPath, quadsGeometry } from "./parts";
 import type { PlanPoint } from "./parts";
 
 export type KerbedBed = Readonly<{ outline: readonly PlanPoint[]; groundAt: (spot: PlanPoint) => number; high: number; thick: number; kerb?: FacadeMaterial; soil?: FacadeMaterial; isDraped?: boolean }>;
@@ -12,7 +12,8 @@ const STRIP = 1;
 const DRAPED_EVERY = 0.5;
 const INSIDE = 1e-4;
 
-export function addKerbedBed(kit: Kit, { outline, groundAt, high, thick, kerb = "concrete", soil = "darkTimber", isDraped = false }: KerbedBed): void {
+export function addKerbedBed(kit: Kit, { outline: corners, groundAt, high, thick, kerb = "concrete", soil = "darkTimber", isDraped = false }: KerbedBed): void {
+  const outline = northSideEastward(corners);
   const inner = offsetPath(outline, true, -thick);
   const topAt = (spot: PlanPoint): number => groundAt(spot) + high;
   const corner = (path: readonly PlanPoint[], index: number, lift: number): readonly [number, number, number] => {

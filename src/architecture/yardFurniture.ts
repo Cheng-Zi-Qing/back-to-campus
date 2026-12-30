@@ -4,7 +4,7 @@ import { addBox } from "./facade";
 import type { FacadeMaterial, Kit } from "./facade";
 import { requirePresent } from "../invariant";
 import type { Ring } from "../world/rings";
-import { facadeFrame, offsetPath, placedIn, sweepGeometry } from "./parts";
+import { facadeFrame, northSideEastward, offsetPath, placedIn, sweepGeometry } from "./parts";
 import type { FacadeFrame, PlanPoint } from "./parts";
 
 export type YardSpot = Readonly<{ x: number; z: number; ground: number; turn?: number }>;
@@ -93,7 +93,8 @@ export function addBikeHoop(kit: Kit, spot: YardSpot): void {
   for (const x of [0, wide]) kit.add(METAL, new CylinderGeometry(tube, tube, high - wide / 2 + SUNK, 6), placedIn(frame, x, spot.ground + (high - wide / 2 - SUNK) / 2, 0));
 }
 
-export function bedRims(outline: readonly PlanPoint[]): Ring[] {
+export function bedRims(corners: readonly PlanPoint[]): Ring[] {
+  const outline = northSideEastward(corners);
   const inner = offsetPath(outline, true, -BED.thick);
   const cornerOf = (path: readonly PlanPoint[], index: number): readonly [number, number] => {
     const { x, z } = requirePresent(path[index % outline.length], "bed corner");
@@ -122,7 +123,8 @@ export function addWaveRack(kit: Kit, spot: YardSpot & Readonly<{ hoops: number;
   }
 }
 
-export function addRaisedBed(kit: Kit, { outline, ground, top, wall }: RaisedBed): void {
+export function addRaisedBed(kit: Kit, { outline: corners, ground, top, wall }: RaisedBed): void {
+  const outline = northSideEastward(corners);
   kit.add(wall, sweepGeometry({ path: outline, closed: true, profile: [{ out: 0, y: ground - SUNK }, { out: 0, y: top }, { out: -BED.thick, y: top }, { out: -BED.thick, y: top - BED.soil }] }));
   addPlane(kit, { outline, height: top - BED.soil, material: "darkTimber", facing: "up" });
 }
