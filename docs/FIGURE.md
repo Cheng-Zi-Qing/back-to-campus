@@ -125,6 +125,20 @@ After changing the body, the clothes or `clips/walk.json`, make them again, in t
 
 Only walking is simulated so far. In kicking the back of the shirt rolled up to the shoulder blades; `kick` and `holds` stay empty until that is solved.
 
+### One table for the clothes
+
+`pnpm clothes` is the judge of the clothes. It presses real keys in the real physics, takes what the game draws, and measures every move and the first 0.6 s of every change from one move to the next. `--pictures=<folder>` paints the worst moments, with what comes through in pink: look at them before believing a number.
+
+| Fault | Whose work | Measured as |
+|---|---|---|
+| Body in itself | the pose | skin more than 5 mm inside the body that is outside when standing |
+| Skin or shorts show | what is drawn | area seen in front of the cloth that should cover it, the worst of 24 views |
+| Tail stands out | the simulation | share of the free hem behind that hangs more than 40 degrees from down |
+| Sleeve in side | the pose, then the simulation | share of the sleeve that is inside the side of the shirt |
+| Cloth jumps | how clips are mixed | the way a point goes against the body from one picture to the next |
+
+The limits are estimates, not measurements of real clothes. Each fault is put right in the one place named here; when the same fault stays after two attempts, look one row higher and turn no number further. The table does not see light and shade: patches under the arm that come from the sun are the work of `bodyShade.test.ts`.
+
 `swungCloth.test.ts` fails when the cloth belongs to another body, jumps, or lets shorts or arms through the shirt or a thigh through the shorts. What went wrong on the way:
 
 - A solver that throws cloth away has points on top of each other (cuts for stripes) or cloth pinched between arm and chest: merge the points, hold the pinched seams
