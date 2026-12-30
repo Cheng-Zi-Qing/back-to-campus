@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { comesThrough, liesUnder, normalsAndAreas, turnsAround, viewFrom } from "./clothMeasures.mjs";
+import { comesThrough, liesUnder, loopsOf, normalsAndAreas, raggedness, turnsAround, viewFrom } from "./clothMeasures.mjs";
 import { paintMoment } from "./clothPicture.mjs";
 import { startLoader } from "./craftedParts.mjs";
 
@@ -23,7 +23,7 @@ const TAIL = { high: 0.03, behind: 0.06, above: 0.09, onTheSeat: 0.035, lifted: 
 const SLEEVE = { from: 0.05, within: 0.03, deeper: 0.002 };
 const LIMITS = {
   body: { name: "body in itself", unit: "cm2", most: 5, digits: 0 }, arms: { name: "arm in clothes", unit: "cm2", most: 1, digits: 1 }, skin: { name: "skin shows", unit: "cm2", most: 0.3, digits: 1 }, shorts: { name: "shorts show", unit: "cm2", most: 0.3, digits: 1 },
-  tail: { name: "tail stands out", unit: "%", most: 10, digits: 0 }, sleeve: { name: "sleeve in side", unit: "%", most: 1, digits: 1 }, jump: { name: "cloth jumps", unit: "cm", most: 3, digits: 1 },
+  tail: { name: "tail stands out", unit: "%", most: 10, digits: 0 }, hem: { name: "ragged hem", unit: "%", most: 10, digits: 0 }, sleeve: { name: "sleeve in side", unit: "%", most: 1, digits: 1 }, jump: { name: "cloth jumps", unit: "cm", most: 3, digits: 1 },
 };
 
 const EAST = -Math.PI / 2;
@@ -126,6 +126,7 @@ const allShorts = pointsWhere(shorts, () => true);
 const lowest = Math.min(...pointsWhere(shirt, () => true).map((point) => shirt.rest[point * 3 + 1]));
 const allShirt = pointsWhere(shirt, () => true);
 const tail = pointsWhere(shirt, (_, y, z) => y < lowest + TAIL.high && z > TAIL.behind).map((hem) => ({ hem, above: allShirt.reduce((best, point) => { const off = Math.hypot(shirt.rest[point * 3] - shirt.rest[hem * 3], shirt.rest[point * 3 + 1] - shirt.rest[hem * 3 + 1] - TAIL.above, shirt.rest[point * 3 + 2] - shirt.rest[hem * 3 + 2]); return off < best.off ? { off, point } : best; }, { off: 9 }).point }));
+const hemLoop = loopsOf(shirt.rest, shirt.faces).filter((loop) => loop.every((corner) => shirt.rest[corner * 3 + 1] < lowest + 0.1)).toSorted((one, other) => other.length - one.length)[0];
 const isOfArm = (point) => ARMS.has(shirt.bones[point * 4]);
 const side = allShirt.filter((point) => !isOfArm(point));
 const sleeve = allShirt.filter((point) => isOfArm(point) && nearestOf(shirt.rest, point, shirt.rest, side).far > SLEEVE.from);
@@ -210,7 +211,7 @@ function measure(stance) {
   const bare = moved(skin, () => STILL, moves);
   const arms = armsInCloth(bare, { shirtAt, shortsAt });
   const pressed = pressedIn(bare).reduce((sum, [isIn, own], index) => sum + (isIn && !atRest.has(index) ? own : 0), 0);
-  return { body: pressed * 1e4, arms: arms * 1e4, skin: shown.skin.most * 1e4, shorts: shown.shorts.most * 1e4, tail: tailOut(shirtAt, shortsAt, down), sleeve: sleeveInSide(shirtAt), seen: shown };
+  return { body: pressed * 1e4, arms: arms * 1e4, skin: shown.skin.most * 1e4, shorts: shown.shorts.most * 1e4, tail: tailOut(shirtAt, shortsAt, down), hem: raggedness(shirtAt, hemLoop) * 100, sleeve: sleeveInSide(shirtAt), seen: shown };
 }
 
 const seenMoments = [];

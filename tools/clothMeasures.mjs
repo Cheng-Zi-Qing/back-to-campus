@@ -96,6 +96,33 @@ export function turnsAround(spot, places, faces) {
   return turns / (2 * Math.PI);
 }
 
+export function loopsOf(places, faces) {
+  const spotOf = (corner) => [0, 1, 2].map((axis) => places[corner * 3 + axis].toFixed(4)).join();
+  const edges = new Map();
+  for (let from = 0; from < faces.length; from += 3) for (const [one, other] of [[0, 1], [1, 2], [2, 0]]) {
+    const ends = [faces[from + one], faces[from + other]];
+    const name = ends.map(spotOf).toSorted().join("|");
+    edges.set(name, edges.has(name) ? undefined : ends);
+  }
+  const next = new Map([...edges.values()].filter(Boolean).map(([one, other]) => [spotOf(one), other]));
+  const loops = [];
+  while (next.size > 0) {
+    const loop = [];
+    let [name] = next.keys();
+    while (next.has(name)) { const corner = next.get(name); next.delete(name); loop.push(corner); name = spotOf(corner); }
+    loops.push(loop);
+  }
+  return loops;
+}
+
+const EVENED_OVER = 4;
+export function raggedness(places, loop) {
+  const at = loop.map((corner) => new Vector3().fromArray(places, corner * 3));
+  const evened = at.map((_, index) => Array.from({ length: EVENED_OVER * 2 + 1 }, (_unused, off) => at[(index + off - EVENED_OVER + at.length) % at.length]).reduce((sum, place) => sum.add(place), new Vector3()).divideScalar(EVENED_OVER * 2 + 1));
+  const longOf = (line) => line.reduce((sum, place, index) => sum + place.distanceTo(line[(index + 1) % line.length]), 0);
+  return longOf(at) / longOf(evened) - 1;
+}
+
 export function normalsAndAreas(places, faces) {
   const [normals, areas] = [new Float32Array(places.length), new Float32Array(places.length / 3)];
   const [a, b, c, one, other] = Array.from({ length: 5 }, () => new Vector3());

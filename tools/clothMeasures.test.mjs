@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { comesThrough, liesUnder, turnsAround, viewFrom } from "./clothMeasures.mjs";
+import { comesThrough, liesUnder, loopsOf, raggedness, turnsAround, viewFrom } from "./clothMeasures.mjs";
 
 const CLOTH = 1;
 const FRONT = viewFrom({ around: 0, up: 0 });
@@ -34,5 +34,17 @@ describe("where a point is", () => {
     const point = { place: new Vector3(0.5, 0.4, 0.9), way: new Vector3(0, 0, 1) };
     expect(liesUnder({ ...point, reach: 0.2 }, cube)).toBe(true);
     expect(liesUnder({ ...point, reach: 0.05 }, cube)).toBe(false);
+  });
+});
+
+describe("a hem", () => {
+  const ring = (jag) => Array.from({ length: 60 }, (_, index) => { const turn = (index / 60) * Math.PI * 2; return [Math.cos(turn) * 0.2, index % 2 === 0 ? jag : 0, Math.sin(turn) * 0.2]; }).flat();
+  const loop = Array.from({ length: 60 }, (_, index) => index);
+  it("is found as the open edge of the cloth", () => {
+    expect(loopsOf(plate(0.1, 0), TWO).map((own) => own.toSorted())).toEqual([[0, 1, 2, 3]]);
+  });
+  it("is ragged when it goes up and down from thread to thread, and not when it is even", () => {
+    expect(raggedness(ring(0), loop)).toBeLessThan(0.05);
+    expect(raggedness(ring(0.02), loop)).toBeGreaterThan(0.3);
   });
 });

@@ -26,6 +26,7 @@ const SPRING = { stiff: 120, damped: 15, perSpeed: 0.55, deepest: 0.3 } as const
 const LEAPS_AFTER = 0.12;
 const LEFT_THE_KICK = 0.98;
 const STARTS_SOFTLY = 1.8;
+const CLOTH_FOLLOWS = 25;
 const PIVOT = new Vector3(0, 1.05, 0);
 const HALF_STANCE = 0.09;
 const FASTEST_FLIGHT = 45;
@@ -51,6 +52,7 @@ export function createMovement(groundUnder: GroundUnder, walk: Walk = "computed"
   let shares: Shares = { walk: 0, ride: 0, fly: 0, leap: 0, sideways: 1 };
   let paces: Shares = { walk: 0, ride: 0, fly: 0, leap: 0, sideways: 0 };
   let [phase, clock, facing, inAir, absorbed, low, sinking, lean, kick] = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  let clothLow: Eased = { at: 0, pace: 0 };
   let before: Place | undefined;
   let seat: BoardSeat | undefined;
   let velocity = new Vector3();
@@ -62,6 +64,7 @@ export function createMovement(groundUnder: GroundUnder, walk: Walk = "computed"
     absorbed = damp(absorbed - (isStep ? rise : 0), 0, EASE.stairs, seconds);
     sinking += (motion.landedAt * SPRING.perSpeed - (low * SPRING.stiff + sinking * SPRING.damped) * seconds);
     low = clamp(low + sinking * seconds, 0, SPRING.deepest);
+    clothLow = easedToward(clothLow, low, { quick: CLOTH_FOLLOWS, seconds });
     before = spot;
   }
 
@@ -131,8 +134,8 @@ export function createMovement(groundUnder: GroundUnder, walk: Walk = "computed"
     const inRest = (1 - leaped) * (1 - shares.fly);
     const [footed, ridden] = [(1 - shares.ride) * inRest, shares.ride * inRest];
     const cloth: Swing = [
-      ...(walk === "recorded" ? clothIn({ share: footed * shares.walk, walk: { along: recorded.along() } }) : []), ...clothIn({ share: footed * (1 - shares.walk), low }),
-      ...clothIn({ share: ridden * (1 - shares.sideways), kick }), ...clothIn({ share: ridden * shares.sideways, roll: { lean, crouch: low } }), ...clothIn({ share: leaped * (1 - shares.fly), leap: motion.velocity.y / 3 }),
+      ...(walk === "recorded" ? clothIn({ share: footed * shares.walk, walk: { along: recorded.along() } }) : []), ...clothIn({ share: footed * (1 - shares.walk), low: clothLow.at }),
+      ...clothIn({ share: ridden * (1 - shares.sideways), kick }), ...clothIn({ share: ridden * shares.sideways, roll: { lean, crouch: clothLow.at } }), ...clothIn({ share: leaped * (1 - shares.fly), leap: motion.velocity.y / 3 }),
     ];
     return { swing: cloth, pose, place, turn, riding: shares.ride, flying: shares.fly, deckRoll: boardRollOf(lean) + across, wheelRoll: leaning + across };
   };

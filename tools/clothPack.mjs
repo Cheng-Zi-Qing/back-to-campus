@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { Matrix4, Vector3 } from "three";
+import { BufferGeometry, Matrix4, Vector3 } from "three";
 import { startLoader } from "./craftedParts.mjs";
 
 const [folder, target] = process.argv.slice(2);
@@ -9,6 +9,9 @@ const SHAPES = 30;
 const COLLAR_FADES = 0.035;
 const MEETS_OVER = 12;
 const FULL = 127;
+const SHORTS_UNDER_SHIRT = 0.022;
+const BESIDE_THE_HEM = 0.03;
+const LOOKS_WITHIN = 0.05;
 const CLIPS = ["walk", "kick", "holds"];
 const server = await startLoader();
 const load = (name) => server.ssrLoadModule(`/src/figure/${name}.ts`);
@@ -32,6 +35,29 @@ function swungAt({ name, index }, { swung, slot }) {
 const collar = [...new Set(man.pieces.shirt.faces.rib)].map((corner) => cloth[corner].rest);
 const eased = (share) => share * share * (3 - 2 * share);
 const freed = cloth.map(({ name, rest }) => (name === "shirt" && rest.y > 1.4 ? eased(Math.min(1, Math.min(...collar.map((place) => place.distanceTo(rest))) / COLLAR_FADES)) : 1));
+const shirtFaces = Object.values(man.pieces.shirt.faces).flat();
+const cellOf = ({ x, y, z }) => [x, y, z].map((value) => Math.floor(value / LOOKS_WITHIN));
+const AROUND = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z])));
+function shortsUnderShirt(places) {
+  const [shirt, shorts] = [places.slice(0, countOf("shirt")), places.slice(countOf("shirt"))];
+  const shape = new BufferGeometry().setFromPoints(shirt).setIndex(shirtFaces);
+  shape.computeVertexNormals();
+  const cells = new Map();
+  shirt.forEach((place, index) => { const name = cellOf(place).join(); cells.set(name, [...(cells.get(name) ?? []), index]); });
+  const out = new Vector3();
+  const tucked = shorts.map((place) => {
+    const [x, y, z] = cellOf(place);
+    const near = AROUND.flatMap(([right, up, back]) => cells.get([x + right, y + up, z + back].join()) ?? []);
+    const closest = near.reduce((best, index) => { const away = shirt[index].distanceTo(place); return away < best.away ? { index, away } : best; }, { away: LOOKS_WITHIN });
+    if (closest.index === undefined) return place;
+    out.fromBufferAttribute(shape.getAttribute("normal"), closest.index);
+    const off = place.clone().sub(shirt[closest.index]);
+    const under = -off.dot(out);
+    const aside = off.addScaledVector(out, under).length();
+    return under >= SHORTS_UNDER_SHIRT ? place : place.clone().addScaledVector(out, -(SHORTS_UNDER_SHIRT - under) * (1 - eased(Math.min(1, aside / BESIDE_THE_HEM))));
+  });
+  return [...shirt, ...tucked];
+}
 const turn = new Matrix4();
 function awayIn(pose, swungTo) {
   body.take(pose);
@@ -39,10 +65,11 @@ function awayIn(pose, swungTo) {
   const { bones, boneInverses } = body.mesh.skeleton;
   const moves = BONES.map((_, index) => new Matrix4().multiplyMatrices(bones[index].matrixWorld, boneInverses[index]));
   const row = new Float32Array(cloth.length * 3);
+  const places = shortsUnderShirt(cloth.map((spot) => swungAt(spot, swungTo)));
   cloth.forEach((spot, index) => {
     turn.elements.fill(0);
     for (let slot = 0; slot < spot.held.length; slot += 2) { const own = moves[spot.held[slot]].elements; for (let cell = 0; cell < 16; cell++) turn.elements[cell] += (own[cell] * spot.held[slot + 1]) / man.sharesOf; }
-    swungAt(spot, swungTo).applyMatrix4(turn.invert()).sub(spot.rest).multiplyScalar(freed[index]).toArray(row, index * 3);
+    places[index].applyMatrix4(turn.invert()).sub(spot.rest).multiplyScalar(freed[index]).toArray(row, index * 3);
   });
   return row;
 }
