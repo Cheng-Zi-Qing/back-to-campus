@@ -14,6 +14,15 @@ describe("packed heights", () => {
     }));
   });
 
+  it("keep the steps of calm ground apart from those of rough ground", () => {
+    const [across, down] = [64, 64];
+    const isRough = (index) => index % across >= across / 2;
+    const levels = Int16Array.from({ length: across * down }, (_, index) => (isRough(index) ? (index * 7919) % 211 : 50));
+    const lows = packHeights(levels, across).slice(-levels.length * 2, -levels.length);
+    const calm = lows.slice(0, (across / 2 - 2) * down);
+    expect(calm.filter((byte) => byte !== 0).length).toBeLessThan(across);
+  });
+
   it("turn an even slope into almost nothing but zeros", () => {
     const slope = Int16Array.from({ length: COLUMNS * 40 }, (_, index) => 100 + 3 * (index % COLUMNS) + 5 * Math.floor(index / COLUMNS));
     expect(packHeights(slope, COLUMNS).filter((byte) => byte !== 0).length).toBeLessThan(COLUMNS + 42);

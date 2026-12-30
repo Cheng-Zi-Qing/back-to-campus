@@ -177,3 +177,10 @@ Data files come through `src/assets/fetchSteadily.ts`, parts of the program load
 - `ground.png` is no photo: each channel holds the distance to the edge of a walk, a road or a track, and 128 is the edge. As a lossy picture its colors are stored at half size, and the walk to Old Capitol, 143 in the middle, came back as 120: lawn. 6.9% of the walks and 25.7% of the rails were lost
 - The small one is now lossless and holds only what is drawn from it: distances up to 2 m, in steps of 25 cm (`near_edges` in `factory/pack_pictures.py`). 2.0% of the walks and 1.0% of the rails are lost, and it is smaller than before (425 KB, 462 KB before)
 - `factory/lost_ways.py` compares it with the whole picture, and `pnpm site` stops when more than 4% of the walks, roads or rails turn to lawn
+
+## The heights before the first view (2026-12-30)
+
+- The heights of the ground and the roofs are a third of the first download. They are stored as steps from their neighbours, in four groups by how rough the ground beside them is (`src/world/packedHeights.ts`): ground 2.63 to 2.43 MB, roofs 1.12 to 1.05 MB, and the ground comes back byte for byte. Unpacking the ground takes about 40 ms instead of 20
+- Four other rules for guessing a height from its neighbours were tried, and other settings of gzip: all came out larger. Without losing anything there is little left to gain here
+- Heights in steps of 3 cm would bring the ground to 1.91 MB, with errors up to 1 cm. Not done: a low sun could show the steps on the lawns as terraces. Look at a sunset before trying it
+- The first view now needs 10.004 MB, the limit is 10. The code of the crafted buildings is 0.88 MB of that and grows with every building, so the next gain is there: load what stands far from the start after the first view
