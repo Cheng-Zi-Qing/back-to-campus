@@ -101,6 +101,10 @@ class MeasuredStreets(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "99"):
             with_measured_streets(self.elements, [{"way": 99, "tags": {}, "evidence": "photo"}])
 
+    def test_refuses_a_way_that_is_corrected_twice_since_the_later_entry_would_hide_the_earlier(self):
+        with self.assertRaisesRegex(ValueError, "more than once.*7"):
+            with_measured_streets(self.elements, [{"way": 7, "path": [[0, 0], [5, 0]], "evidence": "lawn"}, {"way": 7, "path": [[0, 0], [9, 0]], "evidence": "yard"}])
+
 
 class UsualRoadSurface(unittest.TestCase):
     usual = {"surface": "concrete", "evidence": "Street View"}
