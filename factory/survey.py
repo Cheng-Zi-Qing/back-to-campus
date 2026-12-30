@@ -258,6 +258,9 @@ def tarred_part(lots, poured, asked):
 
 
 def with_measured_streets(elements, fixes):
+    repeated = sorted(way for way, times in Counter(fix["way"] for fix in fixes).items() if times > 1)
+    if repeated:
+        raise ValueError(f"streetFixes corrects a way more than once, join the entries into one: {repeated}")
     tags_of = {fix["way"]: fix.get("tags", {}) for fix in fixes}
     missing = tags_of.keys() - {element["id"] for element in elements if element["type"] == "way"}
     if missing:
