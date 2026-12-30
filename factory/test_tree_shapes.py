@@ -45,6 +45,13 @@ class TreeShapes(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "2, 0"):
             planted_spots([(0, 0)], {"addedTrees": [{"x": 2, "z": 0}]})
 
+    def test_a_planted_tree_within_reach_of_a_felled_one_is_refused(self):
+        with self.assertRaisesRegex(ValueError, r"felledTrees at 2, 0 also takes the tree addedTrees plants at 4, 0"):
+            planted_spots([], {"addedTrees": [{"x": 4, "z": 0}], "felledTrees": [{"x": 2, "z": 0}]})
+
+    def test_a_planted_tree_beyond_the_reach_of_a_felled_one_stands(self):
+        self.assertEqual(planted_spots([], {"addedTrees": [{"x": 5, "z": 0}], "felledTrees": [{"x": 2, "z": 0}]}), [(5, 0)])
+
     def test_a_school_without_planted_trees_keeps_its_map(self):
         self.assertEqual(planted_spots([(0, 0)], {"knownTrees": []}), [(0, 0)])
 

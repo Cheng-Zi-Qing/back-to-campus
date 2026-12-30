@@ -16,6 +16,7 @@ SMALLEST_SHOWN = 2.0
 CROWN_CORE = 0.8
 HIGHEST_BASE = 0.7
 SAME_TREE = 5
+FELLED_REACH = 2.5
 SEEN_SIZES = ("height", "crownRadius", "crownBase")
 
 
@@ -67,6 +68,9 @@ def planted_spots(mapped, school):
         spot = (entry["x"], entry["z"])
         if any(math.dist(spot, other) < SAME_TREE / 2 for other in spots):
             raise ValueError(f"addedTrees plants a tree where one already stands: {entry['x']}, {entry['z']}")
+        taker = next((gone for gone in school.get("felledTrees", []) if math.dist(spot, (gone["x"], gone["z"])) <= FELLED_REACH), None)
+        if taker:
+            raise ValueError(f"felledTrees at {taker['x']}, {taker['z']} also takes the tree addedTrees plants at {entry['x']}, {entry['z']}: keep them more than {FELLED_REACH} m apart")
         spots.append(spot)
     return spots
 
