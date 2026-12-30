@@ -86,6 +86,25 @@ export function excuseFor(unseen: readonly UnseenDoor[], spot: Readonly<{ x: num
   return excuse.reason;
 }
 
+export const CHECKLIST = { sides: ["East side", "South side", "West side", "North side"], states: ["done", "simplified", "guessed", "missing"], fewestParts: 10 } as const;
+
+const partRows = (checklist: string): readonly (readonly string[])[] =>
+  checklist.split("\n").filter((line) => line.startsWith("|") && !line.startsWith("|--") && !line.startsWith("| Part")).map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
+
+export function checklistFaults(checklist: string): readonly string[] {
+  const { sides, states, fewestParts } = CHECKLIST;
+  const headings = checklist.split("\n").filter((line) => line.startsWith("## ")).join();
+  const rows = partRows(checklist);
+  return [
+    ...sides.filter((side) => !headings.includes(side)).map((side) => `no heading for the ${side}`),
+    ...(rows.length < fewestParts ? [`${rows.length} parts listed, at least ${fewestParts} are needed`] : []),
+    ...rows.flatMap(([part = "", evidence = "", state = ""]) => [
+      ...(evidence === "" ? [`${part}: no evidence`] : []),
+      ...(states.some((known) => known === state) ? [] : [`${part}: state "${state}" is not one of ${states.join(", ")}`]),
+    ]),
+  ];
+}
+
 export function openStates(checklist: string): OpenPart[] {
   return checklist.split("\n").reduce<Readonly<{ side: string; parts: OpenPart[] }>>(({ side, parts }, row) => {
     if (row.startsWith("## ")) return { side: row.slice(3).trim(), parts };

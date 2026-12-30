@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Probe } from "../architecture/openingProbe";
-import { doorFault, excuseFor, floorsAt, inwardAt, laneFault, lanesIntoWall, leadsIndoors, openStates, unfinishedParts, vehicleFault, walksIntoWall } from "./buildingChecks";
+import { checklistFaults, doorFault, excuseFor, floorsAt, inwardAt, laneFault, lanesIntoWall, leadsIndoors, openStates, unfinishedParts, vehicleFault, walksIntoWall } from "./buildingChecks";
 import type { LinkLine } from "./links";
 
 const ring = [[0, 0], [20, 0], [20, 10], [0, 10]] as const;
@@ -103,5 +103,15 @@ describe("reading a checklist", () => {
     const row = (part: string, state: string): string => `| ${part} | D | ${state} | note |\n`;
     const text = `## East side\n${row("Iron fence", "missing")}${row("Dark doorway", "simplified")}${row("Small windows", "guessed")}${row("Architrave", "guessed")}${row("Arch", "done")}`;
     expect(unfinishedParts(openStates(text)).map(({ part }) => part)).toEqual(["Iron fence", "Dark doorway", "Small windows"]);
+  });
+
+  it("says at once which side has no heading, which row has no evidence or state, and that parts are too few", () => {
+    const rows = (count: number, row: string): string => `${row}\n`.repeat(count);
+    const done = "| Window | D | done |  |";
+    const sides = "## East side: the wing\n## South side\n## West side\n## North side\n";
+    expect(checklistFaults(`${sides}${rows(10, done)}`)).toEqual([]);
+    expect(checklistFaults(`${sides.replace("## West side", "## West end")}${rows(10, done)}`)).toEqual(["no heading for the West side"]);
+    expect(checklistFaults(`${sides}${rows(9, done)}`)).toEqual(["9 parts listed, at least 10 are needed"]);
+    expect(checklistFaults(`${sides}${rows(10, done)}| Roof |  | done |  |\n| Wall | D | finished |  |\n`)).toEqual(["Roof: no evidence", 'Wall: state "finished" is not one of done, simplified, guessed, missing']);
   });
 });

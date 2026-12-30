@@ -1,7 +1,7 @@
 import { Box3, CanvasTexture, InstancedMesh, MeshStandardMaterial, Texture, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { isInsideRing } from "./rings";
-import { createRetainingWalls, retainingWallDecks, retainingWallRings, withFilledGround } from "./retainingWalls";
+import { createRetainingWalls, retainingWallDecks, retainingWallObstacles, retainingWallRings, withFilledGround } from "./retainingWalls";
 import type { RetainingWall } from "./retainingWalls";
 
 const texture = new Texture();
@@ -54,5 +54,13 @@ describe("retaining walls", () => {
 
   it("add nothing when a school has none", () => {
     expect(createRetainingWalls([], look).children).toEqual([]);
+  });
+});
+
+describe("retaining walls as obstacles", () => {
+  it("know how high each piece reaches", () => {
+    const obstacles = retainingWallObstacles([wall]);
+    expect(obstacles.map(({ ring }) => ring)).toEqual(retainingWallRings([wall]));
+    expect(obstacles.every(({ top }) => top === 4)).toBe(true);
   });
 });

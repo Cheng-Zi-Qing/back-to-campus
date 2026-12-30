@@ -67,24 +67,26 @@ function inspect(building) {
     ...doors.map((spot) => { const fault = checks.doorFault(BESIDE_DOOR.flatMap((along) => probesAt(spot, along))); const excuse = fault === null ? null : checks.excuseFor(unseenDoors, spot); return { spot, kind: "door", fault: excuse === null ? fault : null, excuse }; }),
   ];
   const checklist = `schools/${schoolId}/references/${placeOf(building)?.id}.md`;
-  return { building, isBuilt: parts.size > 0, entries, sign: signNote(building), open: existsSync(checklist) ? checks.openStates(readFileSync(checklist, "utf8")) : null };
+  const text = existsSync(checklist) ? readFileSync(checklist, "utf8") : null;
+  return { building, isBuilt: parts.size > 0, entries, sign: signNote(building), open: text === null ? null : checks.openStates(text), gaps: text === null ? [] : checks.checklistFaults(text) };
 }
 
 const say = (text) => process.stdout.write(`${text}\n`);
 const reports = chosen.map(inspect);
-for (const { building, isBuilt, entries, sign, open } of reports) {
+for (const { building, isBuilt, entries, sign, open, gaps } of reports) {
   const faults = entries.filter(({ fault }) => fault !== null);
   const unseen = entries.filter(({ excuse }) => (excuse ?? null) !== null);
   const count = (state) => open?.filter((part) => part.state === state).length ?? 0;
   say(`${building.name ?? `${placeOf(building)?.name}, part ${building.id}`}: ${isBuilt ? `${entries.length - faults.length - unseen.length} of ${entries.length} mapped ways in are open${unseen.length === 0 ? "" : `, ${unseen.length} not seen on any picture`}` : "NOT CHECKED, no build function"}${sign}, ${open === null ? "no checklist" : `simplified ${count("simplified")}, guessed ${count("guessed")}, missing ${count("missing")}`}`);
   if (isBuilt) for (const { spot, kind, fault } of faults) say(`  ${kind} ${at(spot)}  ${fault}`);
+  for (const gap of gaps) say(`  checklist  ${gap}`);
   if (wanted !== undefined) for (const { spot, excuse } of unseen) say(`  not seen ${at(spot)}  ${excuse}`);
   if (wanted !== undefined) for (const { side, part, state, missing } of open ?? []) say(`  ${state}  ${side} ${part}  ${missing}`);
 }
 const todo = reports.map(({ building, open }) => ({ place: placeOf(building), parts: checks.unfinishedParts(open ?? []) })).filter(({ place, parts }) => place !== undefined && parts.length > 0);
 const unfinished = [...new Map(todo.map(({ place, parts }) => [place.id, `${place.name}: ${parts.length} parts still to do: ${parts.map(({ side, part }) => `${side} ${part}`).join("; ")}`])).values()];
 for (const line of unfinished) say(`UNFINISHED ${line}`);
-const isPassed = wanted === undefined || (unfinished.length === 0 && reports.every(({ isBuilt, entries, sign, open }) => isBuilt && open !== null && sign === "" && entries.every(({ fault }) => fault === null)));
+const isPassed = wanted === undefined || (unfinished.length === 0 && reports.every(({ isBuilt, entries, sign, open, gaps }) => isBuilt && open !== null && gaps.length === 0 && sign === "" && entries.every(({ fault }) => fault === null)));
 say(isPassed ? "PASSED" : "NOT PASSED");
 if (!isPassed) process.exitCode = 1;
 await server.close();

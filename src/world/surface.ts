@@ -10,14 +10,16 @@ import { distanceToRing } from "./segments";
 const BODY_RADIUS = 0.45;
 const STEP_UP_METERS = 1.4;
 const RAIL_BODY = 0.25;
+const WELL_ABOVE = 2.5;
 const RAIL_REACH = { below: 0.7, above: 1.2 } as const;
 
-export type Obstacle = Readonly<{ ring: Ring; level?: number; open?: readonly Ring[] }>;
+export type Obstacle = Readonly<{ ring: Ring; level?: number; top?: number; open?: readonly Ring[] }>;
 
 export function createWalkWorld(terrain: HeightGrid, obstacles: readonly Obstacle[], decks: readonly Deck[]): WalkWorld {
-  const bounded = obstacles.map(({ ring, level, open = [] }) => ({
+  const bounded = obstacles.map(({ ring, level, top, open = [] }) => ({
     ring,
     level,
+    top,
     open,
     west: Math.min(...ring.map(([x]) => x)) - BODY_RADIUS,
     east: Math.max(...ring.map(([x]) => x)) + BODY_RADIUS,
@@ -29,7 +31,7 @@ export function createWalkWorld(terrain: HeightGrid, obstacles: readonly Obstacl
   const around = [[BODY_RADIUS, 0], [-BODY_RADIUS, 0], [0, BODY_RADIUS], [0, -BODY_RADIUS]] as const;
   return {
     isBlocked: (x, z, fromY) => {
-      const near = obstaclesNear(x, z).filter(({ west, east, north, south }) => x > west && x < east && z > north && z < south);
+      const near = obstaclesNear(x, z).filter(({ west, east, north, south, top }) => !isWellAbove(fromY, top) && x > west && x < east && z > north && z < south);
       return near.some(({ ring, level, open }) => (level === undefined ? around.some(([dx, dz]) => isInsideRing(ring, x + dx, z + dz) && !open.some((way) => isInsideRing(way, x + dx, z + dz))) : isAtRail(fromY, level) && distanceToRing(ring, [x, z]) < RAIL_BODY));
     },
     surfaceAt: (x, z, fromY) => {
@@ -39,6 +41,8 @@ export function createWalkWorld(terrain: HeightGrid, obstacles: readonly Obstacl
     },
   };
 }
+
+const isWellAbove = (fromY: number, top: number | undefined): boolean => top !== undefined && Number.isFinite(fromY) && fromY > top + WELL_ABOVE;
 
 const isAtRail = (fromY: number, level: number): boolean => fromY > level - RAIL_REACH.below && fromY < level + RAIL_REACH.above;
 
