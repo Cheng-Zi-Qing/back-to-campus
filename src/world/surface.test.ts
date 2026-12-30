@@ -44,3 +44,22 @@ describe("walking beside water", () => {
     expect(createWalkWorld(flat, [], [deck]).surfaceAt(16.5, 10, 0)).toBeCloseTo(-0.15, 5);
   });
 });
+
+describe("a wall that ends below a bridge", () => {
+  const TOP = -1;
+  const wall = [[14, 15], [14.3, 15], [14.3, 25], [14, 25]] as const;
+  const over = createWalkWorld(terrain, [{ ring: wall, top: TOP }], [{ ...bridge, points: bridge.points.map((point) => ({ ...point, y: 3 })) }]);
+
+  it("does not stop who walks on the bridge", () => {
+    expect(over.isBlocked(14.1, 20, 3)).toBe(false);
+  });
+
+  it("stops who comes from its foot or stands on its edge", () => {
+    expect(over.isBlocked(14.1, 20, -5)).toBe(true);
+    expect(over.isBlocked(14.1, 20, TOP)).toBe(true);
+  });
+
+  it("is still taken ground when nobody says from what height", () => {
+    expect(over.isBlocked(14.1, 20, Number.POSITIVE_INFINITY)).toBe(true);
+  });
+});

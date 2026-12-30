@@ -419,7 +419,7 @@ A building is done, and may be called "done", only when all four of these pass:
 
 | Command | Pass criterion |
 |---|---|
-| `pnpm building:check <school> <place>` | `PASSED`. It does not pass if the checklist has `missing`, or if doors, windows, entrances or passages are only `simplified` or `guessed` |
+| `pnpm building:check <school> <place>` | `PASSED`. It does not pass if the checklist has `missing`, if doors, windows, entrances or passages are only `simplified` or `guessed`, if one of the headings `East side`, `South side`, `West side`, `North side` is not there, or if a part has no evidence or no state |
 | `pnpm proportions <school> <place>` | `PASSED` |
 | `pnpm inspect <school> <place> <folder>` | `PASSED`, all four sides have side-by-side pictures from the same camera position as the photos, and the eight questions have been answered one by one |
 | `pnpm check` | exit code 0 |

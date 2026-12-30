@@ -57,8 +57,10 @@ export function withFilledGround(terrain: HeightGrid, walls: readonly RetainingW
   return { ...terrain, heightAt: (x, z) => fills.reduce((height, fill) => Math.max(height, fill(x, z) ?? height), terrain.heightAt(x, z)) };
 }
 
-export const retainingWallRings = (walls: readonly RetainingWall[]): Ring[] =>
-  walls.flatMap((wall) => spans(stationsOf(wall)).map(([from, to]) => [planAt(from, 0), planAt(to, 0), planAt(to, THICKNESS), planAt(from, THICKNESS)]));
+export const retainingWallObstacles = (walls: readonly RetainingWall[]): readonly Readonly<{ ring: Ring; top: number }>[] =>
+  walls.flatMap((wall) => spans(stationsOf(wall)).map(([from, to]) => ({ ring: [planAt(from, 0), planAt(to, 0), planAt(to, THICKNESS), planAt(from, THICKNESS)], top: Math.max(from.top, to.top) })));
+
+export const retainingWallRings = (walls: readonly RetainingWall[]): Ring[] => retainingWallObstacles(walls).map(({ ring }) => ring);
 
 const planAt = ({ x, z, back }: Station, depth: number): readonly [number, number] => [x + back[0] * depth, z + back[1] * depth];
 const spotAt = (station: Station, depth: number, y: number): Spot => [planAt(station, depth)[0], y, planAt(station, depth)[1]];
