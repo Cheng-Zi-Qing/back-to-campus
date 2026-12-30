@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { FacadeMaterial } from "./facade";
 import { addKerbedBed, bedFloors, floorsInside } from "./kerbedBed";
 import { createMeshKit } from "./meshKit";
+import { bedRims } from "./yardFurniture";
 
 const outline = [{ x: 0, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 10 }, { x: 0, z: 10 }];
 const slope = ({ z }: Readonly<{ z: number }>): number => 2 - z / 10;
@@ -27,6 +28,24 @@ describe("bed with a kerb on sloping ground", () => {
     expect(soil.max.x).toBeCloseTo(3.8);
     expect(soil.max.y).toBeLessThan(kerb.max.y);
     expect(kerb.min.y).toBeLessThan(1);
+  });
+});
+
+describe("a bed whose corners are listed the other way round", () => {
+  it("keeps the soil inside the kerb all the same", () => {
+    const kit = createMeshKit<FacadeMaterial>();
+    addKerbedBed(kit, { outline: outline.toReversed(), groundAt: slope, high: 0.12, thick: 0.2 });
+    const built = kit.build();
+    const soil = new Box3().setFromBufferAttribute(built.get("darkTimber")?.getAttribute("position") as never);
+    expect([soil.min.x, soil.max.x, soil.min.z, soil.max.z].map((edge) => Number(edge.toFixed(3)))).toEqual([0.2, 3.8, 0.2, 9.8]);
+  });
+
+  it("gives the same rims to walk against", () => {
+    const reach = (rings: ReturnType<typeof bedRims>): readonly number[] => {
+      const spots = rings.flat();
+      return [Math.min(...spots.map(([x]) => x)), Math.max(...spots.map(([x]) => x)), Math.min(...spots.map(([, z]) => z)), Math.max(...spots.map(([, z]) => z))];
+    };
+    expect(reach(bedRims(outline.toReversed()))).toEqual(reach(bedRims(outline)));
   });
 });
 

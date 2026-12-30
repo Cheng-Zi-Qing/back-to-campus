@@ -132,6 +132,14 @@ function roundedSweep(geometry: BufferGeometry, edges: readonly PathEdge[], prof
   return geometry;
 }
 
+export function northSideEastward(outline: readonly PlanPoint[]): readonly PlanPoint[] {
+  const doubleArea = outline.reduce((sum, { x, z }, index) => {
+    const before = requirePresent(outline.at(index - 1), "corner before");
+    return sum + before.x * z - x * before.z;
+  }, 0);
+  return doubleArea < 0 ? outline.toReversed() : outline;
+}
+
 export function offsetPath(path: readonly PlanPoint[], closed: boolean, distance: number): PlanPoint[] {
   const normalAfter = (index: number): PlanPoint | null => {
     if (!closed && (index < 0 || index >= path.length - 1)) return null;
