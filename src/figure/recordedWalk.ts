@@ -6,6 +6,7 @@ import { hipsWithinReach, standOn } from "./poses";
 import type { UpperBody } from "./poses";
 import type { Pose, Side } from "./skeleton";
 import { JOINT } from "./skeleton";
+import { softSinks } from "./softSink";
 
 type Step = Readonly<{ moved: number; speed: number; groundUnder: Readonly<Record<Side, number>>; crouch?: number }>;
 type Frame = Readonly<{ hips: Vector3; feet: Readonly<Record<Side, Foot>>; upper: UpperBody }>;
@@ -59,12 +60,7 @@ export function createRecordedWalk(): RecordedWalk {
       const { hips, feet, upper } = stretched(frame, stride);
       return hips.y - hipsWithinReach({ hips, feet, hipsTurn: upper.hips });
     });
-    const near = Array.from({ length: EASED_OVER * 2 + 1 }, (_, index) => index - EASED_OVER);
-    const around = (values: readonly number[], index: number): readonly number[] => near.map((off) => values[(index + off + values.length) % values.length] ?? 0);
-    const bells = near.map((off) => 1 + Math.cos((off / (EASED_OVER + 1)) * Math.PI));
-    const weights = bells.map((bell) => bell / bells.reduce((sum, value) => sum + value, 0));
-    const widest = over.map((_, index) => Math.max(...around(over, index)));
-    const soft = widest.map((_, index) => around(widest, index).reduce((sum, value, slot) => sum + value * (weights[slot] ?? 0), 0));
+    const soft = softSinks(over, EASED_OVER);
     sunkBy.set(stride, soft);
     return soft;
   }

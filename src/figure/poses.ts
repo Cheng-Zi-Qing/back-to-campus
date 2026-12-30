@@ -3,6 +3,7 @@ import { cycleMeters, feetOf, gaitOf } from "./gait";
 import type { Foot } from "./gait";
 import { FOOT, hipJoint, JOINT, LEG, signOf, turnBy } from "./skeleton";
 import type { Bone, Pose, Side } from "./skeleton";
+import { softSinks } from "./softSink";
 
 export { cycleMeters, footOfStep } from "./gait";
 export { turnBy } from "./skeleton";
@@ -17,7 +18,7 @@ const LONGEST_REACH = 0.997;
 const AHEAD = new Vector3(0, 0, -1);
 const ARM_SWING = { middle: -0.05, reach: 0.4, other: 0.9, late: 0.015, bend: 0.2, bendMore: 0.2, elbowLate: 0.07, wrist: 0.16, wristLate: 0.13, out: 0.105 } as const;
 export const DECK_TOP = 0.115;
-const KICK = { from: -0.12, to: 0.52, aside: 0.17, reach: 0.64 } as const;
+const KICK = { from: -0.24, to: 0.4, aside: 0.17, reach: 0.64 } as const;
 export const PUSHES_AT = new Vector3(KICK.aside, 0, (KICK.from + KICK.to) / 2);
 
 export function poseWalking({ phase, speed, groundUnder, crouch = 0 }: Readonly<{ phase: number; speed: number; groundUnder: Readonly<Record<Side, number>>; crouch?: number }>): Pose {
@@ -88,20 +89,19 @@ function onDeck(z: number, { yaw, roll }: Readonly<{ yaw: number; roll: number }
 const PALMS_DOWN = 1.6;
 const SITS = { faces: -1.12, back: 0.08, backWithCrouch: 0.42, hinge: 0.35, hingeWithCrouch: 1.7, neck: 0.2, neckWithCrouch: 0.9, head: 0.17, headWithCrouch: 0.7, low: 0.1 } as const;
 
-export function poseRiding({ kick, speed, sideways, crouch, lean, seconds, across = 0, pushesOn = 0 }: Riding, kickShare: number): Pose {
+function rode({ kick, speed, sideways, crouch, lean, seconds, across = 0, pushesOn = 0 }: Riding, { kickShare, sunk }: Readonly<{ kickShare: number; sunk: number }>): Stood {
   const roll = boardRollOf(lean) + across;
   const pushed = kickingFoot(kick, { speed, share: kickShare });
-  const reachDown = pushed.lift === 0 ? 1 : 0;
   const front: Foot = onDeck(lerp(STANDS.pushing, STANDS.front, sideways), { yaw: lerp(-0.12, -1.1, sideways), roll });
   const kicked: Foot = { ankle: new Vector3(KICK.aside, JOINT.ankle + pushesOn + pushed.lift + 0.055 * -Math.min(0, pushed.pitch), pushed.z), turn: turnBy(pushed.pitch), toes: Math.max(0, -pushed.pitch) * (1 - smoothstep(pushed.lift, 0, TOES_LEAVE)) };
   const rested: Foot = onDeck(STANDS.back, { yaw: -1.42, roll });
   const back: Foot = { ankle: kicked.ankle.clone().lerp(rested.ankle, sideways), turn: kicked.turn.clone().slerp(rested.turn, sideways), toes: (kicked.toes ?? 0) * (1 - sideways) };
   back.ankle.y += Math.sin(sideways * Math.PI) * 0.1;
-  const low = lerp(0.1 + 0.035 * reachDown, SITS.low + 0.012 * Math.min(speed, 9), sideways) + crouch;
+  const low = lerp(0.1 + Math.max(0, sunk - crouch), SITS.low + 0.012 * Math.min(speed, 9), sideways) + crouch;
   const drift = Math.sin(seconds * 1.9) * 0.05;
   const push = Math.sin(kick * Math.PI * 2) * (1 - sideways);
   const seat = new Vector3(0, 0, 1).applyQuaternion(turnBy(0, SITS.faces)).multiplyScalar(SITS.back + SITS.backWithCrouch * crouch);
-  return poseOf({
+  return stoodOf({
     trunk: {
       hips: new Vector3(lerp(0.045, seat.x, sideways), JOINT.hips + DECK_TOP - low, lerp(-0.08, seat.z, sideways)),
       hipsTurn: turnBy(lerp(-0.44, -SITS.hinge - crouch * SITS.hingeWithCrouch, sideways), lerp(0, SITS.faces, sideways), lerp(0.04, 0, sideways)),
@@ -114,6 +114,38 @@ export function poseRiding({ kick, speed, sideways, crouch, lean, seconds, acros
       right: { forward: lerp(0.15 + 0.55 * push, 0.16 + crouch * 0.5, sideways), out: lerp(0.24, 0.5 - drift + lean * 0.6 + crouch * 0.5, sideways), bend: lerp(0.65, 0.55, sideways), palmDown: PALMS_DOWN * sideways },
     },
   });
+}
+
+const KICK_LOOKED_AT = 136;
+const KICK_EASED_OVER = 36;
+const KICK_SPARE = 0.003;
+const SPEEDS_APART = 0.25;
+const kickSinks = new Map<string, readonly number[]>();
+
+function sinksOfKick(speed: number, kickShare: number): readonly number[] {
+  const near = Math.round(speed / SPEEDS_APART) * SPEEDS_APART;
+  const name = `${near} ${kickShare}`;
+  const known = kickSinks.get(name);
+  if (known !== undefined) return known;
+  const over = Array.from({ length: KICK_LOOKED_AT }, (_, moment) => {
+    const { hips, feet, upper } = rode({ kick: moment / KICK_LOOKED_AT, speed: near, sideways: 0, crouch: 0, lean: 0, seconds: 0 }, { kickShare, sunk: 0 });
+    return Math.max(0, hips.y - hipsWithinReach({ hips, feet, hipsTurn: upper.hips })) + KICK_SPARE;
+  });
+  const soft = softSinks(over, KICK_EASED_OVER);
+  kickSinks.set(name, soft);
+  return soft;
+}
+
+function sunkAt(kick: number, sinks: readonly number[]): number {
+  const [moment, share] = [Math.floor(kick * sinks.length), (kick * sinks.length) % 1];
+  const at = (off: number): number => sinks[(moment + off + sinks.length) % sinks.length] ?? 0;
+  const [before, from, to, after] = [at(-1), at(0), at(1), at(2)];
+  return ((1 - share) ** 3 * before + (3 * share ** 3 - 6 * share ** 2 + 4) * from + (-3 * share ** 3 + 3 * share ** 2 + 3 * share + 1) * to + share ** 3 * after) / 6;
+}
+
+export function poseRiding(riding: Riding, kickShare: number): Pose {
+  const sunk = riding.sideways === 1 ? 0 : sunkAt(riding.kick, sinksOfKick(riding.speed, kickShare));
+  return standOn(rode(riding, { kickShare, sunk }));
 }
 
 export function poseFlying({ seconds, swing, sideSwing }: Readonly<{ seconds: number; swing: number; sideSwing: number }>): Pose {
@@ -137,14 +169,16 @@ export function poseLeaping(rising: number): Pose {
   });
 }
 
-function poseOf({ trunk: { hips, hipsTurn, spine, chest, neck, head }, feet, arms, knees = AHEAD }: Shape): Pose {
+function stoodOf({ trunk: { hips, hipsTurn, spine, chest, neck, head }, feet, arms, knees = AHEAD }: Shape): Stood {
   const armOf = (side: Side): Partial<Record<Bone, Quaternion>> => {
     const { forward, out, twist = 0.25, bend, inward = 0, wrist = 0, palmDown = 0 } = arms[side];
     const rolled = turnBy(0, signOf(side) * palmDown * 0.5);
     return { [`${side}Arm`]: turnBy(forward, signOf(side) * twist, signOf(side) * out), [`${side}Forearm`]: turnBy(bend, 0, -signOf(side) * inward).multiply(rolled), [`${side}Hand`]: rolled.clone().multiply(turnBy(0.08 + wrist, 0, -signOf(side) * 0.06)) };
   };
-  return standOn({ hips, feet, knees, upper: { hips: hipsTurn, spine, chest, neck, head, ...armOf("left"), ...armOf("right") } as UpperBody });
+  return { hips, feet, knees, upper: { hips: hipsTurn, spine, chest, neck, head, ...armOf("left"), ...armOf("right") } as UpperBody };
 }
+
+const poseOf = (shape: Shape): Pose => standOn(stoodOf(shape));
 
 export type UpperBody = Readonly<Record<Exclude<Bone, `${Side}${"Thigh" | "Shin" | "Foot" | "Toe"}`>, Quaternion>>;
 type Stood = Readonly<{ hips: Vector3; feet: Readonly<Record<Side, Foot>>; knees?: Vector3; upper: UpperBody }>;
