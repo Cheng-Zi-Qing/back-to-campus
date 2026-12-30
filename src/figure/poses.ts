@@ -87,6 +87,9 @@ function onDeck(z: number, { yaw, roll }: Readonly<{ yaw: number; roll: number }
 }
 
 const PALMS_DOWN = 1.6;
+const STEPS_ON = { high: 0.1, aside: 0.05 } as const;
+const CLEAR_OF_THE_THIGH = { out: 0.4, eased: 0.08 } as const;
+const keptOut = (out: number): number => { const { out: least, eased } = CLEAR_OF_THE_THIGH; return least + (out - least + Math.hypot(out - least, eased)) / 2; };
 const SITS = { faces: -1.12, back: 0.08, backWithCrouch: 0.42, hinge: 0.35, hingeWithCrouch: 1.7, neck: 0.2, neckWithCrouch: 0.9, head: 0.17, headWithCrouch: 0.7, low: 0.1 } as const;
 
 function rode({ kick, speed, sideways, crouch, lean, seconds, across = 0, pushesOn = 0 }: Riding, { kickShare, sunk }: Readonly<{ kickShare: number; sunk: number }>): Stood {
@@ -96,7 +99,7 @@ function rode({ kick, speed, sideways, crouch, lean, seconds, across = 0, pushes
   const kicked: Foot = { ankle: new Vector3(KICK.aside, JOINT.ankle + pushesOn + pushed.lift + 0.055 * -Math.min(0, pushed.pitch), pushed.z), turn: turnBy(pushed.pitch), toes: Math.max(0, -pushed.pitch) * (1 - smoothstep(pushed.lift, 0, TOES_LEAVE)) };
   const rested: Foot = onDeck(STANDS.back, { yaw: -1.42, roll });
   const back: Foot = { ankle: kicked.ankle.clone().lerp(rested.ankle, sideways), turn: kicked.turn.clone().slerp(rested.turn, sideways), toes: (kicked.toes ?? 0) * (1 - sideways) };
-  back.ankle.y += Math.sin(sideways * Math.PI) * 0.1;
+  back.ankle.add(new Vector3(STEPS_ON.aside, STEPS_ON.high, 0).multiplyScalar(Math.sin(sideways * Math.PI)));
   const low = lerp(0.1 + Math.max(0, sunk - crouch), SITS.low + 0.012 * Math.min(speed, 9), sideways) + crouch;
   const drift = Math.sin(seconds * 1.9) * 0.05;
   const push = Math.sin(kick * Math.PI * 2) * (1 - sideways);
@@ -110,8 +113,8 @@ function rode({ kick, speed, sideways, crouch, lean, seconds, across = 0, pushes
     feet: { left: front, right: back },
     knees: new Vector3(lerp(0, 0.72, sideways), 0, -1).normalize(),
     arms: {
-      left: { forward: lerp(0.15 - 0.55 * push, 0.12 + crouch * 0.5, sideways), out: lerp(0.24, 0.62 + drift - lean * 0.6 + crouch * 0.5, sideways), bend: lerp(0.65, 0.42, sideways), palmDown: PALMS_DOWN * sideways },
-      right: { forward: lerp(0.15 + 0.55 * push, 0.16 + crouch * 0.5, sideways), out: lerp(0.24, 0.5 - drift + lean * 0.6 + crouch * 0.5, sideways), bend: lerp(0.65, 0.55, sideways), palmDown: PALMS_DOWN * sideways },
+      left: { forward: lerp(0.15 - 0.55 * push, 0.12 + crouch * 0.5, sideways), out: lerp(0.24, keptOut(0.62 + drift - lean * 0.6 + crouch * 0.5), sideways), bend: lerp(0.65, 0.42, sideways), palmDown: PALMS_DOWN * sideways },
+      right: { forward: lerp(0.15 + 0.55 * push, 0.16 + crouch * 0.5, sideways), out: lerp(0.24, keptOut(0.5 - drift + lean * 0.6 + crouch * 0.5), sideways), bend: lerp(0.65, 0.55, sideways), palmDown: PALMS_DOWN * sideways },
     },
   });
 }

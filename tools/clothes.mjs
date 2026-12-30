@@ -1,23 +1,26 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { Matrix4, Vector3 } from "three";
+import { Matrix4, Quaternion, Vector3 } from "three";
 import { comesThrough, liesUnder, normalsAndAreas, turnsAround, viewFrom } from "./clothMeasures.mjs";
 import { paintMoment } from "./clothPicture.mjs";
 import { startLoader } from "./craftedParts.mjs";
 
 const TICK = 1 / 60;
 const [SHIRT, SHORTS] = [1, 2];
-const LOOKED_AT_EVERY = Number(process.argv.find((word) => word.startsWith("--every="))?.slice(8) ?? 8);
-const kept = process.argv.find((word) => word.startsWith("--keep="))?.slice(7);
-const pictures = process.argv.find((word) => word.startsWith("--pictures="))?.slice(11);
+const asked = (name) => process.argv.find((word) => word.startsWith(`--${name}=`))?.slice(name.length + 3);
+const LOOKED_AT_EVERY = Number(asked("every") ?? 8);
+const kept = asked("keep");
+const pictures = asked("pictures");
 const REACH = 0.09;
 const CHANGES_FOR = 0.6;
 const PRESSED_IN = 0.005;
+const FLESH_YIELDS = 0.03;
+const FACES_IT = -0.2;
 const VIEWS = [-0.6, 0, 0.6].flatMap((up) => Array.from({ length: 8 }, (_, turn) => ({ around: (turn / 8) * Math.PI * 2, up })));
 const TRUNK = { from: 0.6, to: 1.4, outer: 0.2 };
 const TAIL = { high: 0.03, behind: 0.06, above: 0.09, onTheSeat: 0.035, lifted: 40 };
 const SLEEVE = { from: 0.05, within: 0.03, deeper: 0.002 };
 const LIMITS = {
-  body: { name: "body in itself", unit: "cm2", most: 5, digits: 0 }, skin: { name: "skin shows", unit: "cm2", most: 0.3, digits: 1 }, shorts: { name: "shorts show", unit: "cm2", most: 0.3, digits: 1 },
+  body: { name: "body in itself", unit: "cm2", most: 5, digits: 0 }, arms: { name: "arm in clothes", unit: "cm2", most: 1, digits: 1 }, skin: { name: "skin shows", unit: "cm2", most: 0.3, digits: 1 }, shorts: { name: "shorts show", unit: "cm2", most: 0.3, digits: 1 },
   tail: { name: "tail stands out", unit: "%", most: 10, digits: 0 }, sleeve: { name: "sleeve in side", unit: "%", most: 1, digits: 1 }, jump: { name: "cloth jumps", unit: "cm", most: 3, digits: 1 },
 };
 
@@ -34,7 +37,8 @@ const RUNS = [
 
 const server = await startLoader();
 const load = (name) => server.ssrLoadModule(`/src/${name}.ts`);
-const [{ createBody, bodySteps }, { createMovement }, { createCampusBody }, { BONES }] = [await load("figure/body"), await load("figure/movement"), await load("physics/campusBody"), await load("figure/skeleton")];
+const [{ createBody, bodySteps }, { createMovement }, { createCampusBody }, { BONES, JOINTS }] = [await load("figure/body"), await load("figure/movement"), await load("physics/campusBody"), await load("figure/skeleton")];
+const riding = await load("figure/poses");
 const man = JSON.parse(readFileSync("src/figure/bodies/man.json", "utf8"));
 const body = createBody();
 const swung = body.mesh.material;
@@ -124,9 +128,26 @@ const isOfArm = (point) => ARMS.has(shirt.bones[point * 4]);
 const side = allShirt.filter((point) => !isOfArm(point));
 const sleeve = allShirt.filter((point) => isOfArm(point) && nearestOf(shirt.rest, point, shirt.rest, side).far > SLEEVE.from);
 
+const isNextTo = (one, other) => one === other || JOINTS[BONES[one]].parent === BONES[other] || JOINTS[BONES[other]].parent === BONES[one];
+const everySkin = pointsWhere(skin, () => true);
+function isCrease(point, places, normals) {
+  const facing = everySkin.filter((other) => [0, 1, 2].reduce((sum, axis) => sum + normals[point * 3 + axis] * normals[other * 3 + axis], 0) < FACES_IT);
+  const { other, far } = nearestOf(places, point, places, facing);
+  return other >= 0 && isNextTo(skin.bones[point * 4], skin.bones[other * 4]) && far < FLESH_YIELDS;
+}
+const lowerArms = pointsWhere(skin, (_, __, ___, point) => point % 2 === 0 && /Forearm$|Hand$/.test(BONES[skin.bones[point * 4]]));
+function armsInCloth(places, { shirtAt, shortsAt }) {
+  const { areas } = normalsAndAreas(places, skin.faces);
+  const sheets = [[shirtAt, shirt, side], [shortsAt, shorts, allShorts]].map(([at, piece, among]) => ({ at, among, normals: normalsAndAreas(at, piece.faces).normals }));
+  return lowerArms.filter((point) => sheets.some(({ at, among, normals }) => {
+    const { other, far } = nearestOf(places, point, at, among);
+    return far < SLEEVE.within && [0, 1, 2].reduce((sum, axis) => sum + (places[point * 3 + axis] - at[other * 3 + axis]) * normals[other * 3 + axis], 0) < -SLEEVE.deeper;
+  })).reduce((sum, point) => sum + areas[point] * 2, 0);
+}
+
 function pressedIn(places) {
   const { normals, areas } = normalsAndAreas(places, skin.faces);
-  return trunkSkin.map((point) => [turnsAround([0, 1, 2].map((axis) => places[point * 3 + axis] + normals[point * 3 + axis] * PRESSED_IN), places, skin.faces) > 0.5, areas[point] * 2]);
+  return trunkSkin.map((point) => [turnsAround([0, 1, 2].map((axis) => places[point * 3 + axis] + normals[point * 3 + axis] * PRESSED_IN), places, skin.faces) > 0.5 && !isCrease(point, places, normals), areas[point] * 2]);
 }
 
 function shownIn(places) {
@@ -176,17 +197,27 @@ function measure(stance) {
   const down = new Vector3(0, -1, 0).applyQuaternion(stance.turn.clone().invert());
   const [shirtAt, shortsAt] = [moved(shirt, awayFrom(clothFrom.shirt), moves), moved(shorts, awayFrom(clothFrom.shorts), moves)];
   const shown = shownIn(moved(drawn.points, hungAt, moves));
-  const pressed = pressedIn(moved(skin, () => STILL, moves)).reduce((sum, [isIn, own], index) => sum + (isIn && !atRest.has(index) ? own : 0), 0);
-  return { body: pressed * 1e4, skin: shown.skin.most * 1e4, shorts: shown.shorts.most * 1e4, tail: tailOut(shirtAt, shortsAt, down), sleeve: sleeveInSide(shirtAt), seen: shown };
+  const bare = moved(skin, () => STILL, moves);
+  const arms = armsInCloth(bare, { shirtAt, shortsAt });
+  const pressed = pressedIn(bare).reduce((sum, [isIn, own], index) => sum + (isIn && !atRest.has(index) ? own : 0), 0);
+  return { body: pressed * 1e4, arms: arms * 1e4, skin: shown.skin.most * 1e4, shorts: shown.shorts.most * 1e4, tail: tailOut(shirtAt, shortsAt, down), sleeve: sleeveInSide(shirtAt), seen: shown };
 }
 
 const seenMoments = [];
+if (asked("crouch") !== undefined) {
+  const { poseRiding } = riding;
+  const stance = { pose: poseRiding({ kick: 0, speed: 1.2, sideways: 1, crouch: Number(asked("crouch")), lean: 0, seconds: 0 }, 0.46), swing: [], turn: new Quaternion() };
+  body.take(stance.pose, stance.swing);
+  const { body: own, arms } = measure(stance);
+  process.stdout.write(`crouched ${asked("crouch")} m on the board: body in itself ${own.toFixed(0)} cm2, arm in clothes ${arms.toFixed(1)} cm2\n`);
+  process.exit(own > LIMITS.body.most ? 1 : 0);
+}
 for (const [run, { from, ledge = false, does }] of RUNS.entries()) {
   const solids = ledge ? [{ kind: "slab", from: { x: -60, y: DROP, z: 0 }, to: { x: LEDGE_TO, y: DROP, z: 0 }, width: 20 }] : [];
   const walker = await createCampusBody({ terrain: { area, heightAt: () => 0 }, solids, waterLevel: -100 });
   const move = createMovement((x, z, y) => walker.surfaceUnder({ x, y, z }), "recorded");
   let [spot, heading, tick, before, last] = [walker.place(from), EAST, 0, undefined, undefined];
-  for (const [asked, seconds, { turns = 0, hops = false, ...keys }] of does) {
+  for (const [wanted, seconds, { turns = 0, hops = false, ...keys }] of does) {
     for (let own = 0; own < seconds / TICK; own++, tick++) {
       heading += turns * TICK;
       const pressed = { forward: 0, right: 0, isRunning: false, ...keys, heading, isJumping: hops && own === 0, seconds: TICK };
@@ -197,13 +228,13 @@ for (const [run, { from, ledge = false, does }] of RUNS.entries()) {
       const now = Float32Array.from(away);
       const steps = before === undefined ? [] : Array.from({ length: (clothFrom.shorts + allShorts.length) }, (_, point) => Math.hypot(now[point * 4] - before[point * 4], now[point * 4 + 1] - before[point * 4 + 1], now[point * 4 + 2] - before[point * 4 + 2])).toSorted((one, other) => other - one);
       before = now;
-      const name = motion.way === "board" && ON_FOOT.has(asked) ? "brake on the board" : asked;
+      const name = motion.way === "board" && ON_FOOT.has(wanted) ? "brake on the board" : wanted;
       const landed = motion.landedAt > 1;
-      const label = own * TICK < CHANGES_FOR && last !== undefined && last !== asked ? `${last} > ${asked}` : name;
+      const label = own * TICK < CHANGES_FOR && last !== undefined && last !== wanted ? `${last} > ${wanted}` : name;
       const looked = tick % LOOKED_AT_EVERY === 0 || landed;
       seenMoments.push({ run, name: label, at: tick * TICK, way: motion.way, jump: (steps[10] ?? 0) * 100, ...(looked ? { ...measure(stance), stance } : {}) });
     }
-    last = asked;
+    last = wanted;
   }
 }
 

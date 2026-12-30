@@ -2,7 +2,7 @@ import { MathUtils, Quaternion, Vector3 } from "three";
 import clip from "./clips/walk.json";
 import { requirePresent } from "../invariant";
 import type { Foot } from "./gait";
-import { hipsWithinReach, standOn } from "./poses";
+import { hipsWithinReach, standOn, turnBy } from "./poses";
 import type { UpperBody } from "./poses";
 import type { Pose, Side } from "./skeleton";
 import { JOINT } from "./skeleton";
@@ -18,6 +18,8 @@ const OWN_SPEED = clip.meters / clip.seconds;
 const STRIDE = { least: 0.45, most: 1.13 } as const;
 const EASED_OVER = 3;
 const FINENESS = 50;
+const FOREARM_OUTWARD = 0.23;
+const clearOfTheShirt = (bone: keyof UpperBody, turn: Quaternion): Quaternion => (bone === "rightForearm" ? turnBy(0, 0, FOREARM_OUTWARD).multiply(turn) : turn);
 const FEET_WIDER = { left: -0.015, right: 0.015 } as const;
 
 function frameOf(numbers: readonly number[]): Frame {
@@ -26,7 +28,7 @@ function frameOf(numbers: readonly number[]): Frame {
   const turn = (index: number): Quaternion => new Quaternion(...([0, 1, 2, 3] as const).map((part) => at(TURNS_FROM + index * 4 + part)) as [number, number, number, number]).normalize();
   const ankle = (side: Side, slot: number): Vector3 => place(slot).setX(at(slot) + FEET_WIDER[side]);
   return {
-    hips: place(0), upper: Object.fromEntries(UPPER.map((bone, index) => [bone, turn(index)])) as UpperBody,
+    hips: place(0), upper: Object.fromEntries(UPPER.map((bone, index) => [bone, clearOfTheShirt(bone, turn(index))])) as UpperBody,
     feet: { left: { ankle: ankle("left", 3), turn: turn(UPPER.length), toes: at(9) }, right: { ankle: ankle("right", 6), turn: turn(UPPER.length + 1), toes: at(10) } },
   };
 }

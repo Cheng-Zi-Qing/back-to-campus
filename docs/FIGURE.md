@@ -131,11 +131,14 @@ Only walking is simulated so far. In kicking the back of the shirt rolled up to 
 
 | Fault | Whose work | Measured as |
 |---|---|---|
-| Body in itself | the pose | skin more than 5 mm inside the body that is outside when standing |
+| Body in itself | the pose | skin more than 5 mm inside the body that is outside when standing; where neighbours fold at a joint, flesh yields 30 mm |
+| Arm in clothes | the pose | forearm or hand more than 2 mm inside the shirt or the shorts |
 | Skin or shorts show | what is drawn | area seen in front of the cloth that should cover it, the worst of 24 views |
 | Tail stands out | the simulation | share of the free hem behind that hangs more than 40 degrees from down |
 | Sleeve in side | the pose, then the simulation | share of the sleeve that is inside the side of the shirt |
 | Cloth jumps | how clips are mixed | the way a point goes against the body from one picture to the next |
+
+`--crouch=0.3` puts the person into the deepest crouch, where the belly runs into the thighs: it has to fail, or the measure has become too kind. No move in the game goes that deep.
 
 The limits are estimates, not measurements of real clothes. Each fault is put right in the one place named here; when the same fault stays after two attempts, look one row higher and turn no number further. The table does not see light and shade: patches under the arm that come from the sun are the work of `bodyShade.test.ts`.
 
