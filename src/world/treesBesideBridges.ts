@@ -31,15 +31,25 @@ function spanBetween(from: DeckPoint, to: DeckPoint, half: number): Omit<Span, "
 }
 
 function roomBeside({ x, z, height, crownBase = 0, crownRadius }: Tree, spans: readonly Span[], groundAt: GroundHeight): number {
-  const beside = spans.filter(({ west, east, north, south }) => x > west - crownRadius && x < east + crownRadius && z > north - crownRadius && z < south + crownRadius);
-  if (beside.length === 0) return crownRadius;
+  const near = spans.filter(({ west, east, north, south }) => x > west - crownRadius && x < east + crownRadius && z > north - crownRadius && z < south + crownRadius);
+  if (near.length === 0) return crownRadius;
   const ground = groundAt(x, z);
-  const rooms = beside.flatMap(({ from, to, half, isFloor }) => {
+  const rooms = near.flatMap(({ from, to, half, isFloor }) => {
     const { share, distance } = nearestOnSegment([from.x, from.z], [to.x, to.z], [x, z]);
+    const beside = isFloor ? besideFloor({ from, to, half }, { x, z }) : distance - half;
     const floor = from.y + (to.y - from.y) * share;
     if (isFloor && isSoilOver(ground, floor)) return [];
     const isAtHeads = ground + height > floor && ground + crownBase < floor + HEADROOM;
-    return isAtHeads ? [Math.max(0, distance - half - CLEARANCE)] : [];
+    return isAtHeads ? [Math.max(0, beside - CLEARANCE)] : [];
   });
   return Math.min(crownRadius, ...rooms);
+}
+
+function besideFloor({ from, to, half }: Pick<Span, "from" | "to" | "half">, { x, z }: Readonly<{ x: number; z: number }>): number {
+  const [east, south] = [to.x - from.x, to.z - from.z];
+  const long = Math.hypot(east, south);
+  if (long === 0) return Math.hypot(x - from.x, z - from.z) - half;
+  const along = ((x - from.x) * east + (z - from.z) * south) / long;
+  const aside = Math.abs((x - from.x) * south - (z - from.z) * east) / long;
+  return Math.hypot(Math.max(-along, along - long, 0), Math.max(aside - half, 0));
 }

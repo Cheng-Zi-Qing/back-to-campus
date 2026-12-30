@@ -34,6 +34,21 @@ describe("walking into a building", () => {
     expect(fault).toContain("the floor there is 0");
   });
 
+  it("walks every way back as well, and says that it was on the way back", () => {
+    const step = { place: ({ x, z }) => (step.here = { x, y: 0, z }), step: ({ heading, seconds }) => {
+      const x = step.here.x - Math.sin(heading) * 1.5 * seconds;
+      return (step.here = { ...step.here, x: step.here.x >= 3 && x < 3 ? 3 : x });
+    } };
+    expect(interiorFaults(step, [{ building: "Library", ways: [way] }])).toEqual(["Library, main door, on the way back: gets no further than 3.0,0.0,0.0 on the way to 0.0,0.0,0.0"]);
+    expect(interiorFaults(bodyIn({ floorAt: (x) => (x < 1 ? 1 : 0) }), [{ building: "Library", ways: [{ ...way, path: [{ x: 0, y: 1, z: 0 }, { x: 2, y: 0, z: 0 }, { x: 6, y: 0, z: 0 }] }] }])).toEqual([]);
+  });
+
+  it("judges the height at the foot of a stair and not half a metre up it", () => {
+    const stair = (x) => Math.min(2, Math.max(0, x - 2));
+    const down = { ...way, path: [{ x: 0, y: 0, z: 0 }, { x: 2, y: 0, z: 0 }, { x: 5, y: 2, z: 0 }] };
+    expect(interiorFaults(bodyIn({ floorAt: stair }), [{ building: "Library", ways: [down] }])).toEqual([]);
+  });
+
   it("reports a closed wall that one walks through, and only that one", () => {
     const closed = [{ name: "west wall", evidence: "plan", from: { x: 0, y: 0, z: 0 }, to: { x: 4, y: 0, z: 0 } }];
     expect(interiorFaults(bodyIn({}), [{ building: "Library", ways: [way], closed }])).toEqual(["Library, west wall: one walks right through the wall"]);
