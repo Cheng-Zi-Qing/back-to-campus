@@ -16,6 +16,7 @@ from ring_fit import is_within, nearest_place, walls_of
 from roof_form import roof_form
 from skywalks import is_skywalk, pillars_of, without_hidden_walks
 from added_buildings import tags_of_added
+from outline_direction import with_outlines_one_way
 from split_footprints import tags_of_parts
 
 KINDS = {
@@ -352,7 +353,7 @@ def main(school_id):
     root = Path(__file__).resolve().parent.parent
     folder = root / "public/schools" / school_id
     summary = json.loads((folder / "map.json").read_text())
-    school = json.loads((root / "schools" / school_id / "school.json").read_text())
+    school = with_outlines_one_way(json.loads((root / "schools" / school_id / "school.json").read_text()))
     area = summary["areaMeters"]
     roofs = np.fromfile(root / "data/raw" / school_id / "roof_scan.i16", "<i2").reshape(area["south"] - area["north"], area["east"] - area["west"]) / 100
     elements = json.loads((root / "data/raw" / school_id / "osm.json").read_text())["elements"]

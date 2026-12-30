@@ -177,6 +177,7 @@ It automatically measures the length of the four sides, the ground height differ
 | Rows of paned windows | `centersOf`, `addPanedWindow` |
 | Windows with vertical louvers, fluted panels | `addLouveredWindow`, `addFluting` |
 | Glass curtain walls, glass doors | `addCurtain`, `addGlassDoors` |
+| A wall that leans inward under a sloping or sagging roof, with boards in triangles; fins, glass and trim lying on it | `addPlankedWall`, `addLeaningSlab` |
 | A large recessed entrance: slanted walls, overhanging second-floor glass, glass doors | `addRecessedEntrance`, `recessOutline` |
 | Oval tower: crown ring, floors of windows between piers, full-height glass strips, canopy ring, all following one smoothed outline | example `schools/<school>/landmarks/childrensHospital.ts` (`spotsAt` places things by distance along the outline) |
 | Dormitory wall in bands of different brick, with tall windows that cross the bands, windows that wrap a corner, fine shadow lines between courses | `bandedWall.ts`: `addBandedWall`, `addGridWindow`, `addCornerPost`, `courseSpans` |
