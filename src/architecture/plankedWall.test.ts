@@ -59,6 +59,17 @@ describe("a leaning wall of planks in triangles", () => {
     expect(Math.min(...outs)).toBeCloseTo(-0.12 * Math.hypot(1, 0.2));
     expect(Math.max(...outs)).toBeCloseTo(-0.02 * Math.hypot(1, 0.2));
   });
+  it("shows the same face of a slab whichever way its corners are listed", () => {
+    const outline = [[1, 1], [2, 1], [2, 4], [1, 4]] as const;
+    const frontOf = (corners: typeof outline): readonly number[] => {
+      const kit = createMeshKit<FacadeMaterial>();
+      addLeaningSlab(kit, NORTH, { outline: corners, back: 0.02, front: 0.12, material: "glass" });
+      const [spots, normals] = ["position", "normal"].map((name) => (kit.build().get("glass") as BufferGeometry).getAttribute(name));
+      return Array.from({ length: spots?.count ?? 0 }, (_, index) => index).filter((index) => (normals?.getZ(index) ?? 0) < -0.9).map((index) => (spots?.getZ(index) ?? 0) - 0.2 * ((spots?.getY(index) ?? 0) - 1));
+    };
+    const [left, right, high, low] = outline;
+    for (const corners of [outline, [right, left, low, high]] as (typeof outline)[]) expect(Math.max(...frontOf(corners))).toBeCloseTo(-0.12 * Math.hypot(1, 0.2));
+  });
   it("refuses a triangle that reaches over the end of the wall", () => {
     expect(() => plankZones({ ...NORTH, peaks: [0.5] })).toThrow("reaches over the end");
   });

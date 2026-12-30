@@ -65,8 +65,15 @@ export function plankUv({ lean, spread }: Pick<PlankedWall, "lean" | "spread">, 
   return [u * Math.cos(turn) - v * Math.sin(turn), u * Math.sin(turn) + v * Math.cos(turn)];
 }
 
+function leftToRightFromBelow(outline: LeaningSlab["outline"]): LeaningSlab["outline"] {
+  const [a, b, c, d] = outline;
+  const doubleArea = (c[0] - a[0]) * (d[1] - b[1]) - (d[0] - b[0]) * (c[1] - a[1]);
+  return doubleArea < 0 ? [b, a, d, c] : outline;
+}
+
 export type LeaningSlab = Readonly<{ outline: readonly [Spot, Spot, Spot, Spot]; back: number; front: number; material: FacadeMaterial }>;
-export function addLeaningSlab(kit: Kit, plane: LeaningPlane, { outline, back, front, material }: LeaningSlab): void {
+export function addLeaningSlab(kit: Kit, plane: LeaningPlane, { outline: corners, back, front, material }: LeaningSlab): void {
+  const outline = leftToRightFromBelow(corners);
   const at = (spot: Spot, out: number) => {
     const { x, y, z } = pointOnPlanes(plane, spot, out);
     return [x, y, z] as const;

@@ -9,6 +9,7 @@ A session that runs for many rounds grows mainly through pictures: screenshots a
 3. **Look at contact sheets only.** `pnpm shots` and `pnpm patrol` write a compressed `sheet.jpg`. Open a single original only when a detail matters, and never several large PNG files in a row
 4. **Send long command output to a file and read its end.** Do not print a whole log into the session
 5. **One session per lane, each in its own worktree.** Buildings and surroundings may go on at the same time by the rules in [LANES.md](LANES.md). Within a lane, close the old window before you open a new session
+6. **Agents that build side by side do not run the whole-campus checks.** At a desk only the types, its own tests, `building:check`, `inspect`, and once at the end `paper`, `flicker` and `footing`. The main session runs everything once after joining the desks. On 2026-12-30 two finished buildings waited more than an hour in a queue of checks that had to be run again after the join anyway
 
 ## Cleaning up
 
