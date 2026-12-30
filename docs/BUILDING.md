@@ -142,7 +142,7 @@ It casts rays into the walls from outside the model, regardless of what the chec
 
 When the map marks an entrance but no door can be seen from any angle in Street View: do not draw it; write the position and a `reason` (which year's Street View, what blocks it) in `unseenDoors` in `school.json`. The check lists it separately as not seen, which does not count as done. If even one photo shows it, you may not write this.
 
-`building:check` only checks doors marked on the map. A floor that ends at a drop is reported as `ends in the air`. When it is a loading dock, where a truck backs in, write the middle of its edge with the `evidence` into `loadingDocks` in `school.json`; for anything else close the edge.
+`building:check` only checks doors marked on the map. A floor that ends at a drop is reported as `ends in the air`. When it is a loading dock, where a truck backs in, write the middle of its edge with the `evidence` into `loadingDocks` in `school.json`; for anything else close the edge. The same entry serves a porch or terrace that really ends open, and `pnpm walkways` accepts it too, within 1.5 m of the entry.
 
 For missed platforms, floating ramps and places that do not match the photos, use this one:
 

@@ -7,7 +7,7 @@ import type { Opening } from "./parts";
 
 type Spot = readonly [x: number, y: number];
 export type RoundOpening = Readonly<{ x: number; y: number; radius: number }>;
-export type GabledWall = Readonly<{ profile: readonly Spot[]; foot: number; reveal: number; openings?: readonly Opening[]; rounds?: readonly RoundOpening[] }>;
+export type GabledWall = Readonly<{ profile: readonly Spot[]; foot: number; reveal: number; openings?: readonly Opening[]; rounds?: readonly RoundOpening[]; outlines?: readonly (readonly Spot[])[] }>;
 
 const ROUND_SIDES = 28;
 const SLACK = 0.001;
@@ -31,8 +31,8 @@ function requireBelowSlope(profile: readonly Spot[], hole: readonly Spot[]): voi
   if (outside !== undefined) throw new InvariantError(`Opening corner ${outside[0].toFixed(2)}, ${outside[1].toFixed(2)} lies past the slope or the end of its wall`);
 }
 
-export function gabledWallGeometry({ profile, foot, reveal, openings = [], rounds = [] }: GabledWall): BufferGeometry {
-  const holes = [...openings.map(cornersOf), ...rounds.map(roundCorners)];
+export function gabledWallGeometry({ profile, foot, reveal, openings = [], rounds = [], outlines = [] }: GabledWall): BufferGeometry {
+  const holes = [...openings.map(cornersOf), ...rounds.map(roundCorners), ...outlines];
   for (const hole of holes) requireBelowSlope(profile, hole);
   const [first, last] = [requirePresent(profile[0], "first corner"), requirePresent(profile.at(-1), "last corner")];
   const shape = new Shape(pointsOf([[first[0], foot], [last[0], foot], ...profile.toReversed()]));

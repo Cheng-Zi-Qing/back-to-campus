@@ -1,8 +1,9 @@
 import { launch, openMap } from "./openMap.mjs";
 import { readSchool, startLoader } from "./craftedParts.mjs";
 import { shotsFolder, takeFaultShots } from "./faultShots.mjs";
+import { loadingDocksOf } from "./loadingDocks.mjs";
 import { ONE_WAY, TERRACE_EDGE } from "./oneWayFaults.mjs";
-import { entrancesOf, knownWays, openWays } from "./openWays.mjs";
+import { entrancesOf, knownWays, openWays, withoutSeenEdges } from "./openWays.mjs";
 import { sendWalkers } from "./walkers.mjs";
 
 const [schoolId, ...rest] = process.argv.slice(2);
@@ -19,7 +20,7 @@ await browser.close();
 const say = (text) => process.stdout.write(`${text}\n`);
 const walked = await walkers;
 const bothWays = walked.flatMap(({ found }) => found);
-const once = openWays([...seen, ...bothWays.filter(({ kind }) => kind === ONE_WAY)], knownWays(schoolId), entrancesOf(map), map.areaMeters);
+const once = openWays([...seen, ...withoutSeenEdges(bothWays.filter(({ kind }) => kind === ONE_WAY), loadingDocksOf(schoolId))], knownWays(schoolId), entrancesOf(map), map.areaMeters);
 const besides = ({ x, z }) => map.buildings.filter(({ name }) => name).map(({ name, ring }) => ({ name, meters: Math.min(...ring.map(([cornerX, cornerZ]) => Math.hypot(cornerX - x, cornerZ - z))) })).filter(({ meters }) => meters < NEAR_BUILDING).sort((a, b) => a.meters - b.meters)[0]?.name ?? "";
 for (const kind of [...new Set(once.map((fault) => fault.kind))]) {
   const same = once.filter((fault) => fault.kind === kind);
