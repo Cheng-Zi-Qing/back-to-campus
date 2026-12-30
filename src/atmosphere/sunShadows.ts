@@ -30,8 +30,9 @@ const SUN_SHADOW = /* glsl */ `
         return SUN_LAYER(0);
       #endif
     }
+    vec3 sunnedNormal = vec3( 0.0 );
     float sunShadow() {
-      return campusShadow() * figureShade( vDirectionalShadowCoord[ 0 ].xyz );
+      return campusShadow() * figureShade( vDirectionalShadowCoord[ 0 ].xyz, sunnedNormal );
     }
   #endif
 `;
@@ -41,6 +42,7 @@ const SUN_LIGHT = /* glsl */ `
   DirectionalLight directionalLight = directionalLights[ 0 ];
   getDirectionalLightInfo( directionalLight, directLight );
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+    sunnedNormal = inverseTransformDirection( geometryNormal, viewMatrix );
     directLight.color *= ( directLight.visible && receiveShadow ) ? sunShadow() : 1.0;
   #endif
   RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
