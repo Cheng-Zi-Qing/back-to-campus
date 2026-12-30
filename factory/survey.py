@@ -35,7 +35,7 @@ from roof_alignment import moved_elements, shifts_of
 from footprints import roof_cells
 from gone_buildings import parted_by_gone
 from stalls import find_rows
-from tree_shapes import all_known_trees, as_seen, planted_spots, with_crown_bases
+from tree_shapes import FELLED_REACH, all_known_trees, as_seen, planted_spots, with_crown_bases
 from trunks import fates_of_added, off_the_road, planting_field
 from yards import drives_like_their_yards, pale_yards, sunlit, surface_levels, without_lone_scraps, without_unproven
 from ring_fit import kept_inside
@@ -64,7 +64,6 @@ AT_THE_WALL = 1.5
 SORTED_STANDING = (3, 4, 5, 6)
 ROOF = 6
 OPEN_WATERS = frozenset({"river", "lake", "lagoon", "harbour"})
-FELLED_REACH = 2.5
 TREE_MIN_HEIGHT = 3.5
 EVERGREEN_GROUND_SHARE = 0.16
 EVERGREEN_TAPER = 0.4

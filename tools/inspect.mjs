@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { saveContactSheet } from "./contactSheet.mjs";
-import { loadingDocksOf, withoutLoadingDocks } from "./loadingDocks.mjs";
+import { inspectVerdict } from "./inspectVerdict.mjs";
+import { loadingDocksOf } from "./loadingDocks.mjs";
 import { launch, moveTo, openMap, turnTo } from "./openMap.mjs";
 import { areaOfPlace } from "./placeArea.mjs";
 import { QUESTIONS, guesses, openQuestions } from "./photoAnswers.mjs";
@@ -100,9 +101,11 @@ async function measureSurfaces(view, ours) {
 say(`1. Compared with the laser scan${scan.skipped ? `: NOT CHECKED, ${scan.skipped}` : `, numbers as in ${folder}/scan.jpg (scan, ours, aerial)`}`);
 const differences = scan.differences ?? [];
 for (const [index, { kind, x, z, area, scanned, modelled, reason }] of differences.entries()) say(`  ${index + 1}. ${kind === "missing" ? "MISSING in ours" : "ONLY in ours"} at ${x},${z}: ${area} m2, scan ${scanned} m, ours ${modelled} m${reason ? `  (known: ${reason})` : ""}`);
-say("2. Floating, poking through, standing inside walls");
-for (const { kind, x, z, detail } of withoutLoadingDocks(faults, loadingDocksOf(schoolId))) say(`  ${kind} at ${x.toFixed(1)},${z.toFixed(1)}: ${detail}`);
 const open = openQuestions({ views: seen });
+const offColor = surfaceFaults(surfaces);
+const verdict = inspectVerdict({ isScanned: !scan.skipped, hasComparison: comparison !== undefined, differences, faults, docks: loadingDocksOf(schoolId), open, unseen, offColor });
+say("2. Floating, poking through, standing inside walls");
+for (const { kind, x, z, detail } of verdict.placed) say(`  ${kind} at ${x.toFixed(1)},${z.toFixed(1)}: ${detail}`);
 say(`3. Compared with photos${comparison === undefined ? ": NOT CHECKED, a bare spot has no photos; name a place" : seen.length > 0 ? `, side by side in ${folder}/pairs.jpg` : ""}, answers go into ${viewsFile}`);
 for (const view of unseen) say(`  ${view.name}: NO PHOTO. Look for a public one first; else ask the user to open Google Street View and save a screenshot as ${photosAt}/${view.name}.jpg\n    ${streetViewLink(view, center)}`);
 if (unseen.length > 0 && !isSpot) for (const { file, title } of namedPhotos(readPhotoIndexes(), nameOf(target))) say(`  LOOK FIRST at ${file}: ${title}`);
@@ -110,12 +113,9 @@ for (const key of new Set(open.filter(({ state }) => state === "not answered").m
 for (const { view, key, state } of open) say(`  ${view}, ${key}: ${state}`);
 for (const { view, key, state } of guesses({ views: seen })) say(`  ${view}, ${key}: ${state}`);
 
-const offColor = surfaceFaults(surfaces);
 say(`4. Colors of the surfaces measured in the photo and in ours, boxes in "surfaces" of ${viewsFile}`);
 for (const { view, name, seen: inPhoto, ours } of surfaces.filter(({ seen: inPhoto }) => inPhoto !== undefined)) say(`  ${view}, ${name}: photo ${inPhoto}, ours ${ours}`);
 for (const { view, name, detail } of offColor) say(`  FAULT ${view}, ${name}: ${detail}`);
 
-const unexplained = differences.filter(({ reason }) => reason === null).length;
-const isPassed = !scan.skipped && comparison !== undefined && unexplained + faults.length + open.length + unseen.length + offColor.length === 0;
-say(isPassed ? "PASSED" : `NOT PASSED: ${unexplained} differences without a reason, ${faults.length} placement faults, ${open.length} photo questions open, ${unseen.length} sides without a photo, ${offColor.length} surfaces off color or not measured`);
-process.exitCode = isPassed ? 0 : 1;
+say(verdict.text);
+process.exitCode = verdict.isPassed ? 0 : 1;
