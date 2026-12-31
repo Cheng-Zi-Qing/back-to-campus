@@ -25,8 +25,10 @@ const waitingItems = waiting(progress);
 const rounds = JSON.parse(readText(`${folder}/rounds.json`) || "[]");
 const score = existsSync(`${folder}/score.json`) ? readJson(`${folder}/score.json`) : undefined;
 const nameOf = (id) => places.find((place) => place.id === id)?.name ?? id;
+const { buildings: important = [] } = readJson(`${folder}/important.json`);
+const matters = ({ id }) => important.length === 0 || important.includes(nameOf(id));
 const isSetAside = ({ id }) => waitingItems.some((item) => item.includes(nameOf(id)) || item.includes(`score:${id}`));
-const worst = score === undefined ? undefined : worstFaults(score).find((fault) => fault.points >= WORTH_FIXING && !isSetAside(fault));
+const worst = score === undefined ? undefined : worstFaults(score).find((fault) => fault.points >= WORTH_FIXING && matters(fault) && !isSetAside(fault));
 startClock(schoolId);
 const steps = stepsOf({
   measured: { isScored: score !== undefined, worst },
@@ -36,7 +38,7 @@ const steps = stepsOf({
   isAligned: Object.values(sourceOffsets).flat().some((offset) => offset !== 0),
   places: places.map(({ id, name, detail, madeBeforeChecklists = false }) => ({ id, name, detail, hasChecklist: madeBeforeChecklists || existsSync(`${folder}/references/${id}.md`) })),
   openItems: unchecked(progress),
-  waitingItems,
+  waitingItems, important,
 });
 const next = nextTask(steps);
 for (const { name, label, isDone, state } of steps) process.stdout.write(`${isDone ? "[x]" : name === next.name ? "[>]" : "[ ]"} ${label.padEnd(28)}${state}\n`);

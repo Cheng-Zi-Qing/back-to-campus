@@ -62,6 +62,13 @@ describe("what the agent should do next", () => {
     expect(nextOf({ measured: { isScored: false } }).todo).toContain("pnpm score xx --keep");
   });
 
+  it("takes a fault of an important building before one that stands higher in the list", () => {
+    const openItems = ["`Parking Ramp`: a sign", "`Old Bell Tower`: a window", "`Hall` needs a photo"];
+    expect(nextOf({ openItems, important: ["Old Bell Tower"] }).todo).toContain("Bell Tower");
+    expect(nextOf({ openItems, important: ["Hall"] }).todo).toContain("Parking Ramp");
+    expect(nextOf({ openItems }).todo).toContain("Parking Ramp");
+  });
+
   it("leaves items that need a photo for last", () => {
     expect(nextOf({ openItems: ["`Hall` north side needs a photo", "fix the bridge"] }).todo).toContain("fix the bridge");
     expect(nextOf({ openItems: ["`Hall` north side needs a photo"] }).todo).toContain("Hall");
