@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { HEALTH_CHECKS, inTurns, linesOf, readingOf, seenLess } from "./healthReport.mjs";
+import { freshLines, newsOf } from "./proveReport.mjs";
 
 const AT_ONCE = 5;
 const LAST_LINES = 6;
@@ -22,6 +23,7 @@ const before = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
 const less = seenLess(before, readings);
 for (const line of linesOf(readings)) say(line);
 for (const { answer } of answers.filter((_, index) => !readings[index].isPassed && readings[index].faults.length === 0)) say(answer.trim().split("\n").slice(-LAST_LINES).join("\n"));
+for (const line of freshLines(newsOf(before, readings))) say(line);
 for (const { name, before: last, now } of less) say(`LOOKED AT LESS  ${name}: ${now} buildings, ${last} the last time; find out why before trusting it`);
 if (less.length === 0) writeFileSync(file, `${JSON.stringify(readings, null, 1)}\n`);
 process.exitCode = readings.every(({ isPassed }) => isPassed) && less.length === 0 ? 0 : 1;

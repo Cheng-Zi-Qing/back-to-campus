@@ -18,7 +18,7 @@ const say = (line) => process.stdout.write(`${line}\n`);
 settleDocuments();
 const files = git("diff", "--name-only", "--diff-filter=U").split("\n").filter(Boolean);
 const left = files.filter((file) => !settle(file));
-say(left.length === 0 ? "JOINED: read `git diff --cached` in the school, rebuild the map, test, then commit" : `NOT JOINED, both sides changed the same thing: ${left.join(", ")}`);
+say(left.length === 0 ? "JOINED: read `git diff --cached` in the school, rebuild the map, test, commit, then `pnpm health`: it names what is new" : `NOT JOINED, both sides changed the same thing: ${left.join(", ")}`);
 process.exitCode = left.length === 0 ? 0 : 1;
 
 function settleDocuments() {

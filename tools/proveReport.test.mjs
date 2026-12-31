@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { newsOf, proofLines } from "./proveReport.mjs";
+import { freshLines, newsOf, proofLines } from "./proveReport.mjs";
 
 const known = [{ name: "decks", isPassed: false, faults: ["FAULT path at 346,320"] }];
+
+describe("what is new since the last look at the campus", () => {
+  it("is named with its check, also when older faults of that check come first", () => {
+    const readings = [{ name: "decks", isPassed: false, faults: ["FAULT path at 346,320", "FAULT stair at 1,2"] }];
+    expect(freshLines(newsOf(known, readings))).toEqual(["NEW since the last time  decks: FAULT stair at 1,2"]);
+  });
+
+  it("is said to be nothing when every fault was known", () => {
+    expect(freshLines(newsOf(known, known))).toEqual(["nothing new since the last time"]);
+  });
+});
 
 describe("what a change broke", () => {
   it("leaves out the faults that were there before", () => {
