@@ -5,7 +5,10 @@ import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 
 const lockOf = (work) => join(tmpdir(), `back-to-campus-${work}.lock`);
-export const HEAVY_WORK = { browser: "browser", mapBuild: "map-build", check: "check" };
+export const HEAVY_WORK = { browser: "browser", mapBuild: "check", check: "check" };
+const HELD_BY_PARENT = "BACK_TO_CAMPUS_TURN";
+export const underTurn = (work, env = process.env) => ({ ...env, [HELD_BY_PARENT]: work });
+export const isUnderTurn = (work, env = process.env) => env[HELD_BY_PARENT] === work;
 const LOOK_AGAIN_MS = 500;
 const CLOCK_DIGITS = 15;
 const MINUTE_MS = 60_000;
@@ -81,6 +84,7 @@ function limitTurn(work) {
 }
 
 export async function takeTurn(work = HEAVY_WORK.browser) {
+  if (isUnderTurn(work)) return;
   const lock = lockOf(work);
   const queue = `${lock}.queue`;
   const isFirstTurn = holderOf(lock) !== process.pid;

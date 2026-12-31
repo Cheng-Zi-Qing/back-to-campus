@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { HEAVY_WORK, takeTurn } from "./browserTurn.mjs";
+import { HEAVY_WORK, takeTurn, underTurn } from "./browserTurn.mjs";
 
 const CHECKS = [
   { name: "types", command: ["pnpm", "-s", "typecheck"] },
@@ -13,7 +13,7 @@ const COLORS = /\u001b\[[0-9;]*m/g;
 const run = ({ name, command: [program, ...args] }) =>
   new Promise((resolve) => {
     const chunks = [];
-    const child = spawn(program, args, { stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(program, args, { stdio: ["ignore", "pipe", "pipe"], env: underTurn(HEAVY_WORK.check) });
     for (const stream of [child.stdout, child.stderr]) stream.on("data", (chunk) => chunks.push(chunk));
     child.on("error", (error) => resolve({ name, code: 1, output: String(error) }));
     child.on("close", (code) => resolve({ name, code: code ?? 1, output: Buffer.concat(chunks).toString().replace(COLORS, "") }));
