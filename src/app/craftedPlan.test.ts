@@ -22,9 +22,9 @@ describe("what the first view needs to know of the crafted buildings", () => {
     expect({ decks, ownedAreas, withOwnRoof, withOwnWalls, start: read }).toEqual({ decks: school.decks, ownedAreas: school.ownedAreas, withOwnRoof: school.withOwnRoof, withOwnWalls: school.withOwnWalls, start });
   });
 
-  it("keeps only what one can bump into near the start", () => {
+  it("keeps every wall, since walls also say what is indoors, but railings only near the start", () => {
     const { walls, rails } = through(school);
-    expect(walls).toEqual([ringAt(1010, -200)]);
+    expect(walls).toEqual(school.walls);
     expect(rails).toEqual([{ ring: ringAt(1010, -190), level: 3 }]);
   });
 
