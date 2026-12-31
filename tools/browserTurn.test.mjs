@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { giveBack, isNext, joinQueue, mayGo, tryTurn, waitingLine } from "./browserTurn.mjs";
+import { giveBack, HEAVY_WORK, isNext, isUnderTurn, joinQueue, mayGo, tryTurn, underTurn, waitingLine } from "./browserTurn.mjs";
 
 const lockFile = () => join(mkdtempSync(join(tmpdir(), "turn-")), "lock");
 
@@ -78,6 +78,19 @@ describe("one browser at a time", () => {
   it("tells the ones who wait who is at work, and for how long", () => {
     const line = waitingLine({ work: "browser", holder: 11, command: "node tools/shadows.mjs ui", heldMs: 23 * 60_000 + 40_000, ahead: 2 });
     expect(line).toBe("waiting for the browser: process 11, node tools/shadows.mjs ui, has it for 23 min, 2 more before this one\n");
+  });
+
+  it("keeps the tests, the check and a map build out of each other's way, but lets a browser work beside them", () => {
+    expect(HEAVY_WORK.mapBuild).toBe(HEAVY_WORK.check);
+    expect(HEAVY_WORK.browser).not.toBe(HEAVY_WORK.check);
+  });
+
+  it("does not let the tests wait for the check that started them", () => {
+    const env = underTurn(HEAVY_WORK.check, { PATH: "/bin" });
+    expect(env.PATH).toBe("/bin");
+    expect(isUnderTurn(HEAVY_WORK.check, env)).toBe(true);
+    expect(isUnderTurn(HEAVY_WORK.browser, env)).toBe(false);
+    expect(isUnderTurn(HEAVY_WORK.check, { PATH: "/bin" })).toBe(false);
   });
 
   it("does not name a holder when the turn is between two hands", () => {

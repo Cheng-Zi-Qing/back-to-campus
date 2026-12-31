@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --exclude \".claude/worktrees/**\"",
+    "test": "node tools/test.mjs",
     "harness": "node tools/harness.mjs",
     "health": "node tools/health.mjs",
     "prove": "node tools/prove.mjs",
