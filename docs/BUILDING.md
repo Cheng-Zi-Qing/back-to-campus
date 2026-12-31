@@ -1,6 +1,6 @@
 # Making a building: the workflow
 
-It comes from `Old Capitol` (the gold dome) and the `Jessup Hall` corner. Every crafted building starts at step 1, and no step may be skipped. Techniques and lessons are in [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md), and the measuring commands are in section 4.4 of [DESIGN.md](DESIGN.md).
+It comes from `Old Capitol` (the gold dome) and the `Jessup Hall` corner. Every crafted building starts at step 1, and no step may be skipped. Techniques and lessons are in [lessons/buildings.md](lessons/buildings.md) and, up to 2026-12-31, in [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md), and the measuring commands are in section 4.4 of [DESIGN.md](DESIGN.md).
 
 ## Start command
 
@@ -367,7 +367,7 @@ All three tiers of building go through the same six layers; only the amount of f
 6. **Massing first, components later**: first match how many sections, how many floors, where it overhangs and where one can walk through; then do windows, doors and mouldings; color comes last
 7. **Compare from the same angle**: stand at the photo's position, take a screenshot, put it side by side with the photo, and update the checklist line by line
 8. **Walk it once**: walk to the door along the route the user remembers, with no sticking, no passing through and no grass poking through the ground
-9. **Record the lessons**: write what was tried into DETAIL_PLAYBOOK, and only then report to the user. In the report, say first which items in the checklist are guesses
+9. **Record the lessons**: write what was tried into `docs/lessons/buildings.md`, and only then report to the user. In the report, say first which items in the checklist are guesses
 
 ## Parking garages in a slope
 

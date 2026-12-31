@@ -29,7 +29,7 @@ When another session works on the campus too, follow `docs/LANES.md`: `pnpm lane
    | A script needed for the second time | `tools/` or `factory/`, with a `pnpm` name |
    | A part needed for the second time | `src/architecture/` or `src/world/` |
    | A step that was missing, wrong or useless | the skill itself |
-   | A technique, or a failure and its cause | `docs/DETAIL_PLAYBOOK.md`; when `pnpm lanes` says the other lane is changing it, a document of your own lane |
+   | A technique, or a failure and its cause | `docs/lessons/<lane>.md` of your lane; older ones are in `docs/DETAIL_PLAYBOOK.md` |
 
 5. **Record:** tick the item in `schools/<school>/PROGRESS.md`, add faults you noticed but did not fix, then
 

@@ -1,16 +1,16 @@
-# Two lines of work at once
+# Several lines of work at once
 
-Buildings and surroundings are often worked on at the same time, in two sessions. `lanes.json` says which files belong to which lane; `pnpm lanes` checks the rules below.
+Buildings, surroundings and loading are often worked on at the same time, in three sessions. `lanes.json` says which files belong to which lane; `pnpm lanes` checks the rules below.
 
 The conflicts git reports are the harmless ones. In December 2026 one side opened ways through buildings while the other gave walls to the body and to flight. Git saw three small conflicts; what it did not see was that the new ways would have been drawn open and stayed solid. The rules are made against that kind.
 
 ## Rules
 
-1. **One lane, one session, one worktree.** The lane `buildings` has the buildings, signs and the factory. The lane `surroundings` has sky, ground, water, trees, look, physics and loading. Files in neither lane are shared: change few lines, merge soon
-2. **In the other lane only by a small change of its own.** Merge it before the work that needs it
-3. **What both sides rely on is written once.** `lanes.json` lists these agreements: walls and ways, roofs, depth, map format, what a school hands over. Take walls from `src/world/campusGround.ts` and never work them out again. When an agreement changes, its test changes with it, and the other side merges main before going on
+1. **One lane, one session, one worktree.** The lane `buildings` has the buildings, signs and the factory. The lane `surroundings` has sky, water, ground, trees and leaves, grass, the figure, physics and motion. The lane `loading` has downloads, near and far, materials, looks, and putting the site online. How trees look belongs to `surroundings`; from how far they are drawn is a rule of `docs/RUNTIME.md` and belongs to `loading`. Files in no lane are shared: change few lines, merge soon
+2. **In another lane only by a small change of its own.** Merge it before the work that needs it
+3. **What all sides rely on is written once.** `lanes.json` lists these agreements: walls and ways, roofs, depth, map format, what a school hands over. Take walls from `src/world/campusGround.ts` and never work them out again. When an agreement changes, its test changes with it, and the others merge main before going on
 4. **Merge every finished item.** Run `pnpm lanes` before starting and before opening a pull request; at most eight commits wait. Work kept back for days is what makes conflicts large
-5. **`src/mapViewer.ts` only puts parts together.** New behavior goes in a file of its own lane, and one line is added here. `lanes.json` holds the most lines and functions it may have, and a test counts them. Where things are now:
+5. **`src/mapViewer.ts` and `src/world/campusScene.ts` only put parts together.** They belong to nobody; whoever changes more than the one line for a part tells the others first. New behavior goes in a file of its own lane, and one line is added here. `lanes.json` holds the most lines and functions `mapViewer.ts` may have, and a test counts them. Where things are now:
 
    | What | File |
    |---|---|
@@ -21,6 +21,7 @@ The conflicts git reports are the harmless ones. In December 2026 one side opene
    | Keys and mouse, eyes, map and names | `src/app/controls.ts`, `src/walk/viewpoint.ts`, `src/app/wayfinding.ts` |
    | What the checks see | `src/inspect/openInspector.ts` |
 6. **One session puts the site online.** Merge main first, run the checks on the merged version, then publish. Say so in the pull request of the school. Publishing needs the user's yes
+7. **Each lane writes its lessons in its own file:** `docs/lessons/<lane>.md`. `docs/DETAIL_PLAYBOOK.md` holds the older ones and is no longer added to: in five days of December 2026, 53 commits of three sessions had changed it
 
 ## What `pnpm lanes` sees
 
