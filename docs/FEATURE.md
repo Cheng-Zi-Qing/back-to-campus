@@ -63,7 +63,7 @@ For questions such as "is it there", "where", "how big", once you have checked a
 | What was learned | Where it goes |
 |---|---|
 | A practice that also holds for another feature | This file |
-| Techniques and failures for one kind of thing | [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md) |
+| Techniques and failures for one kind of thing | `docs/lessons/<lane>.md` of your lane ([LANES.md](LANES.md)); older ones are in [DETAIL_PLAYBOOK.md](DETAIL_PLAYBOOK.md) |
 | How far it got and what is still missing | GROUND.md section 8, or that building's checklist |
 | A part used a second time | Move it into `src/architecture/` or `src/world/` |
 | A script used a second time | Move it into `tools/` or `factory/`, and give it a name in `package.json` |

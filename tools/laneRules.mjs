@@ -1,8 +1,8 @@
 export const MOST_COMMITS = 8;
 const SHARED = "shared";
 
-export function laneOf(file, { lanes }) {
-  const claims = Object.entries(lanes).flatMap(([lane, paths]) => paths.filter((path) => file.startsWith(path)).map((path) => ({ lane, length: path.length })));
+export function laneOf(file, { lanes, shared = [] }) {
+  const claims = Object.entries({ ...lanes, [SHARED]: shared }).flatMap(([lane, paths]) => paths.filter((path) => file.startsWith(path)).map((path) => ({ lane, length: path.length })));
   return claims.toSorted((one, other) => other.length - one.length)[0]?.lane ?? SHARED;
 }
 

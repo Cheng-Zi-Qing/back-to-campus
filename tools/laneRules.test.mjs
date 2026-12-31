@@ -13,8 +13,21 @@ describe("the lanes", () => {
     expect(laneOf("src/mapViewer.ts", rules)).toBe("shared");
   });
 
+  it("tell apart the two sessions that both work around the buildings", () => {
+    expect(["src/world/trees.ts", "src/assets/trees/leafTextures.ts", "src/world/thinBlades.ts"].map((file) => laneOf(file, rules))).toEqual(["surroundings", "surroundings", "surroundings"]);
+    expect(["src/world/growth.ts", "src/assets/materials/loadSurface.ts", "src/look/dressing.ts", "tools/opening.mjs"].map((file) => laneOf(file, rules))).toEqual(["loading", "loading", "loading", "loading"]);
+  });
+
+  it("give the files that only join parts to nobody, though they lie in a folder of one lane", () => {
+    expect(rules.shared.map((file) => laneOf(file, rules))).toEqual(rules.shared.map(() => "shared"));
+  });
+
+  it("keep the lessons of each lane in a file of its own", () => {
+    for (const lane of Object.keys(rules.lanes)) expect(laneOf(`docs/lessons/${lane}.md`, rules)).toBe(lane);
+  });
+
   it("only name files that exist", () => {
-    const named = [...Object.values(rules.lanes).flat(), ...Object.values(rules.agreements).flatMap(({ files }) => files)];
+    const named = [...Object.values(rules.lanes).flat(), ...rules.shared, ...Object.values(rules.agreements).flatMap(({ files }) => files)];
     expect(named.filter((path) => !existsSync(path))).toEqual([]);
   });
 

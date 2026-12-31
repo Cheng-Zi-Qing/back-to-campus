@@ -89,7 +89,7 @@ What the agent reads is in [AGENTS.md](AGENTS.md): its to-do list, workflows, co
 
 - [Design](docs/DESIGN.md), [adding a school](docs/ROLLOUT.md), [finding photos](docs/PHOTOS.md)
 - [Buildings](docs/BUILDING.md), [ground and roads](docs/GROUND.md), [materials, color and light](docs/MATERIALS.md), [connections between buildings](docs/CONNECTIONS.md), [one feature at a time](docs/FEATURE.md)
-- [Techniques and lessons](docs/DETAIL_PLAYBOOK.md), [the loop](docs/LOOP.md), [long sessions](docs/SESSIONS.md)
+- [Techniques and lessons](docs/DETAIL_PLAYBOOK.md) (newer ones in [docs/lessons](docs/lessons)), [the loop](docs/LOOP.md), [long sessions](docs/SESSIONS.md)
 - [Asset sources and licences](data/SOURCES.md)
 
 `guessed` in the documents marks anything built without photographic evidence.

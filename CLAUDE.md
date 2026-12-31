@@ -3,7 +3,7 @@
 - Before making or changing any single building, read `docs/BUILDING.md` and do its steps in order: ask what is remembered, find photos of every side, list the parts, and only then write the model
 - This project is a harness: the entry points of the workflows are in `.claude/skills/` (`new-school` adds a school, `make-building` makes a building, `polish-campus` does one round of polish, `campus-loop` runs round after round on its own), the details are in `docs/`, and each rule is written in one place only
 - To start work, first run `pnpm harness <school>`: it checks the environment and progress and gives the next step and the skill to follow; run it again after finishing a step
-- Buildings and surroundings are worked on in two lanes: read `docs/LANES.md`, stay in your lane, and run `pnpm lanes` before starting and before every pull request
+- Buildings, surroundings and loading are worked on in three lanes: read `docs/LANES.md`, stay in your lane, and run `pnpm lanes` before starting and before every pull request
 - When you change a command or a file name, change the README, `AGENTS.md` and the skills with it; `tools/harness.test.mjs` checks this
 - Commands to start a building: `pnpm building <school> <place>`; run `pnpm building:scan` and look at the shaded laser scan picture before listing parts; shared parts are in `src/architecture/facade.ts`, look there before writing one; when there are photos, measure them first with `pnpm photo:measure`; when done, run `pnpm building:check <school> <place>`
 - Before making or changing the ground, lawns, roads or sidewalks, read `docs/GROUND.md`; after changing what the ground is made of or rebuilding the map, run `pnpm ground <school>`; after changing grass, run `pnpm grass <school>`; after changing a street's surface, run `pnpm streets <school>`; after changing how paving is laid, run `pnpm slabs <school>`; after changing lamps, run `pnpm lamps <school>`
@@ -21,7 +21,7 @@
 - For anything put together from parts, settle the one base and the check that catches misfits before modelling, and accept the work yourself before showing it: "One base before the parts" and "Before the user sees it" in `docs/FEATURE.md`
 - During long automatic polishing, manage sessions, screenshots and temporary files by `docs/SESSIONS.md`
 - Always check with `pnpm check`, and do not filter its output to judge whether it passed
-- Techniques and lessons from failures are in `docs/DETAIL_PLAYBOOK.md`; add to it after every round
+- Techniques and lessons from failures: add them to `docs/lessons/<lane>.md` of your lane after every round; the older ones are in `docs/DETAIL_PLAYBOOK.md`
 - The overall design is in `docs/DESIGN.md`, the rollout plan in `docs/ROLLOUT.md`
 - `schools/` is never committed here; the repository holds the harness only. A school can be a repository of its own in `schools/<school>`, see `docs/ROLLOUT.md`. Tests that need one school's map go in `schools/<school>/tests/`, never in `src/` or `tools/`
 - Personal memories go only in `private/schools/<school>/memories.json` on the local machine, never in `places.json`, checklists, documents or commit messages; `places.json` holds public landmarks only
