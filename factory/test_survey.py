@@ -90,6 +90,13 @@ class MeasuredStreets(unittest.TestCase):
         self.assertEqual(fixed[1:], self.elements[1:])
         self.assertEqual(self.elements[0]["tags"]["highway"], "service")
 
+    def test_an_added_building_keeps_its_number_when_walks_are_added_before_it(self):
+        tower = {"tags": {"building": "roof"}, "path": [[5, 0], [6, 3], [4, 3], [5, 0]], "evidence": "photo"}
+        walk = {"tags": {"highway": "footway"}, "path": [[5, 0], [6, 3]], "evidence": "photo"}
+        alone = with_measured_paths([], [], [tower])[0][0]
+        self.assertEqual(alone, with_measured_paths([], [], [walk, tower])[1][0])
+        self.assertLess(alone, 0)
+
     def test_a_walk_seen_in_a_photo_is_moved_and_a_missing_one_is_added(self):
         features = [(7, {"highway": "steps"}, [(0, 0), (9, 0)]), (8, {"highway": "footway"}, [(1, 1), (2, 2)])]
         walks = with_measured_paths(features, [{"way": 7, "path": [[0, 0], [5, 0]], "evidence": "photo"}], [{"tags": {"highway": "footway"}, "path": [[5, 0], [6, 3]], "evidence": "photo"}])
