@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { giveBack, isNext, joinQueue, mayGo, tryTurn } from "./browserTurn.mjs";
+import { giveBack, isNext, joinQueue, mayGo, tryTurn, waitingLine } from "./browserTurn.mjs";
 
 const lockFile = () => join(mkdtempSync(join(tmpdir(), "turn-")), "lock");
 
@@ -73,5 +73,14 @@ describe("one browser at a time", () => {
     tryTurn(file, { pid: 11, isAlive: () => true });
     giveBack(file, 12);
     expect(tryTurn(file, { pid: 12, isAlive: () => true })).toBe(false);
+  });
+
+  it("tells the ones who wait who is at work, and for how long", () => {
+    const line = waitingLine({ work: "browser", holder: 11, command: "node tools/shadows.mjs ui", heldMs: 23 * 60_000 + 40_000, ahead: 2 });
+    expect(line).toBe("waiting for the browser: process 11, node tools/shadows.mjs ui, has it for 23 min, 2 more before this one\n");
+  });
+
+  it("does not name a holder when the turn is between two hands", () => {
+    expect(waitingLine({ work: "browser", holder: undefined, command: "", heldMs: 0, ahead: 0 })).toBe("waiting for the browser: nobody has it, 0 more before this one\n");
   });
 });

@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
@@ -7,6 +8,10 @@ const lockOf = (work) => join(tmpdir(), `back-to-campus-${work}.lock`);
 export const HEAVY_WORK = { browser: "browser", mapBuild: "map-build", check: "check" };
 const LOOK_AGAIN_MS = 500;
 const CLOCK_DIGITS = 15;
+const MINUTE_MS = 60_000;
+const TELL_EVERY_MS = 2 * MINUTE_MS;
+const TELL_FIRST_MS = 20_000;
+const BROWSER_LIMIT_MS = 45 * MINUTE_MS;
 
 const holderOf = (file) => (existsSync(file) ? Number(readFileSync(file, "utf8")) : undefined);
 
@@ -53,12 +58,43 @@ export function isNext(folder, { pid, isAlive }) {
 
 export const mayGo = (lock, queue, { pid, isAlive }) => holderOf(lock) === pid || (isNext(queue, { pid, isAlive }) && tryTurn(lock, { pid, isAlive }));
 
+export const waitingLine = ({ work, holder, command, heldMs, ahead }) =>
+  `waiting for the ${work}: ${holder === undefined ? "nobody has it" : `process ${holder}, ${command}, has it for ${Math.floor(heldMs / MINUTE_MS)} min`}, ${ahead} more before this one\n`;
+
+function tellWhoHolds(work, { lock, queue }) {
+  try {
+    const holder = holderOf(lock);
+    const heldMs = holder === undefined ? 0 : Date.now() - statSync(lock).mtimeMs;
+    const command = holder === undefined ? "" : spawnSync("ps", ["-o", "command=", "-p", String(holder)], { encoding: "utf8" }).stdout.trim();
+    const names = readdirSync(queue).toSorted();
+    process.stderr.write(waitingLine({ work, holder, command, heldMs, ahead: names.findIndex((name) => name.endsWith(`-${process.pid}`)) }));
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+}
+
+function limitTurn(work) {
+  setTimeout(() => {
+    process.stderr.write(`turn.tooLong: ${work} held for ${BROWSER_LIMIT_MS / MINUTE_MS} min, given back so that others can go on; split the work or find out what hangs\n`);
+    process.exit(1);
+  }, BROWSER_LIMIT_MS).unref();
+}
+
 export async function takeTurn(work = HEAVY_WORK.browser) {
   const lock = lockOf(work);
   const queue = `${lock}.queue`;
+  const isFirstTurn = holderOf(lock) !== process.pid;
   const leave = joinQueue(queue, { pid: process.pid, arrived: Date.now() });
   process.once("exit", leave);
-  while (!mayGo(lock, queue, { pid: process.pid, isAlive: isRunning })) await pause(LOOK_AGAIN_MS);
+  let tellAt = Date.now() + TELL_FIRST_MS;
+  while (!mayGo(lock, queue, { pid: process.pid, isAlive: isRunning })) {
+    if (Date.now() >= tellAt) {
+      tellWhoHolds(work, { lock, queue });
+      tellAt = Date.now() + TELL_EVERY_MS;
+    }
+    await pause(LOOK_AGAIN_MS);
+  }
   leave();
   process.once("exit", () => giveBack(lock, process.pid));
+  if (work === HEAVY_WORK.browser && isFirstTurn) limitTurn(work);
 }
