@@ -27,6 +27,7 @@ const filesIn = (folder) => readdirSync(folder, { recursive: true }).filter((fil
 if (!existsSync(`${MAP}/map.json`)) throw new Error(`${schoolId} has no map yet: run pnpm school ${schoolId} first`);
 const version = mapVersion(["map.json", "aerial.jpg", "ground.png", "roads.png", "terrain.i16", "roofs.i16"].map((name) => ({ name, bytes: readFileSync(`${MAP}/${name}`) })));
 const plan = await craftedPlanOf(schoolId);
+if (plan?.faults.length > 0) throw new Error(`site.planUnlike: ${plan.faults.join("; ")}`);
 run("pnpm", ["-s", "exec", "vite", "build", "--outDir", FOLDER, "--emptyOutDir", "--logLevel", "warn"], { NODE_ENV: "production", VITE_MAP_VERSION: version, ...(plan === undefined ? {} : { VITE_CRAFTED_VERSION: plan.version }) });
 if (plan !== undefined) writeFileSync(`${FOLDER}/schools/${schoolId}/crafted.json`, plan.text);
 const { areaMeters, buildings } = JSON.parse(readFileSync(`${MAP}/map.json`, "utf8"));

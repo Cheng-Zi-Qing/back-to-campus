@@ -32,7 +32,7 @@ type Written = Readonly<{ decks: readonly Deck[]; walls: readonly Ring[]; rails:
 export function writeCraftedPlan({ decks, walls, rails = [], plants, lamps = [], ownedAreas, withOwnRoof, withOwnWalls, start, floodlights = [] }: SchoolLandmarks): string {
   if (start === undefined) throw new Error("craftedPlan.noStart: a school that loads its far buildings later has to say where a visit starts");
   const isNear = (ring: Ring): boolean => ring.some(([x, z]) => Math.hypot(x - start.x, z - start.z) < METERS_KEPT_SOLID);
-  const written: Written = { decks, walls: walls.filter(isNear), rails: rails.filter(({ ring }) => isNear(ring)), plants, lamps, ownedAreas, withOwnRoof: [...withOwnRoof], withOwnWalls: [...withOwnWalls], start, floodlights };
+  const written: Written = { decks, walls, rails: rails.filter(({ ring }) => isNear(ring)), plants, lamps, ownedAreas, withOwnRoof: [...withOwnRoof], withOwnWalls: [...withOwnWalls], start, floodlights };
   return JSON.stringify(written);
 }
 
