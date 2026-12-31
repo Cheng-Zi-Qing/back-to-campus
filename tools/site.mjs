@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { craftedPlanOf } from "./craftedPlan.mjs";
 import { mapVersion, onlyAtBuildings, squeezedHeights } from "./packMap.mjs";
 import { downloadsIn, isOnSite, leaksIn, privateNotes, siteConfig, siteName, withAnalytics, withEarlyDownloads } from "./siteFiles.mjs";
 
@@ -28,7 +29,9 @@ const filesIn = (folder) => readdirSync(folder, { recursive: true }).filter((fil
 
 if (!existsSync(`${MAP}/map.json`)) throw new Error(`${schoolId} has no map yet: run pnpm school ${schoolId} first`);
 const version = mapVersion(["map.json", "aerial.jpg", "ground.png", "roads.png", "terrain.i16", "roofs.i16"].map((name) => ({ name, bytes: readFileSync(`${MAP}/${name}`) })));
-run("pnpm", ["-s", "exec", "vite", "build", "--outDir", FOLDER, "--emptyOutDir", "--logLevel", "warn"], { VITE_MAP_VERSION: version });
+const plan = await craftedPlanOf(schoolId);
+run("pnpm", ["-s", "exec", "vite", "build", "--outDir", FOLDER, "--emptyOutDir", "--logLevel", "warn"], { NODE_ENV: "production", VITE_MAP_VERSION: version, ...(plan === undefined ? {} : { VITE_CRAFTED_VERSION: plan.version }) });
+if (plan !== undefined) writeFileSync(`${FOLDER}/schools/${schoolId}/crafted.json`, plan.text);
 const { areaMeters, buildings } = JSON.parse(readFileSync(`${MAP}/map.json`, "utf8"));
 for (const name of ["terrain", "roofs"]) {
   const bytes = readFileSync(`${MAP}/${name}.i16`);
@@ -41,7 +44,7 @@ run("uv", [...FACTORY, "factory/pack_pictures.py", MAP, `${FOLDER}/schools/${sch
 run("uv", [...FACTORY, "factory/lost_ways.py", MAP, `${FOLDER}/schools/${schoolId}`], { PYTHONDONTWRITEBYTECODE: "1" });
 writeFileSync(`${FOLDER}/_headers`, HEADERS);
 writeFileSync(`${FOLDER}/index.html`, readFileSync(`${FOLDER}/index.html`, "utf8").replace("map.html${window.location.search}", `map.html\${window.location.search || "?school=${schoolId}"}`));
-const landmarks = filesIn(FOLDER).find((file) => LANDMARK_CODE.test(file));
+const landmarks = plan !== undefined ? undefined : filesIn(FOLDER).find((file) => LANDMARK_CODE.test(file));
 writeFileSync(`${FOLDER}/map.html`, withEarlyDownloads(readFileSync(`${FOLDER}/map.html`, "utf8"), { schoolId, version, landmarks }));
 if (where === "live") {
   const { analyticsToken } = JSON.parse(readFileSync(`schools/${schoolId}/school.json`, "utf8"));

@@ -9,7 +9,7 @@ import { createSpeaker, translatePage } from "./app/language";
 import { createLoadingNote } from "./app/loadingNote";
 import { elementOn, onPress } from "./app/pageElements";
 import { createCamera } from "./app/photo";
-import { loadLandmarks, schoolIdFrom } from "./app/schoolLandmarks";
+import { loadFirstLandmarks, schoolIdFrom } from "./app/schoolLandmarks";
 import { createSoundButton } from "./app/soundButton";
 import { tellVisits } from "./app/visitsLine";
 import { createWayfinding } from "./app/wayfinding";
@@ -70,7 +70,7 @@ function explainMissingMap(error: unknown): never {
 
 askForSky(look());
 const mapPackage = loadMapPackage(schoolId, (summary) => void workAhead(summary));
-const arriving = Promise.all([mapPackage.catch(explainMissingMap), loadLandmarks(schoolId), loadMemories(schoolId)]);
+const arriving = Promise.all([mapPackage.catch(explainMissingMap), loadFirstLandmarks(schoolId, { isAtStart: poseFrom(window.location.hash) === undefined && !asksFor(search, "inspect") && !asksFor(search, "film") }), loadMemories(schoolId)]);
 loadLeafPhotos().catch(() => undefined);
 void mapPackage.then(() => askForFirstPictures(picturesOf(schoolId)), () => undefined);
 teachLayerDepth();
@@ -135,7 +135,7 @@ await breathe();
 await picturesArrived();
 await warmUp(renderer, { scene, camera, target: picture.composer.renderTarget1, pictures: [campus.aerial, campus.ground.cover, campus.ground.surfaces] });
 scene.matrixWorldAutoUpdate = false;
-const rest = createRestOfCampus({ map, plan, crafted, campus, picture, skies, travel, viewpoint, look, random: streamOf("figure"), hasFigure: !asksFor(search, "inspect") && !asksFor(search, "film") && !asksFor(search, "eyes") });
+const rest = createRestOfCampus({ map, plan, crafted, campus, picture, skies, travel, viewpoint, look, random: streamOf("figure"), streamOf, hasFigure: !asksFor(search, "inspect") && !asksFor(search, "film") && !asksFor(search, "eyes") });
 if (asksFor(search, "inspect")) {
   const { openInspector } = await import("./inspect/openInspector");
   Object.assign(window, { campusInspector: openInspector({ plan, crafted, campus, picture, skies, rest, viewpoint }) });

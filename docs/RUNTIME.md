@@ -185,3 +185,14 @@ Data files come through `src/assets/fetchSteadily.ts`, parts of the program load
 - Four other rules for guessing a height from its neighbours were tried, and other settings of gzip: all came out larger. Without losing anything there is little left to gain here
 - Heights in steps of 3 cm would bring the ground to 1.91 MB, with errors up to 1 cm. Not done: a low sun could show the steps on the lawns as terraces. Look at a sunset before trying it
 - The first view now needs 10.004 MB, the limit is 10. The code of the crafted buildings is 0.88 MB of that and grows with every building, so the next gain is there: load what stands far from the start after the first view
+
+## Far buildings come after the first view (2026-12-30)
+
+- The code of all crafted buildings (0.88 MB) used to load before the first view, though a visit starts in one place and only what stands within 120 m is raised for it. A school can now name those buildings in `landmarks/nearStart.ts`; the others load when the campus is already seen. A school without that file loads everything first, as before
+- **Splitting the files alone saves little.** What the first view needs of every building (decks, plants, which ones bring their own roof) comes out of the same files as the walls: 282 files of `ui`, and only 0.12 MB would have moved. So `pnpm site` works these lists out once (`tools/craftedPlan.mjs`) and writes them to `crafted.json`, 0.15 MB. Walls and railings are in it only within 80 m of the start; the body gets all of them with the other buildings
+- `crafted.json` has a version of its own in its address, so a changed building does not make visitors load the ground again
+- On a desk (`pnpm exec vite`) there is no `crafted.json`, and everything loads at once. Try this on a built site: `pnpm site <school>`, then `pnpm opening <school>`
+- An address that names a place (`#x,z,...`) still loads all buildings first: any of them may stand there. `pnpm opening` measures both ways in. Before this day it measured only the named place, which is not where a visit starts
+- The materials that near and far buildings share are made once per campus (`landmarks/campusKit.ts` in `ui`); made twice they could not be drawn in one go
+- A building beyond 120 m that shows over the others belongs to the near ones too. In `ui` this is the water tower behind the stands
+- Starting vite inside a tool sets `NODE_ENV` to development for every program the tool starts afterwards. The site was then built as a desk and asked for memories that are not online; `tools/site.mjs` now says `production` itself
