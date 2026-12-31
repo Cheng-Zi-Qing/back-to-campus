@@ -27,6 +27,15 @@ describe("probing an opening", () => {
     expect(headroom).toBeCloseTo(2.5, 5);
   });
 
+  it("finds an open deck deeper than it looks whose edge lies up to 1.5 m behind the mapped wall line", () => {
+    const kit = createMeshKit<"concrete">();
+    kit.add("concrete", boxBetween([-40, 2.4, -30], [-1.1, 2.8, 20]));
+    const { depth, headroom } = createOpeningProbe(kit.build())(spot);
+    expect(depth).toBe(Number.POSITIVE_INFINITY);
+    expect(headroom).toBeCloseTo(2.4, 5);
+    expect(createOpeningProbe(new Map())(spot).headroom).toBe(Number.POSITIVE_INFINITY);
+  });
+
   it("measures the room over the edge of a loading dock, and none over a garden wall or a high sill", () => {
     const dockOf = (edge: number, hasRoof: boolean) => {
       const kit = createMeshKit<"concrete">();

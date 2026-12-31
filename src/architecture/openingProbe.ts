@@ -11,6 +11,7 @@ const FARTHEST = 16;
 const SAME_PLACE = 3;
 const AROUND = FARTHEST + SAME_PLACE;
 const INSIDE = 0.4;
+const WALL_LINE_MISSES = 1.5;
 const TRUCK_BED = { lowest: 0.6, highest: 1.9, above: 2.2 } as const;
 const SURFACE = new MeshBasicMaterial({ side: DoubleSide });
 
@@ -37,10 +38,15 @@ export function createOpeningProbe(parts: Parts): (spot: OpeningSpot) => Probe {
     };
     const middle = firstHit(new Vector3(x - inX * START_OUTSIDE, floor + CHEST_HEIGHT, z - inZ * START_OUTSIDE), into);
     const depth = middle.distance - START_OUTSIDE;
-    const inside = new Vector3(x + inX * INSIDE, floor + CHEST_HEIGHT, z + inZ * INSIDE);
     if (depth <= INSIDE) return { depth, width: 0, headroom: 0, material: middle.material, dock: roomOverDock() };
-    const width = [new Vector3(inZ, 0, -inX), new Vector3(-inZ, 0, inX)].reduce((total, side) => total + firstHit(inside, side).distance, 0);
-    return { depth, width, headroom: CHEST_HEIGHT + firstHit(inside, new Vector3(0, 1, 0)).distance, material: middle.material };
+    const roomAt = (behind: number): Pick<Probe, "width" | "headroom"> => {
+      const inside = new Vector3(x + inX * behind, floor + CHEST_HEIGHT, z + inZ * behind);
+      const width = [new Vector3(inZ, 0, -inX), new Vector3(-inZ, 0, inX)].reduce((total, side) => total + firstHit(inside, side).distance, 0);
+      return { width, headroom: CHEST_HEIGHT + firstHit(inside, new Vector3(0, 1, 0)).distance };
+    };
+    const atLine = roomAt(INSIDE);
+    const isOpenSky = [depth, atLine.width, atLine.headroom].every((size) => !Number.isFinite(size));
+    return { depth, ...(isOpenSky ? roomAt(INSIDE + WALL_LINE_MISSES) : atLine), material: middle.material };
   };
 }
 

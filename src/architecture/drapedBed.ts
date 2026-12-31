@@ -9,6 +9,7 @@ import type { PlanPoint } from "./parts";
 export type DrapedBed = Readonly<{ outline: readonly PlanPoint[]; heightAt: HeightAt; lift: number; material: FacadeMaterial }>;
 export type Planting = Readonly<{ outline: readonly PlanPoint[]; apart: number; fromEdge: number }>;
 const EDGES_ON_THE_CELLS = { west: 0, east: 0, north: 0, south: 0 } as const;
+export const LIFT_OVER_LAWN = 0.08;
 const SLIVER = 1e-7;
 const PROBES = 12;
 const JITTER = 0.55;
