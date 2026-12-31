@@ -188,7 +188,7 @@ Data files come through `src/assets/fetchSteadily.ts`, parts of the program load
 
 ## Far buildings come after the first view (2026-12-30)
 
-- The code of all crafted buildings (0.88 MB) used to load before the first view, though a visit starts in one place and only what stands within 120 m is raised for it. A school can now name those buildings in `landmarks/nearStart.ts`; the others load when the campus is already seen. A school without that file loads everything first, as before
+- The code of all crafted buildings (0.88 MB) used to load before the first view, though a visit starts in one place and only what stands within 120 m is raised for it. A school can now collect those buildings in `landmarks/nearStart.ts` (files named `crafted/*.near.ts`); the others load when the campus is already seen. A school without that file loads everything first, as before
 - **Splitting the files alone saves little.** What the first view needs of every building (decks, plants, which ones bring their own roof) comes out of the same files as the walls: 282 files of `ui`, and only 0.12 MB would have moved. So `pnpm site` works these lists out once (`tools/craftedPlan.mjs`) and writes them to `crafted.json`, 0.15 MB. Walls and railings are in it only within 80 m of the start; the body gets all of them with the other buildings
 - `crafted.json` has a version of its own in its address, so a changed building does not make visitors load the ground again
 - On a desk (`pnpm exec vite`) there is no `crafted.json`, and everything loads at once. Try this on a built site: `pnpm site <school>`, then `pnpm opening <school>`

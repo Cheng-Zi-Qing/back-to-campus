@@ -325,8 +325,9 @@ It automatically measures the length of the four sides, the ground height differ
 | Sloped handrails and bars | `balustrade.ts` `addSlopedBar`, given the two end points |
 | Red panels in a mix of light and dark | material `redPanel` |
 | Roof raised at one end, glass up to the sloped roof, a terrace cut out diagonally | `tiltedRoof.ts`, example `beckwithBoathouse.ts` |
-| The model draws its own roof | add the id to `LANDMARKS_WITH_OWN_ROOF` in `landmarks/index.ts`, or the map's aerial roof floats above the lower floors; check this first when `pnpm proportions` reports "ours stands where there is nothing" |
-| Docks and ramps one can walk onto | the model file exports a `Deck` list, added to `landmarkDecks` in `landmarks/index.ts` |
+| A new building made by hand comes on the map | write one file `landmarks/crafted/<building>.ts` that exports `crafted`; `landmarks/index.ts` collects the folder by itself and has no list. A name ending in `.near.ts` loads before the first view, only for what stands within 120 m of the start. Two files with the same id are refused (`craftedPlaces.twice`) |
+| The model draws its own roof or walls | name the id in `ownRoof` and `ownWalls` of its file in `landmarks/crafted/`, or the map's aerial roof floats above the lower floors; check this first when `pnpm proportions` reports "ours stands where there is nothing" |
+| Docks and ramps one can walk onto | the model file exports a `Deck` list, named as `decks` in its file in `landmarks/crafted/`; walls, rails, plants, lamps and owned areas the same way |
 | Gothic tower: stepped buttresses with gablets, blind tracery, crocketed turrets | `src/architecture/gothicTower.ts` |
 | Turning parts into meshes and deciding shadows | `createParts` in `src/architecture/partMeshes.ts` |
 | All the matching materials | `facadeMaterials` |
