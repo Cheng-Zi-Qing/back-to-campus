@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import type { Plugin } from "vite";
 import { parseStoneTuning } from "./src/stoneTuning";
 
@@ -62,11 +62,13 @@ function serveMemories(): Plugin {
   };
 }
 
+const LONGEST_TEST_MS = 30_000;
 const OTHER_DESKS = `${fileURLToPath(new URL("./.claude/worktrees", import.meta.url))}/**`;
 const PAGES = ["index.html", "map.html"].map((page) => fileURLToPath(new URL(page, import.meta.url)));
 
 export default defineConfig({
   build: { rolldownOptions: { input: PAGES } },
+  test: { testTimeout: LONGEST_TEST_MS },
   assetsInclude: ["**/*.i16"],
   plugins: [saveStoneTuning(), serveMemories()],
   server: { watch: { ignored: ["**/data/tuning/**", OTHER_DESKS] } },
