@@ -10,3 +10,6 @@ Techniques, and failures with their cause, from the lane `buildings`. Rules that
 - **A deck takes away the plants within half its width**, silently: a wide terrace swallowed two spruces beside it. Count the plants in the picture after adding a deck
 - **A cut in the ground pulls down the neighbouring cells of 2 m.** End it about 1.5 m before the steps end
 - **What a color box measures is one spot.** A tint passed the check and turned the columns grey, since one stone served both. After a tint look at every side
+- **"The same as the other side" hides a wrong front.** The street front and the west front of `Main Library` were both copied from a misread one and stood wrong for a week. Look at each side itself first
+- **Rooms laid out from a floor plan can stick out of the walls.** Test that every vertex of the inside lies within the lines of the outer walls
+- **When fitting a Street View camera, do not round inside the function being fitted**: the solver sees no change and returns its starting point without a word
