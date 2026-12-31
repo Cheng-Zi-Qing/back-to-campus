@@ -56,4 +56,16 @@ describe("growing the campus outward", () => {
     growth.growFor({ x: 790, z: 0 }, 5);
     expect(built).toEqual([1]);
   });
+
+  it("is not done while more is on its way, and builds what arrives", () => {
+    const { growth, built } = growing([{ x: 0, z: 0, reach: 0 }]);
+    const deliver = growth.awaitMore();
+    growth.growFor(viewer, 100);
+    expect(growth.isDone()).toBe(false);
+    deliver([{ x: 5, z: 0, reach: 0, build: () => { built.push(99); return []; } }]);
+    expect(growth.isDone()).toBe(false);
+    growth.growFor(viewer, 100);
+    expect(built).toEqual([0, 99]);
+    expect(growth.isDone()).toBe(true);
+  });
 });
