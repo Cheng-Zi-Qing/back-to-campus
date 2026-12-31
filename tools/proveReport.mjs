@@ -16,6 +16,8 @@ export function proofLines(news) {
 }
 
 export function freshLines(news) {
-  const fresh = news.flatMap(({ name, faults }) => faults.map((fault) => `NEW since the last time  ${name}: ${fault}`));
+  const fresh = news.flatMap(({ name, isPassed, faults }) => !isPassed && faults.length === 0
+    ? [`DID NOT RUN  ${name}: it failed without naming a fault`]
+    : faults.map((fault) => `NEW since the last time  ${name}: ${fault}`));
   return fresh.length === 0 ? ["nothing new since the last time"] : fresh;
 }

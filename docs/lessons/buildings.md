@@ -14,3 +14,6 @@ Techniques, and failures with their cause, from the lane `buildings`. Rules that
 - **"The same as the other side" hides a wrong front.** The street front and the west front of `Main Library` were both copied from a misread one and stood wrong for a week. Look at each side itself first
 - **Rooms laid out from a floor plan can stick out of the walls.** Test that every vertex of the inside lies within the lines of the outer walls
 - **When fitting a Street View camera, do not round inside the function being fitted**: the solver sees no change and returns its starting point without a word
+- **The floor of a path deck ends in a half circle as wide as the deck.** On a terrace it reaches past the wall and lies over the plants below, unseen. Give a deck that ends at a wall `isFloor` (`pnpm score` found it as "buried under a floor" at the neighbours)
+- **A drawn raised bed needs a floor and solid walls**, or it is a hollow box to a walker. Rails on top of each other stand at most 1.1 m apart. Run `pnpm walkways` at the desk of any building with steps
+- **Run `pnpm score` after a move too.** The fault showed at the two neighbouring halls, not at the building that moved

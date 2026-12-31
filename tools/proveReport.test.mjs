@@ -9,6 +9,11 @@ describe("what is new since the last look at the campus", () => {
     expect(freshLines(newsOf(known, readings))).toEqual(["NEW since the last time  decks: FAULT stair at 1,2"]);
   });
 
+  it("names a check that failed without a fault, since it did not run to its end", () => {
+    const readings = [{ name: "walkways", isPassed: false, faults: [] }];
+    expect(freshLines(newsOf(known, readings))).toEqual(["DID NOT RUN  walkways: it failed without naming a fault"]);
+  });
+
   it("is said to be nothing when every fault was known", () => {
     expect(freshLines(newsOf(known, known))).toEqual(["nothing new since the last time"]);
   });
