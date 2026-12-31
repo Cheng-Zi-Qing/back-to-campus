@@ -45,7 +45,7 @@ async function open(browser, url) {
   return { files, steps: seen.steps, blocks: seen.blocks, opening: readOpening({ ...seen, files }) };
 }
 
-if (address === undefined && !existsSync(`${SITE}/schools/${schoolId}/terrain.i16.gz`)) throw new Error(`opening.notBuilt: run pnpm site ${schoolId} first, pnpm check replaces it by an unpacked build`);
+if (address === undefined && !existsSync(`${SITE}/schools/${schoolId}/terrain.heights`)) throw new Error(`opening.notBuilt: run pnpm site ${schoolId} first, pnpm check replaces it by an unpacked build`);
 const site = address === undefined ? await serveSite(SITE) : { url: address, stop: () => {} };
 const browser = await launch();
 try {
