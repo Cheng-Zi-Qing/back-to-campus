@@ -13,7 +13,7 @@ from scipy.spatial import cKDTree
 import describe_buildings
 from abutments import level_approaches
 from stacked_decks import settled_decks
-from added_buildings import with_added_buildings
+from added_buildings import identity_of, with_added_buildings
 from alignment import aerial_bounds, source_offset
 from carriageways import with_room_between, width_of_lanes
 from ground_plan import (KERB_TOLERANCE, REACH, ROAD_KINDS, STREET_KINDS, WALK_KINDS, Canvas, encode_distance, even_verge, kerb_lines, line_field, mask_field, ramp_points, without_grass_scraps, without_potholes,
@@ -272,7 +272,11 @@ def with_measured_streets(elements, fixes):
 def with_measured_paths(features, fixes, added):
     path_of = {fix["way"]: [tuple(point) for point in fix["path"]] for fix in fixes if "path" in fix}
     moved = [(identity, tags, path_of.get(identity, points)) for identity, tags, points in features]
-    return moved + [(-1 - index, walk["tags"], [tuple(point) for point in walk["path"]]) for index, walk in enumerate(added)]
+    return moved + [(identity_of_added(index, walk), walk["tags"], [tuple(point) for point in walk["path"]]) for index, walk in enumerate(added)]
+
+
+def identity_of_added(index, walk):
+    return identity_of(walk["path"][:-1]) if "building" in walk["tags"] else -1 - index
 
 
 def with_usual_surface(elements, usual):
