@@ -101,7 +101,7 @@ Checks:
 
 ## Fingers
 
-The fingers of the body are already bent by 16 to 56 degrees when it comes out of the generator. Bends added on top doubled at the knuckles, and from the front the hand was a stump. `BENDS` in `tools/humanBody.py` says how far each joint is bent in the end (estimated, not measured), and `proportions.test.ts` asks that the fingers hang. The skin of 2026-12-29 was joined with the clothes hung before it: hung again, the hands moved the shirt and tore its side. The next hanging has to leave the hands out.
+The fingers of the body are already bent by 16 to 56 degrees when it comes out of the generator. Bends added on top doubled at the knuckles, and from the front the hand was a stump. `BENDS` in `tools/humanBody.py` says how far each joint is bent in the end (estimated, not measured), and `proportions.test.ts` asks that the fingers hang. The skin of 2026-12-29 was joined with the clothes hung before it: hung again, the hands moved the shirt and tore its side. Since then the arms below the elbows hold no cloth in hanging (`without_hands`), as in the simulated walk.
 
 ## Girths
 
@@ -123,7 +123,29 @@ After changing the body, the clothes or `clips/walk.json`, make them again, in t
 4. `blender -b --python tools/clothCrossings.py -- <folder> walk`: counts what runs through what, and folds sharper than 60 degrees. With `still` at the end it looks at the draped clothes only
 5. `node tools/clothPack.mjs <folder> src/figure/clips/cloth.json`: 30 shapes, and how far off they are. A clip without cloth is packed empty, and the clothes then follow the bones only
 
-Only walking is simulated so far. In kicking the back of the shirt rolled up to the shoulder blades; `kick` and `holds` stay empty until that is solved.
+Walking, kicking, rolling, leaping and crouching are simulated (`walk`, `kick`, `holds`). Each held pose is a take of its own, reached from standing: one chain of poses carried every knot on to the next. The shirt meets the skin and, over the hips, a skin 14 mm thicker in place of the shorts: when it met the shorts themselves, every crumple of the hidden cloth came through.
+
+### One table for the clothes
+
+`pnpm clothes` is the judge of the clothes. It presses real keys in the real physics, takes what the game draws, and measures every move and the first 0.6 s of every change from one move to the next. `--pictures=<folder>` paints the worst moments, with what comes through in pink: look at them before believing a number.
+
+| Fault | Whose work | Measured as |
+|---|---|---|
+| Body in itself | the pose | skin more than 5 mm inside the body that is outside when standing; where neighbours fold at a joint, flesh yields 30 mm |
+| Arm in clothes | the pose | forearm or hand more than 2 mm inside the shirt or the shorts |
+| Skin or shorts show | what is drawn (`layers.ts`) | area seen in front of the cloth that should cover it, with that cloth right beneath it; the worst of 24 views |
+| Tail stands out | the simulation | share of the free hem behind that hangs more than 40 degrees from down |
+| Ragged hem | the simulation | how much longer the hem is than the same hem evened out |
+| Sleeve in side | the pose, then the simulation | share of the sleeve that is inside the side of the shirt |
+| Cloth jumps | how moves are mixed | how much the step of a point against the body changes from one picture to the next: cloth may be quick, not sudden |
+
+The clothes have an order: shirt before shorts before skin. Each point carries how far it is drawn behind its place (3 cm for a layer, fading out where the skin is bare), away from the eye, so that nothing moves in the picture and only the order changes. With the same cloth this took the shorts that show from 56 to 3 cm2. Pushing cloth outward move by move never ended, because mixing two clips brings the crossing back. `--without-layers` measures the cloth itself.
+
+`--crouch=0.3` puts the person into the deepest crouch, where the belly runs into the thighs: it has to fail, or the measure has become too kind. No move in the game goes that deep.
+
+**Open:** on the board slits of shorts up to 3.5 cm2 along the front hem, where the thigh is raised, and up to 0.5 cm2 of skin. Two ways out were tried and refused: pressing the shorts under the shirt drove them into the thigh, and lifting the shirt over the shorts made better numbers and a hem that looked torn. The table had no eye for a torn hem then; look at the pictures before believing a better number.
+
+The limits are estimates, not measurements of real clothes. Each fault is put right in the one place named here; when the same fault stays after two attempts, look one row higher and turn no number further. The table does not see light and shade: patches under the arm that come from the sun are the work of `bodyShade.test.ts`.
 
 `swungCloth.test.ts` fails when the cloth belongs to another body, jumps, or lets shorts or arms through the shirt or a thigh through the shorts. What went wrong on the way:
 
@@ -136,4 +158,8 @@ Only walking is simulated so far. In kicking the back of the shirt rolled up to 
 - Thighs that run into each other in walking crumple the cloth between them. They are pressed flat inside the shorts, in `humanBody.mjs`, so that the simulated and the drawn legs are the same; pressed for the simulation only, the thighs showed through the shorts
 - Hands and forearms are left out of the simulation, because they rubbed the shorts into folds. A hand can therefore touch the cloth without moving it
 - Two layers need more room between them than the packing is off, or the inner one shows
+- Cloth between two parts of the body needs 16 mm there, 4 mm for every gap and layer and some to spare. The thighs of the standing person leave 7 to 9 mm, so the shorts were squeezed until they burst and rode up to the hips, in some patterns and not in others. `pressing` in `clothStuff.py` finds skin that faces skin with less room than that; it stops no cloth, in hanging and in walking
+- When cloth goes wrong at the same moment under every setting, look at the body and not at the cloth: the person who was recorded has thinner legs than ours, and our thighs passed through each other. The feet walk 1.5 cm further out each, and `legsApart.test.ts` keeps the legs from meeting
+- Dark patches on the shorts and a bright line down the middle looked like a fault of the shadow and were not: the hung cloth is crinkled from thread to thread, finer than cloth of this kind folds, and flat light shows every crinkle. `clothNormals.ts` evens out the direction of light over a few centimetres; the shape stays, so nothing new runs through anything. `clothNormals.test.ts` keeps it
+- A knot at both sides of the shirt's hem was there in the first frame, before any cloth had moved. Putting on drew the threads to their length and did not mind if they folded; the solver never opened such a fold again. Softer hems and rounder cuts changed nothing. Since then two triangles side by side may not close (`stays_open` in `tools/humanBody.py`), and `clothCrossings.py` counts sharp folds at the sides of the hem: 7 to 17% before, 0% after. When something is wrong in the last frame, look at the first
 - Letters are held by the triangle of cloth under them, not by the nearest point

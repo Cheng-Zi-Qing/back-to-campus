@@ -9,7 +9,7 @@ import numpy
 from bl_ext.blender_org.mpfb.services.humanservice import HumanService
 from bl_ext.blender_org.mpfb.services.targetservice import TargetService
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from clothStuff import IN_MOTION, collides, is_cloth, is_cut_as, with_groups
+from clothStuff import IN_MOTION, collides, is_cloth, is_cut_as, pressing, with_groups
 from shirtPattern import cut_shirt, edging_at, seam_lines
 from shortsPattern import cut_shorts, is_turned_up
 from mathutils import Matrix, Quaternion, Vector
@@ -30,10 +30,11 @@ POSED_AT = 140
 SETTLED_AT = 210
 STANCE = {"arm_out": 20, "arm_ahead": 5, "elbow": 16, "forearm_out": 5, "palm_back": 12, "hand_follows": 0.6, "foot_out": 7, "ankle_aside": 0.108}
 BENDS = {"index": (18, 24, 10), "middle": (22, 27, 12), "ring": (25, 29, 14), "pinky": (27, 30, 15)}
+BELOW_THE_ELBOW = ("lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb")
 THUMB_CURLS = (0, 8, 10)
 GATHERS = {"index": 0.75, "middle": 0.0, "ring": 0.75, "pinky": 0.8, "thumb": 0.45}
 PUT_ON = {"neck": 1.55, "middle": -0.022, "trunk": (0.15, 0.16), "sleeve": (0.075, 0.105), "trunk_to": 0.24, "sleeve_from": 0.34}
-DRAWS_IN = {"turns": 1500, "share": 1.0, "looks_every": 10, "looks_within": 0.05, "off_skin": 0.006}
+DRAWS_IN = {"turns": 1500, "share": 1.0, "looks_every": 10, "looks_within": 0.05, "off_skin": 0.006, "stays_open": 0.9}
 ARMS_UP = 25
 HELD_UNTIL = 40
 WEIGHTS_SPREAD = 12
@@ -215,17 +216,40 @@ def outer_side(pieces):
     return BVHTree.FromPolygons(places, faces)
 
 
-def drawn_in(places, lengths, over):
-    edges = numpy.array(sorted(lengths))
+def laid_flat(faces, lengths):
+    long = lambda one, other: lengths[min(one, other), max(one, other)]
+    tips = {}
+    for corners in faces:
+        for at in range(3):
+            one, other, tip = (corners[(at + step) % 3] for step in range(3))
+            tips.setdefault((min(one, other), max(one, other)), []).append(tip)
+    across = {}
+    for (one, other), met in tips.items():
+        if len(met) == 2 and met[0] != met[1]:
+            base = long(one, other)
+            spots = []
+            for tip in met:
+                along = (long(one, tip) ** 2 - long(other, tip) ** 2 + base ** 2) / (2 * base)
+                spots.append((along, math.sqrt(max(0, long(one, tip) ** 2 - along ** 2))))
+            across[min(met), max(met)] = math.hypot(spots[0][0] - spots[1][0], spots[0][1] + spots[1][1])
+    return {pair: apart for pair, apart in across.items() if pair not in lengths}
+
+
+def drawn_in(places, lengths, faces, over):
+    flat = laid_flat(faces, lengths)
+    edges = numpy.array(sorted(lengths) + sorted(flat))
     one, other = edges[:, 0], edges[:, 1]
-    long = numpy.array([lengths[tuple(edge)] for edge in edges.tolist()])
+    threads = len(lengths)
+    long = numpy.array([lengths[pair] for pair in sorted(lengths)] + [flat[pair] * DRAWS_IN["stays_open"] for pair in sorted(flat)])
     at = numpy.array([list(place) for place in places])
     met = numpy.bincount(edges.ravel(), minlength=len(at))[:, None]
     tree = outer_side(over)
     for turn_at in range(DRAWS_IN["turns"]):
         way = at[other] - at[one]
         now = numpy.maximum(numpy.linalg.norm(way, axis=1), SAME_PLACE)
-        pull = way * ((now - long) / now / 2)[:, None]
+        off = now - long
+        off[threads:] = numpy.minimum(off[threads:], 0)
+        pull = way * (off / now / 2)[:, None]
         moved = numpy.zeros_like(at)
         numpy.add.at(moved, one, pull)
         numpy.add.at(moved, other, -pull)
@@ -235,7 +259,7 @@ def drawn_in(places, lengths, over):
                 spot, normal, _, away = tree.find_nearest(Vector(place), DRAWS_IN["looks_within"])
                 if spot is not None and (Vector(place) - spot).dot(normal) < DRAWS_IN["off_skin"]:
                     at[index] = spot + normal * DRAWS_IN["off_skin"]
-    off = numpy.abs(numpy.linalg.norm(at[other] - at[one], axis=1) / long - 1)
+    off = numpy.abs(numpy.linalg.norm(at[other] - at[one], axis=1) / long - 1)[:threads]
     print(f"MADE drawn in: half of the threads within {numpy.median(off):.1%} of the pattern, nine in ten within {numpy.quantile(off, 0.9):.1%}")
     return [Vector(place) for place in at]
 
@@ -257,7 +281,7 @@ def make_shirt(body, shorts):
     around = [(Vector((abs(place.x), place.y)), side) for place, side in pattern["places"]]
     put_on = [Vector((place.x, PUT_ON["middle"] - side * full_at(near, seams) * (index not in pattern["seams"]), PUT_ON["neck"] + place.y)) for index, ((place, side), (near, _)) in enumerate(zip(pattern["places"], around))]
     edges = {tuple(sorted((corners[at], corners[(at + 1) % 3]))) for corners, _ in pattern["faces"] for at in range(3)}
-    put_on = drawn_in(put_on, {(one, other): (pattern["places"][one][0] - pattern["places"][other][0]).length for one, other in edges}, [body, shorts])
+    put_on = drawn_in(put_on, {(one, other): (pattern["places"][one][0] - pattern["places"][other][0]).length for one, other in edges}, [corners for corners, _ in pattern["faces"]], [body, shorts])
     mesh = bpy.data.meshes.new("shirt")
     mesh.from_pydata(put_on, [], [corners for corners, _ in pattern["faces"]])
     piece = sewn_piece("shirt", mesh, pattern["faces"])
@@ -307,7 +331,7 @@ def worn_at(point):
 
 def make_shorts(body):
     pattern = cut_shorts()
-    worn = drawn_in([worn_at(point) for point in pattern["points"]], pattern["lengths"], [body])
+    worn = drawn_in([worn_at(point) for point in pattern["points"]], pattern["lengths"], [corners for corners, _ in pattern["faces"]], [body])
     mesh = bpy.data.meshes.new("shorts")
     mesh.from_pydata(worn, [], [corners for corners, _ in pattern["faces"]])
     piece = sewn_piece("shorts", mesh, pattern["faces"])
@@ -385,6 +409,34 @@ def shortest(pose, start):
     return {name: (turned if turned.dot(start[name][0]) >= 0 else -turned, place) for name, (turned, place) in pose.items()}
 
 
+def pressed_in_standing(body):
+    scene.frame_set(POSED_AT)
+    standing_places = settled(body)
+    scene.frame_set(1)
+    found = pressing(standing_places, [tuple(polygon.vertices) for polygon in body.data.polygons])
+    print("MADE", len(found), "faces of the skin press on each other in standing and stop no cloth", flush=True)
+    return found
+
+
+def holding_the_cloth(body):
+    pressed = pressed_in_standing(body)
+    bare = body.copy()
+    bare.data = body.data.copy()
+    bare.name = "body without hands"
+    scene.collection.objects.link(bare)
+    below = {group.index for group in body.vertex_groups if group.name.startswith(BELOW_THE_ELBOW)}
+    held = {vertex.index for vertex in body.data.vertices if sum(one.weight for one in vertex.groups if one.group in below) > 0.5}
+    shape = bmesh.new()
+    shape.from_mesh(bare.data)
+    shape.faces.ensure_lookup_table()
+    bmesh.ops.delete(shape, geom=[shape.faces[index] for index in pressed], context="FACES_ONLY")
+    bmesh.ops.delete(shape, geom=[vertex for vertex in shape.verts if vertex.index in held], context="VERTS")
+    shape.to_mesh(bare.data)
+    shape.free()
+    print("MADE the body that holds the cloth without", len(held), "points below the elbows", flush=True)
+    return bare
+
+
 for bone in bones:
     bone.rotation_mode = "QUATERNION"
 unposed = pose_now()
@@ -398,7 +450,7 @@ shirt = make_shirt(body, shorts)
 take_pose(raised, (1, HELD_UNTIL))
 take_pose(shortest(standing, raised), (POSED_AT,))
 scene.frame_set(1)
-collides(body)
+collides(holding_the_cloth(body))
 shorts.modifiers.new("follows", "ARMATURE").object = rig
 is_cloth(shorts, (1, SETTLED_AT), IN_MOTION)
 is_cloth(shirt, (1, SETTLED_AT))

@@ -12,6 +12,7 @@ AT_MOST = {"shirt through itself": 20, "shorts through themselves": 20, "body th
 SLEEVE_FREE_FOR = 0.09
 SHARP = 0.5
 CRUMPLED_AT_MOST = 0.05
+HEM_SIDES = {"above": 0.06, "beside": 0.15, "at most": 0.03}
 SEAT = {"cheek": (0.04, 0.12), "body": (0.82, 1.02), "shorts": (0.62, 0.98), "row": 0.012, "under": 0.15}
 ACROSS = 0.004
 SEAT_WITHIN = 0.05
@@ -121,6 +122,17 @@ def crumpled(name, places):
     return sum(out[one].dot(out[other]) < SHARP for one, other in FOLDED_AT[name]) / len(FOLDED_AT[name])
 
 
+def hem_sides_crumpled():
+    lowest = min(draped[point].z for point in hem)
+    out = [(draped[b] - draped[a]).cross(draped[c] - draped[a]).normalized() for a, b, c in shirt["faces"]]
+    middle = lambda face: sum((draped[corner] for corner in shirt["faces"][face]), Vector()) / 3
+    worst = 0
+    for sign in (1, -1):
+        near = [(one, other) for one, other in FOLDED_AT["shirt"] if middle(one).z < lowest + HEM_SIDES["above"] and middle(one).x * sign > HEM_SIDES["beside"]]
+        worst = max(worst, sum(out[one].dot(out[other]) < SHARP for one, other in near) / len(near))
+    print("CROSSINGS", "PASSED" if worst <= HEM_SIDES["at most"] else "NOT PASSED", f"the hem of the shirt folded sharply at the worse side: {worst:.1%} of the threads, at most {HEM_SIDES['at most']:.0%}")
+
+
 def said(when, places):
     found = {f"{name} crumpled": crumpled(name, places[name]) for name in FOLDED_AT}
     print(f"CROSSINGS {when}, sharply folded: " + ", ".join(f"{found[f'{name} crumpled']:.1%} of the {name}" for name in FOLDED_AT))
@@ -181,6 +193,7 @@ def seat_said():
 
 
 seat_said()
+hem_sides_crumpled()
 counts = [said("draped", {name: [Vector(place) for place in own["places"]] for name, own in pieces.items()})]
 for clip in asked if "still" not in sys.argv else ():
     if not os.path.exists(os.path.join(folder, clip, "shirt.swung")):

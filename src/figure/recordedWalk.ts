@@ -2,10 +2,11 @@ import { MathUtils, Quaternion, Vector3 } from "three";
 import clip from "./clips/walk.json";
 import { requirePresent } from "../invariant";
 import type { Foot } from "./gait";
-import { hipsWithinReach, standOn } from "./poses";
+import { hipsWithinReach, standOn, turnBy } from "./poses";
 import type { UpperBody } from "./poses";
 import type { Pose, Side } from "./skeleton";
 import { JOINT } from "./skeleton";
+import { softSinks } from "./softSink";
 
 type Step = Readonly<{ moved: number; speed: number; groundUnder: Readonly<Record<Side, number>>; crouch?: number }>;
 type Frame = Readonly<{ hips: Vector3; feet: Readonly<Record<Side, Foot>>; upper: UpperBody }>;
@@ -17,14 +18,18 @@ const OWN_SPEED = clip.meters / clip.seconds;
 const STRIDE = { least: 0.45, most: 1.13 } as const;
 const EASED_OVER = 3;
 const FINENESS = 50;
+const FOREARM_OUTWARD = 0.23;
+const clearOfTheShirt = (bone: keyof UpperBody, turn: Quaternion): Quaternion => (bone === "rightForearm" ? turnBy(0, 0, FOREARM_OUTWARD).multiply(turn) : turn);
+const FEET_WIDER = { left: -0.015, right: 0.015 } as const;
 
 function frameOf(numbers: readonly number[]): Frame {
   const at = (slot: number): number => requirePresent(numbers[slot], "number of a recorded pose") / clip.rounding;
   const place = (slot: number): Vector3 => new Vector3(at(slot), at(slot + 1), at(slot + 2));
   const turn = (index: number): Quaternion => new Quaternion(...([0, 1, 2, 3] as const).map((part) => at(TURNS_FROM + index * 4 + part)) as [number, number, number, number]).normalize();
+  const ankle = (side: Side, slot: number): Vector3 => place(slot).setX(at(slot) + FEET_WIDER[side]);
   return {
-    hips: place(0), upper: Object.fromEntries(UPPER.map((bone, index) => [bone, turn(index)])) as UpperBody,
-    feet: { left: { ankle: place(3), turn: turn(UPPER.length), toes: at(9) }, right: { ankle: place(6), turn: turn(UPPER.length + 1), toes: at(10) } },
+    hips: place(0), upper: Object.fromEntries(UPPER.map((bone, index) => [bone, clearOfTheShirt(bone, turn(index))])) as UpperBody,
+    feet: { left: { ankle: ankle("left", 3), turn: turn(UPPER.length), toes: at(9) }, right: { ankle: ankle("right", 6), turn: turn(UPPER.length + 1), toes: at(10) } },
   };
 }
 
@@ -57,12 +62,7 @@ export function createRecordedWalk(): RecordedWalk {
       const { hips, feet, upper } = stretched(frame, stride);
       return hips.y - hipsWithinReach({ hips, feet, hipsTurn: upper.hips });
     });
-    const near = Array.from({ length: EASED_OVER * 2 + 1 }, (_, index) => index - EASED_OVER);
-    const around = (values: readonly number[], index: number): readonly number[] => near.map((off) => values[(index + off + values.length) % values.length] ?? 0);
-    const bells = near.map((off) => 1 + Math.cos((off / (EASED_OVER + 1)) * Math.PI));
-    const weights = bells.map((bell) => bell / bells.reduce((sum, value) => sum + value, 0));
-    const widest = over.map((_, index) => Math.max(...around(over, index)));
-    const soft = widest.map((_, index) => around(widest, index).reduce((sum, value, slot) => sum + value * (weights[slot] ?? 0), 0));
+    const soft = softSinks(over, EASED_OVER);
     sunkBy.set(stride, soft);
     return soft;
   }
