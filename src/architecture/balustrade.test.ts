@@ -20,6 +20,13 @@ describe("balustrade", () => {
     expect(along.at(-1)).toBeLessThan(length(path) - BALUSTRADE.pedestalWidth / 2);
   });
 
+  it("lets the first and the last baluster stand half inside the pedestals when they are engaged", () => {
+    const spots = balusterSpots([{ x: 0, y: 0, z: 0 }, { x: 3.37, y: 0, z: 0 }], { isEngaged: true });
+    expect(spots).toHaveLength(8);
+    expect(spots[0]?.x).toBeCloseTo(BALUSTRADE.pedestalWidth / 2);
+    expect(spots.at(-1)?.x).toBeCloseTo(3.37 - BALUSTRADE.pedestalWidth / 2);
+  });
+
   it("follows a slope", () => {
     for (const { x, y } of balusterSpots([{ x: 0, y: 0, z: 0 }, { x: 4, y: -2, z: 0 }])) expect(y).toBeCloseTo(-x / 2);
   });
