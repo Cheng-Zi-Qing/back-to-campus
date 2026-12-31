@@ -15,6 +15,19 @@ export const leaksIn = (files, notes) => files.flatMap(({ file, text }) => [
 const TAKEN_BY_DOWNLOAD_MANAGERS = /\.(?:gz|tgz|zip|rar|7z|tar|bz2|xz|bin|exe|dmg|pkg|iso)$/i;
 export const downloadsIn = (files) => files.filter((file) => TAKEN_BY_DOWNLOAD_MANAGERS.test(file)).map((file) => `${file} ends like a download: a visitor's download manager saves it at every visit`);
 
+const FOREVER = "public, max-age=31536000, immutable";
+const FOR_A_DAY = "public, max-age=86400, stale-while-revalidate=604800";
+const LEFT_ALONE_BY_DOWNLOAD_MANAGERS = "application/json";
+const HEADERS = [
+  ["/assets/*", `Cache-Control: ${FOREVER}`],
+  ["/schools/*", `Cache-Control: ${FOREVER}`],
+  ["/textures/*", `Cache-Control: ${FOR_A_DAY}`],
+  ["/sky/*", `Cache-Control: ${FOR_A_DAY}`],
+  ["/sound/*", `Cache-Control: ${FOR_A_DAY}`],
+  ["/schools/*.heights", `Content-Type: ${LEFT_ALONE_BY_DOWNLOAD_MANAGERS}`],
+];
+export const siteHeaders = () => HEADERS.map(([path, header]) => `${path}\n  ${header}\n`).join("");
+
 const SHORTEST_NOTE = 4;
 export function privateNotes(memories, places) {
   const published = new Set(places.map(({ note }) => note));
