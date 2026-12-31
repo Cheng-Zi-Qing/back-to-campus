@@ -28,9 +28,9 @@ function weatheredTone(random: Random, { x, y }: Pick<Block, "x" | "y">): Tone {
   const turns = (Math.PI * 2) / SIZE;
   const patch = Math.sin(x * turns + 1.3) * Math.sin(y * turns * 2 + 0.4);
   const roll = random();
-  if (roll < 0.03 + 0.3 * Math.max(0, patch) ** 2) return { hue: randomBetween(random, 29, 33), saturation: randomBetween(random, 15, 20), light: randomBetween(random, 45, 51) };
-  if (roll < 0.35) return { hue: randomBetween(random, 32, 36), saturation: randomBetween(random, 12, 16), light: randomBetween(random, 56, 60) };
-  return { hue: randomBetween(random, 33, 38), saturation: randomBetween(random, 10, 14), light: randomBetween(random, 59.5, 64) };
+  if (roll < 0.015 + 0.14 * Math.max(0, patch) ** 2) return { hue: randomBetween(random, 29, 33), saturation: randomBetween(random, 15, 20), light: randomBetween(random, 45, 51) };
+  if (roll < 0.3) return { hue: randomBetween(random, 35, 39), saturation: randomBetween(random, 11, 15), light: randomBetween(random, 59, 62) };
+  return { hue: randomBetween(random, 37, 42), saturation: randomBetween(random, 10, 14), light: randomBetween(random, 62, 66.5) };
 }
 
 export function createSmoothStoneTextures(random: Random): SurfaceTextures {

@@ -29,12 +29,18 @@ export function addSlopedBar(add: Add, { from, to, bottom, top, thickness }: Slo
   add(new BoxGeometry(1, 1, 1), shear);
 }
 
-export function balusterSpots(path: readonly RunPoint[]): RunPoint[] {
+export type BalusterRow = Readonly<{ isEngaged: boolean }>;
+
+export function balusterSpots(path: readonly RunPoint[], { isEngaged }: BalusterRow = { isEngaged: false }): RunPoint[] {
   const legs = path.slice(1).map((to, index) => {
     const from = path[index] ?? to;
     return { from, to, length: Math.hypot(to.x - from.x, to.z - from.z) };
   });
   const free = legs.reduce((sum, { length }) => sum + length, 0) - BALUSTRADE.pedestalWidth;
+  if (isEngaged) {
+    const gaps = Math.max(1, Math.round(free / BALUSTRADE.spacing));
+    return Array.from({ length: gaps + 1 }, (_, index) => pointAlong(legs, BALUSTRADE.pedestalWidth / 2 + (index * free) / gaps));
+  }
   const count = Math.floor(free / BALUSTRADE.spacing + 0.35);
   return Array.from({ length: Math.max(0, count) }, (_, index) => pointAlong(legs, BALUSTRADE.pedestalWidth / 2 + ((index + 0.5) * free) / count));
 }
@@ -49,11 +55,11 @@ function pointAlong([leg, ...rest]: readonly Leg[], distance: number): RunPoint 
   return { x: between("x"), y: between("y"), z: between("z") };
 }
 
-export function addBalusters(add: Add, path: readonly RunPoint[]): void {
+export function addBalusters(add: Add, path: readonly RunPoint[], row?: BalusterRow): void {
   const [first, last] = [path[0], path.at(-1)];
   if (first === undefined || last === undefined) return;
   const turn = -Math.atan2(last.z - first.z, last.x - first.x);
-  for (const { x, y, z } of balusterSpots(path)) {
+  for (const { x, y, z } of balusterSpots(path, row)) {
     const at = (above: number): Matrix4 => new Matrix4().makeRotationY(turn).setPosition(x, y + BALUSTRADE.plinth + above, z);
     add(new BoxGeometry(SQUARE.side, SQUARE.base, SQUARE.side), at(SQUARE.base / 2), "whole");
     add(BALUSTER, at(SQUARE.base), "whole");
