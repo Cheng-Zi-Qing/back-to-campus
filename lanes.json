@@ -2,7 +2,7 @@
   "lanes": {
     "surroundings": ["src/atmosphere/", "src/assets/trees/", "src/assets/grass/", "src/physics/", "src/walk/", "src/motion/", "src/figure/", "src/sound/", "src/sunset/", "src/world/", "docs/GROUND.md", "docs/SKY.md", "docs/WATER.md", "docs/PHYSICS.md", "docs/MOTION.md", "docs/FIGURE.md", "docs/lessons/surroundings.md"],
     "buildings": ["src/architecture/", "src/world/buildings/", "src/world/signs/", "factory/", "docs/BUILDING.md", "docs/CONNECTIONS.md", "docs/PHOTOS.md", "docs/lessons/buildings.md"],
-    "loading": ["src/assets/", "src/look/", "src/app/craftedPlan.ts", "src/world/growth.ts", "src/world/restOfCampus.ts", "src/world/planner.ts", "src/world/gathered.ts", "src/world/joinedMesh.ts", "src/world/workAhead.ts", "src/world/mapPackage.ts", "src/world/packedHeights.ts", "tools/site.mjs", "tools/siteFiles.mjs", "tools/serveSite.mjs", "tools/packMap.mjs", "tools/craftedPlan.mjs", "tools/opening.mjs", "tools/openingFaults.mjs", "docs/RUNTIME.md", "docs/MATERIALS.md", "docs/lessons/loading.md"]
+    "loading": ["src/assets/", "src/look/", "src/app/craftedPlan.ts", "src/world/growth.ts", "src/world/restOfCampus.ts", "src/world/planner.ts", "src/world/gathered.ts", "src/world/joinedMesh.ts", "src/world/workAhead.ts", "src/world/mapPackage.ts", "src/world/packedHeights.ts", "tools/site.mjs", "tools/siteFiles.mjs", "tools/serveSite.mjs", "tools/packMap.mjs", "tools/craftedPlan.mjs", "tools/opening.mjs", "tools/online.mjs", "tools/onlineRules.mjs", "tools/openingFaults.mjs", "docs/RUNTIME.md", "docs/MATERIALS.md", "docs/lessons/loading.md"]
   },
   "shared": ["src/mapViewer.ts", "src/world/campusScene.ts"],
   "assembly": { "file": "src/mapViewer.ts", "lines": 230, "functions": 4 },

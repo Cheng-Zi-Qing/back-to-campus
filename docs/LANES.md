@@ -20,7 +20,7 @@ The conflicts git reports are the harmless ones. In December 2026 one side opene
    | Sky, time of day, changing the look, the passes of a picture | `src/look/skies.ts`, `lighting.ts`, `wardrobe.ts`, `picture.ts` |
    | Keys and mouse, eyes, map and names | `src/app/controls.ts`, `src/walk/viewpoint.ts`, `src/app/wayfinding.ts` |
    | What the checks see | `src/inspect/openInspector.ts` |
-6. **One session puts the site online.** Merge main first, run the checks on the merged version, then publish. Say so in the pull request of the school. Publishing needs the user's yes
+6. **Merging and publishing are two things.** Every session merges finished work into the main of the harness and of the school at any time. `pnpm online <school>` lists what is new since the last publication; the user says yes to that list, and `go` with the word it printed publishes exactly that. It refuses while another publication runs. Buildings that need a newer map are merged together with that map
 7. **Each lane writes its lessons in its own file:** `docs/lessons/<lane>.md`. `docs/DETAIL_PLAYBOOK.md` holds the older ones and is no longer added to: in five days of December 2026, 53 commits of three sessions had changed it
 
 ## What `pnpm lanes` sees

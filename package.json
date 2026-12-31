@@ -80,6 +80,7 @@
     "overgrown": "node tools/overgrown.mjs",
     "map:pack": "node tools/shareMap.mjs",
     "site": "node tools/site.mjs",
+    "online": "node tools/online.mjs",
     "wind": "node tools/wind.mjs",
     "water": "node tools/water.mjs",
     "grass": "node tools/grass.mjs",
