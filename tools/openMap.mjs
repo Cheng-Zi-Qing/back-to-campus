@@ -1,5 +1,6 @@
 import { chromium } from "playwright-core";
 import { takeTurn } from "./browserTurn.mjs";
+import { watchForLoss } from "./lostBrowser.mjs";
 import { mapUrl } from "./mapUrl.mjs";
 
 const MAP_URL = mapUrl();
@@ -10,7 +11,7 @@ export const LAUNCH_ARGS = ["--use-angle=metal", "--enable-gpu", "--no-proxy-ser
 
 export async function launch(extra = []) {
   await takeTurn();
-  return chromium.launch({ channel: "chrome", headless: true, args: [...LAUNCH_ARGS, ...extra] });
+  return watchForLoss(await chromium.launch({ channel: "chrome", headless: true, args: [...LAUNCH_ARGS, ...extra] }));
 }
 
 export async function openMap(browser, { pose, schoolId = process.env.SCHOOL_ID ?? "ui", look = "real", isInspected = false, hasFigure = false, isTrial = false, isResetExpected = false, prepare = async () => {} }) {
