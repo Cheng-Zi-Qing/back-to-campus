@@ -38,6 +38,16 @@ Set by the user on 2026-12-25. A building, and the campus as a whole, passes the
 - The score ignores trees and weather: after rebuilding the map or changing tree planting, run `pnpm trees <school>`; after changing sky, light or haze, run `pnpm sky <school>` and `pnpm facades <school>`; after changing water, run `pnpm water <school>`; all must pass
 - After changing a check's rules, old and new scores cannot be compared; run `--keep` on the unfixed version first
 
+## Important buildings first (set by the user, 2026-12-31)
+
+Not every building is worth making by hand, and near is not the same as important. `schools/<school>/important.json` lists the names that matter, at most about twenty, chosen by the user: remembered, used every day, or a landmark.
+
+- **Made by hand**: only what the user marked `planned` in `places.json`. Never take a building because it is the next one still from the template
+- **Simple**: a building seen from the main walks keeps the template, with the right height, color and roof
+- **Left alone**: small houses, garages, plant and service buildings
+
+`pnpm harness <school>` puts faults of the listed buildings first, and leaves out measured faults of the others. A lower number of template buildings is no goal of its own.
+
 ## When to go to the user
 
 **Goal: the whole campus in good shape (set by the user, 2026-12-23). Keep going as long as the list is not empty.**

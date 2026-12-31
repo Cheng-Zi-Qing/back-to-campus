@@ -23,6 +23,9 @@ function buildingStep(schoolId, places, waitingItems) {
   };
 }
 
+const SHORTER = / (?:Museum|Residence Hall)$/;
+export const isAbout = (text, names) => names.some((name) => text.includes(name) || text.includes(name.replace(SHORTER, "")));
+
 export const needsPhoto = (item) => NEEDS_PHOTO.test(item);
 
 function measuredStep(schoolId, { worst, isScored }) {
@@ -30,8 +33,9 @@ function measuredStep(schoolId, { worst, isScored }) {
   return { name: "measured faults", label: "Faults the checks measured", skill: "polish-campus", isDone: isScored && worst === undefined, state: worst === undefined ? (isScored ? "none worth a round" : "never scored") : `worst counts ${worst.points}`, todo };
 }
 
-export function stepsOf({ schoolId, missingTools, hasSchool, hasMap, isAligned, places, openItems, waitingItems, measured = { isScored: true } }) {
-  const first = openItems.find((item) => !needsPhoto(item)) ?? openItems[0];
+export function stepsOf({ schoolId, missingTools, hasSchool, hasMap, isAligned, places, openItems, waitingItems, important = [], measured = { isScored: true } }) {
+  const doable = openItems.filter((item) => !needsPhoto(item));
+  const first = doable.find((item) => isAbout(item, important)) ?? doable[0] ?? openItems[0];
   return [
     { name: "programs", label: "Programs installed", skill: "new-school", isDone: missingTools.length === 0, state: missingTools.length === 0 ? "yes" : "no", todo: `install ${missingTools.join(", ")}` },
     { name: "school files", label: "School set up", skill: "new-school", isDone: hasSchool, state: hasSchool ? "yes" : "no", todo: `pnpm school:new ${schoolId} "<full name>" <latitude> <longitude>` },

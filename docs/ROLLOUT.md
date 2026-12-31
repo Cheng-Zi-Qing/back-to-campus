@@ -93,14 +93,14 @@ To update the finished output: after regenerating and passing `pnpm check`, run 
 
 ## A school in its own repository (2026-12-25)
 
-The harness ignores `schools/`. To keep the history of a school and to put it online with every push, make `schools/<school>` a git repository of its own, private if you like:
+The harness ignores `schools/`. To keep the history of a school and to put it online, make `schools/<school>` a git repository of its own, private if you like:
 
 1. Look for private notes, photos and e-mail addresses in the folder before the first push
 2. Attach the finished map to a release of that repository and point `readyMap` in `school.json` to it. Push the release first and the code after it, or the first run finds no map
 3. Write the commit of the harness to build with into `framework.txt`, so that a change in the harness goes online only when the school asks for it
-4. Let a workflow check out both, run `pnpm school <school>`, the checks and `pnpm site <school> live`. The upload needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets. `private/` is not there, so `pnpm site` cannot look for private notes in that run: they must never be committed
+4. Let a workflow that is started by hand (`workflow_dispatch`, never by a push) check out both, run `pnpm school <school>`, the checks and `pnpm site <school> live`. The upload needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets. `private/` is not there, so `pnpm site` cannot look for private notes in that run: they must never be committed
 
-A round that changes both the harness and the school is two commits: first the harness, then the school with the new `framework.txt`.
+A round that changes both the harness and the school is two merges: first the harness, then the school. `pnpm online <school>` writes `framework.txt` when it publishes; its rules are in [LANES.md](LANES.md).
 
 ## What to prepare for another school (from round 89)
 
