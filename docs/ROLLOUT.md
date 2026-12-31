@@ -107,7 +107,7 @@ A round that changes both the harness and the school is two merges: first the ha
 1. `pnpm school:new <id> "<full name>" <latitude> <longitude>`: automatically checks for laser scan, aerial and elevation, and writes `school.json` and `places.json`. Water and sign colors are placeholders, to be changed against photos
 2. `pnpm school <id>`: when there is no `scope.json` it first delimits the area, then fetches the data and generates `public/schools/<school>/`. Then run `pnpm school:align <id>`, put the offset it gives into `sourceOffsets`, and regenerate
 3. Open `map.html?school=<school>`; at this point everything is ordinary buildings, and you can already walk around
-4. Create `schools/<school>/landmarks/index.ts` only when making crafted buildings, exporting one `landmarks` (type `SchoolLandmarks`: `create`, `decks`, `walls`, `plants`, `withOwnRoof`, `withOwnWalls`)
+4. Create `schools/<school>/landmarks/index.ts` only when making crafted buildings, exporting one `landmarks` (type `SchoolLandmarks`: `create`, `decks`, `walls`, `plants`, `withOwnRoof`, `withOwnWalls`). Give every building a file of its own in `landmarks/crafted/` and let the index collect them: `gatherPlaces(import.meta.glob("./crafted/*.ts", { eager: true, import: "crafted" }))` from `src/app/craftedPlaces.ts`, so that two people can add buildings at the same time
 5. Photo and patrol scripts switch with `SCHOOL_ID=<school>`
 
 Shared code (`src/`) may not import `schools/`; `schoolLandmarks.test.ts` blocks it.
