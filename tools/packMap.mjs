@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { constants, gzipSync } from "node:zlib";
 import { groupOf, groupStarts, GROUPS, HEADER_BYTES, writeGroupSizes } from "../src/world/packedHeights.ts";
 
-const FORMAT = "5";
+const FORMAT = "6";
 const HALF_CELL = 0.5;
 const WAYS_TO_SQUEEZE = [constants.Z_DEFAULT_STRATEGY, constants.Z_RLE].map((strategy) => ({ level: 9, memLevel: 9, strategy }));
 

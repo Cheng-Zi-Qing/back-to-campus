@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { downloadsIn, isOnSite, leaksIn, privateNotes, siteName, withAnalytics, withEarlyDownloads } from "./siteFiles.mjs";
+import { downloadsIn, isOnSite, leaksIn, privateNotes, siteHeaders, siteName, withAnalytics, withEarlyDownloads } from "./siteFiles.mjs";
 
 describe("isOnSite", () => {
   it.each(["index.html", "map.html", "_headers", "assets/map-abc.js", "sky/sunny_cumulus.jpg", "sound/trees_in_wind.mp3", "textures/leaves/blade_0.png", "schools/ui/map.json", "schools/ui/terrain.heights", "schools/ui/ground.webp", "schools/ui/aerial.webp", "schools/ui/aerial-small.webp", "schools/ui/ground-small.webp", "schools/ui/roads-small.webp"])("keeps %s", (file) => {
@@ -33,6 +33,18 @@ describe("downloadsIn", () => {
 
   it("passes the heights under the name the site gives them", () => {
     expect(downloadsIn(["schools/ui/terrain.heights", "schools/ui/roofs.heights", "assets/map-abc.js"])).toEqual([]);
+  });
+});
+
+describe("siteHeaders", () => {
+  it("calls the heights a type that a download manager leaves to the page, tried with Neat Download Manager", () => {
+    const LEFT_ALONE = ["application/json", "image/webp", "application/wasm"];
+    const [, type] = /^\/schools\/\*\.heights\n {2}Content-Type: (.+)$/m.exec(siteHeaders()) ?? [];
+    expect(LEFT_ALONE).toContain(type);
+  });
+
+  it("lets a visitor keep the map, whose address changes with it", () => {
+    expect(siteHeaders()).toContain("/schools/*\n  Cache-Control: public, max-age=31536000, immutable\n");
   });
 });
 
