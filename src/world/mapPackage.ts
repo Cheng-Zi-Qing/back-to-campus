@@ -132,8 +132,8 @@ export async function loadMapPackage(schoolId: string, whenRead: (summary: MapSu
       whenRead(read);
       return read;
     }),
-    fetchHeights(address, "terrain.i16"),
-    fetchHeights(address, "roofs.i16"),
+    fetchHeights(address, "terrain"),
+    fetchHeights(address, "roofs"),
   ]);
   const columns = summary.areaMeters.east - summary.areaMeters.west;
   const heights = { summary, terrain: terrain(columns), roofs: roofs(columns) };
@@ -154,10 +154,10 @@ const addressIn = (base: string): AddressOf => (file) => (PACKED_VERSION === und
 
 async function fetchHeights(address: AddressOf, file: string): Promise<(columns: number) => Int16Array> {
   if (PACKED_VERSION === undefined) {
-    const levels = new Int16Array(await (await fetchFile(address(file))).arrayBuffer());
+    const levels = new Int16Array(await (await fetchFile(address(`${file}.i16`))).arrayBuffer());
     return () => levels;
   }
-  const { body } = await fetchFile(address(`${file}.gz`));
+  const { body } = await fetchFile(address(`${file}.heights`));
   const packed = new Uint8Array(await new Response(requirePresent(body, "packed heights").pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
   return (columns) => unpackHeights(packed, columns);
 }

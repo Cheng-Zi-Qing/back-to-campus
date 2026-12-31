@@ -1,5 +1,5 @@
 const SHARED = [/^(?:index|map)\.html$/, /^_headers$/, /^assets\//, /^sky\//, /^sound\//, /^textures\//];
-const MAP_FILES = ["map.json", "aerial.webp", "ground.webp", "roads.webp", "aerial-small.webp", "ground-small.webp", "roads-small.webp", "terrain.i16.gz", "roofs.i16.gz"];
+const MAP_FILES = ["map.json", "aerial.webp", "ground.webp", "roads.webp", "aerial-small.webp", "ground-small.webp", "roads-small.webp", "terrain.heights", "roofs.heights"];
 const SIGNS_OF_PRIVACY = [
   { pattern: /\/(?:Users|home)\/[\w.-]+\//, what: "a folder of this computer" },
   { pattern: /[\w.+-]+@[\w-]+\.(?:com|edu|org|net)\b/, what: "an e-mail address" },
@@ -11,6 +11,9 @@ export const leaksIn = (files, notes) => files.flatMap(({ file, text }) => [
   ...(notes.some((note) => text.includes(note)) ? [`${file} holds a private note`] : []),
   ...SIGNS_OF_PRIVACY.filter(({ pattern }) => pattern.test(text)).map(({ what }) => `${file} holds ${what}`),
 ]);
+
+const TAKEN_BY_DOWNLOAD_MANAGERS = /\.(?:gz|tgz|zip|rar|7z|tar|bz2|xz|bin|exe|dmg|pkg|iso)$/i;
+export const downloadsIn = (files) => files.filter((file) => TAKEN_BY_DOWNLOAD_MANAGERS.test(file)).map((file) => `${file} ends like a download: a visitor's download manager saves it at every visit`);
 
 const SHORTEST_NOTE = 4;
 export function privateNotes(memories, places) {
@@ -37,7 +40,7 @@ export function withAnalytics(page, token) {
   return page.replace("</body>", `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token })}'></script></body>`);
 }
 
-const NEEDED_FIRST = ["map.json", "terrain.i16.gz", "roofs.i16.gz"];
+const NEEDED_FIRST = ["map.json", "terrain.heights", "roofs.heights"];
 export function withEarlyDownloads(page, { schoolId, version, landmarks }) {
   const links = NEEDED_FIRST.map((file) => `<link rel="preload" as="fetch" crossorigin href="/schools/${schoolId}/${file}?v=${version}">`);
   const code = landmarks === undefined ? [] : [`<link rel="modulepreload" crossorigin href="/${landmarks}">`];

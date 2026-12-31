@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { isOnSite, leaksIn, privateNotes, siteName, withAnalytics, withEarlyDownloads } from "./siteFiles.mjs";
+import { downloadsIn, isOnSite, leaksIn, privateNotes, siteName, withAnalytics, withEarlyDownloads } from "./siteFiles.mjs";
 
 describe("isOnSite", () => {
-  it.each(["index.html", "map.html", "_headers", "assets/map-abc.js", "sky/sunny_cumulus.jpg", "sound/trees_in_wind.mp3", "textures/leaves/blade_0.png", "schools/ui/map.json", "schools/ui/terrain.i16.gz", "schools/ui/ground.webp", "schools/ui/aerial.webp", "schools/ui/aerial-small.webp", "schools/ui/ground-small.webp", "schools/ui/roads-small.webp"])("keeps %s", (file) => {
+  it.each(["index.html", "map.html", "_headers", "assets/map-abc.js", "sky/sunny_cumulus.jpg", "sound/trees_in_wind.mp3", "textures/leaves/blade_0.png", "schools/ui/map.json", "schools/ui/terrain.heights", "schools/ui/ground.webp", "schools/ui/aerial.webp", "schools/ui/aerial-small.webp", "schools/ui/ground-small.webp", "schools/ui/roads-small.webp"])("keeps %s", (file) => {
     expect(isOnSite(file, "ui")).toBe(true);
   });
 
@@ -23,6 +23,16 @@ describe("leaksIn", () => {
 
   it("passes ordinary code", () => {
     expect(leaksIn([{ file: "a.js", text: "const speed = 3; // three.js @license" }], ["a private note"])).toEqual([]);
+  });
+});
+
+describe("downloadsIn", () => {
+  it("names every file a download manager would take away from the page", () => {
+    expect(downloadsIn(["map.html", "schools/ui/terrain.i16.gz", "schools/ui/roofs.ZIP"])).toEqual(["schools/ui/terrain.i16.gz", "schools/ui/roofs.ZIP"].map((file) => `${file} ends like a download: a visitor's download manager saves it at every visit`));
+  });
+
+  it("passes the heights under the name the site gives them", () => {
+    expect(downloadsIn(["schools/ui/terrain.heights", "schools/ui/roofs.heights", "assets/map-abc.js"])).toEqual([]);
   });
 });
 
@@ -61,7 +71,7 @@ describe("withEarlyDownloads", () => {
   it("asks for the map with the very addresses the program uses, before the program runs", () => {
     const early = withEarlyDownloads(page, { schoolId: "ui", version: "abc123", landmarks: "assets/landmarks-Xy_1.js" });
     const head = early.slice(0, early.indexOf("</head>"));
-    for (const file of ["map.json", "terrain.i16.gz", "roofs.i16.gz"]) expect(head).toContain(`<link rel="preload" as="fetch" crossorigin href="/schools/ui/${file}?v=abc123">`);
+    for (const file of ["map.json", "terrain.heights", "roofs.heights"]) expect(head).toContain(`<link rel="preload" as="fetch" crossorigin href="/schools/ui/${file}?v=abc123">`);
     expect(head).toContain('<link rel="modulepreload" crossorigin href="/assets/landmarks-Xy_1.js">');
   });
 
